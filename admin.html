@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة MR. Z KEY — الخادم</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#0d1b2e;color:#eef2f7;margin:0;padding:16px}
+  h1{font-size:20px;color:#d4af37}
+  .card{background:#14273f;border:1px solid #274a75;border-radius:10px;padding:14px;margin:12px 0}
+  input,button,select{font-size:15px;padding:8px;border-radius:6px;border:1px solid #3a5f8a;background:#0d1b2e;color:#eef2f7}
+  button{background:#d4af37;color:#0d1b2e;border:none;cursor:pointer;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid #274a75;padding:6px;text-align:right}
+  .ok{color:#7dd87d}.no{color:#e08a8a}
+  a{color:#d4af37}
+</style>
+</head>
+<body>
+<h1>لوحة إدارة خادم MR. Z KEY</h1>
+<div class="card">
+  <label>رمز الإدارة (Admin Token): <input id="tok" type="password" size="42" placeholder="الصق رمز الإدارة هنا"></label>
+  <button id="btnLoad">تحميل الطلاب</button>
+  <span id="msg"></span>
+  <p>
+    تصدير: <a href="#" id="csv">CSV</a> · <a href="#" id="json">JSON</a>
+    — التصدير بيتم بنفس الرمز من لوحة المعلم كمان.
+  </p>
+</div>
+<div class="card">
+  <h3>منح اشتراك يدوي (بعد تأكيد تحويل محفظة مثلًا)</h3>
+  <input id="gPhone" placeholder="رقم موبايل الطالب" dir="ltr">
+  <select id="gPlan"><option value="شهري">شهري</option><option value="ترم">ترم</option><option value="سنوي">سنوي</option></select>
+  <button id="btnGrant">منح الاشتراك</button> <span id="gMsg"></span>
+</div>
+<div class="card">
+  <h3>الطلاب والاشتراكات</h3>
+  <div id="tbl">لسه مفيش بيانات — حط الرمز ودوس «تحميل الطلاب».</div>
+</div>
+<script>
+var $ = function(id){ return document.getElementById(id); };
+function tok(){ return $("tok").value.trim(); }
+function api(path, opts){
+  opts = opts || {}; opts.headers = Object.assign({"Content-Type":"application/json","x-admin-token":tok()}, opts.headers||{});
+  return fetch(path, opts).then(function(r){ return r.json().then(function(j){ return {status:r.status, j:j}; }); });
+}
+$("tok").value = localStorage.getItem("mrz_admin_tok") || "";
+$("tok").addEventListener("change", function(){ localStorage.setItem("mrz_admin_tok", tok()); });
+function load(){
+  api("/api/admin/students").then(function(r){
+    if (r.status !== 200){ $("msg").textContent = "الرمز غلط أو الخادم مش شغال"; return; }
+    $("msg").textContent = "عدد الطلاب: " + r.j.students.length;
+    var h = "<table><tr><th>الاسم</th><th>الموبايل</th><th>الاشتراك</th><th>الخطة</th><th>ينتهي</th></tr>";
+    r.j.students.forEach(function(s){
+      var st = s.subscription || {};
+      h += "<tr><td>"+s.name+"</td><td dir='ltr'>"+s.phone+"</td><td class='"+(st.active?"ok":"no")+"'>"+(st.active?"مفعّل":"غير مفعّل")+"</td><td>"+(st.plan||"—")+"</td><td dir='ltr'>"+(st.expiresAt? st.expiresAt.slice(0,10):"—")+"</td></tr>";
+    });
+    $("tbl").innerHTML = h + "</table>";
+  }).catch(function(){ $("msg").textContent = "مش قادر أوصل للخادم"; });
+}
+$("btnLoad").addEventListener("click", load);
+$("btnGrant").addEventListener("click", function(){
+  api("/api/admin/grant", {method:"POST", body: JSON.stringify({phone:$("gPhone").value.trim(), planKey:$("gPlan").value, plan:$("gPlan").value})})
+  .then(function(r){ $("gMsg").textContent = r.status===200 ? "اتمنح الاشتراك لحد " + (r.j.expiresAt||"").slice(0,10) : (r.j.msg||"حصل خطأ"); if(r.status===200) load(); });
+});
+function dl(path, name){
+  fetch(path, {headers:{"x-admin-token":tok()}}).then(function(r){ return r.blob(); }).then(function(b){
+    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click();
+  });
+}
+$("csv").addEventListener("click", function(e){ e.preventDefault(); dl("/api/admin/export/students.csv","mrzkey-students.csv"); });
+$("json").addEventListener("click", function(e){ e.preventDefault(); dl("/api/admin/export/students.json","mrzkey-students.json"); });
+</script>
+</body>
+</html>
