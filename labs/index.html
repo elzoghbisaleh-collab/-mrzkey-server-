@@ -3971,5 +3971,69 @@ else mount();
 
 </script>
 <!-- /ZLAB-FSRS -->
+
+<!-- ZLAB-CALM2 declutter: experiment first, one screen one job -->
+<style id="zlab-calm2-css">
+/* labs: title compact, stage first */
+#panel .panel>.exp-title{order:1!important}
+#panel .panel>.zmd-row{order:2!important}
+#panel .panel>.zs-result{order:3!important}
+#panel .panel>.exp-idea{order:4!important}
+#panel .panel>.zml-dir{order:5!important}
+#panel .panel>.zs-actions{order:6!important}
+#panel .panel>.zml-help{order:7!important}
+#panel .panel>.lg-bar{order:8!important}
+#panel .zshape-bar{display:none!important}
+.exp-title{font-size:21px!important;line-height:1.35!important;margin:6px 0 4px!important}
+.zs-result{padding:6px 10px!important;margin:6px 0!important}
+.zs-result *{font-size:22px!important}
+.exp-idea{font-size:14px!important;line-height:1.7!important;margin:6px 2px!important}
+.zs-actions{margin:8px 0!important}
+.zml-help{margin:8px 0!important}
+details.zc2-more{margin:8px 0;border:1px solid #22355e;border-radius:14px;padding:10px 12px;background:#081226}
+details.zc2-more>summary{cursor:pointer;font-weight:700;color:#f3da8f;list-style:none}
+.zshape-bar{font-size:12px!important;opacity:.92}
+.controls{width:58px!important;min-width:58px!important}
+/* hub: compact cards, no giant art/chips */
+.hero{padding:10px 0 4px!important}
+.sec .card .art{height:64px!important}
+.sec .card .art svg{height:64px!important}
+.sec .card .chips{display:none!important}
+.sec .card .body{padding:10px 14px 12px!important}
+.sec .card p{font-size:14px!important;line-height:1.65!important;margin:4px 0!important}
+.sec-head{margin:16px 0 8px!important}
+details.zc2-phy{margin:14px 0}
+details.zc2-phy>summary{cursor:pointer;font-weight:800;color:#f3da8f;border:1px solid #22355e;border-radius:14px;padding:14px;background:#0a1730;list-style:none;text-align:center}
+/* circuit: palette one scroll row, compact lock bar, hide empty card */
+#tools{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:6px!important}
+#tools>*{min-width:0!important;padding:5px 2px!important;font-size:11px!important}
+.zmc-bar{gap:6px!important}
+.zmc-bar p,.zmc-bar .sub{display:none!important}
+#legend{max-height:300px;overflow-y:auto}
+@media(max-width:480px){.zln-bar{padding:6px 10px!important}}
+</style>
+<script id="zlab-calm2-js">
+(function(){'use strict';if(window.__zc2)return;window.__zc2=1;
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){setTimeout(function(){
+ /* --- lab pages: stage directly under title --- */
+ var panel=document.querySelector('#panel .panel');
+ if(panel){
+   var title=panel.querySelector('.exp-title'),row=panel.querySelector('.zmd-row'),
+       res=panel.querySelector('.zs-result'),idea=panel.querySelector('.exp-idea');
+   if(title&&row){title.after(row); if(res)row.after(res); if(idea&&res)res.after(idea);}
+ }
+ /* --- hub: phyphox collapsed (7 long cards -> one tap) --- */
+ var phy=document.getElementById('zphy');
+ if(phy&&!document.querySelector('.zc2-phy')){
+   var d3=document.createElement('details');d3.className='zc2-phy';
+   d3.innerHTML='<summary>تجارب حقيقية بموبايلك ▾</summary>';
+   phy.parentNode.insertBefore(d3,phy);d3.appendChild(phy);
+   phy.classList.remove('zs-hidden');
+ }
+},60)});
+})();
+</script>
+
 </body>
 </html>
