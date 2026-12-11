@@ -46,7 +46,7 @@ body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;co
 .top img{width:42px;height:42px;flex:0 0 auto;border-radius:50%;object-fit:cover;margin-inline-start:auto;
   box-shadow:0 0 0 1.5px rgba(217,180,91,.55),0 10px 24px rgba(0,0,0,.5)}
 .top .tt h1{font-size:17.5px;white-space:nowrap;font-weight:900;line-height:1.3}
-.top .tt p{color:var(--faint);font-size:12.5px;white-space:nowrap;margin-top:1px}
+.top .tt p{color:var(--faint);font-size:12.5px;margin-top:1px}
 
 /* chips */
 .chips{position:sticky;top:0;z-index:20;display:flex;gap:9px;overflow-x:auto;padding:16px 2px 14px;
@@ -192,6 +192,26 @@ canvas{height:330px}
 .seg button{flex:1 1 30%;min-width:96px;padding:6px 8px;line-height:1.45}
 .presets button{font-size:13.5px;min-height:48px}
 </style>
+<style>
+.grade-pill{display:inline-block;margin-top:10px;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:800;
+ color:#7dd3fc;background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.4)}
+.ideas{margin-top:16px}
+.ideas h3{font-size:17px;font-weight:900;color:var(--gold2);margin-bottom:4px}
+.ideas .ideas-sub{color:var(--faint);font-size:13px;line-height:1.8;margin-bottom:12px}
+.idea{border-radius:20px;padding:16px 18px;margin-top:12px;background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.024));
+ border:1px solid var(--line2);border-inline-start:5px solid var(--ic,#f3da8f)}
+.idea h4{font-size:15.5px;font-weight:900;color:var(--ic,#f3da8f);line-height:1.6}
+.idea .iq{color:#d7dfef;font-size:15px;line-height:1.9;margin-top:5px}
+.idea details{margin-top:10px}
+.idea summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:14px;color:var(--gold2);
+ border:1px dashed rgba(217,180,91,.5);border-radius:12px;padding:0 14px;list-style:none}
+.idea summary::-webkit-details-marker{display:none}
+.idea ol{margin:12px 20px 0 0;color:#d7dfef;font-size:14.5px;line-height:2}
+.idea ol li::marker{color:var(--ic,#f3da8f);font-weight:900}
+.idea .itrap{margin-top:11px;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.85;
+ background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28);color:#fecaca}
+.idea .itrap b{color:#fca5a5}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -199,7 +219,7 @@ canvas{height:330px}
     <a class="back" href="../">&#8594; كل المعامل</a>
     <div class="tt">
       <h1>معمل الفيزياء الحديثة</h1>
-      <p>٥ تجارب حية — حرّك وشوف</p>
+      <p>١٣ تجربة حية — حرّك وشوف</p>
       <div class="sig">Mr. Saleh El-Zoghby</div>
     </div>
     <img src="data:image/webp;base64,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" alt="شعار MR. Z KEY">
@@ -228,7 +248,13 @@ const CALC = {
   xrayFmax: vKV => ECH*vKV*1000/H,
   diodeMA: v => v<=-5 ? -(2+(-v-5)*40)          // breakdown (illustrative)
               : v<0   ? -0.001                    // reverse saturation (illustrative)
-              : Math.min(120, 2*Math.exp((v-0.7)/0.06))
+              : Math.min(120, 2*Math.exp((v-0.7)/0.06)),
+  wienNm: T => 2.898e6/T,
+  comptonPm: th => 2.426*(1-Math.cos(th*Math.PI/180)),
+  debroglieNm: (V,mass) => 1.227/Math.sqrt(V*mass),
+  minority: exp => Math.pow(10,20-exp),
+  transistorICmA: (beta,IB) => beta*IB/1000,
+  laserIntensity: (PmW,rmm) => (PmW/1000)/(Math.PI*Math.pow(rmm/1000,2))
 };
 /*CALC-END*/
 const SERIES={1:'ليمان (فوق بنفسجية)',2:'بالمر (مرئية)',3:'باشن (تحت حمراء)',4:'براكيت (تحت حمراء)',5:'بفوند (تحت حمراء)'};
@@ -386,7 +412,7 @@ const EXPS=[
     label(c,'eV',x1+8,26,MUT,11.5,'left');
     c.setLineDash([4,6]);c.strokeStyle='rgba(167,182,212,.5)';c.lineWidth=1.8;
     c.beginPath();c.moveTo(x0,yOf(7)+6);c.lineTo(x1,yOf(7)+6);c.stroke();c.setLineDash([]);
-    label(c,'∞  0',x0-8,yOf(7)+6,MUT,12,'right');
+    label(c,'∞  0',x0-8,yOf(7)-6,MUT,12,'right');
     const d=CALC.bohrEV(s.ni,s.nf);
     if(s.ni!==s.nf){
       const ax=(x0+x1)/2, yi=yOf(s.ni), yf=yOf(s.nf), emit=s.ni>s.nf;
@@ -463,7 +489,7 @@ const EXPS=[
       const ph=((t*.0004+i/4)%1+1)%1;
       photon(c,ax+20+ph*34,cy-46-ph*22,VIOLET,1,.85);
     }
-    label(c,'أشعة X ←',ax+8,192,VIOLET,13.5);
+    label(c,'X: λmin='+trimNum(CALC.xrayLamMinNm(s.V),3)+' nm',ax-6,192,VIOLET,12.5);
     /* spectrum */
     const gx=44,gy=H-32,gw=W-96,gh=72;
     axes(c,gx,gy,gw,gh,'λ','الشدة');
@@ -519,7 +545,7 @@ const EXPS=[
     c.strokeRect(mid-dep/2,y0,dep,y1-y0);c.setLineDash([]);
     label(c,'P',64,y0+20,RED,20,'center',900);
     label(c,'N',W-64,y0+20,BLUE,20,'center',900);
-    label(c,'منطقة الاستنزاف',mid,y1+18,GOLD,13.5);
+    label(c,'منطقة الاستنزاف • I = '+trimNum(CALC.diodeMA(s.V),Math.abs(CALC.diodeMA(s.V))<1?2:1)+' mA',mid,y1+18,GOLD,13);
     /* battery polarity */
     label(c,s.V>=0?'+':'−',52,y0-18,RED,22,'center',900);
     label(c,s.V>=0?'−':'+',W-52,y0-18,BLUE,22,'center',900);
@@ -623,18 +649,511 @@ const EXPS=[
     label(c,on?'المثارين أكتر من الأرضيين: انقلاب إسكاني':'الأرضيين أكتر: الامتصاص بيغلب',
       W/2,H-26,on?GREEN:RED,14.5);
   }}
+,
+{ id:'blackbody', chip:'الجسم الأسود وبلانك',
+  title:'إشعاع الجسم الأسود وفرضية بلانك والفوتون',
+  idea:'الجسم الساخن بيشعّ طيفًا متصلًا قمته بتتزحزح لقصر الموجة كل ما يسخن. بلانك فسّر المنحنى بأن الطاقة بتطلع في <b>كمّات</b> E = hf.',
+  tag:'كل ما يسخن… القمة تزرقّ',
+  formula:'λ<sub>max</sub>·T = 2.898×10<sup>−3</sup> m·K &nbsp;•&nbsp; E = hf',
+  sliders:[
+    {k:'T',lab:'درجة الحرارة',sym:'T',unit:'K',min:1000,max:10000,step:100,val:5800,fmt:v=>v},
+    {k:'lam',lab:'طول موجي مختار',sym:'λ',unit:'nm',min:200,max:1500,step:10,val:500,fmt:v=>v}],
+  toggles:[{k:'src',cls:'presets',opts:[
+    {v:1,t:'شمس 5800K',sets:{T:5800}},{v:2,t:'مصباح 3000K',sets:{T:3000}},
+    {v:3,t:'جمر 1200K',sets:{T:1200}},{v:4,t:'نجم أزرق 10000K',sets:{T:10000}}],val:1}],
+  compute:s=>2.898e6/s.T,
+  resultHTML:s=>trimNum(2.898e6/s.T,0),
+  subs:s=>`λ<sub>max</sub> = 2.898×10⁶ ÷ <b>${s.T}</b> &nbsp;•&nbsp; فوتون عند ${s.lam} nm طاقته <b>${trimNum(CALC.photonEV(s.lam),2)} eV</b>`,
+  unit:'نانومتر (nm) — طول موجة أقصى إشعاع',
+  friendly:s=>s.T<2500?'إشعاع أغلبه تحت أحمر… توهج أحمر خافت':(s.T<6500?'القمة في المرئي… نور أبيض مصفر':'القمة فوق بنفسجية… نجم أزرق حار'),
+  why:'الفيزياء الكلاسيكية توقعت إن الشدة تفضل تزيد عند الأطوال الموجية القصيرة بلا نهاية — «الكارثة فوق البنفسجية». بلانك افترض إن الطاقة لا تُشع إلا في <b>كمّات</b> مقدارها hf، فطابق المنحنى التجربة. وقانون <b>فين</b> بيقول إن قمة المنحنى بتتحرك لقصر الموجة مع الحرارة: الشمس عند 5800 K قمتها حوالين 500 nm في قلب المرئي.',
+  trap:'الحرارة في قانون فين بال<b>كلفن</b> دايمًا، وزيادة الحرارة <b>تقصّر</b> λ<sub>max</sub> مش تطوّلها.',
+  draw(c,W,H,t,s){
+    const gx=46,gy=H-56,gw=W-92,gh=170;
+    axes(c,gx,gy,gw,gh,'λ (nm)','الشدة');
+    const lamMax=2.898e6/s.T, xOf=l=>gx+Math.min(1,l/2000)*gw;
+    const curve=(T,col,w,alpha)=>{
+      const lm=2.898e6/T, amp=Math.min(1,Math.pow(T/7000,3))*.92+.06;
+      c.strokeStyle=col;c.globalAlpha=alpha;c.lineWidth=w;c.lineJoin='round';c.beginPath();
+      for(let i=0;i<=70;i++){const l=60+(2000-60)*i/70;
+        const xL=l/lm, planck=Math.pow(xL,-5)/(Math.exp(Math.min(60,4.965/xL))-1);
+        const norm=Math.pow(1,-5)/(Math.exp(4.965)-1);
+        const y=gy-Math.min(1,planck/norm*amp)*gh;
+        i?c.lineTo(xOf(l),y):c.moveTo(xOf(l),y);}
+      c.stroke();c.globalAlpha=1;};
+    curve(3000,'rgba(248,113,113,.55)',2.4,1);
+    curve(s.T,lamColor(Math.max(380,Math.min(750,lamMax))),3.6,1);
+    label(c,'3000 K',xOf(966),gy-42,RED,12.5);
+    c.setLineDash([4,5]);c.strokeStyle=GOLD;c.lineWidth=2;
+    c.beginPath();c.moveTo(xOf(lamMax),gy);c.lineTo(xOf(lamMax),gy-gh*.94);c.stroke();c.setLineDash([]);
+    label(c,'λmax='+trimNum(lamMax,0)+' nm',Math.max(70,Math.min(W-76,xOf(lamMax))),gy-gh-14,GOLD,14);
+    /* visible band */
+    const vx1=xOf(380),vx2=xOf(750);
+    const grad=c.createLinearGradient(vx1,0,vx2,0);
+    grad.addColorStop(0,'#7c3aed');grad.addColorStop(.35,'#2563eb');grad.addColorStop(.55,'#16a34a');
+    grad.addColorStop(.75,'#eab308');grad.addColorStop(1,'#dc2626');
+    c.fillStyle=grad;c.globalAlpha=.75;c.fillRect(vx1,gy+8,vx2-vx1,9);c.globalAlpha=1;
+    label(c,'مرئي',(vx1+vx2)/2,gy+30,MUT,11.5);
+    /* glowing body */
+    const glow=lamColor(Math.max(380,Math.min(780,lamMax)));
+    c.fillStyle=glow;c.shadowColor=glow;c.shadowBlur=26+Math.sin(t*.004)*7;
+    c.beginPath();c.arc(W-52,54,21,0,7);c.fill();c.shadowBlur=0;
+    label(c,s.T+' K',W-52,90,GOLD,12.5);
+    for(let i=0;i<4;i++){const ph=((t*.0004+i/4)%1+1)%1;
+      photon(c,W-52-ph*120,54+ph*36,glow,-1,.7);}
+    label(c,'E = hf',W-150,66,glow,12.5);
+    
+    const px=xOf(s.lam);
+    c.fillStyle='#fff';c.beginPath();c.arc(px,gy-4,4.5,0,7);c.fill();
+    label(c,s.lam+' nm',px,gy+46,CYAN,11.5);
+  }},
+{ id:'compton', chip:'كومتون',
+  title:'ظاهرة كومتون — الفوتون بيصطدم زي الكورة',
+  idea:'فوتون أشعة سينية يخبط إلكترونًا حرًا فيرتد بزاوية و<b>طوله الموجي يزيد</b> وطاقته تقل، والفرق يروح للإلكترون المرتد.',
+  tag:'تصادم مرن: طاقة وزخم محفوظان',
+  formula:'Δλ = <span class="fr"><span class="t">h</span><span class="b">mc</span></span>(1 − cosθ)',
+  sliders:[
+    {k:'theta',lab:'زاوية التشتت',sym:'θ',unit:'°',min:0,max:180,step:5,val:90,fmt:v=>v},
+    {k:'lam',lab:'الطول الموجي الأصلي',sym:'λ',unit:'pm',min:10,max:200,step:5,val:70,fmt:v=>v}],
+  compute:s=>2.426*(1-Math.cos(s.theta*Math.PI/180)),
+  resultHTML:s=>trimNum(2.426*(1-Math.cos(s.theta*Math.PI/180)),2),
+  subs:s=>{const d=2.426*(1-Math.cos(s.theta*Math.PI/180)),l2=s.lam+d;
+    return `Δλ = 2.426 × (1 − cos <b>${s.theta}°</b>) &nbsp;•&nbsp; λ′ = ${s.lam} + ${trimNum(d,2)} = <b>${trimNum(l2,1)} pm</b>`+
+    `<br>E: <b>${trimNum(1240.8/(s.lam/1000)/1000,1)} keV</b> ← <b>${trimNum(1240.8/(l2/1000)/1000,1)} keV</b> والفرق لحركة الإلكترون`;},
+  unit:'بيكومتر (pm) — إزاحة كومتون Δλ',
+  friendly:s=>s.theta===0?'مفيش تشتت… الفوتون كمّل زي ما هو':(s.theta===180?'ارتداد كامل: أكبر إزاحة ممكنة 4.85 pm':'λ زادت والطاقة قلّت بعد التصادم'),
+  why:'كومتون دليل صريح على <b>جسيمية الضوء</b>: الفوتون له زخم p = h/λ وبيتصادم مع الإلكترون تصادمًا مرنًا تحكمه قوانين حفظ الطاقة والزخم للجسيمات. الإزاحة Δλ تعتمد على <b>زاوية التشتت بس</b>، وأقصاها عند الارتداد الكامل 180°.',
+  trap:'Δλ لا تعتمد على λ الأصلية ولا على شدة الأشعة — الزاوية هي كل الحكاية. ووحدة الإزاحة صغيرة جدًا (بيكومتر) عشان كده الظاهرة بتظهر مع أشعة X مش الضوء المرئي.',
+  draw(c,W,H,t,s){
+    const cx=W/2,cy=150,th=s.theta*Math.PI/180;
+    label(c,'λ = '+s.lam+' pm',78,cy-34,VIOLET,13.5);
+    const ph=((t*.00045)%1+1)%1;
+    photon(c,44+ph*(cx-76),cy,VIOLET,1,1.05);
+    arrow(c,40,cy,cx-26,cy,'rgba(196,181,253,.65)',2.6);
+    electron(c,cx,cy,13);
+    label(c,'إلكترون حر',cx,cy+30,BLUE,12.5);
+    if(s.theta>0){
+      const ex=cx+Math.cos(th)*128, ey=cy-Math.sin(th)*108;
+      const ph2=((t*.00045+.45)%1+1)%1;
+      photon(c,cx+Math.cos(th)*(26+ph2*96),cy-Math.sin(th)*(22+ph2*82),PINK,Math.cos(th)>=0?1:-1,.95);
+      arrow(c,cx+16,cy-6,ex,ey,'rgba(249,168,212,.8)',2.8);
+      label(c,'λ′ = '+trimNum(s.lam+2.426*(1-Math.cos(th)),1)+' pm',Math.max(64,Math.min(W-64,ex)),Math.max(52,ey-18),PINK,13);
+      /* electron recoil roughly opposite-ish downward */
+      const ra=Math.atan2(Math.sin(th)*.7,1-Math.cos(th)+.35);
+      const rx=cx+Math.cos(ra)*96, ry=cy+Math.sin(ra)*82;
+      arrow(c,cx+12,cy+10,rx,ry,'rgba(147,197,253,.85)',2.8);
+      const ph3=((t*.00045+.2)%1+1)%1;
+      electron(c,cx+Math.cos(ra)*(20+ph3*70),cy+Math.sin(ra)*(16+ph3*60),8.5);
+      label(c,'إلكترون مرتد',Math.min(W-62,rx+6),ry+18,BLUE,12.5);
+      c.strokeStyle=GOLD;c.lineWidth=2;c.beginPath();
+      c.arc(cx,cy,52,-th,0);c.stroke();
+      label(c,'θ='+s.theta+'°',cx+72,cy-34,GOLD,14);
+    }else{
+      arrow(c,cx+24,cy,W-42,cy,PINK,2.8);
+      label(c,'نفس λ — لا إزاحة',W-86,cy-22,PINK,13.5);
+    }
+    label(c,'Δλ = '+trimNum(2.426*(1-Math.cos(th)),2)+' pm',cx,H-34,GOLD,16);
+    label(c,'عند 90° الإزاحة = 2.43 pm مهما كانت λ',cx,H-12,MUT,12);
+  }},
+{ id:'debroglie', chip:'دي برولي',
+  title:'فرضية دي برولي والمجهر الإلكتروني',
+  idea:'زي ما للضوء طبيعة جسيمية، لكل جسيم متحرك <b>موجة مصاحبة</b> طولها λ = h/p — وكل ما الجسيم يسرع، موجته تقصر.',
+  tag:'المادة كمان موجة',
+  formula:'λ = <span class="fr"><span class="t">h</span><span class="b">mv</span></span> &nbsp;•&nbsp; λ<sub>e</sub>(nm) = 1.227/√V',
+  sliders:[
+    {k:'V',lab:'جهد التعجيل',sym:'V',unit:'V',min:10,max:5000,step:10,val:100,fmt:v=>v}],
+  toggles:[{k:'part',opts:[{v:1,t:'إلكترون'},{v:1836,t:'بروتون (أثقل 1836×)'}],val:1}],
+  compute:s=>1.227/Math.sqrt(s.V*s.part),
+  resultHTML:s=>{const l=1.227/Math.sqrt(s.V*s.part);return l<0.01?sciHTML(l,2):trimNum(l,3);},
+  subs:s=>{const l=1.227/Math.sqrt(s.V*s.part);
+    return `λ = 1.227 ÷ √(<b>${s.V}</b>${s.part>1?' × 1836':''}) = <b>${l<0.01?sciText(l):trimNum(l,3)} nm</b>`+
+    `<br>سرعة الجسيم ≈ <b>${sciText(5.93e5*Math.sqrt(s.V/s.part))} m/s</b>`;},
+  unit:'نانومتر (nm) — الطول الموجي المصاحب',
+  friendly:s=>s.part>1?'البروتون أثقل فموجته أقصر بكتير عند نفس الجهد':'كل ما الجهد يعلى λ تقصر… تفاصيل أدق في المجهر',
+  why:'دي برولي عمّم ازدواجية الموجة والجسيم على المادة كلها، وحيود الإلكترونات أثبتها. <b>المجهر الإلكتروني</b> بيستغل إن λ للإلكترون المعجَّل أصغر بآلاف المرات من λ الضوء المرئي، فبيشوف تفاصيل أدق بكتير من المجهر الضوئي.',
+  trap:'λ تتناسب عكسيًا مع <b>كمية الحركة</b> مش السرعة بس — البروتون بنفس السرعة موجته أقصر 1836 مرة من الإلكترون.',
+  draw(c,W,H,t,s){
+    const lam=1.227/Math.sqrt(s.V*s.part);
+    const waves=Math.max(2,Math.min(14,Math.round(2.2/Math.max(.12,lam))));
+    const cy=118;
+    label(c,(s.part>1?'بروتون':'إلكترون')+' معجَّل بـ '+s.V+' V',W/2,34,s.part>1?PINK:BLUE,15);
+    wave(c,36,cy,W-72,34,waves,s.part>1?PINK:CYAN,3.2,t*.012);
+    const ph=((t*.0004)%1+1)%1, px=52+ph*(W-104);
+    const py=cy+34*Math.sin(t*.012+ (px-36)/(W-72)*waves*2*Math.PI);
+    if(s.part>1){c.fillStyle=PINK;c.shadowColor=PINK;c.shadowBlur=12;
+      c.beginPath();c.arc(px,py,11,0,7);c.fill();c.shadowBlur=0;label(c,'+',px,py-1,'#2a0a1a',15,'center',900);}
+    else electron(c,px,py,10);
+    label(c,'λ = '+(lam<0.01?sciText(lam):trimNum(lam,3))+' nm',W/2,cy+62,GOLD,16);
+    /* resolution comparison bars (log-ish illustrative) */
+    const by=H-88;
+    label(c,'أصغر تفصيلة تُرى:',66,by-16,MUT,12.5,'left');
+    c.fillStyle='rgba(248,113,113,.75)';c.beginPath();c.roundRect(36,by,W*.52,15,7);c.fill();
+    label(c,'مجهر ضوئي ≈ 200 nm',36+W*.26,by+8,'#fff',12);
+    const ew=Math.max(26,W*.52*Math.min(1,Math.log10(lam+1.2)/2.3));
+    c.fillStyle='rgba(74,222,128,.85)';c.beginPath();c.roundRect(36,by+26,ew,15,7);c.fill();
+    label(c,'مجهر إلكتروني',36+ew+8,by+34,GREEN,12,'left');
+    label(c,'الموجة مرسومة للتوضيح — عدد الموجات يزيد كل ما λ تقصر',W/2,H-14,MUT,11.5);
+  }},
+{ id:'spectrometer', chip:'المطياف والأطياف',
+  title:'المطياف — بصمة كل عنصر',
+  idea:'المطياف بيفرّق الضوء لأطواله الموجية بالمنشور، فكل عنصر يبان بـ<b>خطوط مميزة</b> ثابتة زي بصمة الإصبع.',
+  tag:'شق ← مجمّع ← منشور ← خطوط',
+  formula:'انحراف أكبر ⟸ λ أصغر (بنفسجي أكثر انحرافًا)',
+  sliders:[
+    {k:'lam',lab:'الطول الموجي المختار',sym:'λ',unit:'nm',min:400,max:700,step:5,val:589,fmt:v=>v}],
+  toggles:[{k:'elem',cls:'presets',opts:[
+    {v:1,t:'هيدروجين'},{v:2,t:'هيليوم'},{v:3,t:'صوديوم'},{v:4,t:'ضوء أبيض (متصل)'}],val:1}],
+  compute:s=>34+5200/s.lam,
+  resultHTML:s=>trimNum(34+5200/s.lam,1),
+  subs:s=>`عند λ = <b>${s.lam} nm</b> الانحراف التقريبي <b>${trimNum(34+5200/s.lam,1)}°</b> (نموذج توضيحي)`+
+    `<br>البنفسجي 400 nm ينحرف أكثر من الأحمر 700 nm`,
+  unit:'درجة (°) — زاوية انحراف تقريبية في المنشور',
+  friendly:s=>['','خطوط هيدروجين: أحمر 656 وأزرق 486 وبنفسجي 434','خطوط هيليوم مميزة — اكتُشف في الشمس قبل الأرض','الصوديوم: خط أصفر مزدوج عند 589 nm','طيف متصل: كل الألوان بلا فجوات'][s.elem],
+  why:'الضوء يدخل من <b>شق ضيق</b>، عدسة المجمّع تخليه حزمة متوازية، وال<b>منشور</b> يفرّقه لأن معامل الانكسار يعتمد على λ، فتتكون صورة الشق عند كل طول موجي. الغاز المتوهج منخفض الضغط يدّي <b>طيف انبعاث خطي</b>، والغاز البارد قدام مصدر متصل يدّي خطوط <b>امتصاص</b> سوداء في نفس المواضع.',
+  trap:'الطيف الخطي من ذرات منفصلة (غاز منخفض الضغط)؛ الجسم الصلب المتوهج يدّي طيفًا <b>متصلًا</b> — متبدلهمش.',
+  draw(c,W,H,t,s){
+    const LINES={1:[656,486,434,410],2:[668,588,502,471,447],3:[589,589.6],4:[]};
+    /* slit + collimator */
+    c.fillStyle='#334155';c.fillRect(28,86,8,64);c.fillRect(28,190,8,64);
+    label(c,'شق',32,272,MUT,12);
+    c.strokeStyle=CYAN;c.lineWidth=2.4;
+    c.beginPath();c.ellipse(72,170,10,58,0,0,7);c.stroke();
+    label(c,'مجمّع',72,272,MUT,12);
+    /* white beam to prism */
+    const px=W/2-6,py=170;
+    const g=c.createLinearGradient(40,0,px,0);
+    g.addColorStop(0,'rgba(255,255,255,.15)');g.addColorStop(1,'rgba(255,255,255,.9)');
+    c.strokeStyle=g;c.lineWidth=5;c.lineCap='round';
+    c.beginPath();c.moveTo(38,py);c.lineTo(px-26,py);c.stroke();
+    /* prism */
+    c.fillStyle='rgba(125,211,252,.20)';c.strokeStyle=CYAN;c.lineWidth=2.6;c.lineJoin='round';
+    c.beginPath();c.moveTo(px,py-72);c.lineTo(px-42,py+58);c.lineTo(px+46,py+58);c.closePath();c.fill();c.stroke();
+    label(c,'منشور',px,py+80,CYAN,12.5);
+    /* dispersed rays + screen */
+    const sx=W-46;
+    c.fillStyle='rgba(15,23,42,.9)';c.strokeStyle='rgba(167,182,212,.6)';c.lineWidth=2;
+    c.beginPath();c.roundRect(sx,52,22,H-104,8);c.fill();c.stroke();
+    const yOf=l=>52+(700-l)/300*(H-104);
+    if(s.elem===4){
+      for(let l=400;l<=700;l+=12){
+        c.strokeStyle=lamColor(l);c.globalAlpha=.55;c.lineWidth=3;
+        c.beginPath();c.moveTo(px+18,py+6);c.lineTo(sx,yOf(l));c.stroke();c.globalAlpha=1;
+        c.fillStyle=lamColor(l);c.fillRect(sx+3,yOf(l)-4,16,8);}
+    }else{
+      LINES[s.elem].forEach(l=>{
+        c.strokeStyle=lamColor(l);c.lineWidth=3;c.shadowColor=lamColor(l);c.shadowBlur=8;
+        c.beginPath();c.moveTo(px+18,py+6);c.lineTo(sx,yOf(l));c.stroke();c.shadowBlur=0;
+        c.fillStyle=lamColor(l);c.fillRect(sx+3,yOf(l)-3,16,6);
+        if(!LINES[s.elem].some(o=>o<l&&l-o<9))label(c,String(Math.round(l)),sx-8,yOf(l),lamColor(l),11,'right');});
+    }
+    /* selected lambda marker */
+    c.setLineDash([4,5]);c.strokeStyle='#fff';c.lineWidth=1.8;
+    c.beginPath();c.moveTo(px+18,py+6);c.lineTo(sx,yOf(s.lam));c.stroke();c.setLineDash([]);
+    label(c,s.lam+' nm',sx-34,yOf(s.lam)+(s.lam>640?16:-14),'#fff',12,'right');
+    for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
+      c.fillStyle='#fff';c.beginPath();
+      c.arc(px+18+ph*(sx-px-24),py+6+ph*(yOf(s.lam)-py-6),4,0,7);c.fill();}
+    label(c,['','هيدروجين','هيليوم','صوديوم','متصل'][s.elem],sx+11,38,GOLD,12.5);
+    label(c,'بنفسجي أكثر انحرافًا',92,28,MUT,12);
+  }},
+{ id:'hene', chip:'هيليوم-نيون',
+  title:'ليزر الهيليوم–نيون وخصائص الليزر',
+  idea:'الهيليوم يمتص طاقة التفريغ وينقلها بالتصادم للنيون، والنيون هو اللي يعمل <b>انقلابًا إسكانيًا</b> ويبعث الشعاع الأحمر 633 nm.',
+  tag:'هيليوم يموّل… ونيون يبعث',
+  formula:'I = <span class="fr"><span class="t">P</span><span class="b">A</span></span> = <span class="fr"><span class="t">P</span><span class="b">πr²</span></span> &nbsp;•&nbsp; λ = 633 nm',
+  sliders:[
+    {k:'P',lab:'قدرة الشعاع',sym:'P',unit:'mW',min:1,max:50,step:1,val:10,fmt:v=>v},
+    {k:'r',lab:'نصف قطر مقطع الشعاع',sym:'r',unit:'mm',min:.2,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)}],
+  toggles:[{k:'mirror',opts:[{v:1,t:'المرآتان موجودتان'},{v:0,t:'أزلنا مرآة'}],val:1}],
+  compute:s=>(s.P/1000)/(Math.PI*Math.pow(s.r/1000,2)),
+  resultHTML:s=>sciHTML((s.P/1000)/(Math.PI*Math.pow(s.r/1000,2)),2),
+  subs:s=>`I = ${s.P}×10⁻³ ÷ (π × (${trimNum(s.r,1)}×10⁻³)²) &nbsp;•&nbsp; E الفوتون = <b>1.96 eV</b>`,
+  unit:'وات/م² (W/m²) — شدة الشعاع في مقطعه',
+  friendly:s=>s.mirror?'تجويف رنيني كامل… شعاع أحمر متماسك يخرج':'من غير مرآة مفيش تضخيم ولا شعاع ليزر',
+  why:'خليط الهيليوم والنيون بنسبة <b>10:1</b> تقريبًا. التفريغ الكهربي يثير الهيليوم لمستويات <b>شبه مستقرة</b> قريبة في الطاقة من مستويات النيون، فالتصادم ينقل الطاقة للنيون ويحقق الانقلاب الإسكاني فيه. خصائص الشعاع: أحادي اللون، مترابط الطور، اتجاهي قليل التفرق — وده سر تركيزه الشديد.',
+  trap:'الفوتونات طالعة من ذرات <b>النيون</b> مش الهيليوم، رغم إن الهيليوم هو الأغلبية في الأنبوبة.',
+  draw(c,W,H,t,s){
+    const on=s.mirror===1, cy=150;
+    /* tube */
+    c.strokeStyle='rgba(125,211,252,.55)';c.lineWidth=2.4;
+    c.beginPath();c.roundRect(30,86,W-110,128,24);c.stroke();
+    label(c,'أنبوبة He : Ne = 10 : 1',W/2-28,64,MUT,13);
+    /* mirrors */
+    c.fillStyle='#94a3b8';c.beginPath();c.roundRect(38,96,10,108,4);c.fill();
+    if(on){c.fillStyle='rgba(148,163,184,.55)';c.beginPath();c.roundRect(W-96,96,10,108,4);c.fill();
+      label(c,'نصف عاكسة',W-91,226,MUT,11);}
+    else label(c,'مرآة مفقودة ✕',W-91,226,RED,11.5);
+    label(c,'مرآة',43,226,MUT,11);
+    /* atoms */
+    for(let i=0;i<14;i++){
+      const x=70+(i%7)*(W-190)/6, y=118+Math.floor(i/7)*62+Math.sin(t*.003+i*2.1)*4;
+      const isNe=i%5===4;
+      c.fillStyle=isNe?RED:'#facc15';c.shadowColor=isNe?RED:'#facc15';
+      c.shadowBlur=on&&isNe?14:5;
+      c.beginPath();c.arc(x,y,isNe?10:8,0,7);c.fill();c.shadowBlur=0;
+      label(c,isNe?'Ne':'He',x,y-1,'#1a1205',9.5,'center',900);
+    }
+    label(c,'He يثيره التفريغ',86,246,'#facc15',12);
+    label(c,'Ne يبعث 633 nm',W-150,246,RED,12);
+    if(on){
+      c.strokeStyle=RED;c.lineWidth=5;c.lineCap='round';c.shadowColor=RED;c.shadowBlur=16;
+      c.beginPath();c.moveTo(48,cy);c.lineTo(W-14,cy);c.stroke();c.shadowBlur=0;
+      for(let i=0;i<4;i++){const ph=((t*.0005+i/4)%1+1)%1;
+        photon(c,60+ph*(W-120),cy,RED,1,.85);}
+      arrow(c,W-38,cy,W-12,cy,RED,3.4);
+      label(c,'شعاع أحمر 633 nm',W/2,34,RED,15);
+    }else{
+      label(c,'انبعاث تلقائي عشوائي — لا شعاع',W/2,34,MUT,14.5);
+      for(let i=0;i<4;i++){const a=i*1.7+.5,ph=((t*.0003+i/4)%1+1)%1;
+        photon(c,W/2-30+Math.cos(a)*ph*90,cy+Math.sin(a)*ph*56,'rgba(167,182,212,.8)',Math.cos(a)>=0?1:-1,.75);}
+    }
+    label(c,'شدة الشعاع = القدرة ÷ مساحة المقطع',W/2,H-16,MUT,12);
+  }},
+{ id:'doping', chip:'التطعيم',
+  title:'أشباه الموصلات والتطعيم (n-type و p-type)',
+  idea:'شائبة صغيرة بتغيّر كل حاجة: خماسية التكافؤ تدّي <b>إلكترونات حرة</b>، وثلاثية التكافؤ تدّي <b>فجوات</b> — والأقلية بتتحدد من np = n<sub>i</sub>².',
+  tag:'مانحات ← n • مستقبِلات ← p',
+  formula:'n·p = n<sub>i</sub>² &nbsp;•&nbsp; n<sub>i</sub> = 10<sup>10</sup> cm<sup>−3</sup>',
+  sliders:[
+    {k:'exp',lab:'تركيز الشائبة (أس 10)',sym:'log N',unit:'cm⁻³',min:11,max:18,step:1,val:14,fmt:v=>'10'+sup(v)}],
+  toggles:[{k:'kind',opts:[{v:1,t:'مانحات خماسية (فوسفور)'},{v:-1,t:'مستقبِلات ثلاثية (بورون)'}],val:1}],
+  compute:s=>Math.pow(10,20-s.exp),
+  resultHTML:s=>'10<sup>'+(20-s.exp)+'</sup>',
+  subs:s=>{const maj=s.kind>0?'n':'p',min=s.kind>0?'p':'n';
+    return `${maj} ≈ <b>10${sup(s.exp)} cm⁻³</b> (أغلبية) &nbsp;•&nbsp; ${min} = 10²⁰ ÷ 10${sup(s.exp)} = <b>10${sup(20-s.exp)} cm⁻³</b> (أقلية)`;},
+  unit:'cm⁻³ — تركيز حاملات الأقلية',
+  friendly:s=>s.kind>0?'بلورة n-type: الإلكترونات هي الأغلبية':'بلورة p-type: الفجوات هي الأغلبية',
+  why:'السيليكون النقي فيه n = p = n<sub>i</sub>. التطعيم بمانحات خماسية (فوسفور) يزوّد إلكترونات حرة فتبقى البلورة <b>n-type</b>، وبمستقبِلات ثلاثية (بورون) يزوّد فجوات فتبقى <b>p-type</b>. وحاصل ضرب التركيزين ثابت عند حرارة ثابتة، فكل ما الأغلبية تكبر الأقلية تصغر.',
+  trap:'البلورة المطعّمة <b>متعادلة كهربيًا</b> رغم اسمها — أيونات الشائبة الثابتة تعادل الحاملات الحرة الزائدة.',
+  draw(c,W,H,t,s){
+    const nType=s.kind>0;
+    label(c,nType?'n-type: إلكترونات أغلبية':'p-type: فجوات أغلبية',W/2-44,32,nType?BLUE:RED,14.5);
+    /* lattice */
+    const cols=6,rows=4,x0=52,y0=74,dx=(W-104)/(cols-1),dy=52;
+    c.strokeStyle='rgba(167,182,212,.35)';c.lineWidth=2;
+    for(let r=0;r<rows;r++){c.beginPath();c.moveTo(x0,y0+r*dy);c.lineTo(x0+(cols-1)*dx,y0+r*dy);c.stroke();}
+    for(let col=0;col<cols;col++){c.beginPath();c.moveTo(x0+col*dx,y0);c.lineTo(x0+col*dx,y0+(rows-1)*dy);c.stroke();}
+    const dopants=Math.min(8,2+(s.exp-11));
+    let placed=0;
+    for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+      const x=x0+col*dx,y=y0+r*dy, idx=r*cols+col;
+      const isDop=(idx*7)%11<Math.ceil(dopants/2)&&placed<dopants;
+      if(isDop)placed++;
+      c.fillStyle=isDop?(nType?'#facc15':'#c4b5fd'):'#475569';
+      c.beginPath();c.arc(x,y,isDop?13:11,0,7);c.fill();
+      label(c,isDop?(nType?'P':'B'):'Si',x,y-1,isDop?'#1a1205':IVORY,isDop?11:9.5,'center',900);
+    }
+    /* free carriers */
+    const nFree=Math.min(10,3+(s.exp-11));
+    for(let i=0;i<nFree;i++){
+      const ph=((t*.00035+i/nFree)%1+1)%1;
+      const x=44+ph*(W-88), y=92+((i*47)%150)+Math.sin(t*.004+i*2)*6;
+      if(nType)electron(c,x,y,8);
+      else{c.strokeStyle=RED;c.lineWidth=2.6;c.beginPath();c.arc(x,y,8,0,7);c.stroke();
+        label(c,'+',x,y-1,RED,12,'center',900);}
+    }
+    label(c,(nType?'إلكترونات حرة ':'فجوات ')+'≈ 10'+sup(s.exp)+' cm⁻³',W/2,H-38,nType?BLUE:RED,13.5);
+    label(c,'البلورة متعادلة كهربيًا — الأيونات الثابتة تعادل الحاملات',W/2,H-14,MUT,12);
+  }},
+{ id:'transistor', chip:'الترانزستور',
+  title:'الترانزستور — تيار صغير يتحكم في تيار كبير',
+  idea:'تيار قاعدة صغير <b>I<sub>B</sub></b> بيفتح الطريق لتيار مجمّع كبير <b>I<sub>C</sub> = β·I<sub>B</sub></b>، وتيار الباعث هو مجموعهم.',
+  tag:'مكبّر ومفتاح في قطعة واحدة',
+  formula:'I<sub>C</sub> = β·I<sub>B</sub> &nbsp;•&nbsp; I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub> &nbsp;•&nbsp; α = β/(β+1)',
+  sliders:[
+    {k:'IB',lab:'تيار القاعدة',sym:'I<sub>B</sub>',unit:'µA',min:0,max:200,step:10,val:100,fmt:v=>v},
+    {k:'beta',lab:'معامل التكبير',sym:'β',unit:'',min:20,max:300,step:10,val:100,fmt:v=>v}],
+  compute:s=>s.beta*s.IB/1000,
+  resultHTML:s=>trimNum(s.beta*s.IB/1000,2),
+  subs:s=>`I<sub>C</sub> = <b>${s.beta}</b> × <b>${s.IB} µA</b> &nbsp;•&nbsp; I<sub>E</sub> = <b>${trimNum(s.beta*s.IB/1000+s.IB/1000,2)} mA</b> &nbsp;•&nbsp; α = <b>${trimNum(s.beta/(s.beta+1),3)}</b>`,
+  unit:'مللي أمبير (mA) — تيار المجمّع',
+  friendly:s=>s.IB===0?'قطع OFF: مفيش تيار قاعدة فمفيش تيار مجمّع':'الترانزستور شغال: القاعدة بتتحكم والمجمّع بينفّذ',
+  why:'في الترانزستور NPN القاعدة رفيعة وخفيفة التطعيم، فأغلب إلكترونات الباعث بتعدّي للمجمّع وقليل منها يطلع من القاعدة. عشان كده <b>α = I<sub>C</sub>/I<sub>E</sub></b> أقل من الواحد بقليل، بينما <b>β = I<sub>C</sub>/I<sub>B</sub></b> كبيرة. كمفتاح: بلا I<sub>B</sub> قطع OFF، وبـ I<sub>B</sub> كافٍ تشبع ON.',
+  trap:'α لا يمكن تتجاوز الواحد الصحيح أبدًا لأن I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub> — اللي بيكبر هو β بس.',
+  draw(c,W,H,t,s){
+    const cx=W/2,cy=158,IC=s.beta*s.IB/1000;
+    /* transistor symbol */
+    c.strokeStyle=GOLD;c.lineWidth=3;c.lineCap='round';
+    c.beginPath();c.arc(cx,cy,58,0,7);c.stroke();
+    c.beginPath();c.moveTo(cx-18,cy-34);c.lineTo(cx-18,cy+34);c.stroke();
+    arrow(c,cx+44,cy-64,cx-8,cy-22,PINK,3.4);
+    arrow(c,cx-8,cy+22,cx+44,cy+64,GREEN,3.4);
+    c.beginPath();c.moveTo(cx-18,cy);c.lineTo(cx-84,cy);c.stroke();
+    label(c,'C مجمّع',cx+58,cy-70,PINK,13.5,'left');
+    label(c,'E باعث',cx+58,cy+74,GREEN,13.5,'left');
+    label(c,'B قاعدة',cx-88,cy-20,CYAN,13.5,'right');
+    label(c,'NPN',cx+16,cy+4,MUT,12.5);
+    /* current dots: B few, C many */
+    const speed=.0004;
+    for(let i=0;i<Math.min(6,Math.round(s.IB/40));i++){
+      const ph=((t*speed+i/6)%1+1)%1;
+      c.fillStyle=CYAN;c.beginPath();c.arc(cx-84+ph*62,cy,4.5,0,7);c.fill();}
+    const nC=Math.min(14,Math.round(IC*1.4));
+    for(let i=0;i<nC;i++){
+      const ph=((t*speed*1.6+i/Math.max(1,nC))%1+1)%1;
+      c.fillStyle=PINK;c.beginPath();
+      c.arc(cx+44-ph*52,cy-64+ph*42,4.5,0,7);c.fill();
+      c.fillStyle=GREEN;c.beginPath();
+      c.arc(cx-8+ph*52,cy+22+ph*42,4.5,0,7);c.fill();}
+    label(c,'I_B = '+s.IB+' µA',76,52,CYAN,14.5);
+    label(c,'I_C = '+trimNum(IC,2)+' mA',W-76,H-76,PINK,13.5);
+    label(c,'I_E = '+trimNum(IC+s.IB/1000,2)+' mA',W-76,H-52,GREEN,13.5);
+    label(c,s.IB===0?'OFF — قطع: I_C ≈ 0':'β = '+s.beta+'  •  α = '+trimNum(s.beta/(s.beta+1),3),
+      W/2,H-30,s.IB===0?RED:GOLD,15);
+    label(c,'نقاط التيار للتوضيح: القاعدة قليلة والمجمّع كتير',W/2,H-10,MUT,11.5);
+  }},
+{ id:'gates', chip:'البوابات المنطقية',
+  title:'البوابات المنطقية والإلكترونيات الحديثة',
+  idea:'الحاسوب كله مبني من بوابات بتتعامل مع <b>0 و1</b> بس: AND وOR وNOT وتركيباتها NAND وNOR.',
+  tag:'منطق رقمي: صفر أو واحد',
+  formula:'AND: 1 عند (1,1) &nbsp;•&nbsp; OR: 1 عند أي 1 &nbsp;•&nbsp; NOT: عكس',
+  sliders:[
+    {k:'VA',lab:'جهد الدخل A',sym:'V<sub>A</sub>',unit:'V',min:0,max:5,step:.5,val:5,fmt:v=>trimNum(v,1)}],
+  toggles:[
+    {k:'B',opts:[{v:0,t:'الدخل B = 0'},{v:1,t:'الدخل B = 1'}],val:1},
+    {k:'gate',cls:'presets',opts:[{v:1,t:'AND'},{v:2,t:'OR'},{v:3,t:'NOT (A)'},{v:4,t:'NAND'},{v:5,t:'NOR'}],val:1}],
+  compute:s=>{const A=s.VA>=2.5?1:0,B=s.B;
+    return [0,A&B,A|B,A?0:1,(A&B)?0:1,(A|B)?0:1][s.gate];},
+  resultHTML:s=>String([0,(s.VA>=2.5?1:0)&s.B,(s.VA>=2.5?1:0)|s.B,(s.VA>=2.5?0:1),(((s.VA>=2.5?1:0)&s.B)?0:1),(((s.VA>=2.5?1:0)|s.B)?0:1)][s.gate]),
+  subs:s=>{const A=s.VA>=2.5?1:0,names=['','AND','OR','NOT','NAND','NOR'];
+    return `A = <b>${A}</b> (${trimNum(s.VA,1)} V ${A?'≥':'<'} 2.5 V) &nbsp;•&nbsp; B = <b>${s.B}</b> &nbsp;•&nbsp; بوابة <b>${names[s.gate]}</b>`;},
+  unit:'خرج البوابة (0 = مطفي ، 1 = شغال)',
+  friendly:s=>{const A=s.VA>=2.5?1:0,out=[0,A&s.B,A|s.B,A?0:1,(A&s.B)?0:1,(A|s.B)?0:1][s.gate];
+    return out?'الخرج 1… اللمبة منورة':'الخرج 0… اللمبة مطفية';},
+  why:'الإلكترونيات <b>الرقمية</b> بتشتغل بقيمتين واضحتين فمقاومتها للضوضاء عالية، عشان كده الحاسبات رقمية. ملايين الترانزستورات كمفاتيح على شريحة واحدة بتعمل البوابات، والبوابات تعمل المعالج والذاكرة. وأشباه الموصلات نفسها بتعمل <b>حساسات</b> لأن توصيليتها بتتغير مع الحرارة والضوء والضغط.',
+  trap:'OR المنطقية تشمل حالة (1,1) وخرجها 1 — مش «واحد بس» زي كلامنا اليومي. وNAND/NOR هما AND/OR وبعدهما عاكس.',
+  draw(c,W,H,t,s){
+    const A=s.VA>=2.5?1:0,B=s.B,names=['','AND','OR','NOT','NAND','NOR'];
+    const out=[0,A&B,A|B,A?0:1,(A&B)?0:1,(A|B)?0:1][s.gate];
+    const gx=W/2-52,gy=104,gw=104,gh=104;
+    /* inputs */
+    [[A,gy+28,'A',CYAN],[B,gy+76,'B',PINK]].forEach(([v,y,lab,col])=>{
+      c.strokeStyle=v?col:'rgba(167,182,212,.4)';c.lineWidth=v?4:2.4;c.lineCap='round';
+      c.beginPath();c.moveTo(44,y);c.lineTo(gx,y);c.stroke();
+      if(v)for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
+        c.fillStyle=col;c.beginPath();c.arc(48+ph*(gx-56),y,4.5,0,7);c.fill();}
+      label(c,lab+' = '+v,44,y-18,v?col:MUT,14,'left');});
+    /* gate box */
+    c.fillStyle='rgba(217,180,91,.13)';c.strokeStyle=GOLD;c.lineWidth=2.8;
+    c.beginPath();c.roundRect(gx,gy,gw,gh,16);c.fill();c.stroke();
+    label(c,names[s.gate],gx+gw/2,gy+gh/2,GOLD,21,'center',900);
+    if(s.gate>=3){c.strokeStyle=GOLD;c.lineWidth=2.4;
+      c.beginPath();c.arc(gx+gw+11,gy+gh/2,8,0,7);c.stroke();}
+    /* output + lamp */
+    const ox=gx+gw+(s.gate>=3?20:0), oy=gy+gh/2;
+    c.strokeStyle=out?GREEN:'rgba(167,182,212,.4)';c.lineWidth=out?4:2.4;c.lineCap='round';
+    c.beginPath();c.moveTo(ox,oy);c.lineTo(W-78,oy);c.stroke();
+    if(out)for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
+      c.fillStyle=GREEN;c.beginPath();c.arc(ox+6+ph*(W-90-ox),oy,4.5,0,7);c.fill();}
+    c.fillStyle=out?'#facc15':'#334155';c.shadowColor=out?'#facc15':'transparent';
+    c.shadowBlur=out?26+Math.sin(t*.005)*6:0;
+    c.beginPath();c.arc(W-56,oy,21,0,7);c.fill();c.shadowBlur=0;
+    label(c,String(out),W-56,oy-1,out?'#241a04':MUT,17,'center',900);
+    label(c,'الخرج',W-56,oy+38,out?GREEN:MUT,12.5);
+    /* truth table mini */
+    const rows=[[0,0],[0,1],[1,0],[1,1]],tx=W/2-118,ty=H-64;
+    label(c,'جدول التحقق',tx-14,ty+18,MUT,12,'right');
+    rows.forEach(([a,b],i)=>{
+      const o=[0,a&b,a|b,a?0:1,(a&b)?0:1,(a|b)?0:1][s.gate];
+      const hot=(a===A&&b===B),x=tx+i*62;
+      c.fillStyle=hot?'rgba(217,180,91,.28)':'rgba(255,255,255,.05)';
+      c.strokeStyle=hot?GOLD:'rgba(255,255,255,.14)';c.lineWidth=hot?2.2:1.4;
+      c.beginPath();c.roundRect(x,ty,54,42,10);c.fill();c.stroke();
+      label(c,a+','+b+'→'+o,x+27,ty+21,hot?GOLD:IVORY,13.5);});
+    label(c,'الصف الذهبي = حالتك الحالية',W/2,H-8,MUT,11.5);
+  }}
+
 ];
+/* ===== grade tags + problem ideas (P3 995Q, deduplicated by idea) ===== */
+const IDEA_COLORS=['#f3da8f','#7dd3fc','#4ade80','#f9a8d4','#c4b5fd','#fb923c'];
+const META={
+blackbody:{grade:'٣ث · درس ٥-١ — وأساس ٢ث ترم٢ درس ٧-١',ideas:[
+{t:'طاقة الفوتون بالجول و eV',q:'فوتون λ = 700 nm: احسب E و m و p.',s:['E = hc/λ = 1240.8/700 ≈ 1.77 eV','بالجول: 1.77 × 1.602×10⁻¹⁹ ≈ 2.84×10⁻¹⁹ J','p = h/λ ≈ 9.46×10⁻²⁸ kg·m/s ، و m = E/c² ≈ 3.15×10⁻³⁶ kg'],trap:'كتلة الفوتون دي «كتلة مكافئة» أثناء الحركة؛ كتلة سكونه صفر وسرعته في الفراغ c دايمًا.'},
+{t:'عدد الفوتونات من القدرة',q:'محطة 92.4 MHz قدرتها 100 kW: كم فوتون/ثانية؟',s:['E = hf = 6.626×10⁻³⁴ × 92.4×10⁶ ≈ 6.12×10⁻²⁶ J','N = P/E = 10⁵ / 6.12×10⁻²⁶ ≈ 1.63×10³⁰ فوتون/ث'],trap:'القدرة الكبيرة مش معناها فوتون قوي؛ تردد صغير = فوتونات كتير جدًا وضعيفة.'},
+{t:'قوة ضغط الإشعاع',q:'شعاع 100 kW انعكس تمامًا عن سطح: القوة؟',s:['زخم الفوتون p = E/c','الانعكاس التام يغيّر الزخم بمقدار 2E/c','F = 2P/c = 2×10⁵/3×10⁸ ≈ 6.67×10⁻⁴ N'],trap:'الامتصاص التام F = P/c، والانعكاس التام ضعفها 2P/c — اقرأ كلمة «انعكاس» كويس.'},
+{t:'قانون فين',q:'جسم λmax = 500 nm: درجة حرارته؟',s:['λmax·T = 2.898×10⁻³ m·K','T = 2.898×10⁻³ / 500×10⁻⁹ ≈ 5796 K'],trap:'الحرارة بالكلفن مش بالسيليزيوس، وكل ما T تعلى λmax تقصر (اللون يزرقّ).'},
+{t:'فشل الكلاسيكية وفرض بلانك',q:'علّل: ليه احتجنا بلانك؟',s:['الكلاسيكية توقعت شدة بتزيد بلا نهاية عند λ الصغيرة (كارثة فوق البنفسجية)','بلانك: الطاقة كمّات E = nhf','بكده المنحنى النظري طابق التجربة'],trap:'الكمّة مش «حزمة ضوء» بس؛ الفرض أصلًا عن طاقة المهتزات في الجسم.'}]},
+photo:{grade:'٣ث · درس ٥-٢ — و٢ث ترم٢ درس ٧-١',ideas:[
+{t:'KE من λ و φ',q:'φ = 1.9 eV و λ = 400 nm: KE_max؟',s:['E = 1240.8/400 = 3.10 eV','KE = 3.10 − 1.9 = 1.21 eV ≈ 1.93×10⁻¹⁹ J'],trap:'اطرح φ بعد ما تحوّل λ لطاقة؛ متطرحش أطوال موجية من طاقات.'},
+{t:'العتبة f₀ و λ₀',q:'φ = 3.2 eV: احسب f₀ و λ₀.',s:['λ₀ = 1240.8/3.2 ≈ 388 nm','f₀ = c/λ₀ ≈ 7.73×10¹⁴ Hz'],trap:'الانبعاث عند λ أصغر من λ₀ (تردد أكبر) — الاتجاه معكوس بين λ و f.'},
+{t:'جهد الإيقاف عكسيًا',q:'Vs = 1.8 V و φ = 2.5 eV: λ الضوء؟',s:['KE_max = eVs = 1.8 eV','E = KE + φ = 4.3 eV','λ = 1240.8/4.3 ≈ 289 nm'],trap:'Vs بالفولت يساوي KE_max عدديًا بالإلكترون فولت بس، مش بالجول.'},
+{t:'رسم KE–f',q:'خط يقطع محور f عند 5×10¹⁴ ومحور KE عند −2 eV: φ والميل؟',s:['مقطع KE السالب = −φ إذن φ = 2 eV','مقطع f = f₀ = 5×10¹⁴ Hz','الميل = h دايمًا لأي معدن'],trap:'تغيّر المعدن يزحزح الخط موازيًا لنفسه؛ الميل h ثابت لا يتغير.'},
+{t:'أي موجة تنبعث؟',q:'φ = 2.48 eV وموجات 6000Å و5000Å و3100Å.',s:['λ₀ = 1240.8/2.48 = 500 nm = 5000Å','6000Å أطول: لا انبعاث','5000Å عند العتبة: KE = 0 ، و3100Å: انبعاث بـ KE موجبة'],trap:'الأنجستروم: 1 nm = 10 Å — نسيان التحويل أشهر غلطة هنا.'}]},
+compton:{grade:'٣ث · درس ٥-٣',ideas:[
+{t:'إزاحة كومتون عند زاوية',q:'Δλ عند 90° وعند 180°؟',s:['Δλ = (h/mc)(1 − cosθ) ، و h/mc = 0.0243 Å','عند 90°: Δλ = 0.0243 Å','عند 180°: Δλ = 2 × 0.0243 = 0.0486 Å'],trap:'Δλ تعتمد على الزاوية بس، مش على λ الأصلية ولا شدة الأشعة.'},
+{t:'الطول الموجي بعد التشتت',q:'λ = 0.070 nm وتشتت 90°: λ′ وطاقة الفوتون؟',s:['Δλ = 0.00243 nm','λ′ = 0.070 + 0.00243 ≈ 0.0724 nm','E′ = 1240.8/0.0724 ≈ 17.1 keV (أقل من الأصلية 17.7 keV)'],trap:'λ بتزيد والطاقة بتقل؛ الفرق راح لطاقة حركة الإلكترون المرتد.'},
+{t:'حفظ الطاقة في التصادم',q:'فوتون 20 keV بقى 18 keV بعد التشتت: KE الإلكترون؟',s:['KE_e = E − E′','KE_e = 20 − 18 = 2 keV'],trap:'ده تصادم مرن: طاقة وزخم محفوظان معًا، مش طاقة بس.'},
+{t:'زخم انعكاس فوتون',q:'فوتون طاقته E انعكس عموديًا: تغيّر زخمه؟',s:['p قبل = +E/c وبعد = −E/c','Δp = 2E/c'],trap:'متقولش صفر عشان السرعة ثابتة؛ اتجاه الزخم اتعكس.'},
+{t:'دليل الجسيمية',q:'ليه كومتون دليل جسيمية؟',s:['الفوتون اصطدم بالإلكترون زي كورة وارتد بزاوية','λ زادت بمقدار يتنبأ به حفظ الزخم للجسيمات','الموجة الكلاسيكية كانت هتتشتت بنفس λ'],trap:'كومتون للفوتون مع إلكترون حر/ضعيف الارتباط، مش مع ذرة كاملة.'}]},
+debroglie:{grade:'٣ث · درس ٥-٤ — و٢ث ترم٢ درس ٧-٣',ideas:[
+{t:'λ = h/mv: كرة × إلكترون',q:'كرة 140 g بسرعة 40 m/s وإلكترون بنفس السرعة.',s:['λ الكرة = 6.626×10⁻³⁴/(0.14×40) ≈ 1.18×10⁻³⁴ m','λ الإلكترون = 6.626×10⁻³⁴/(9.11×10⁻³¹×40) ≈ 1.82×10⁻⁵ m'],trap:'لكل جسم موجة مصاحبة، بس للأجسام الكبيرة λ أصغر من أن تُرصد.'},
+{t:'λ من طاقة الحركة',q:'إلكترون KE = 25 eV: p و λ؟',s:['p = √(2m·KE) ≈ 2.7×10⁻²⁴ kg·m/s','λ = h/p ≈ 2.45×10⁻¹⁰ m'],trap:'حوّل eV لجول قبل الجذر، أو استخدم λ(nm)=1.227/√V للإلكترون المعجَّل.'},
+{t:'λ من جهد التعجيل',q:'إلكترون عُجّل بـ 20 V: سرعته و λ؟',s:['½mv² = eV ← v ≈ 2.65×10⁶ m/s','λ = 1.227/√20 ≈ 0.274 nm'],trap:'العلاقة 1.227/√V خاصة بالإلكترون و λ بالنانومتر.'},
+{t:'المجهر الإلكتروني',q:'أقل مسافة تُرصد 1 nm: جهد التعجيل اللازم؟',s:['λ المطلوبة ≈ 1 nm','1 = 1.227/√V ← V ≈ 1.51 V (حد نظري)','عمليًا جهد أكبر بكتير عشان λ أصغر وتفاصيل أدق'],trap:'زيادة جهد التعجيل تقلّل λ فتزيد قدرة التمييز — مش العكس.'},
+{t:'تناسبات سريعة',q:'تضاعفت سرعة إلكترون: λ؟',s:['λ = h/mv تناسب عكسي مع v','λ تصبح النصف'],trap:'لو تضاعفت KE مش السرعة: λ تقل بمعامل √2 بس.'}]},
+bohr:{grade:'٣ث · درس ٦-١',ideas:[
+{t:'انتقال 3→2 (أحمر بالمر)',q:'احسب ΔE و λ.',s:['E3 = −1.51 eV و E2 = −3.40 eV','ΔE = 1.89 eV','λ = 1240.8/1.89 ≈ 656 nm — سلسلة بالمر مرئية'],trap:'اسم السلسلة من المستوى النهائي n=2 مش الابتدائي.'},
+{t:'أكبر/أصغر خط في سلسلة',q:'في بالمر: أي انتقال يعطي أكبر λ؟',s:['أكبر λ = أصغر ΔE = أقرب مستويين: 3→2','أصغر λ = من ∞→2 و ΔE = 3.40 eV'],trap:'«أكبر طاقة» عكس «أكبر طول موجي» — حدّد المطلوب.'},
+{t:'التأين من مستوى',q:'طاقة تأين ذرة في n=2؟',s:['التأين يعني الوصول لـ E=0','الطاقة اللازمة = 0 − (−3.40) = 3.40 eV'],trap:'من الأرضي التأين 13.6 eV؛ من مستوى مثار أقل.'},
+{t:'عدد خطوط الطيف',q:'ذرات مثارة لـ n=4: كم خطًا ممكنًا؟',s:['العدد = n(n−1)/2','= 4×3/2 = 6 خطوط'],trap:'ده لعينة ذرات كتير؛ ذرة واحدة تنزل في مسار واحد بس.'},
+{t:'امتصاص × انبعاث',q:'1→3 امتصاصًا و3→1 انبعاثًا: طاقة الفوتون؟',s:['ΔE = 13.6 − 1.51 = 12.09 eV في الحالتين','λ واحدة ≈ 103 nm (ليمان)'],trap:'المقدار واحد والاتجاه مختلف؛ الفوتون الممتص لازم يطابق ΔE بالظبط.'}]},
+spectrometer:{grade:'٣ث · درس ٦-٢',ideas:[
+{t:'وظيفة المطياف ومكوناته',q:'رتّب رحلة الضوء في المطياف.',s:['شق ضيق يحدد مصدرًا خطيًا','عدسة مجمّع تجعل الحزمة متوازية','منشور يفرّق الألوان بالانكسار','عدسة مقربة/شاشة تجمع كل λ في خط'],trap:'من غير شق ضيق الخطوط تتداخل ويضيع الطيف النقي.'},
+{t:'ترتيب الانحراف',q:'أي لون أكثر انحرافًا في المنشور؟',s:['معامل الانكسار أكبر للبنفسجي','البنفسجي أكثر انحرافًا والأحمر أقلها'],trap:'في المنشور عكس ترتيب λ: الأقصر λ ينحرف أكثر.'},
+{t:'بصمة العنصر',q:'إزاي نعرف عنصرًا مجهولًا من طيفه؟',s:['لكل عنصر خطوط λ مميزة ثابتة','نقارن مواضع خطوط المجهول بجداول معروفة','التطابق يحدد العنصر (كده اكتُشف الهيليوم في الشمس)'],trap:'البصمة من مواضع الخطوط مش من شدتها.'},
+{t:'انبعاث × امتصاص خطي',q:'فرّق بين الطيفين.',s:['انبعاث خطي: غاز متوهج منخفض الضغط — خطوط ملونة على خلفية سوداء','امتصاص خطي: ضوء أبيض عبر غاز بارد — خطوط سوداء على طيف متصل','مواضع الخطوط واحدة للعنصر نفسه'],trap:'الطيف المتصل من جسم صلب/سائل متوهج، مش من غاز منخفض الضغط.'}]},
+xray:{grade:'٣ث · درس ٦-٣ — و٢ث ترم٢ درس ٧-٢',ideas:[
+{t:'λmin و fmax',q:'أنبوبة 25 kV: احسبهما.',s:['λmin = 1240.8/25000 ≈ 0.0497 nm','fmax = c/λmin ≈ 6.04×10¹⁸ Hz'],trap:'الجهد بالكيلوفولت يتحول لفولت قبل التعويض في hc/eV.'},
+{t:'أقل جهد لفوتون معلوم',q:'فوتون 40 keV: أقل جهد أنبوبة ينتجه؟',s:['eV = Emax','V = 40 kV ، و λ = 1240.8/40000 ≈ 0.031 nm'],trap:'ده أقل جهد؛ جهد أكبر ينتجه ضمن الطيف المتصل برضه.'},
+{t:'كفاءة الأنبوبة',q:'40 kV و5 mA وكفاءة 2%: قدرة X؟',s:['P الكلية = VI = 40000×0.005 = 200 W','P(X) = 2% × 200 = 4 W والباقي حرارة في الهدف'],trap:'أغلب طاقة الإلكترونات حرارة؛ عشان كده الهدف تبريد ودوران.'},
+{t:'متصل × مميز',q:'إيه اللي يغيّر كل طيف؟',s:['المتصل: كبح إلكترونات قرب الأنوية، λmin من الجهد','المميز: انتقالات داخلية في ذرة الهدف، λ من مادة الهدف','تغيير الجهد لا يحرّك الخطوط المميزة'],trap:'تيار الفتيلة يغيّر الشدة (عدد الفوتونات) مش طاقة الفوتون.'},
+{t:'تناسب λmin',q:'تضاعف جهد الأنبوبة: λmin؟',s:['λmin ∝ 1/V','تصبح النصف والأشعة أنفذ'],trap:'تضاعف التيار لا يغيّر λmin إطلاقًا.'}]},
+laser:{grade:'٣ث · درس ٧-١',ideas:[
+{t:'تلقائي × مستحث',q:'قارن الانبعاثين.',s:['تلقائي: ذرة مثارة تهبط وحدها، فوتون عشوائي الاتجاه والطور','مستحث: فوتون محرّض يطلّع فوتونًا مطابقًا في λ والاتجاه والطور','المستحث هو أساس التضخيم في الليزر'],trap:'الفوتون المحرّض لا يُمتص؛ يطلع معاه فوتون تاني مطابق.'},
+{t:'شروط الليزر الثلاثة',q:'اذكرها ووظيفة كل شرط.',s:['وسط فعال بمستويات مناسبة (شبه مستقرة)','ضخ يحقق انقلابًا إسكانيًا','تجويف رنيني بمرآتين يضخّم ويوجّه الشعاع'],trap:'من غير انقلاب إسكاني الامتصاص يغلب المستحث ومفيش ليزر.'},
+{t:'طاقة فوتون الليزر',q:'ليزر 633 nm: E و f؟',s:['E = 1240.8/633 ≈ 1.96 eV','f = c/λ ≈ 4.74×10¹⁴ Hz'],trap:'كل فوتونات الليزر نفس E لأنها من انتقال واحد محدد.'},
+{t:'خصائص الشعاع',q:'ليه الليزر مميز؟',s:['أحادي اللون تقريبًا','مترابط (طور واحد)','اتجاهي قليل التفرق وشديد التركيز'],trap:'«شديد» مش خاصية مستقلة؛ التركيز نتيجة الاتجاهية والترابط.'}]},
+hene:{grade:'٣ث · درس ٧-٢',ideas:[
+{t:'مين يمتص ومين يبعث؟',q:'في He-Ne: دور كل غاز؟',s:['تفريغ كهربي يثير الهيليوم لمستويات شبه مستقرة','تصادم ينقل الطاقة لنيون في مستويات قريبة','النيون يحقق الانقلاب ويبعث 633 nm الأحمر'],trap:'الفوتونات من النيون مش الهيليوم، رغم إن الهيليوم هو الأكتر (10:1).'},
+{t:'شدة شعاع الليزر',q:'قدرة 10 mW ونصف قطر مقطع 1 mm: الشدة؟',s:['A = πr² = π×(10⁻³)² ≈ 3.14×10⁻⁶ m²','I = P/A = 0.01/3.14×10⁻⁶ ≈ 3.18×10³ W/m²'],trap:'نصف القطر بالمتر والمساحة πr² مش πd².'},
+{t:'إزالة مرآة التجويف',q:'ماذا يحدث؟',s:['مفيش انعكاسات متكررة في الوسط الفعال','لا يتضخم الانبعاث المستحث ولا يتكون شعاع','يتبقى انبعاث تلقائي ضعيف عشوائي'],trap:'المرآة نصف العاكسة هي مخرج الشعاع؛ إزالتها توقف الليزر مش تقوّيه.'},
+{t:'تطبيقات وهولوجرافي',q:'إزاي الليزر يعمل صورة ثلاثية؟',s:['شعاع جسم ينعكس عن الجسم وشعاع مرجعي مباشر','يتداخلان على لوح حساس فيسجلان الطور والسعة','إعادة الإضاءة بالليزر تسترجع صورة مجسمة'],trap:'الهولوجرام يسجل الطور كمان، عشان كده مجسم — الصورة العادية شدة بس.'}]},
+doping:{grade:'٣ث · درس ٨-١ (التطعيم)',ideas:[
+{t:'n-type و p-type',q:'سيليكون + فوسفور خماسي / + بورون ثلاثي؟',s:['خماسي التكافؤ: إلكترون حر زائد ← n-type أغلبيتها إلكترونات','ثلاثي التكافؤ: فجوة زائدة ← p-type أغلبيتها فجوات','البلورة متعادلة كهربيًا في الحالتين'],trap:'n-type مش مشحونة سالبًا؛ الأيونات المانحة الموجبة تعادل الإلكترونات.'},
+{t:'حساب الأقلية np = ni²',q:'ni = 10¹⁰ وفوسفور 10¹² cm⁻³: تركيز الفجوات؟',s:['n ≈ 10¹² cm⁻³','p = ni²/n = 10²⁰/10¹² = 10⁸ cm⁻³'],trap:'زيادة الأغلبية تقلّل الأقلية؛ حاصل ضربهما ثابت عند حرارة ثابتة.'},
+{t:'التعويض',q:'مانحات 6×10¹² ومستقبلات 2×10¹²: النوع والتركيز؟',s:['الصافي = 6×10¹² − 2×10¹² = 4×10¹² مانحات','بلورة n-type و n ≈ 4×10¹² ، p = ni²/n ≈ 2.5×10⁷ cm⁻³'],trap:'النوع يتحدد بالأكتر، والتركيز بالفرق مش بالمجموع.'},
+{t:'النقي والاتزان',q:'خواص السيليكون النقي؟',s:['n = p = ni عند حرارة معينة','توليد أزواج إلكترون-فجوة = إعادة اتحادها (اتزان ديناميكي)','التوصيلية تزيد بالحرارة عكس المعادن'],trap:'عند الصفر المطلق شبه الموصل النقي عازل عمليًا.'}]},
+diode:{grade:'٣ث · درس ٨-١ (الدايود)',ideas:[
+{t:'دايود بمقاومة أمامية',q:'مقاومة أمامية 100 Ω وجهد +5 V ثم −5 V: التيار؟',s:['أمامي: I = 5/100 = 50 mA','عكسي: I ≈ 0 (تيار تشبع ضئيل)'],trap:'النموذج ده تقريبي؛ الحقيقي له جهد حاجز ≈0.7 V للسيليكون.'},
+{t:'تقويم التيار المتردد',q:'إزاي الدايود يقوّم؟',s:['نصف موجة أمامي: يوصّل فيمر التيار في الحمل','نصف موجة عكسي: يقفل فلا تيار','الناتج نبضات في اتجاه واحد'],trap:'تقويم نصف موجة بدايود واحد؛ الموجة الكاملة تحتاج قنطرة.'},
+{t:'انتشار × انسياب',q:'عرّف التيارين عند الوصلة.',s:['انتشار: حاملات من تركيز أعلى لأقل عبر الوصلة','انسياب/انجراف: المجال الحاجز يرجّع حاملات الأقلية','عند الاتزان بلا جهد خارجي: التياران متساويان والمحصلة صفر'],trap:'منطقة الاستنزاف فيها أيونات ثابتة ومجال، مش «فاضية من كل حاجة».'},
+{t:'اتساع الاستنزاف',q:'زيادة الانحياز العكسي تعمل إيه؟',s:['الحاملات تبتعد عن الوصلة','منطقة الاستنزاف تتسع والحاجز يزيد','التيار يفضل تشبعًا صغيرًا حتى الانهيار'],trap:'الأمامي يضيّق الاستنزاف والعكسي يوسّعها — متعكسهمش.'}]},
+transistor:{grade:'٣ث · درس ٨-٢',ideas:[
+{t:'β و IC من IB',q:'α = 0.99 و IB = 100 µA: β و IC؟',s:['β = α/(1−α) = 0.99/0.01 = 99','IC = β·IB = 99×100 µA = 9.9 mA'],trap:'α دايمًا أقل من 1 بقليل؛ β ممكن تبقى مئات.'},
+{t:'من IE و IC',q:'IE = 5.05 mA و IC = 4.95 mA: IB و α و β؟',s:['IB = IE − IC = 0.10 mA','α = IC/IE ≈ 0.98','β = IC/IB = 49.5'],trap:'IE هو الأكبر دايمًا لأنه مجموع التيارين.'},
+{t:'β من بيانات جدولية',q:'IB: 20,40,60 µA يقابلها IC: 1,2,3 mA. توقع IC عند 100 µA.',s:['β = ΔIC/ΔIB = 1 mA/20 µA = 50','IC = 50×100 µA = 5 mA'],trap:'استخدم الميل/النسبة بنفس الوحدات قبل القسمة.'},
+{t:'مفتاح ON/OFF',q:'أساس عمل الترانزستور كمفتاح؟',s:['IB = 0 ← قطع OFF و IC ≈ 0','IB صغير كافٍ ← تشبع ON و IC أقصى ما يمكن','تيار قاعدة صغير يتحكم في تيار مجمّع كبير'],trap:'في التشبع زيادة IB لا تزيد IC بنفس النسبة.'}]},
+gates:{grade:'٣ث · درس ٨-٣',ideas:[
+{t:'جداول AND/OR/NOT',q:'امتى الخرج 1؟',s:['AND: عند (1,1) فقط','OR: عند أي دخل 1','NOT: يعكس الدخل الواحد'],trap:'OR في المنطق تشمل حالة (1,1) عكس «أو» في الكلام اليومي.'},
+{t:'NAND و NOR',q:'استنتج جدول NAND.',s:['NAND = AND ثم عاكس','(0,0)→1 ، (0,1)→1 ، (1,0)→1 ، (1,1)→0','NOR عكسها: 1 عند (0,0) فقط'],trap:'العاكس في الآخر بيقلب كل صفوف الجدول.'},
+{t:'سيناريو إنذار',q:'جرس بـ AND من حساس حرارة ودخان: متى يرن؟',s:['يرن فقط عند حرارة ودخان معًا (1,1)','لو OR: يرن عند أي خطر منفردًا — إنذار أبكر لكن إيجابيات كاذبة أكتر'],trap:'اختيار البوابة قرار تصميم حسب شرط الخطر المطلوب.'},
+{t:'مساحة ترانزستور في شريحة',q:'شريحة 10 mm² فيها مليون ترانزستور: نصيب الواحد؟',s:['10 mm² = 10⁷ µm²','النصيب = 10⁷/10⁶ = 10 µm²'],trap:'1 mm = 1000 µm، والمساحة تتربّع: 1 mm² = 10⁶ µm².'},
+{t:'رقمي × تماثلي وحساسات',q:'ليه الرقمي مفضل في الحاسبات؟',s:['قيمتان واضحتان 0/1 أقل تأثرًا بالضوضاء','معالجة وتخزين أدق وأسرع','أشباه الموصلات حساسات لأن توصيليتها تتغير مع الحرارة والضوء والضغط'],trap:'الحساس يحوّل كمية فيزيائية لإشارة كهربية قابلة للقياس.'}]}
+};
+
+const ORDER=['blackbody','photo','compton','debroglie','bohr','spectrometer','xray','laser','hene','doping','diode','transistor','gates'];
+EXPS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 
 /* ---------- state + render ---------- */
 const state={};EXPS.forEach(e=>{state[e.id]={};
   e.sliders.forEach(sl=>state[e.id][sl.k]=sl.val);
   (e.toggles||[]).forEach(tg=>state[e.id][tg.k]=tg.val);});
-let active=0,guess=false;
+let active=Math.max(0,EXPS.findIndex(e=>e.id===new URLSearchParams(location.search).get('exp'))),guess=false;
 const chipsEl=document.getElementById('chips'),panel=document.getElementById('panel');
 EXPS.forEach((e,i)=>{
-  const b=document.createElement('button');b.className='chip'+(i===0?' on':'');
+  const b=document.createElement('button');b.className='chip'+(i===active?' on':'');
   b.innerHTML='<span class="num">'+(i+1)+'</span>'+e.chip;
-  b.onclick=()=>{if(active!==i){active=i;guess=false;render();
+  b.onclick=()=>{if(active!==i){active=i;guess=false;history.replaceState(null,'','?exp='+e.id);render();
     b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}};
   chipsEl.appendChild(b);
 });
@@ -657,6 +1176,7 @@ function render(){
   });
   panel.innerHTML=`<div class="panel">
     <h2 class="exp-title">${e.title}</h2>
+    <span class="grade-pill">${(META[e.id]||{}).grade||''}</span>
     <p class="exp-idea">${e.idea}</p>
     <div class="stage"><span class="tag">${e.tag}</span><canvas id="cv"></canvas></div>
     <div class="controls">${controls}</div>
@@ -671,6 +1191,14 @@ function render(){
     </div>
     <div class="why"><h3>إيه اللي بيحصل هنا؟</h3><p>${e.why}</p>
       <div class="trap"><b>فخ الامتحان:</b> ${e.trap}</div></div>
+    <div class="ideas"><h3>أفكار مسائل الدرس — من كتاب الأسئلة</h3>
+      <p class="ideas-sub">كل فكرة مميزة في الدرس (بعد حذف التكرار): خمّن الحل الأول، وبعدين افتح الخطوات.</p>
+      ${((META[e.id]||{}).ideas||[]).map((it,ii)=>`<div class="idea" style="--ic:${IDEA_COLORS[ii%IDEA_COLORS.length]}">
+        <h4>${ii+1}. ${it.t}</h4><p class="iq">${it.q}</p>
+        <details><summary>خمّن… وبعدين شوف الحل خطوة بخطوة</summary>
+        <ol>${it.s.map(st=>`<li>${st}</li>`).join('')}</ol>
+        <div class="itrap"><b>الفخ:</b> ${it.trap}</div></details></div>`).join('')}
+    </div>
   </div>`;
   canvas=document.getElementById('cv');ctx=canvas.getContext('2d');sizeCanvas();
   e.sliders.forEach(sl=>{
