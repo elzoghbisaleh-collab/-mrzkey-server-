@@ -456,7 +456,7 @@
 
 </script>
 <!-- /ZLAB-PLAYBACK -->
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#060d1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230a1730%27 stroke=%27%23d9b45b%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-size=%2732%27 font-weight=%27900%27 fill=%27%23f3da8f%27 text-anchor=%27middle%27 font-family=%27Arial%27%3EZ%3C/text%3E%3C/svg%3E">
 <title>معمل الميكانيكا ٢ث ترم أول — Z LAB | MR. Z KEY</title>
 <!-- SEO:ZLAB -->
@@ -1916,7 +1916,7 @@ function updateTexts(){
   document.getElementById('friendly').textContent=e.friendly?e.friendly(s):'';
 }
 function sizeCanvas(){if(!canvas)return;
-  const r=canvas.getBoundingClientRect(),dpr=Math.min(1.5,window.devicePixelRatio||1);
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
   cw=r.width;ch=r.height;canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);}
 window.addEventListener('resize',sizeCanvas);
@@ -3062,126 +3062,5 @@ document.addEventListener("touchend",function(e){
 })();
 
 </script><!--/ZLAB-OVERHAUL-->
-<!-- ZLAB-PERF -->
-<style>
-/* ZLAB-PERF: anti-lag / anti-jitter */
-html{scroll-behavior:auto!important;overflow-anchor:none;-webkit-text-size-adjust:100%}
-body{overflow-anchor:none}
-*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  -webkit-tap-highlight-color:transparent}
-.stage,.boardwrap{contain:layout paint;box-shadow:0 10px 26px -16px rgba(34,211,238,.45)!important}
-.stage::before,.boardwrap::before,.stage::after,.boardwrap::after{animation:none!important}
-.zr-card{content-visibility:auto;contain-intrinsic-size:auto 460px;contain:layout paint}
-.zperf-off,.zperf-off *{animation-play-state:paused!important}
-html.zperf-hidden *,html.zperf-hidden *::before,html.zperf-hidden *::after{animation-play-state:paused!important}
-html.zperf-lite *{text-shadow:none!important}
-html.zperf-lite .stage,html.zperf-lite .boardwrap{box-shadow:none!important}
-img{max-width:100%;height:auto}
-@media (max-width:700px){
-  .stage,.boardwrap{position:relative!important}
-}
-</style>
-<script>
-/* Z LAB — performance governor (Saleh: «بيهنج وبيتهز»).
-   Pauses offscreen SMIL/CSS animation, kills backdrop-blur cost,
-   content-visibility for below-fold cards, lite mode on weak phones. */
-(function () {
-  'use strict';
-  if (window.__zlabPerf) return; window.__zlabPerf = true;
-  var lite = (navigator.hardwareConcurrency || 8) <= 4 ||
-             (navigator.deviceMemory || 8) <= 4 ||
-             (navigator.connection && navigator.connection.saveData);
-  if (lite) document.documentElement.classList.add('zperf-lite');
-  window.__zperfLite = !!lite;
-
-  function pauseSvg(s, off) {
-    try { off ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) {}
-  }
-  function watch(root) {
-    if (!('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        var el = en.target, off = !en.isIntersecting;
-        el.classList.toggle('zperf-off', off);
-        if (el.tagName === 'svg' || el.tagName === 'SVG') pauseSvg(el, off);
-        el.querySelectorAll && el.querySelectorAll('svg').forEach(function (s) { pauseSvg(s, off); });
-      });
-    }, { rootMargin: '240px 0px' });
-    root.querySelectorAll('.zr-card,.stage,.boardwrap,section,svg').forEach(function (el) {
-      if (!el.__zperf) { el.__zperf = 1; io.observe(el); }
-    });
-  }
-  function init() {
-    watch(document);
-    /* sections/cards injected late (rules, world, learn): watch once more, cheaply */
-    setTimeout(function () { watch(document); }, 1600);
-    setTimeout(function () { watch(document); }, 4200);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-
-  document.addEventListener('visibilitychange', function () {
-    var hidden = document.hidden;
-    document.documentElement.classList.toggle('zperf-hidden', hidden);
-    document.querySelectorAll('svg').forEach(function (s) {
-      if (hidden) pauseSvg(s, true);
-      else if (!s.closest('.zperf-off')) pauseSvg(s, false);
-    });
-  });
-})();
-
-</script>
-<!-- /ZLAB-PERF -->
-<!-- ZLAB-COLOR3 -->
-<style>
-/* ZLAB-COLOR3 Apple black+blue */
-:root{--bg:#000;--ink:#f5f5f7;--txt:#f5f5f7;--sub:#a1a1a6;--mut:#a1a1a6;
- --navy:#000;--navy2:#1c1c1e;--card:#1c1c1e;--card2:#2c2c2e;--chip:#2c2c2e;
- --acc:#0a84ff;--accent:#0a84ff;--acc2:#30d158;--bd:#38383a;--border:#38383a;
- --stage:#111113;--top:#1c1c1e}
-html{background:#000!important}
-body{background:#000!important;color:#f5f5f7!important;
- font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif!important}
-*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-h1,h2,h3,h4,.tt,.name,.brand b{color:#f5f5f7!important}
-.sub,.mut,.lead,.src,.mini,.foot-credit{color:#a1a1a6!important}
-a{color:#0a84ff}
-.top,.topbar,header,.drawer,.zlab-drawer,#zoNav{background:#1c1c1e!important;border-color:#38383a!important}
-.drawer a,.zlab-drawer a{background:#2c2c2e!important;color:#f5f5f7!important}
-.drawer a.here,.zlab-drawer a.here{outline:2px solid #0a84ff!important}
-.card,.panel,.sec,.zp-panel,.zp-item,.idea,.idea-box,.zh,.hudItem,.zenergy,
-.zr-card,.zg-wrap,.step,.faq,.final,.hero,.stat,.results,.result{
- background:#1c1c1e!important;border-color:#38383a!important;color:#f5f5f7!important;
- box-shadow:none!important}
-.card .body,.idea .body{background:transparent!important}
-.chip,.chips button,.zg-chip,.zp-tag,.badge,.gradeChip,.sval,.bval,.stageTag{
- background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important}
-button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}
-button.on,button.active,.chips button.on,.pdot.on{background:#0a84ff!important;color:#fff!important}
-.cta,.bigbtn,.gold,.menuBtn,.dirBtn,.stepCtl .gold,.zg-actions button:first-child{
- background:#0a84ff!important;color:#fff!important;border-color:#0a84ff!important}
-.ghost{background:transparent!important;color:#0a84ff!important;border:1px solid #0a84ff!important}
-.stage,.boardwrap{background-color:#111113!important;border:2px solid #38383a!important;
- box-shadow:none!important;
- background-image:linear-gradient(rgba(10,132,255,.05) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(10,132,255,.05) 1px,transparent 1px)!important;
- background-size:28px 28px!important}
-.stage::before,.stage::after,.boardwrap::before,.boardwrap::after{animation:none!important;opacity:.35!important}
-.ebar{background:#2c2c2e!important}
-#energyFill,.ebar i,.ebar b{background:#0a84ff!important}
-.zh b,.hudItem b,.stat b{color:#0a84ff!important}
-input,select,textarea{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
-input[type=range]{accent-color:#0a84ff!important;background:transparent!important}
-#zlab-playback button{background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important}
-#zlab-playback button.on,#zlab-playback button.active{background:#0a84ff!important;color:#fff!important}
-.zpb-sheet,.speedSheet{background:#1c1c1e!important;border-color:#38383a!important}
-.zpb-opt,.speedSheet button{color:#f5f5f7!important}
-.zpb-opt.on,.speedSheet button.on{color:#0a84ff!important;font-weight:900}
-.sig{color:#e9c25e!important}
-.cine-bg,.cine-dust{opacity:.25!important}
-::selection{background:#0a84ff;color:#fff}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-<!-- /ZLAB-COLOR3 -->
 </body>
 </html>
