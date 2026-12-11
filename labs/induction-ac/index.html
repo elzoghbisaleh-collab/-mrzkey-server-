@@ -2300,5 +2300,166 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
 </script>
 <!-- /ZLAB-NAV -->
+<!-- ZLAB-STEPS -->
+<script>
+/* Z LAB — الخطوات تحت بتحصل مع الحركة (كل المعامل)
+   Steps below the drawing advance in sync with the experiment animation:
+   play auto-advances, prev/next + click-a-step sync both ways, the matching
+   part of the page (stage/controls/law/subs/result/why/trap) lights up. */
+(function () {
+  'use strict';
+  if (window.__zlabSteps) return; window.__zlabSteps = true;
+
+  var COLORS = ['#38bdf8', '#e9c25e', '#4ade80', '#f472b6', '#a78bfa', '#fb923c', '#f87171'];
+  var DUR = 3400;
+  var idx = 0, playing = false, timer = null, steps = [], card = null, titleKey = '';
+
+  var css = document.createElement('style');
+  css.textContent = [
+    '.zst{margin:14px 0;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1.5px solid rgba(56,189,248,.35)}',
+    '.zst-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+    '.zst-head b{font-size:16px}',
+    '.zst-prog{margin-inline-start:auto;font-weight:900;color:#7dd3fc;font-size:13.5px}',
+    '.zst-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin:10px 0;overflow:hidden}',
+    '.zst-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#e9c25e)}',
+    '.zst-bar.run i{animation:zstfill linear forwards}',
+    '@keyframes zstfill{from{width:0}to{width:100%}}',
+    '.zst-ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}',
+    '.zst-ctl button{min-height:48px;flex:1;border-radius:14px;border:1.5px solid rgba(233,194,94,.5);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;padding:8px}',
+    '.zst-ctl button.zst-play{background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;border:none}',
+    '.zst ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}',
+    '.zst li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1.5px solid transparent;cursor:pointer;opacity:.55;transition:opacity .3s,border-color .3s,background .3s;line-height:1.85}',
+    '.zst li .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:rgba(255,255,255,.12);font-size:14px;margin-top:2px}',
+    '.zst li.on{opacity:1;background:rgba(56,189,248,.10)}',
+    '.zst li .t{font-weight:900;display:block}',
+    '.zst li .b{font-size:15px;overflow-wrap:anywhere}',
+    '.zst li .b .fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px}',
+    '.zst li .b .fr .t{border-bottom:2px solid currentColor;padding:0 6px;font-weight:800}',
+    '.zst li .b .fr .b{padding:0 6px;font-size:14px}',
+    '.zst-hl{outline:2.5px solid var(--zst-c,#38bdf8)!important;outline-offset:3px;box-shadow:0 0 26px -4px var(--zst-c,#38bdf8);border-radius:14px;transition:box-shadow .3s}',
+    '@media (prefers-reduced-motion:reduce){.zst-bar.run i{animation:none;width:100%}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  function q(sel, root) { return (root || document).querySelector(sel); }
+  function qa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+
+  function buildSteps(panel) {
+    var law = q('#law', panel), hidden = law && law.classList.contains('hidden-ans');
+    var idea = q('.exp-idea', panel), formula = q('.formula', panel), subs = q('#subs', panel),
+        result = q('#result', panel), runit = q('#runit', panel), friendly = q('#friendly', panel),
+        why = q('.why p', panel), trap = q('.trap', panel), controls = q('.controls', panel);
+    var givens = qa('.ctl', panel).map(function (c) {
+      var lab = txt(q('label', c)), val = txt(q('.val', c));
+      return lab && val ? '<b>' + esc(lab) + '</b> = ' + esc(val) : '';
+    }).filter(Boolean).join(' &nbsp;•&nbsp; ');
+    var mask = 'خمّن الأول… وبعدين دوس «أظهر النتيجة» عشان الخطوة دي تظهر.';
+    var out = [];
+    out.push({ t: '👀 بص على الحركة', b: idea ? idea.innerHTML : '', target: '.stage' });
+    if (givens) out.push({ t: '🎚️ المعطيات اللي في إيدك', b: givens + '<br>حرّك السلايدرات وشوف الحركة والقيم بتتغير معاك لحظة بلحظة.', target: '.controls' });
+    out.push({ t: '📐 القانون', b: hidden ? mask : (formula ? formula.innerHTML : ''), target: '.formula' });
+    out.push({ t: '✍️ التعويض خطوة بخطوة', b: hidden ? mask : (subs ? subs.innerHTML : ''), target: '#subs' });
+    out.push({ t: '✅ النتيجة', b: hidden ? mask : ('<b>' + (result ? result.innerHTML : '') + '</b> ' + esc(txt(runit)) + (txt(friendly) ? '<br>' + esc(txt(friendly)) : '')), target: '#result' });
+    if (why) out.push({ t: '💡 ليه بيحصل كده؟', b: why.innerHTML, target: '.why' });
+    if (trap) out.push({ t: '⚠️ فخ الامتحان', b: trap.innerHTML.replace(/^\s*<b>فخ الامتحان:<\/b>\s*/, ''), target: '.trap' });
+    return out;
+  }
+
+  function clearHl(panel) { qa('.zst-hl', panel).forEach(function (el) { el.classList.remove('zst-hl'); }); }
+
+  function show(i, scroll) {
+    var panel = q('#panel'); if (!panel || !card || !steps.length) return;
+    idx = Math.max(0, Math.min(steps.length - 1, i));
+    qa('li', card).forEach(function (li, j) {
+      li.classList.toggle('on', j === idx);
+      li.style.borderColor = j === idx ? COLORS[j % COLORS.length] : 'transparent';
+      var n = q('.n', li); if (n) { n.style.background = j === idx ? COLORS[j % COLORS.length] : 'rgba(255,255,255,.12)'; n.style.color = j === idx ? '#101a30' : ''; }
+    });
+    q('.zst-prog', card).textContent = 'خطوة ' + (idx + 1) + ' من ' + steps.length;
+    clearHl(panel);
+    var target = q(steps[idx].target, panel);
+    if (target) { target.style.setProperty('--zst-c', COLORS[idx % COLORS.length]); target.classList.add('zst-hl'); }
+    var stage = q('.stage', panel);
+    if (stage && steps[idx].target !== '.stage') { stage.style.setProperty('--zst-c', COLORS[idx % COLORS.length]); stage.classList.add('zst-hl'); }
+    var bar = q('.zst-bar', card);
+    bar.classList.remove('run'); void bar.offsetWidth;
+    if (playing) { bar.querySelector('i').style.animationDuration = DUR + 'ms'; bar.classList.add('run'); }
+    if (scroll) { var li = qa('li', card)[idx]; if (li) li.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+
+  function stop() {
+    playing = false; clearTimeout(timer);
+    if (card) { q('.zst-play', card).textContent = '▶ شغّل الخطوات مع الحركة'; q('.zst-bar', card).classList.remove('run'); }
+  }
+  function tick() {
+    if (!playing) return;
+    if (idx >= steps.length - 1) { stop(); return; }
+    show(idx + 1, true);
+    timer = setTimeout(tick, DUR);
+  }
+  function play() {
+    if (playing) { stop(); return; }
+    if (idx >= steps.length - 1) idx = 0;
+    playing = true;
+    q('.zst-play', card).textContent = '⏸ وقّف';
+    show(idx, true);
+    timer = setTimeout(tick, DUR);
+  }
+
+  function render(keepIdx) {
+    var panel = q('#panel'); if (!panel) return;
+    var stage = q('.stage', panel); if (!stage) return;
+    var title = txt(q('.exp-title', panel));
+    if (title !== titleKey) { titleKey = title; idx = 0; stop(); }
+    steps = buildSteps(panel);
+    if (!card || !document.contains(card)) {
+      card = document.createElement('section');
+      card.className = 'zst'; card.setAttribute('aria-label', 'خطوات الحل مع الحركة');
+      card.innerHTML = '<div class="zst-head"><b>🎬 الخطوات تحت… مع الحركة</b><span class="zst-prog"></span></div>' +
+        '<div class="zst-bar"><i></i></div>' +
+        '<div class="zst-ctl"><button type="button" class="zst-prev">⏮ اللي فاتت</button>' +
+        '<button type="button" class="zst-play">▶ شغّل الخطوات مع الحركة</button>' +
+        '<button type="button" class="zst-next">الجاية ⏭</button></div><ol></ol>';
+      q('.zst-prev', card).onclick = function () { stop(); show(idx - 1, true); };
+      q('.zst-next', card).onclick = function () { stop(); show(idx + 1, true); };
+      q('.zst-play', card).onclick = play;
+    }
+    if (card.previousElementSibling !== stage) stage.insertAdjacentElement('afterend', card);
+    var ol = q('ol', card);
+    ol.innerHTML = steps.map(function (s, j) {
+      return '<li data-j="' + j + '"><span class="n">' + (j + 1) + '</span><span><span class="t">' + s.t + '</span><span class="b">' + s.b + '</span></span></li>';
+    }).join('');
+    qa('li', card).forEach(function (li) {
+      li.onclick = function () { stop(); show(+li.dataset.j, false); };
+    });
+    show(keepIdx ? idx : idx, false);
+  }
+
+  var debounce = null, rendering = false;
+  function schedule() {
+    if (rendering) return;
+    clearTimeout(debounce);
+    debounce = setTimeout(function () { rendering = true; try { render(true); } finally { rendering = false; } }, 120);
+  }
+  function init() {
+    var panel = q('#panel'); if (!panel) { setTimeout(init, 300); return; }
+    render(false);
+    new MutationObserver(function (muts) {
+      var relevant = muts.some(function (m) {
+        if (card && (m.target === card || card.contains(m.target))) return false;
+        var nodes = Array.prototype.slice.call(m.addedNodes).concat(Array.prototype.slice.call(m.removedNodes));
+        if (nodes.length && nodes.every(function (n) { return n === card; })) return false;
+        return true;
+      });
+      if (relevant) schedule();
+    }).observe(panel, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+<!-- /ZLAB-STEPS -->
 </body>
 </html>
