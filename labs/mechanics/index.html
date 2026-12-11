@@ -623,11 +623,11 @@ input[type=range]{accent-color:var(--hud)}
 /* compact: one step at a time */
 .zst li{display:none!important}.zst li.on{display:flex!important}
 ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
-#zhud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 2px;max-width:760px;margin:0 auto}
+#zhud{display:flex;width:100%;grid-column:1/-1;box-sizing:border-box;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 2px;max-width:760px;margin:0 auto}
 #zhud .zh{border:1px solid rgba(34,211,238,.6);border-radius:999px;padding:5px 12px;font-size:13px;
 font-weight:700;color:#a5f3fc;background:var(--hudbg);white-space:nowrap}
 #zhud .zh b{color:#fff}
-#zhud .zenergy{flex:1 1 120px;min-width:110px;height:14px;border:1px solid rgba(34,211,238,.6);
+#zhud .zenergy{flex:1 1 100%;min-width:110px;height:19px;border:1px solid rgba(34,211,238,.6);
 border-radius:999px;background:#04121c;overflow:hidden;position:relative}
 #zhud .zenergy i{display:block;height:100%;width:0;border-radius:999px;
 background:linear-gradient(90deg,#22d3ee,#34d399,#f3da8f);transition:width .6s}
@@ -649,10 +649,11 @@ ready(function(){try{
   if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,50)}});
  var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
  var bar=document.createElement('div');bar.id='zhud';bar.setAttribute('aria-label','لوحة تقدم المعمل');
- var anchor=document.querySelector('header,.zln-bar,nav')||document.body.firstChild;
- if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
- else document.body.insertBefore(bar,document.body.firstChild);
- function paint(){
+ function place(){var nav=document.querySelector('.zln-bar');
+  if(nav&&nav.parentNode){if(bar.previousSibling!==nav)nav.parentNode.insertBefore(bar,nav.nextSibling)}
+  else if(bar.parentNode!==document.body)document.body.insertBefore(bar,document.body.firstChild)}
+ place();
+ function paint(){place();
   var seen={},total=0;
   document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
    .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
@@ -673,100 +674,48 @@ ready(function(){try{
 }catch(e){}})})();
 </script>
 <!-- /ZLAB-HUD -->
-<!-- ZLAB-FORMAT4 -->
+
+<!-- ZLAB-HOLOGRAM -->
 <style>
-/* نموذج تنسيق ٤ — واجهة لعبة HUD كاملة فوق مسرح هولوجرام */
-:root{--bg:#050a08!important;--ink:#e6fff2!important;--muted:#a7d7c5!important;
---faint:#6fae97!important;--line:rgba(16,185,129,.4)!important;--hud4:#10b981;--hud4bg:#0a2018}
-body{background:#050a08!important;color:#e6fff2!important}
-h1,h2{color:#fff!important;text-shadow:0 0 18px rgba(16,185,129,.5)}
-.sig,.signature{color:#f3da8f!important}
-.zln-bar,header.topbar,.topbar{background:#071410!important;border-bottom:2px solid #10b981!important}
-.zln-btn,.menuBtn{background:#10b981!important;color:#022c1e!important;font-weight:900!important}
-.card,section.card,.zp-panel,.zr-card{background:#0a2018!important;border:1px solid #14532d!important;
-border-radius:20px!important;box-shadow:0 10px 26px rgba(0,0,0,.4)!important}
-.stage,.boardwrap{border:2px solid #10b981!important;border-radius:22px!important;
-background:radial-gradient(120% 100% at 50% 0%,rgba(16,185,129,.16),transparent 55%),
-linear-gradient(rgba(110,231,183,.07) 1px,transparent 1px),
-linear-gradient(90deg,rgba(110,231,183,.07) 1px,transparent 1px),
-linear-gradient(180deg,#0a2a1e,#030806 78%)!important;
-background-size:auto,26px 26px,26px 26px,auto!important;
-box-shadow:0 0 26px rgba(16,185,129,.35),inset 0 0 40px rgba(16,185,129,.10)!important}
-.chip,.badge,.zg-chip,.zp-tag,.gradeChip{border:1px solid #10b981!important;border-radius:999px!important;
-background:#06281c!important;color:#6ee7b7!important}
-.cta,button.cta{background:#e8b93e!important;color:#1a1405!important;font-weight:900!important;
-border-radius:14px!important;box-shadow:0 0 18px rgba(232,185,62,.4)!important}
-input[type=range]{accent-color:#e8b93e!important}
-/* one step at a time */
-.zst li{display:none!important}.zst li.on{display:flex!important;border:1px dashed #10b981!important;
-background:#071410!important;border-radius:16px!important}
-ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
-.zst .n,.step .sn{background:#10b981!important;color:#022c1e!important}
-.zst-bar i{background:linear-gradient(90deg,#10b981,#f3da8f)!important}
-.zst-dots button.on,.pdot.on{background:#e8b93e!important;color:#1a1405!important}
-/* playback + speed */
-.zpb{background:#071410!important;border:1px solid #14532d!important;border-radius:14px!important}
-.zpb button{color:#d1fae5!important}.zpb-sheet{background:#071410!important;border:1px solid #10b981!important}
-.zpb-opt.zpb-on{color:#6ee7b7!important;font-weight:900!important}
-/* ideas / rules / growth */
-.zg-chip,.chips button{background:#0f2f22!important;color:#6ee7b7!important;border:1px solid #14532d!important}
-.zr-btns button,.zr-apply{background:#0f2f22!important;color:#f3da8f!important;border:1px solid #14532d!important}
-.zg-wrap a,.growth a,.growth button{background:#0a2018!important;color:#d1fae5!important;
-border:1px solid #14532d!important;border-radius:999px!important}
-/* HUD counters + energy, above the stage */
-#zhud{display:none!important}
-#zhud4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:760px;
-margin:10px auto;padding:0 12px;box-sizing:border-box}
-#zhud4 .h4{background:#0a2018;border:1px solid #14532d;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
-#zhud4 .h4 small{display:block;font-size:11px;color:#a7d7c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#zhud4 .h4 b{font-size:14px;color:#f3da8f;white-space:nowrap}
-#zhud4 .e4{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#6ee7b7}
-#zhud4 .ebar{flex:1;height:12px;border-radius:999px;background:#0a2018;border:1px solid #14532d;overflow:hidden;position:relative}
-#zhud4 .ebar i{display:block;height:100%;width:0;border-radius:999px;
-background:linear-gradient(90deg,#10b981,#f3da8f);transition:width .6s}
-#zhud4 .ebar span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;
-font-weight:900;color:#eafff5;text-shadow:0 1px 3px #000}
-@media (prefers-reduced-motion:reduce){#zhud4 .ebar i{transition:none}}
+/* نموذج ٢ — مختبر الهولوجرام: مسرح سماوي شفاف على شبكة ضوئية وخطوط مسح */
+.stage,.boardwrap{position:relative!important;isolation:isolate;
+background:
+ radial-gradient(120% 90% at 50% 0%,rgba(45,212,191,.16),transparent 55%),
+ radial-gradient(90% 70% at 50% 115%,rgba(34,211,238,.20),transparent 60%),
+ linear-gradient(rgba(125,211,252,.07) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(125,211,252,.07) 1px,transparent 1px),
+ linear-gradient(180deg,#04121f,#020810 70%,#03141d)!important;
+background-size:auto,auto,26px 26px,26px 26px,auto!important;
+border:1.5px solid rgba(45,212,191,.65)!important;border-radius:20px!important;
+box-shadow:0 0 34px rgba(45,212,191,.30),0 18px 34px -18px rgba(34,211,238,.55),
+ inset 0 0 46px rgba(34,211,238,.14),inset 0 -26px 34px -18px rgba(45,212,191,.45)!important}
+.stage::before,.boardwrap::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+border-radius:inherit;
+background:repeating-linear-gradient(0deg,rgba(165,243,252,.055) 0 1px,transparent 1px 4px);
+mix-blend-mode:screen}
+.stage::after,.boardwrap::after{content:"";position:absolute;left:6%;right:6%;bottom:5px;height:14px;z-index:3;
+pointer-events:none;border-radius:50%;
+background:radial-gradient(50% 100% at 50% 50%,rgba(45,212,191,.55),rgba(34,211,238,.18) 55%,transparent 75%);
+filter:blur(3px);animation:zholopulse 3.2s ease-in-out infinite}
+@keyframes zholopulse{0%,100%{opacity:.55;transform:scaleX(.94)}50%{opacity:1;transform:scaleX(1)}}
+.stage canvas,.stage svg,.boardwrap svg{filter:drop-shadow(0 0 7px rgba(45,212,191,.45)) saturate(1.12)}
+.zholobadge{position:absolute;top:8px;inset-inline-start:10px;z-index:4;pointer-events:none;
+font-size:11px;font-weight:900;letter-spacing:1.5px;color:#a5f3fc;
+border:1px solid rgba(45,212,191,.6);border-radius:999px;padding:2px 10px;
+background:rgba(4,32,43,.72);text-shadow:0 0 8px rgba(45,212,191,.9)}
+@media (prefers-reduced-motion:reduce){.stage::after,.boardwrap::after{animation:none}}
 </style>
 <script>
 (function(){function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
 ready(function(){try{
- if(document.getElementById('zhud4'))return;
- var path=location.pathname,key='zlab-hud:'+path;
- var isHub=/\/labs\/(index\.html)?$/.test(path);
- var prog=[];try{prog=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
- function save(){try{localStorage.setItem(key,JSON.stringify(prog))}catch(e){}}
- document.addEventListener('click',function(ev){
-  var t=ev.target.closest&&ev.target.closest('#chips button,#chips a,#presets button,#presets a,[data-exp]');
-  if(!t)return;var k=t.getAttribute('data-exp')||t.textContent.trim();
-  if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,60)}});
- var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
- var bar=document.createElement('div');bar.id='zhud4';bar.setAttribute('aria-label','لوحة تقدم المعمل HUD');
- var stage=document.querySelector('.stage,.boardwrap');
- if(stage&&stage.parentNode)stage.parentNode.insertBefore(bar,stage);
- else{var anchor=document.querySelector('main .card,main section,.card,main')||document.body.firstChild;
-  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor);
-  else document.body.insertBefore(bar,document.body.firstChild);}
- function paint(){
-  var seen={},total=0;
-  document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
-   .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
-    if(k&&!seen[k]){seen[k]=1;total++}});
-  if(isHub)total=document.querySelectorAll('.card .cta,.card a.cta').length||7;
-  var steps=document.querySelectorAll('.zst-dots button').length;
-  var done=Math.min(prog.length,total||prog.length);
-  var pct=total?Math.round(done/total*100):0;
-  var lvl=pct>=100?'🏆 بطل المعمل':pct>=50?'⭐ متقدم':pct>0?'🔥 بدأت':'🎮 جاهز للعب';
-  bar.innerHTML='<div class="h4"><small>⚡ Z LAB HUD</small><b>'+(grade||'MR. Z KEY')+'</b></div>'
-   +'<div class="h4"><small>🧪 '+(isHub?'المعامل':'التجارب')+'</small><b>'+(total||'—')+'</b></div>'
-   +'<div class="h4"><small>🎬 خطوات</small><b>'+(steps||'—')+'</b></div>'
-   +'<div class="h4"><small>المستوى</small><b>'+lvl+'</b></div>'
-   +'<div class="e4"><span>طاقة المعمل</span><div class="ebar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i><span>'+done+'/'+total+' · '+pct+'٪</span></div></div>';
- }
- paint();setTimeout(paint,700);setTimeout(paint,1800);
+ document.querySelectorAll('.stage,.boardwrap').forEach(function(s){
+  if(s.querySelector('.zholobadge'))return;
+  var b=document.createElement('span');b.className='zholobadge';
+  b.textContent='◈ HOLOGRAM LAB';b.setAttribute('aria-hidden','true');
+  s.appendChild(b);});
 }catch(e){}})})();
 </script>
-<!-- /ZLAB-FORMAT4 -->
+<!-- /ZLAB-HOLOGRAM -->
 </head>
 <body>
 <div class="wrap">
@@ -2741,122 +2690,5 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
 </script>
 <!-- /ZLAB-STEPS -->
-<!--ZLAB-WORLD--><script>
-/* Z LAB — World-class lab tools (best-of PhET/Labster/Gizmos/PhysicsClassroom/oPhysics)
-   PhET: measurement tools (ruler+protractor) · Labster: story mission+points+retry
-   Gizmos: exploration sheet (warm-up+vocabulary) · Physics Classroom: data table+graph
-   oPhysics/Fendt: freeze-and-compare snapshot. Inline-injected, idempotent marker. */
-(function(){'use strict';if(window.__zlabWorld)return;window.__zlabWorld=true;
-var path=location.pathname;
-var LABS={
-circuit:{n:'الدوائر الكهربائية',story:'انقطعت الكهرباء عن ورشة صغيرة، ومهمتك ترجع تشغّلها بأقل مقاومة مكافئة من غير ما تحرق الفيوز.',warm:'لو زوّدت مقاومة على التوازي، المقاومة المكافئة تزيد ولا تقل؟ خمّن قبل ما تجرّب.',vocab:[['المقاومة المكافئة','Req'],['فرق الجهد','V'],['شدة التيار','I'],['قانون أوم','V=IR'],['التوصيل على التوازي','نفس الجهد'],['القدرة','P=VI']]},
-magnetism:{n:'المغناطيسية',story:'بوصلة فريق إنقاذ اتلخبطت جنب سلك شايل تيار، ومهمتك تحدد اتجاه المجال وقيمته.',warm:'لو عكست اتجاه التيار، إيه اللي يحصل لاتجاه المجال المغناطيسي؟',vocab:[['كثافة الفيض','B'],['الفيض المغناطيسي','Φ'],['قاعدة اليد اليمنى','الاتجاه'],['العزم المغناطيسي','τ'],['نقطة التعادل','B=0'],['النفاذية','μ']]},
-'induction-ac':{n:'الحث والتيار المتردد',story:'مولّد محطة صغيرة وقف، ومهمتك ترجع تولّد قوة دافعة مستحثة وتظبط ترددها.',warm:'المغناطيس ثابت جوه الملف: فيه تيار مستحث ولا لأ؟ وليه؟',vocab:[['القوة الدافعة المستحثة','ε'],['قانون فاراداي','ε=-NΔΦ/Δt'],['قانون لنز','يعاكس التغير'],['القيمة الفعالة','Irms'],['الرنين','XL=XC'],['المحول','Np/Ns']]},
-modern:{n:'الفيزياء الحديثة',story:'حساس ضوئي في قمر صناعي مش بيستجيب، ومهمتك تختار فوتونات طاقتها كافية لتحرير الإلكترونات.',warm:'تزود شدة الضوء ولا تردده عشان تطلّع إلكترونات أسرع؟',vocab:[['الفوتون','E=hf'],['دالة الشغل','φ'],['طاقة الحركة العظمى','Kmax'],['مستويات الطاقة','بور'],['الطيف','λ'],['الثنائي','Diode']]},
-mechanics:{n:'الميكانيكا',story:'مهندس ملاهي بيصمم لعبة آمنة، ومهمتك تتحقق من السرعات والشد قبل الافتتاح.',warm:'عند أعلى نقطة في المقذوف، السرعة صفر ولا المركبة الرأسية بس؟',vocab:[['الإزاحة','x'],['العجلة','a'],['كمية التحرك','p=mv'],['الشغل','W'],['طاقة الحركة','½mv²'],['الشد','T']]},
-'waves-optics':{n:'الموجات والبصريات',story:'فريق تصوير عاوز صورة واضحة بعدسة واحدة، ومهمتك تظبط مكان الصورة وحجمها.',warm:'الجسم قرب من العدسة المحدبة: الصورة تكبر ولا تصغر؟',vocab:[['الطول الموجي','λ'],['التردد','f'],['الانكسار','سنل'],['البعد البؤري','f'],['التكبير','m'],['الحيود','شقا يونج']]},
-'heat-gases':{n:'الحرارة والغازات',story:'أسطوانة غاز في مصنع سخنت فجأة، ومهمتك تتوقع الضغط قبل ما الصمام يفتح.',warm:'في قانون شارل بنستخدم درجة الحرارة بالمئوي ولا بالكلفن؟ وليه؟',vocab:[['الضغط','P'],['الحجم','V'],['درجة الحرارة المطلقة','K'],['قانون بويل','PV=ثابت'],['القانون الأول','ΔU=Q-W'],['الحرارة النوعية','c']]}};
-var key='circuit';for(var k in LABS)if(path.indexOf('/'+k+'/')>=0)key=k;
-if(path.indexOf('circuit-solver')>=0||/\/labs\/?$/.test(path))key='circuit';
-var L=LABS[key],isHub=/\/labs\/?(index\.html)?$/.test(path);
-function load(k2,d){try{var v=JSON.parse(localStorage.getItem(k2)||'null');return v==null?d:v}catch(e){return d}}
-function save(k2,v){try{localStorage.setItem(k2,JSON.stringify(v))}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var st=load('zlabWorld',{points:0,done:{},rows:{}});
-st.rows[key]=st.rows[key]||[];st.done[key]=st.done[key]||{};
-var css=document.createElement('style');css.textContent=
-'#zwFab{position:fixed;bottom:14px;inset-inline-start:12px;z-index:99980;background:linear-gradient(135deg,#0b2a5b,#123f86);color:#ffd76a;border:1.5px solid #ffd76a;border-radius:999px;padding:10px 14px;font:800 14px Cairo,system-ui;box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer}'+
-'#zwPanel{position:fixed;inset-inline:8px;bottom:8px;z-index:99981;max-height:78vh;overflow:auto;background:#081631;color:#eaf2ff;border:1.5px solid #2b5aa8;border-radius:18px;padding:14px;font:600 14px/1.7 Cairo,system-ui;box-shadow:0 14px 44px rgba(0,0,0,.6);display:none}'+
-'#zwPanel h3{margin:2px 0 6px;color:#ffd76a;font-size:17px}#zwPanel .zwTabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}'+
-'#zwPanel button{background:#123f86;color:#fff;border:1px solid #3d74c9;border-radius:10px;padding:7px 11px;font:800 13px Cairo,system-ui;cursor:pointer}'+
-'#zwPanel button.on{background:#ffd76a;color:#081631}#zwPanel table{width:100%;border-collapse:collapse;font-size:12px}'+
-'#zwPanel td,#zwPanel th{border:1px solid #2b5aa8;padding:5px;text-align:center}#zwPanel .voc{display:flex;flex-wrap:wrap;gap:6px}'+
-'#zwPanel .voc span{background:#0e2c5e;border:1px solid #3d74c9;border-radius:999px;padding:4px 10px}'+
-'#zwPanel .task{display:flex;gap:8px;align-items:center;background:#0e2c5e;border-radius:12px;padding:8px 10px;margin:6px 0}'+
-'.zwTool{position:fixed;z-index:99979;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}'+
-'#zwRuler{width:230px;height:38px;background:rgba(255,215,106,.88);color:#222;border-radius:6px;font:700 10px system-ui;'+
-'background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.65) 22px 23px);padding:3px 6px;box-sizing:border-box}'+
-'#zwProt{width:170px;height:92px;border:2px solid rgba(120,220,255,.95);border-bottom:none;border-radius:170px 170px 0 0;color:#bfeaff;font:700 11px system-ui;text-align:center;background:rgba(40,140,220,.14)}'+
-'#zwPanel img.snap{width:100%;border-radius:12px;border:1px solid #3d74c9}';
-document.head.appendChild(css);
-var fab=document.createElement('button');fab.id='zwFab';fab.textContent='🌍 أدوات المعمل';
-var panel=document.createElement('div');panel.id='zwPanel';panel.setAttribute('dir','rtl');
-document.body.appendChild(fab);document.body.appendChild(panel);
-var tab='mission',snapA=null;
-function sliders(){return[].slice.call(document.querySelectorAll('input[type=range]')).filter(function(s){return s.offsetParent!==null}).slice(0,6)}
-function labelOf(s){var t='';var p=s.closest('label,div');if(p)t=(p.innerText||'').split('\n')[0].slice(0,26);return t||s.id||'متغير'}
-function resultText(){var els=document.querySelectorAll('[class*=result],[id*=result],[class*=readout],[class*=output],.hud-val');
-for(var i=0;i<els.length;i++){var t=(els[i].innerText||'').trim();if(t&&/\d/.test(t)&&t.length<90)return t.replace(/\n/g,' ')}return ''}
-function num(t){var m=String(t).replace(/[٠-٩]/g,function(d){return'٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/-?\d+(\.\d+)?([eE][-+]?\d+)?/);return m?parseFloat(m[0]):null}
-function award(task,pts){if(st.done[key][task])return;st.done[key][task]=1;st.points+=pts;save('zlabWorld',st);render()}
-function tasks(){return[['record','سجّل قراءة في جدول البيانات',10],['measure','استخدم المسطرة أو المنقلة على المسرح',10],['compare','جمّد لقطة وقارنها بعد تغيير متغير واحد',15],['graph','ارسم العلاقة من قراءتين على الأقل',15]]}
-function render(){
-var h='<button style="float:left" id="zwX">✕</button><h3>🌍 أدوات المعمل العالمي — '+esc(L.n)+'</h3>'+
-'<div>⭐ نقاطك: <b dir="ltr">'+st.points+'</b> · جرّب واغلط براحتك، مفيش خصم على المحاولة.</div><div class="zwTabs">'+
-[['mission','🎯 المهمة'],['measure','📏 قياس'],['data','📋 بيانات ورسم'],['compare','🆚 قارن'],['vocab','📖 استكشاف ومفردات']].map(function(t){
-return '<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="zwBody">';
-if(tab==='mission'){h+='<p>🎬 <b>قصة المهمة:</b> '+esc(L.story)+'</p><p>🔥 <b>سخّن دماغك:</b> '+esc(L.warm)+'</p>'+
-tasks().map(function(t){return '<div class="task"><span>'+(st.done[key][t[0]]?'✅':'⬜')+'</span><span style="flex:1">'+t[1]+'</span><b dir="ltr">+'+t[2]+'</b></div>'}).join('')+
-(tasks().every(function(t){return st.done[key][t[0]]})?'<p>🏆 <b>المهمة اكتملت! شارة باحث المعمل 🎖️</b></p>':'<p>كمّل المهام الأربعة وخد الشارة.</p>')}
-else if(tab==='measure'){h+='<p>أدوات قياس زي PhET: اسحبها بإصبعك فوق المسرح، ودوّرها عند الحاجة.</p>'+
-'<button id="zwAddRuler">📏 مسطرة</button> <button id="zwAddProt">📐 منقلة</button> <button id="zwRot">↻ دوّر ١٥°</button> <button id="zwHideTools">إخفاء الأدوات</button>'+
-'<p>غيّر متغيرًا واحدًا بس في كل مرة (قاعدة oPhysics) عشان تعرف سببه لوحده.</p>'}
-else if(tab==='data'){var rows=st.rows[key];
-h+='<p>سجّل قراءاتك زي ورقة استكشاف Gizmos وجداول Physics Classroom، وبعدين ارسم العلاقة.</p>'+
-'<button id="zwRec">➕ سجّل قراءة دلوقتي</button> <button id="zwClear">🗑️ امسح الجدول</button> <button id="zwCopy">📋 انسخ الجدول</button>';
-if(rows.length){h+='<table><tr><th>#</th>'+rows[0].vars.map(function(v){return '<th>'+esc(v[0])+'</th>'}).join('')+'<th>النتيجة</th></tr>'+
-rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.vars.map(function(v){return '<td dir="ltr">'+esc(v[1])+'</td>'}).join('')+'<td dir="ltr">'+esc(r.res||'—')+'</td></tr>'}).join('')+'</table>'+graph(rows)}
-else h+='<p>لسه مفيش قراءات. ظبط السلايدرات ودوس «سجّل قراءة».</p>'}
-else if(tab==='compare'){h+='<p>جمّد الحالة الحالية (A)، غيّر متغيرًا واحدًا، وقارن بالحالة الجديدة (B).</p>'+
-'<button id="zwSnap">📸 جمّد لقطة A</button><div id="zwSnapBox">'+(snapA?'<p><b>A قبل:</b></p><img class="snap" src="'+snapA.img+'"><p dir="ltr">'+esc(snapA.txt)+'</p><p><b>B دلوقتي:</b> <span dir="ltr">'+esc(currentTxt())+'</span></p>':'')+'</div>'}
-else{h+='<p>🔥 <b>سؤال التسخين:</b> '+esc(L.warm)+'</p><p><b>مفردات الدرس:</b></p><div class="voc">'+
-L.vocab.map(function(v){return '<span>'+esc(v[0])+' · <b dir="ltr">'+esc(v[1])+'</b></span>'}).join('')+'</div>'+
-'<p>✍️ اكتب في كراستك: إيه اللي توقعته؟ وإيه اللي حصل فعلًا؟ وإيه السبب؟</p>'}
-panel.innerHTML=h+'</div>';wire()}
-function currentTxt(){return sliders().map(function(s){return labelOf(s)+'='+s.value}).join(' · ')+(resultText()?' → '+resultText():'')}
-function graph(rows){var pts=rows.map(function(r){return[num(r.vars[0]&&r.vars[0][1]),num(r.res)]}).filter(function(p){return p[0]!=null&&p[1]!=null});
-if(pts.length<2)return '<p>سجّل قراءتين بنتيجة رقمية عشان الرسم يظهر.</p>';
-var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
-var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
-if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
-var P=pts.map(function(p){return(30+(p[0]-x0)/(x1-x0)*300)+','+(150-(p[1]-y0)/(y1-y0)*125)}).join(' ');
-setTimeout(function(){award('graph',15)},50);
-return '<svg viewBox="0 0 350 175" style="width:100%;background:#0a1f45;border-radius:12px;margin-top:8px" dir="ltr">'+
-'<line x1="30" y1="150" x2="340" y2="150" stroke="#7fb2ff"/><line x1="30" y1="150" x2="30" y2="15" stroke="#7fb2ff"/>'+
-'<polyline points="'+P+'" fill="none" stroke="#ffd76a" stroke-width="3"/>'+
-pts.map(function(p){var cx=30+(p[0]-x0)/(x1-x0)*300,cy=150-(p[1]-y0)/(y1-y0)*125;return '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#5ee1ff"/>'}).join('')+
-'<text x="300" y="168" fill="#cfe4ff" font-size="11">x</text><text x="8" y="24" fill="#cfe4ff" font-size="11">y</text></svg>'+
-'<p>الرسم من أول متغير (x) مقابل النتيجة (y). العلاقة طردية ولا عكسية؟</p>'}
-var rot=0;
-function drag(el){el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);
-var dx=e.clientX-el.offsetLeft,dy=e.clientY-el.offsetTop;
-function mv(ev){el.style.left=(ev.clientX-dx)+'px';el.style.top=(ev.clientY-dy)+'px';el.style.bottom='auto'}
-function up(){el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)}
-el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
-function tool(id,html,top){var el=document.getElementById(id);if(el){el.style.display='block';return}
-el=document.createElement('div');el.id=id;el.className='zwTool';el.innerHTML=html;
-el.style.left='60px';el.style.top=top+'px';document.body.appendChild(el);drag(el);award('measure',10)}
-function wire(){
-panel.querySelector('#zwX').onclick=function(){panel.style.display='none'};
-panel.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;render()}});
-var q=function(s){return panel.querySelector(s)};
-if(q('#zwAddRuler'))q('#zwAddRuler').onclick=function(){tool('zwRuler','0&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;10 cm',150)};
-if(q('#zwAddProt'))q('#zwAddProt').onclick=function(){tool('zwProt','90°<br>135° &nbsp;&nbsp;&nbsp; 45°<br>180° &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0°',230)};
-if(q('#zwRot'))q('#zwRot').onclick=function(){rot+=15;['zwRuler','zwProt'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.transform='rotate('+rot+'deg)'})};
-if(q('#zwHideTools'))q('#zwHideTools').onclick=function(){['zwRuler','zwProt'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'})};
-if(q('#zwRec'))q('#zwRec').onclick=function(){st.rows[key].push({vars:sliders().map(function(s){return[labelOf(s),s.value]}),res:resultText()});
-save('zlabWorld',st);award('record',10);render()};
-if(q('#zwClear'))q('#zwClear').onclick=function(){st.rows[key]=[];save('zlabWorld',st);render()};
-if(q('#zwCopy'))q('#zwCopy').onclick=function(){var t=st.rows[key].map(function(r,i){return(i+1)+'\t'+r.vars.map(function(v){return v[0]+'='+v[1]}).join('\t')+'\t'+r.res}).join('\n');
-if(navigator.clipboard)navigator.clipboard.writeText(t);q('#zwCopy').textContent='✅ اتنسخ'};
-if(q('#zwSnap'))q('#zwSnap').onclick=function(){var cs=[].slice.call(document.querySelectorAll('canvas')).filter(function(c){return c.width>80});
-cs.sort(function(a,b){return b.width*b.height-a.width*a.height});
-var img='';try{if(cs[0])img=cs[0].toDataURL('image/png')}catch(e){}
-snapA={img:img,txt:currentTxt()};award('compare',15);render()}}
-fab.onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';if(panel.style.display==='block')render()};
-if(isHub)fab.textContent='🌍 أدوات المعمل العالمي';
-})();
-
-</script><!--/ZLAB-WORLD-->
 </body>
 </html>
