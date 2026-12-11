@@ -8142,5 +8142,86 @@ ready(function(){setTimeout(function(){
 })();
 </script>
 
+
+<!-- ZLAB-WIRE2 clean schematic (Saleh style 2) -->
+<style id="zlab-wire2-css">
+.boardwrap{background:#fff!important;border:1px solid #dcdcdc!important;box-shadow:none!important;align-self:flex-start!important}
+#board #dots g circle{fill:#fff!important;stroke:#c81e1e!important}
+#board{background:#fff!important}
+#board .wire{stroke:#191919!important;stroke-width:2.2!important}
+#board .wireglow,#board .selglow{display:none!important}
+#board .zig{stroke:#191919!important;stroke-width:2.2!important}
+#board .bat-long{stroke:#191919!important;stroke-width:2.4!important}
+#board .bat-short{stroke:#191919!important;stroke-width:7!important}
+#board .gdot{fill:#d8d8d8!important}
+#board .gridline{stroke:rgba(0,0,0,.06)!important}
+#board .pill{fill:#fff!important;stroke:#c9c9c9!important}
+#board .pill.sel{stroke:#c81e1e!important;stroke-width:2!important}
+#board .lbl{fill:#111!important}
+#board .lbl2{fill:#555!important}
+#board .plus{fill:#c81e1e!important}
+#board .minus{fill:#111!important}
+#board .junction{fill:#c81e1e!important;stroke:#fff!important}
+#board .node-letter{fill:#111!important}
+#board .selring{stroke:#c81e1e!important}
+#board .pulse{stroke:#c81e1e!important}
+#board .dot{fill:#c81e1e!important}
+#board .dothalo{fill:rgba(200,30,30,.14)!important}
+#board .flowlbl rect{fill:#fff!important;stroke:#191919!important}
+#board .flowlbl text{fill:#111!important;stroke:#fff!important}
+#board .splitbadge rect{fill:#fff!important;stroke:#c81e1e!important}
+#board .splitbadge text{fill:#111!important}
+#board .comp line{stroke:#191919!important;stroke-width:2.2!important}
+#board .comp line.bat-short{stroke-width:7!important}
+#board .comp path{stroke:#191919!important}
+#board .comp text{fill:#111!important}
+#board .comp circle{stroke:#191919!important}
+#board .comp rect{fill:#fff!important;stroke:#191919!important;stroke-width:2.2!important}
+#board>line{stroke:#a8a8a8!important}
+#board>circle{fill:#c81e1e!important}
+#board.dragging{outline-color:rgba(200,30,30,.5)!important}
+#board.arming .gdot{fill:#c81e1e!important}
+.palrow{display:none!important}
+#legend .lg{background:#fff!important;border-color:#c9c9c9!important;color:#111!important}
+#legend .lg i{background:#191919!important;box-shadow:none!important}
+#legend .lg.flow-legend-note{border-color:#c81e1e!important;color:#111!important}
+.tool{background:#fff!important;border-color:#dcdcdc!important;color:#111!important}
+.tool svg *{stroke:#191919!important}
+.tool svg circle{fill:#c81e1e!important}
+.tool svg text{fill:#111!important;stroke:none!important}
+.tool.active{background:#191919!important;color:#fff!important;border-color:#191919!important;box-shadow:none!important}
+.tool.active svg *{stroke:#fff!important}
+.tool.active svg circle{fill:#ff6b5e!important}
+.tool.active svg text{fill:#fff!important}
+</style>
+<script id="zlab-wire2-js">
+(function(){'use strict';if(window.__zwire2)return;window.__zwire2=1;
+/* meter/lamp circles carry dark or brightness fills inline;
+   remap onto white: dark->white, lamp glow->amber alpha, burnt->pale red */
+function fix(){
+  var b=document.getElementById('board');if(!b)return;
+  b.querySelectorAll('.comp circle').forEach(function(c){
+    var f=c.getAttribute('fill')||'';
+    if(f.indexOf('rgba(8,20,46')===0)c.setAttribute('fill','#ffffff');
+    else if(f.indexOf('rgba(245,215,110')===0)
+      c.setAttribute('fill',f.replace('245,215,110','255,176,0'));
+    else if(f.indexOf('rgba(60,20,20')===0)c.setAttribute('fill','#fde8e8');
+    else if(/^#[0-9a-f]{6}$/i.test(f)&&c.getAttribute('r')==='3.6')
+      c.setAttribute('fill','#c81e1e');
+  });
+}
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+  var b=document.getElementById('board');if(!b)return;
+  fix();
+  var queued=false;
+  new MutationObserver(function(){
+    if(queued)return;queued=true;
+    requestAnimationFrame(function(){queued=false;fix();});
+  }).observe(b,{childList:true,subtree:true});
+});
+})();
+</script>
+
 </body>
 </html>
