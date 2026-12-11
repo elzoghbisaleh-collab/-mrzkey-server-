@@ -272,6 +272,7 @@ function symbol(c,x,y,r,out,color){
     c.beginPath();c.moveTo(x-d,y-d);c.lineTo(x+d,y+d);c.moveTo(x+d,y-d);c.lineTo(x-d,y+d);c.stroke(); }
 }
 function label(c,txt,x,y,color=IVORY,size=15,align='center',weight=800){
+  c.direction=/[\u0600-\u06FF]/.test(txt)?'rtl':'ltr';
   c.fillStyle=color;c.font=weight+' '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
   c.textAlign=align;c.textBaseline='middle';c.fillText(txt,x,y);
 }
@@ -357,8 +358,7 @@ const EXPS=[
       c.strokeStyle=`rgba(243,218,143,${.95-i*.13})`;c.lineWidth=3.6;
       c.beginPath();c.ellipse(x,cy,17,66,0,0,7);c.stroke();
     }
-    label(c,'N = '+s.N+' لفة',cx,cy-86,GOLD,14.5);
-    label(c,'وجه الملف: '+(sign>0?'N':'S'),cx,cy+86,sign>0?RED:BLUE,15,'center',900);
+    label(c,'وجه الملف: '+(sign>0?'N':'S')+'  •  '+s.N+' لفة',cx,cy+86,sign>0?RED:BLUE,15,'center',900);
     /* current direction arc on coil face */
     const ca=t*.004*(sign>0?-1:1);
     const ax=cx-24+17*Math.cos(ca), ay=cy+66*Math.sin(ca);
@@ -408,7 +408,7 @@ const EXPS=[
         arrow(c,x-16,cy+dy,x+16,cy+dy,'rgba(125,211,252,.7)',2.8);
       }
     });
-    label(c,'B',W-74,cy-84,CYAN,18);
+    label(c,'B',72,cy-84,CYAN,18);
     /* coil plane (top view): plane angle from B = 90-θ */
     const pa=(90-s.th)*Math.PI/180, half=86;
     const ex=Math.cos(pa)*half, ey=Math.sin(pa)*half;
@@ -423,7 +423,7 @@ const EXPS=[
     const nx=Math.cos(-th)*74, ny=Math.sin(-th)*74;
     c.strokeStyle=MUT;c.lineWidth=2.2;c.setLineDash([6,6]);
     c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+nx,cy+ny);c.stroke();c.setLineDash([]);
-    label(c,'العمودي',cx+nx+8,cy+ny-6,MUT,13,'left');
+    label(c,'العمودي',cx+nx+10,cy+ny+16,MUT,13,'left');
     if(s.th>0){
       c.strokeStyle=MUT;c.lineWidth=2;
       c.beginPath();c.arc(cx,cy,46,0,-th,true);c.stroke();
@@ -442,13 +442,13 @@ const EXPS=[
       c.beginPath();c.arc(cx,cy,112,-2.5,-1.15);c.stroke();
       arrow(c,cx+112*Math.cos(-1.28),cy+112*Math.sin(-1.28),
               cx+112*Math.cos(-1.08),cy+112*Math.sin(-1.08),GREEN,3.4);
-      label(c,'τ',cx-118,cy-66,GREEN,20,'center',900);
+      label(c,'τ',cx-66,cy-72,GREEN,20,'center',900);
     } else {
       label(c,'τ = 0 — وضع اتزان',cx,cy-104,RED,16);
     }
     /* galvanometer inset: deflection ∝ I (radial field) */
     galvanometer(c,W-64,H-58,40,Math.min(52,s.I*30));
-    label(c,'انحراف المؤشر ∝ I',W-64,H-58-56,MUT,13);
+    label(c,'انحراف المؤشر ∝ I',W-82,H-58-56,MUT,12.5);
     label(c,'المجال الشعاعي: θ = 90° دايمًا',104,H-40,GREEN,14);
     label(c,'فتدريج الجلفانومتر منتظم',104,H-16,MUT,13.5);
   }},
@@ -498,9 +498,9 @@ const EXPS=[
     c.strokeStyle=GOLD2;c.lineWidth=3;
     c.beginPath();c.arc(cx-13,cy+hgt/2+24,9,0,7);c.stroke();
     c.beginPath();c.arc(cx+13,cy+hgt/2+24,9,0,7);c.stroke();
-    label(c,'حلقتا انزلاق',cx+86,cy+hgt/2+24,MUT,12.5,'left');
+    label(c,'حلقتا انزلاق',cx,cy+hgt/2+44,MUT,12.5);
     const inst=em*Math.sin(ph);
-    label(c,'emf الآن = '+trimNum(inst,0)+' V',cx,cy-hgt/2-30,Math.abs(inst)>em*.92?GREEN:GOLD,16,'center',900);
+    label(c,'emf الآن = '+trimNum(inst,0)+' V',cx,cy,Math.abs(inst)>em*.92?GREEN:GOLD,16,'center',900);
     /* sine graph */
     const gx0=44, gx1=W-30, gy=268, amp=52;
     c.strokeStyle='rgba(167,182,212,.7)';c.lineWidth=2;
@@ -550,14 +550,14 @@ const EXPS=[
     const cx=W/2, cy=140, Vs=CALC.transVs(s.Np,s.Ns,s.Vp);
     /* iron core */
     c.strokeStyle='#8fa3c8';c.lineWidth=26;c.lineJoin='round';
-    rr(c,cx-118,cy-86,236,172,18);c.stroke();
+    rr(c,cx-85,cy-86,170,172,18);c.stroke();
     c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=3;
-    rr(c,cx-118,cy-86,236,172,18);c.stroke();
-    label(c,'قلب حديدي',cx,cy-104,MUT,13.5);
+    rr(c,cx-85,cy-86,170,172,18);c.stroke();
+    label(c,'قلب حديدي',cx,cy-56,MUT,13.5);
     /* flux arrows around core */
     c.strokeStyle='rgba(125,211,252,.8)';c.lineWidth=2.6;c.setLineDash([7,9]);
     c.lineDashOffset=-t*.06;
-    rr(c,cx-118,cy-86,236,172,18);c.stroke();c.setLineDash([]);
+    rr(c,cx-85,cy-86,170,172,18);c.stroke();c.setLineDash([]);
     label(c,'Φ متغير',cx,cy+4,CYAN,15,'center',900);
     /* windings */
     function winding(x,N,color){
@@ -569,26 +569,26 @@ const EXPS=[
       }
       return loops;
     }
-    winding(cx-118,s.Np,GOLD);
-    winding(cx+118,s.Ns,GREEN);
-    label(c,'الابتدائي',cx-118,cy+112,GOLD,14.5,'center',900);
-    label(c,'Np = '+s.Np,cx-118,cy+134,MUT,13.5);
-    label(c,'الثانوي',cx+118,cy+112,GREEN,14.5,'center',900);
-    label(c,'Ns = '+s.Ns,cx+118,cy+134,MUT,13.5);
+    winding(cx-85,s.Np,GOLD);
+    winding(cx+85,s.Ns,GREEN);
+    label(c,'الابتدائي',cx-85,cy+112,GOLD,14.5,'center',900);
+    label(c,'Np = '+s.Np,cx-85,cy+134,MUT,13.5);
+    label(c,'الثانوي',cx+85,cy+112,GREEN,14.5,'center',900);
+    label(c,'Ns = '+s.Ns,cx+85,cy+134,MUT,13.5);
     /* AC sine in/out, amplitude ∝ voltage (capped) */
     function sine(x0,y0,amp,color,ph){
       c.strokeStyle=color;c.lineWidth=2.8;c.beginPath();
       for(let i=0;i<=40;i++){
-        const x=x0+i*1.5, y=y0-amp*Math.sin(ph+i/40*Math.PI*2);
+        const x=x0+i*1.3, y=y0-amp*Math.sin(ph+i/40*Math.PI*2);
         i===0?c.moveTo(x,y):c.lineTo(x,y);
       }
       c.stroke();
     }
     const ph=t*.008;
-    sine(16,cy,Math.min(34,8+s.Vp*.07),GOLD,ph);
-    sine(W-76,cy,Math.min(34,8+Vs*.07),GREEN,ph);
-    label(c,'Vp = '+s.Vp+' V',44,cy-52,GOLD,13.5,'center',900);
-    label(c,'Vs = '+trimNum(Vs,1)+' V',W-44,cy-52,GREEN,13.5,'center',900);
+    sine(6,cy,Math.min(34,8+s.Vp*.07),GOLD,ph);
+    sine(W-58,cy,Math.min(34,8+Vs*.07),GREEN,ph);
+    label(c,'Vp = '+s.Vp+' V',40,cy-52,GOLD,12.5,'center',900);
+    label(c,'Vs = '+trimNum(Vs,1)+' V',W-40,cy-52,GREEN,12.5,'center',900);
     const kind=s.Ns>s.Np?'محول رافع ↑':(s.Ns<s.Np?'محول خافض ↓':'محول عازل');
     label(c,kind,cx,H-20,s.Ns>s.Np?GREEN:GOLD,17,'center',900);
   }},
@@ -621,7 +621,7 @@ const EXPS=[
   trap:'عند الرنين X<sub>L</sub> وX<sub>C</sub> <b>مش بصفر</b>، هما متساويين وبيتلاشى أثرهما، فـZ = R بس. وكمان جهد المكثف أو الملف لوحده ممكن <b>يعدّي جهد المصدر</b>. وحوّل mH وμF للوحدات الأساسية قبل التعويض.',
   draw(c,W,H,t,s){
     const L=s.L/1000, C=s.C*1e-6, I=CALC.rlcI(s.V,s.R,s.f,L,C), f0=CALC.f0(L,C);
-    const x0=42,x1=W-42,y0=52,y1=142;
+    const x0=42,x1=W-42,y0=70,y1=152;
     c.strokeStyle=GOLD2;c.lineWidth=3;c.lineCap='round';
     /* top wire with R (zigzag) and L (bumps) */
     c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,y0);c.lineTo(x0+18,y0);c.stroke();
@@ -643,7 +643,7 @@ const EXPS=[
     c.beginPath();
     c.moveTo(x1-24,(y0+y1)/2-13);c.lineTo(x1+24,(y0+y1)/2-13);
     c.moveTo(x1-24,(y0+y1)/2+13);c.lineTo(x1+24,(y0+y1)/2+13);c.stroke();
-    label(c,'C',x1-2,(y0+y1)/2+34,GREEN,16,'center',900);
+    label(c,'C',x1-40,(y0+y1)/2,GREEN,16,'center',900);
     c.strokeStyle=GOLD2;c.lineWidth=3;
     c.beginPath();c.moveTo(x1,(y0+y1)/2+13);c.lineTo(x1,y1);c.lineTo(W/2+30,y1);c.stroke();
     c.beginPath();c.moveTo(W/2-30,y1);c.lineTo(x0,y1);c.stroke();
