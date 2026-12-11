@@ -100,7 +100,7 @@
     }
     if (bar) {
       var lab = bar.querySelector('.zpb-speedlab');
-      if (lab) lab.textContent = 'السرعة ' + speedLabel(speed);
+      if (lab) lab.textContent = speedLabel(speed);
     }
     if (sheet) sheet.querySelectorAll('[data-speed]').forEach(function (b) {
       var on = parseFloat(b.getAttribute('data-speed')) === speed;
@@ -244,13 +244,18 @@
   /* ---------- bar UI ---------- */
   var css = document.createElement('style');
   css.textContent = [
-    '.zpb{position:relative;z-index:16;margin:10px 0;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);',
-    'border:1.5px solid rgba(233,194,94,.4);font-family:inherit}',
-    '.zpb-row{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}',
-    '.zpb button{flex:1 1 0;min-width:0;min-height:52px;border-radius:12px;cursor:pointer;',
+    /* VERTICAL side toolbar beside the stage (Saleh: بالطول) */
+    '.zpb-wrap{display:flex;gap:6px;align-items:stretch;margin:10px 0}',
+    '.zpb-wrap>.stage,.zpb-wrap>.boardwrap{flex:1 1 auto;min-width:0;margin:0!important;position:relative!important;top:auto!important}',
+    '#panel .zpb-wrap>.stage,#panel .zpb-wrap>.boardwrap{position:relative!important;top:auto!important;margin-top:0!important}',
+    '#zlab-playback.zpb{position:relative;z-index:16;flex:0 0 58px;width:58px;margin:0!important;',
+    'padding:6px 4px!important;border-radius:16px;background:rgba(255,255,255,.04);',
+    'border:1.5px solid rgba(233,194,94,.4);font-family:inherit;display:flex;flex-direction:column}',
+    '.zpb-row{display:flex;flex-direction:column;gap:5px;flex:1;align-items:stretch}',
+    '#zlab-playback.zpb button{flex:1 1 0;min-width:0;min-height:38px!important;border-radius:12px;cursor:pointer;',
     'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
-    'font-size:19px;font-weight:800;font-family:inherit;padding:4px 2px;line-height:1.15}',
-    '.zpb button span{display:block;font-size:11px;font-weight:700;color:#a7c4e4;margin-top:2px}',
+    'font-size:18px!important;font-weight:800;font-family:inherit;padding:3px 1px!important;line-height:1.1}',
+    '#zlab-playback.zpb button span{display:block;font-size:9.5px;font-weight:700;color:#a7c4e4;margin-top:1px;white-space:nowrap}',
     '.zpb button:active{transform:scale(.96)}',
     '.zpb button.zpb-on{background:linear-gradient(180deg,#f3da8f,#e9c25e);color:#231a04;border-color:#e9c25e}',
     '.zpb button.zpb-on span{color:#5a4308}',
@@ -272,9 +277,9 @@
     '.zpb-opt:active{background:rgba(125,211,252,.14)}',
     '.zpb-opt .zpb-tick{width:26px;flex:0 0 26px;text-align:center;color:#e9c25e;font-size:19px;font-weight:900}',
     '.zpb-opt.zpb-on{color:#f3da8f}',
-    '.zpb-status{min-height:18px;text-align:center;font-size:12.5px;font-weight:700;color:#7dd3fc;margin-top:6px}',
-    '.zpb-infs{position:absolute;bottom:8px;inset-inline:8px;z-index:30;margin:0;',
-    'background:rgba(6,18,43,.88);backdrop-filter:blur(6px)}',
+    '.zpb-status{min-height:0;text-align:center;font-size:9px;font-weight:700;color:#7dd3fc;margin-top:4px;line-height:1.2;overflow:hidden}',
+    '#zlab-playback.zpb-infs{position:absolute;top:8px;bottom:8px;inset-inline-start:8px;z-index:30;',
+    'background:rgba(6,18,43,.88)}',
     '.stage:fullscreen,.boardwrap:fullscreen{background:#06122b;display:flex;',
     'align-items:center;justify-content:center;position:relative}',
     '.stage:fullscreen canvas{width:100%;height:auto;max-height:100%}',
@@ -294,11 +299,11 @@
     bar.innerHTML =
       '<div class="zpb-row">' +
       '<button type="button" data-act="play" title="وقّف / كمّل (مسافة)"></button>' +
-      '<button type="button" data-act="back" aria-label="خطوة ورا" title="خطوة ورا">⏪<span>خطوة ورا</span></button>' +
-      '<button type="button" data-act="fwd" aria-label="خطوة قدام" title="خطوة قدام">⏩<span>خطوة قدام</span></button>' +
-      '<button type="button" data-act="restart" aria-label="من الأول" title="من الأول (R)">↺<span>من الأول</span></button>' +
-      '<button type="button" data-act="speed" aria-label="سرعة التشغيل" aria-haspopup="true" aria-expanded="false" title="سرعة التشغيل">⚙<span class="zpb-speedlab">السرعة عادية</span></button>' +
-      '<button type="button" data-act="fs" aria-label="ملء الشاشة" title="ملء الشاشة (F)">⛶<span>ملء الشاشة</span></button>' +
+      '<button type="button" data-act="back" aria-label="خطوة ورا" title="خطوة ورا">⏪<span>ورا</span></button>' +
+      '<button type="button" data-act="fwd" aria-label="خطوة قدام" title="خطوة قدام">⏩<span>قدام</span></button>' +
+      '<button type="button" data-act="restart" aria-label="من الأول" title="من الأول (R)">↺<span>الأول</span></button>' +
+      '<button type="button" data-act="speed" aria-label="سرعة التشغيل" aria-haspopup="true" aria-expanded="false" title="سرعة التشغيل">⚙<span class="zpb-speedlab">عادية</span></button>' +
+      '<button type="button" data-act="fs" aria-label="ملء الشاشة" title="ملء الشاشة (F)">⛶<span>ملء</span></button>' +
       '<button type="button" data-act="shot" aria-label="لقطة PNG" title="لقطة PNG">📸<span>لقطة</span></button>' +
       '</div>' +
       '</div><div class="zpb-status" aria-live="polite"></div>';
@@ -376,9 +381,19 @@
     if (inFs) return;
     var st = stageEl(); if (!st || !st.parentNode) return;
     if (!bar) buildBar();
-    if (bar.previousElementSibling !== st) {
-      st.parentNode.insertBefore(bar, st.nextSibling);
+    var wrap = st.parentNode.classList && st.parentNode.classList.contains('zpb-wrap')
+      ? st.parentNode : null;
+    if (!wrap) {
+      wrap = document.createElement('div'); wrap.className = 'zpb-wrap';
+      st.parentNode.insertBefore(wrap, st);
+      wrap.appendChild(bar); wrap.appendChild(st);
+    } else if (bar.parentNode !== wrap) {
+      wrap.insertBefore(bar, st);
     }
+    /* HUD/other blocks anchored to the stage land inside the wrap — eject them above it */
+    Array.prototype.slice.call(wrap.children).forEach(function (c) {
+      if (c !== bar && c !== st) wrap.parentNode.insertBefore(c, wrap);
+    });
   }
   var placeQueued = false;
   function queuePlace() {
@@ -395,7 +410,7 @@
           .concat(Array.prototype.slice.call(m.removedNodes));
         if (nodes.length && nodes.every(function (n) {
           return n === bar || n === sheet ||
-            (n.classList && (n.classList.contains('zst') || n.classList.contains('zpb')));
+            (n.classList && (n.classList.contains('zst') || n.classList.contains('zpb') || n.classList.contains('zpb-wrap')));
         })) return false;
         return true;
       });
@@ -5219,8 +5234,6 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     '#panel .idea-btn{min-height:40px;padding:7px 12px;font-size:13.5px;border-radius:11px}',
     '#panel .idea-box{margin-top:10px;padding:12px 14px;line-height:1.85;font-size:14.5px}',
     '.chips{position:static!important;padding:8px 2px 6px!important}.chip{min-height:38px!important;padding:0 13px!important;font-size:13.5px!important}',
-    '#zlab-playback{margin:8px 0 0!important;padding:8px!important;border-radius:16px!important}',
-    '#zlab-playback button{min-height:42px!important;padding:5px 6px!important;font-size:12.5px!important;border-radius:11px!important}',
     /* ---- steps carousel: one step at a time ---- */
     'html{overflow-anchor:none}',
     '#panel .zst,#panel .controls,#panel .ideas{position:relative;z-index:16}',
@@ -5378,11 +5391,11 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
         nav(function () { stop(); show(idx + (dx > 0 ? 1 : -1)); }); /* RTL: swipe right = next */
       }, { passive: true });
     }
-    var anchor = q('#zlab-playback', panel) || document.getElementById('zlab-playback');
-    var prev = card.previousElementSibling;
-    if (prev !== stage && prev !== anchor) {
-      (anchor && anchor.parentNode === stage.parentNode ? anchor : stage)
-        .insertAdjacentElement('afterend', card);
+    var wrap = stage.parentNode && stage.parentNode.classList &&
+      stage.parentNode.classList.contains('zpb-wrap') ? stage.parentNode : null;
+    var anchorEl = wrap || stage;
+    if (card.previousElementSibling !== anchorEl) {
+      anchorEl.insertAdjacentElement('afterend', card);
     }
     /* guess button lives in the hidden .law block — rescue it into the card */
     var gb = q('#guessBtn', panel), slot = q('.zst-guess', card);
