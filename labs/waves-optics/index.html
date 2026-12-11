@@ -795,10 +795,10 @@ border:1px solid #14532d!important;border-radius:999px!important}
 /* HUD counters + energy, above the stage */
 #zhud{display:none!important}
 #zhud4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:760px;
-margin:10px auto;padding:0 12px;box-sizing:border-box}
+margin:10px auto 12px;padding:0 12px;box-sizing:border-box;position:relative;z-index:6;background:#050a08}
 #zhud4 .h4{background:#0a2018;border:1px solid #14532d;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
-#zhud4 .h4 small{display:block;font-size:11px;color:#a7d7c5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#zhud4 .h4 b{font-size:14px;color:#f3da8f;white-space:nowrap}
+#zhud4 .h4 small{display:block;font-size:10.5px;color:#a7d7c5;line-height:1.5}
+#zhud4 .h4 b{font-size:12.5px;color:#f3da8f;line-height:1.5}
 #zhud4 .e4{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#6ee7b7}
 #zhud4 .ebar{flex:1;height:12px;border-radius:999px;background:#0a2018;border:1px solid #14532d;overflow:hidden;position:relative}
 #zhud4 .ebar i{display:block;height:100%;width:0;border-radius:999px;
@@ -822,7 +822,10 @@ ready(function(){try{
  var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
  var bar=document.createElement('div');bar.id='zhud4';bar.setAttribute('aria-label','لوحة تقدم المعمل HUD');
  var stage=document.querySelector('.stage,.boardwrap');
- if(stage&&stage.parentNode)stage.parentNode.insertBefore(bar,stage);
+ if(isHub){var hd=document.querySelector('.zln-bar,header,nav');
+  if(hd&&hd.parentNode)hd.parentNode.insertBefore(bar,hd.nextSibling);
+  else document.body.insertBefore(bar,document.body.firstChild);}
+ else if(stage&&stage.parentNode)stage.parentNode.insertBefore(bar,stage);
  else{var anchor=document.querySelector('main .card,main section,.card,main')||document.body.firstChild;
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor);
   else document.body.insertBefore(bar,document.body.firstChild);}
@@ -846,6 +849,230 @@ ready(function(){try{
 }catch(e){}})})();
 </script>
 <!-- /ZLAB-FORMAT4 -->
+<!-- ZLAB-FIXC -->
+<style>
+/* ===== Team C: layout/sticky/bidi/tabs/objective/HUD ===== */
+/* 5a. Sticky stage/header must never cover guess/slider/steps (390px).
+   Stage was sticky top:52px z15 under a ~63px sticky nav: it pinned
+   over controls while scrolling. On phones it flows normally. */
+@media (max-width:700px){
+  #panel .stage,.stage,.boardwrap{position:relative!important;top:auto!important;z-index:1!important}
+  body>header,header.topbar,.topbar{position:relative!important;top:auto!important;z-index:2!important}
+  .chips{position:static!important}
+}
+section,.card,#panel{scroll-margin-top:76px}
+/* 5b. Header clips logo/name: fixed heights + nowrap squeezed .tt/.sig */
+.top{padding-bottom:6px!important;height:auto!important;min-height:0!important;overflow:visible!important;flex-wrap:wrap}
+.top img{flex:0 0 auto!important}
+.top .tt{min-width:0!important;flex:1 1 auto!important;overflow:visible!important}
+.top .tt h1{white-space:normal!important;overflow:visible!important;line-height:1.35!important}
+.top .tt p,.top .sig,.sig,.signature{white-space:normal!important;overflow:visible!important;line-height:1.45!important}
+.zln-bar{height:auto!important;min-height:0!important;overflow:visible!important}
+.zln-bar>*{min-width:0}
+.zln-name,.zln-sub,.zln-title{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35!important}
+header{height:auto!important;overflow:visible!important;flex-wrap:wrap}
+header img{flex:0 0 auto!important}
+header .brand{min-width:0!important}
+header .brand b,header .brand span{white-space:normal!important}
+/* 5c. HUD energy text behind/clipped by bar: 12-14px bar, 10.5px text,
+   overflow:hidden. Taller bar, fill behind, text above + LTR isolate. */
+#zhud4 .ebar,#zhud .zenergy{height:22px!important;min-height:22px!important}
+#zhud4 .ebar i,#zhud .zenergy i{position:absolute!important;top:0!important;bottom:0!important;
+  inset-inline-start:0!important;height:100%!important;z-index:0!important}
+#zhud4 .ebar span,#zhud .zenergy span{z-index:2!important;line-height:1!important;
+  direction:ltr!important;unicode-bidi:isolate!important;white-space:nowrap}
+#zhud4 .h4{min-width:0!important;overflow:hidden!important}
+#zhud4 .h4 small{font-size:10px!important;letter-spacing:0!important}
+#zhud4 .h4 b{white-space:normal!important;font-size:12.5px!important;line-height:1.3!important;
+  overflow-wrap:anywhere!important;direction:rtl}
+#zhud4 .e4{min-width:0}
+#zhud4 .e4>span{flex:0 0 auto;white-space:nowrap}
+/* 6. Bidi: formulas/values render LTR-isolated inside RTL text */
+.formula,.subs,.result,.friendly,.val,.sym,.zr-formula,.result-unit,
+.zst li .b .fr,.idea-box .fr,.why .fr{direction:ltr!important;unicode-bidi:isolate!important}
+.val,.sym{display:inline-block}
+sub,sup{unicode-bidi:isolate}
+.zfc-ltr{direction:ltr!important;unicode-bidi:isolate!important;display:inline-block}
+.ctl-head label .sym{margin-inline-start:4px}
+.ctl-head{overflow:visible!important;padding-inline:2px}
+.top .sig{padding-bottom:4px}
+/* 9. Tabs affordance: edge fade + scroll arrows */
+.zfc-tabs-wrap{position:relative}
+.zfc-tabs-wrap>.chips{padding-inline:36px!important;scrollbar-width:none}
+.zfc-tabs-wrap::before,.zfc-tabs-wrap::after{content:"";position:absolute;top:0;bottom:0;width:44px;
+  z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
+.zfc-tabs-wrap::before{left:0;background:linear-gradient(90deg,rgba(5,10,8,.92),transparent)}
+.zfc-tabs-wrap::after{right:0;background:linear-gradient(-90deg,rgba(5,10,8,.92),transparent)}
+.zfc-tabs-wrap.can-left::before,.zfc-tabs-wrap.can-right::after{opacity:1}
+.zfc-tab-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:30px;height:30px;
+  min-height:30px!important;border-radius:50%;border:1.5px solid rgba(233,194,94,.7);
+  background:rgba(7,20,16,.92);color:#f3da8f;font-size:17px;font-weight:900;line-height:1;
+  display:none;place-items:center;cursor:pointer;padding:0;font-family:inherit}
+.zfc-tab-arrow.prev{inset-inline-start:2px}
+.zfc-tab-arrow.next{inset-inline-end:2px}
+.zfc-tabs-wrap.can-left .zfc-tab-arrow.next,
+.zfc-tabs-wrap.can-right .zfc-tab-arrow.prev{display:grid}
+/* 10. Objective card (synced to selected experiment by JS below) */
+#zfcObjective{margin:10px 0;padding:10px 14px;border-radius:16px;line-height:1.8;font-size:14.5px;
+  background:rgba(233,194,94,.10);border:1.5px solid rgba(233,194,94,.55);border-inline-start:5px solid #e9c25e}
+#zfcObjective b{color:#f3da8f}
+</style>
+<script>
+(function(){'use strict';if(window.__zlabFixC)return;window.__zlabFixC=true;
+function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
+ready(function(){try{
+
+/* ---------- 6. Bidi: wrap Latin/formula runs in text nodes ---------- */
+var TOK=/[A-Za-z0-9\u03b1-\u03c9\u0394\u03a9\u03bb\u03c0\u03c6\u03b8\u2080-\u2089\u207b\u2070-\u2079]+(?:\s*[=\u00d7\u00f7+\-\/]\s*[A-Za-z0-9\u03b1-\u03c9\u0394\u03a9\u2080-\u2089\u207b\u2070-\u2079.%°]+|\s+[A-Za-z\u03b1-\u03c9][A-Za-z0-9\/\u00b2\u00b3\u2080-\u2089]*)*(?:\s?[%٪])?|\d+\s?[%٪]/g;
+var HASLETTER=/[A-Za-z\u03b1-\u03c9\u0394\u03a9]/;
+function skipNode(n){
+  var p=n.parentElement;if(!p)return true;
+  if(p.closest('script,style,canvas,svg,textarea,input,select,option,.zfc-ltr,[dir="ltr"],.formula,.subs,.result,.friendly,.val'))return true;
+  return false;
+}
+function wrapText(node){
+  var s=node.nodeValue;if(!s||!HASLETTER.test(s)&&!/\d\s?[%٪]/.test(s))return;
+  TOK.lastIndex=0;var m,parts=[],last=0,hit=false;
+  while((m=TOK.exec(s))){
+    var t=m[0];
+    if(!HASLETTER.test(t)&&!/%|٪/.test(t))continue;      /* pure numbers stay */
+    if(/^\d+$/.test(t))continue;
+    hit=true;
+    if(m.index>last)parts.push(document.createTextNode(s.slice(last,m.index)));
+    var b=document.createElement('bdi');b.className='zfc-ltr';b.setAttribute('dir','ltr');
+    b.textContent=t;parts.push(b);last=m.index+t.length;
+  }
+  if(!hit)return;
+  if(last<s.length)parts.push(document.createTextNode(s.slice(last)));
+  var frag=document.createDocumentFragment();
+  parts.forEach(function(x){frag.appendChild(x)});
+  node.parentNode.replaceChild(frag,node);
+}
+function fixSubSup(root){
+  /* I<sub>1</sub> in RTL: sub would jump left of I. Wrap pair together. */
+  root.querySelectorAll('sub,sup').forEach(function(el){
+    if(el.closest('.zfc-ltr,[dir="ltr"],.formula,.subs,.result'))return;
+    var prev=el.previousSibling;
+    if(prev&&prev.nodeType===3&&/[A-Za-z\u03b1-\u03c9]\s*$/.test(prev.nodeValue)){
+      var b=document.createElement('bdi');b.className='zfc-ltr';b.setAttribute('dir','ltr');
+      el.parentNode.insertBefore(b,prev);b.appendChild(prev);b.appendChild(el);
+    }else if(prev&&prev.nodeType===1&&prev.classList&&prev.classList.contains('zfc-ltr')){
+      prev.appendChild(el);
+    }
+  });
+}
+var bidiBusy=false;
+function fixBidi(){
+  if(bidiBusy)return;bidiBusy=true;
+  try{
+    var root=document.querySelector('#panel')||document.querySelector('main')||document.body;
+    fixSubSup(document.body);
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+    while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(function(n){if(!skipNode(n))wrapText(n)});
+    /* HUD % value: western % inside LTR isolate */
+    document.querySelectorAll('#zhud4 .ebar span,#zhud .zenergy span').forEach(function(sp){
+      var t=sp.textContent.replace(/٪/g,'%').replace(/^\s*الطاقة\s*/,'');
+      if(t!==sp.textContent)sp.textContent=t;
+      sp.setAttribute('dir','ltr');
+    });
+  }catch(e){}
+  bidiBusy=false;
+}
+
+/* ---------- 9. Tabs: fade + arrows ---------- */
+function fixTabs(){
+  document.querySelectorAll('.chips').forEach(function(sc){
+    if(sc.closest('.zfc-tabs-wrap'))return;
+    if(sc.scrollWidth<=sc.clientWidth+4&&sc.children.length<3)return;
+    var wrap=document.createElement('div');wrap.className='zfc-tabs-wrap';
+    sc.parentNode.insertBefore(wrap,sc);wrap.appendChild(sc);
+    [['prev','›','اللي قبلها'],['next','‹','اللي بعدها']].forEach(function(a){
+      var btn=document.createElement('button');btn.type='button';
+      btn.className='zfc-tab-arrow '+a[0];btn.textContent=a[1];
+      btn.setAttribute('aria-label','تجارب '+a[2]);
+      btn.addEventListener('click',function(){
+        /* RTL: content extends to the left; prev = toward start (right) */
+        var dir=(a[0]==='prev')?1:-1;
+        sc.scrollBy({left:dir*230,behavior:'smooth'});
+      });
+      wrap.appendChild(btn);
+    });
+    function paint(){
+      var max=sc.scrollWidth-sc.clientWidth, x=Math.abs(sc.scrollLeft);
+      wrap.classList.toggle('can-right',x>6);          /* can go back toward start */
+      wrap.classList.toggle('can-left',x<max-6);       /* more tabs hidden left */
+    }
+    sc.addEventListener('scroll',paint,{passive:true});
+    window.addEventListener('resize',paint);
+    paint();setTimeout(paint,600);setTimeout(paint,1600);
+  });
+}
+
+/* ---------- 10. Objective synced to selected experiment ---------- */
+function txt(el){return el?el.textContent.replace(/\s+/g,' ').trim():''}
+function syncObjective(){
+  try{
+    var titleEl=document.querySelector('#panel .exp-title,.exp-title');
+    var ideaEl=document.querySelector('#panel .exp-idea,.exp-idea');
+    var capEl=document.getElementById('presetCaption');
+    var name='',body='';
+    if(titleEl){name=txt(titleEl);body=txt(ideaEl);}
+    else if(capEl){
+      var on=document.querySelector('#presets .chip.on,#presets .chip.active,#presets [aria-pressed="true"]');
+      name=lastPreset||(on?txt(on).replace(/🔒/g,'').trim():'');
+      body=txt(capEl);
+    }else return;
+    if(!name&&!body)return;
+    var html='🎯 <b>هدف التجربة:</b> '+(name?'<b></b>':'')+'<span></span>';
+    var card=document.getElementById('zfcObjective');
+    if(!card){
+      card=document.createElement('div');card.id='zfcObjective';
+      card.setAttribute('aria-live','polite');
+      var anchor=titleEl||capEl;
+      anchor.insertAdjacentElement('afterend',card);
+    }
+    var sig=name+'|'+body;
+    if(card.getAttribute('data-sig')!==sig){
+      card.setAttribute('data-sig',sig);
+      card.innerHTML=html;
+      if(name)card.querySelectorAll('b')[1].textContent=name;
+      card.querySelector('span').textContent=(name&&body?' — ':'')+body;
+    }
+    var zl=document.getElementById('zl2GoalText');   /* learn2 card if present */
+    if(zl&&zl.getAttribute('data-zfc')!==sig){
+      zl.setAttribute('data-zfc',sig);
+      zl.textContent=name+(body?' — '+body:'');
+    }
+  }catch(e){}
+}
+
+var lastPreset='';
+document.addEventListener('click',function(ev){
+  var c=ev.target.closest&&ev.target.closest('#presets button');
+  if(c)lastPreset=c.textContent.replace(/🔒/g,'').trim();
+},{passive:true});
+function runAll(){
+  document.querySelectorAll('canvas').forEach(function(c){c.setAttribute('dir','ltr')});
+  fixBidi();fixTabs();syncObjective();}
+runAll();setTimeout(runAll,500);setTimeout(runAll,1500);setTimeout(runAll,3000);
+var deb=null;
+new MutationObserver(function(muts){
+  var relevant=muts.some(function(m){
+    var t=m.target;
+    return !(t&&t.closest&&t.closest('#zfcObjective,.zfc-tabs-wrap'));
+  });
+  if(!relevant||bidiBusy)return;
+  clearTimeout(deb);deb=setTimeout(runAll,180);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+document.addEventListener('click',function(ev){
+  if(ev.target.closest&&ev.target.closest('#chips button,#chips a,#presets button,.chip')){
+    setTimeout(runAll,80);setTimeout(runAll,450);
+  }
+},{passive:true});
+}catch(e){}})})();
+</script>
+<!-- /ZLAB-FIXC -->
 </head>
 <body>
 <div class="wrap">
@@ -1564,9 +1791,9 @@ const EXPS=[
     line(c,cx,top,bx,by,CYAN,3);
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=14;
     c.beginPath();c.arc(bx,by,18,0,7);c.fill();c.shadowBlur=0;
-    pill(c,'L = '+trimNum(s.L,2)+' m',66,110,CYAN,13);
-    pill(c,'g = '+trimNum(s.g,1)+' m/s²',66,H-24,MUT,12.5);
-    pill(c,'T = '+trimNum(T,2)+' s',W-70,H-24,GOLD,13);
+    pill(c,'L = '+trimNum(s.L,2)+' m',62,104,CYAN,12.5); /* FIXD pendulum */
+    pill(c,'g = '+trimNum(s.g,1)+' m/s²',64,H-26,MUT,12.5);
+    pill(c,'T = '+trimNum(T,2)+' s',W-66,H-26,GOLD,12.5);
   }},
 
 { id:'standing', chip:'موجات موقوفة', chapter:'الدرس ٢-٥ — تداخل الموجات والموجات الموقوفة',
@@ -2934,5 +3161,333 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
 </script>
 <!-- /ZLAB-STEPS -->
-<!-- ZLAB-IMPROVE --><script src="../zlab-ux.js?v=1" defer></script><script src="../zlab-learn2.js?v=1" defer></script><script src="../zlab-welcome.js?v=1" defer></script><script src="../zlab-share.js?v=1" defer></script><div dir="rtl" style="max-width:880px;margin:14px auto;padding:0 16px"><a href="laws.html" style="display:block;text-align:center;padding:14px;border:1.5px solid rgba(233,194,94,.55);border-radius:16px;color:#e9c25e;font-weight:900;text-decoration:none">📄 ورقة قوانين المعمل — اطبعها أو احفظها PDF</a></div></body>
+<!-- ZLAB-IMPROVE --><script src="../zlab-ux.js?v=1" defer></script><script src="../zlab-learn2.js?v=1" defer></script><script src="../zlab-welcome.js?v=1" defer></script><script src="../zlab-share.js?v=1" defer></script><div dir="rtl" style="max-width:880px;margin:14px auto;padding:0 16px"><a href="laws.html" style="display:block;text-align:center;padding:14px;border:1.5px solid rgba(233,194,94,.55);border-radius:16px;color:#e9c25e;font-weight:900;text-decoration:none">📄 ورقة قوانين المعمل — اطبعها أو احفظها PDF</a></div>
+<!-- FIXD-UNITS: scientific notation (×10⁻²⁷ kg etc.) as dir=ltr isolate with real <sup>,
+     in idea cards / subs / slider values / rules steps. Idempotent; skips script/style/svg. -->
+<style>.z-sci{unicode-bidi:isolate;direction:ltr;white-space:nowrap}.z-sci sup{font-size:.68em;line-height:0}</style>
+<script>
+(function(){
+if(window.__fixdUnits)return;window.__fixdUnits=true;
+var SUP={'⁻':'-','⁺':'+','⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+var AR={'-':'-','+':'+','0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
+var RE=/([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?\s*)?[×x]\s*(10|١٠)(?:\^([\-−+]?[0-9٠-٩]+)|([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+|[⁻⁺][0-9٠-٩]+))(\s*(?:kg·m\/s|W\/m²|N\/m|cm⁻³|cm³|cm²|m³|m²|m\/s²|m\/s|Ω·m|\/°C|kg|Hz|eV|Pa|J|N|T|C|m))?/g;
+function fixNode(node){
+  var txt=node.nodeValue;if(!/[×x]/.test(txt))return;
+  RE.lastIndex=0;if(!RE.test(txt))return;RE.lastIndex=0;
+  var frag=document.createDocumentFragment(),last=0,m;
+  while((m=RE.exec(txt))){
+    if(m.index>last)frag.appendChild(document.createTextNode(txt.slice(last,m.index)));
+    var exp=m[3]!=null?m[3].replace('−','-'):m[4].split('').map(function(c){return SUP[c]||c;}).join('');
+    var arabic=/[٠-٩]/.test((m[1]||'')+m[2]);
+    if(arabic)exp=exp.split('').map(function(c){return AR[c]||c;}).join('');
+    var b=document.createElement('bdi');b.className='z-sci';b.setAttribute('dir','ltr');
+    b.appendChild(document.createTextNode((m[1]||'').replace(/\s+$/,'')+'×'+m[2]));
+    var s=document.createElement('sup');s.textContent=exp;b.appendChild(s);
+    if(m[5])b.appendChild(document.createTextNode(' '+m[5].trim()));
+    frag.appendChild(b);last=m.index+m[0].length;
+  }
+  if(last<txt.length)frag.appendChild(document.createTextNode(txt.slice(last)));
+  node.parentNode.replaceChild(frag,node);
+}
+var busy=false;
+function scan(){
+  if(busy||!document.body)return;busy=true;
+  try{
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      var p=n.parentNode;if(!p)return NodeFilter.FILTER_REJECT;
+      if(p.closest&&p.closest('script,style,textarea,svg,.z-sci'))return NodeFilter.FILTER_REJECT;
+      return /[×x]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+    var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+    nodes.forEach(fixNode);
+  }finally{busy=false;}
+}
+var timer=null;
+function queue(){clearTimeout(timer);timer=setTimeout(scan,60);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();});
+else scan();
+new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<!-- ZLAB-FIXB v1 -->
+<style>
+html{scroll-padding-top:100px}
+#zplusCard,#zpPanel,#premiumCard,#guessBox,#notebook{scroll-margin-top:100px}
+/* premium: roomy, wraps instead of squeezing (390px) */
+#premiumForm{flex-wrap:wrap!important;gap:10px!important}
+#premiumCode{flex:2 1 200px!important;min-width:0!important;box-sizing:border-box;min-height:52px}
+#premiumBtn{flex:1 1 150px!important;min-width:132px;min-height:52px!important;flex-direction:row!important;
+  white-space:nowrap;font-size:16px!important;padding:10px 18px!important;box-sizing:border-box}
+.zfb-prem{margin-top:12px;padding:14px;border-radius:16px;border:1.5px solid rgba(233,194,94,.55);
+  background:rgba(255,255,255,.05);line-height:1.8;box-sizing:border-box;max-width:100%}
+.zfb-prem .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.zfb-prem input{flex:2 1 200px;min-width:0;box-sizing:border-box;min-height:52px;font-size:16px;font-weight:800;
+  text-align:center;padding:11px;border-radius:13px;border:1.5px solid rgba(233,194,94,.5);
+  background:rgba(0,0,0,.25);color:inherit}
+.zfb-prem button{flex:1 1 150px;min-width:132px;min-height:52px;border-radius:13px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;font-family:inherit;font-weight:900;font-size:16px;white-space:nowrap}
+/* lab guess input */
+.zfb-guess{margin-top:12px;padding:14px;border-radius:16px;border:1.5px dashed rgba(233,194,94,.6);
+  background:rgba(6,13,31,.45);text-align:right;box-sizing:border-box;max-width:100%}
+.zfb-guess label{font-weight:900;display:block;margin-bottom:8px;line-height:1.7}
+.zfb-guess .row{display:flex;flex-wrap:wrap;gap:10px}
+.zfb-guess input{flex:2 1 160px;min-width:0;box-sizing:border-box;min-height:52px;font-size:19px;font-weight:900;
+  text-align:center;padding:10px;border-radius:13px;border:1.5px solid rgba(233,194,94,.55);
+  background:rgba(0,0,0,.3);color:inherit}
+.zfb-guess button,.zfb-retry{flex:1 1 130px;min-height:52px;border-radius:13px;cursor:pointer;font-family:inherit;
+  font-weight:900;font-size:15.5px;padding:10px 14px;white-space:normal}
+.zfb-check{background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;border:none}
+.zfb-again{background:rgba(255,255,255,.06);color:inherit;border:1.5px solid rgba(233,194,94,.55)}
+.zfb-fb{margin-top:10px;font-weight:800;line-height:1.9;overflow-wrap:anywhere}
+.zfb-retry{width:100%;margin-top:12px;background:rgba(255,255,255,.06);color:inherit;
+  border:1.5px solid rgba(233,194,94,.6)}
+body.zfb-guessing #panel .ideas,body.zfb-guessing #panel .why{display:none!important}
+/* canvas result chips ride the drawing — blur numbers, keep motion visible */
+body.zfb-guessing #panel .stage canvas{filter:blur(7px) brightness(.75)}
+.hidden-ans .subs,.hidden-ans .result,.hidden-ans .result-unit,.hidden-ans .friendly,.hidden-ans .stats{
+  visibility:hidden!important}
+/* challenge link: visible + copyable */
+.zfb-link{width:100%;box-sizing:border-box;min-height:52px;font-size:14px;font-weight:700;padding:11px;
+  border-radius:12px;border:1.5px solid rgba(233,194,94,.55);background:rgba(0,0,0,.3);color:inherit;margin:8px 0}
+.zfb-linktext{direction:ltr;text-align:left;word-break:break-all;overflow-wrap:anywhere;font-size:13.5px;
+  line-height:1.7;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);user-select:all}
+/* drag-builder dialog: never clipped, scrolls inside viewport */
+#editSheet{inset-inline:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;z-index:9998!important}
+#editSheet .stepper{flex-wrap:wrap}
+#editSheet .valbox{flex:1 1 140px;min-width:0;box-sizing:border-box}
+#editSheet .valbox input{width:min(96px,32vw);min-width:0}
+#editSheet .sheetrow{flex-wrap:wrap}
+#editSheet .sheetrow .bigbtn{flex:1 1 100%}
+#editSheet .sheetrow .del{flex:1 1 28%;min-width:74px;min-height:52px;padding:8px 6px;white-space:normal;line-height:1.4}
+#dragGhostEl{max-width:calc(100vw - 16px);box-sizing:border-box;white-space:normal;text-align:center;
+  overflow-wrap:anywhere;z-index:9999!important}
+/* toast: top, below sticky header — never over the edit sheet / bottom buttons */
+#ux-toast{top:calc(64px + env(safe-area-inset-top))!important;bottom:auto!important;
+  inset-inline:16px!important;max-width:560px;margin:0 auto;box-sizing:border-box;overflow-wrap:anywhere}
+</style>
+<script>
+(function(){'use strict';if(window.__zlabFixB)return;window.__zlabFixB=true;
+var $=function(id){return document.getElementById(id);};
+var qa=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var isCircuit=!!$('board');
+function headerOff(){return 100;}
+function scrollToEl(el){if(!el)return;var y=el.getBoundingClientRect().top+window.scrollY-headerOff();
+  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});}
+
+/* ---------- notebook: Arabic chips + anchor landing ---------- */
+var TYPE_AR={'calc':'حساب واختزال','arithmetic':'حساب واختزال','guess':'تخمين','exam':'امتحان',
+ 'open':'دائرة مفتوحة','parallel':'توازي','series':'توالي','branch':'تيار فرع','internal':'مقاومة داخلية',
+ 'units':'وحدات','sign':'إشارة','swap':'تبديل التيار والمقاومة','series-mixup':'توالي/توازي',
+ 'parallel-mixup':'توالي/توازي','concept':'فكرة','law':'قانون','formula':'قانون','reading':'قراءة المطلوب'};
+function arabicTags(root){qa('.zp-tag',root).forEach(function(t){var v=t.textContent.trim();
+  if(TYPE_AR[v])t.textContent=TYPE_AR[v];
+  else if(/^[A-Za-z][A-Za-z -]*$/.test(v))t.textContent='تصنيف الغلطة';});}
+var nbTimers=[],nbCancelled=false;
+['wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){nbCancelled=true;},{passive:true});});
+function scrollNotebook(){var p=$('zpPanel');
+  if(p&&p.classList.contains('open')&&p.textContent.trim())scrollToEl(p);
+  else if($('zplusCard'))scrollToEl($('zplusCard'));}
+function scheduleNotebook(delays){nbCancelled=false;nbTimers.forEach(clearTimeout);nbTimers=[];
+  delays.forEach(function(d){nbTimers.push(setTimeout(function(){
+    if(!nbCancelled)scrollNotebook();},d));});}
+function initNotebook(){var card=$('zplusCard');
+  if(card&&!$('notebook'))card.id='notebook';
+  var p=$('zpPanel');if(p){arabicTags(p);
+    new MutationObserver(function(){arabicTags(p);}).observe(p,{childList:true,subtree:true});}
+  var btn=$('zpNotebookBtn');
+  if(btn)btn.addEventListener('click',function(){scheduleNotebook([120,550]);});
+  qa('a[href$="#notebook"]').forEach(function(a){a.addEventListener('click',function(){
+    if(isCircuit)scheduleNotebook([150,700,1300]);});});
+  if(isCircuit&&location.hash==='#notebook')scheduleNotebook([750,1300,2100]);}
+window.addEventListener('hashchange',function(){
+  if(isCircuit&&location.hash==='#notebook')scheduleNotebook([200,800,1500]);});
+
+/* ---------- challenge: link shown as copyable text ---------- */
+function challengeLink(){var base;
+  if(/^https?:$/.test(location.protocol)&&/circuit-solver/.test(location.pathname))
+    base=location.origin+location.pathname;
+  else base='https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/';
+  return base+'#challenge='+window.CS.encodeComps(window.CS.getState().comps||[]);}
+document.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('#zpChallengeBtn');if(!btn)return;
+  e.preventDefault();e.stopPropagation();
+  var p=$('zpPanel');if(!p||!window.CS)return;
+  var link;try{link=challengeLink();}catch(err){return;}
+  p.innerHTML='<b>⚔️ تحدي صاحبك</b><br>انسخ اللينك ده وابعه لصاحبك — هيفتح الدائرة دي بمؤقت دقيقتين:'
+   +'<input class="zfb-link" id="zfbChLink" readonly dir="ltr" value="'+link.replace(/"/g,'&quot;')+'">'
+   +'<div class="zfb-linktext" id="zfbChText">'+link+'</div>'
+   +'<div class="zp-grid" style="margin-top:12px"><button id="zfbChCopy">📋 انسخ اللينك</button>'
+   +'<button id="zfbChShare">📤 شارك التحدي</button></div><p id="zfbChMsg" class="zfb-fb"></p>';
+  p.classList.add('open');scrollToEl(p);
+  var inp=$('zfbChLink');inp.addEventListener('click',function(){inp.select();});
+  $('zfbChCopy').onclick=function(){
+    function done(){$('zfbChMsg').textContent='✅ اتنسخ اللينك — الصقه وابعه لصاحبك.';}
+    function manual(){inp.focus();inp.select();
+      $('zfbChMsg').textContent='اللينك متحدد فوق — انسخه يدويًا وابعه لصاحبك.';}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(link).then(done,manual);else manual();};
+  $('zfbChShare').onclick=function(){
+    var text='⚔️ تحدي Z LAB: حل الدائرة دي في دقيقتين!';
+    if(navigator.share)navigator.share({title:'تحدي Z LAB',text:text,url:link}).catch(function(){});
+    else $('zfbChCopy').click();};
+},true);
+
+/* ---------- premium: activate in place, unlock immediately ---------- */
+var CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function seal(salt,body){var h=5381,s=salt+'|'+body;
+  for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
+  return CHARS.charAt(h%CHARS.length)+CHARS.charAt(Math.floor(h/CHARS.length)%CHARS.length);}
+function validCode(code){var c=String(code||'').trim().toUpperCase()
+  .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+  .replace(/[\s\-_]+/g,'');
+  var m=c.match(/^(ZLAB|MRZ2)([A-Z2-9]{4})([A-Z2-9]{4})([A-Z2-9]{2})$/);
+  return !!m&&seal(m[1],m[2]+'-'+m[3])===m[4];}
+function premiumOn(){try{return localStorage.getItem('zlabPremium')==='1';}catch(e){return false;}}
+function unlockUI(){qa('#presets .chip').forEach(function(ch){
+    ch.textContent=ch.textContent.replace(/\s*🔒\s*$/,'');});
+  var st=$('premiumStatus');
+  if(st&&premiumOn())st.textContent='⭐ البريميوم مفعّل على الجهاز ده — كل الأمثلة ووضع الامتحان مفتوحين.';
+  var f=$('premiumForm');if(f&&premiumOn())f.style.display='none';}
+function initPremium(){
+  var btn=$('premiumBtn');
+  if(btn)btn.addEventListener('click',function(){
+    var card=$('premiumCard'),cardTop=card?card.getBoundingClientRect().top:0,touched=false;
+    var mark=function(){touched=true;};
+    window.addEventListener('wheel',mark,{passive:true,once:true});
+    window.addEventListener('touchstart',mark,{passive:true,once:true});
+    [0,120,420,950].forEach(function(d){setTimeout(function(){
+      if(premiumOn()){unlockUI();
+        if(!touched&&card){var dy=card.getBoundingClientRect().top-cardTop;
+          if(Math.abs(dy)>4)window.scrollBy(0,dy);}}},d);});
+  },true);
+  if(isCircuit)return;
+  /* hub/labs: activate here instead of jumping to the circuit page */
+  qa('a[href*="#premiumCard"]').forEach(function(a){
+    a.addEventListener('click',function(e){e.preventDefault();
+      var box=a.parentNode.querySelector(':scope > .zfb-prem');
+      if(!box){box=document.createElement('div');box.className='zfb-prem';
+        box.innerHTML='<b>⭐ فعّل Z LAB Premium هنا</b><br>دخّل كود التفعيل وهيتفتح على طول من غير ما تسيب الصفحة:'
+         +'<div class="row"><input dir="ltr" placeholder="ZLAB-XXXX-XXXX-XX" autocomplete="off" aria-label="كود تفعيل البريميوم">'
+         +'<button type="button">🔓 فعّل البريميوم</button></div><p class="zfb-fb"></p>';
+        a.insertAdjacentElement('afterend',box);
+        var inp=box.querySelector('input'),msg=box.querySelector('.zfb-fb');
+        function go(){if(premiumOn()){msg.textContent='⭐ البريميوم مفعّل أصلًا على الجهاز ده.';return;}
+          if(!validCode(inp.value)){msg.textContent='❌ الكود مش سليم — راجع الحروف أو اطلب كود جديد من مستر صالح.';
+            inp.focus();inp.select();return;}
+          try{localStorage.setItem('zlabPremium','1');}catch(err){}
+          if(premiumOn()){msg.textContent='🎉 اتفعّل البريميوم! كل المزايا مفتوحة على الجهاز ده.';
+            a.textContent='⭐ البريميوم مفعّل';}
+          else msg.textContent='⚠️ المتصفح منع الحفظ على الجهاز ده — جرّب متصفح عادي.';}
+        box.querySelector('button').onclick=go;
+        inp.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();go();}});}
+      box.style.display='';scrollToEl(box);
+      if(premiumOn())box.querySelector('.zfb-fb').textContent='⭐ البريميوم مفعّل على الجهاز ده.';
+    });});
+}
+
+/* ---------- circuit guess: retry after a wrong answer ---------- */
+function initCircuitRetry(){var box=$('guessBox'),fb=$('guessFeedback');if(!box||!fb)return;
+  var retry=document.createElement('button');retry.type='button';retry.id='zfbRetry';
+  retry.className='zfb-retry';retry.textContent='🔁 حاول تاني (الحل هيتخبى من جديد)';
+  retry.style.display='none';box.appendChild(retry);
+  function sync(){var title=($('guessTitle')||{}).textContent||'';
+    var exam=/امتحان|تحدي/.test(title);
+    var wrong=/❌/.test(fb.textContent);
+    retry.style.display=(!exam&&wrong&&$('revealBtn').disabled)?'':'none';}
+  new MutationObserver(sync).observe(fb,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['class']});
+  sync();
+  retry.onclick=function(){var gb=$('guessBtn');if(!gb)return;
+    var orig=box.scrollIntoView;box.scrollIntoView=function(){};
+    gb.click(); /* off: reset attempted/locks */ gb.click(); /* on: hide answer again */
+    setTimeout(function(){box.scrollIntoView=orig;},80);
+    ['guessI','guessR'].forEach(function(id){var el=$(id);if(el){el.value='';el.disabled=false;}});
+    var rv=$('revealBtn');if(rv)rv.disabled=false;
+    fb.textContent='';retry.style.display='none';
+    var gi=$('guessI');if(gi)gi.focus({preventScroll:true});};}
+
+/* ---------- lab guess: hide answer + input + check + retry ---------- */
+function parseNum(s){if(s==null)return NaN;
+  s=String(s).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+    .replace(/٫/g,'.').replace(/,/g,'').replace(/\s+/g,'')
+    .replace(/[⁻]/g,'-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,function(d){return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d);})
+    .replace(/×10\^?(-?\d+)/i,'e$1').replace(/x10\^?(-?\d+)/i,'e$1');
+  var m=s.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/i);return m?parseFloat(m[0]):NaN;}
+function initLabGuess(){var panel=$('panel');if(!panel||isCircuit)return;
+  var guessing=false,started=false,orig=new WeakMap(),busy=false;
+  var ui=document.createElement('div');ui.className='zfb-guess';ui.id='zfbGuess';ui.style.display='none';
+  ui.innerHTML='<label for="zfbGuessInput">🎯 اكتب تخمينك للنتيجة <span id="zfbGuessUnit"></span> وبعدين اتحقق:</label>'
+   +'<div class="row"><input id="zfbGuessInput" type="text" inputmode="decimal" placeholder="؟" autocomplete="off">'
+   +'<button type="button" class="zfb-check" id="zfbGuessCheck">اتحقق ✅</button>'
+   +'<button type="button" class="zfb-again" id="zfbGuessRetry" style="display:none">🔁 حاول تاني</button></div>'
+   +'<div class="zfb-fb" id="zfbGuessFb" aria-live="polite"></div>';
+  var MASK='🙈 مستخبية لحد ما تخلّص تخمينك — اكتب رقمك تحت ودوس «اتحقق».';
+  function mask(){qa('.zst li',panel).forEach(function(li){
+      var t=(li.querySelector('.t')||{}).textContent||'',b=li.querySelector('.b');if(!b)return;
+      if(/القانون|التعويض|النتيجة|ليه بيحصل|فخ/.test(t)&&b.dataset.zfb!=='1'){
+        orig.set(b,b.innerHTML);b.innerHTML=MASK;b.dataset.zfb='1';}});}
+  function unmask(){qa('.zst li .b',panel).forEach(function(b){
+      if(b.dataset.zfb==='1'&&orig.has(b)){b.innerHTML=orig.get(b);delete b.dataset.zfb;}});}
+  function ensureUI(){var gb=$('guessBtn');if(!gb)return;
+    if(ui.parentNode!==gb.parentNode||ui.previousElementSibling!==gb)
+      gb.insertAdjacentElement('afterend',ui);}
+  function sync(){if(busy)return;busy=true;
+    try{ensureUI();
+      var law=$('law'),hidden=!!(law&&law.classList.contains('hidden-ans'));
+      if(hidden){guessing=true;started=true;}
+      else if(guessing){guessing=false;}
+      document.body.classList.toggle('zfb-guessing',guessing);
+      ui.style.display=started?'':'none';
+      var u=$('runit');var ul=$('zfbGuessUnit');
+      if(u&&ul)ul.textContent=u.textContent?'('+u.textContent+')':'';
+      if(guessing)mask();else unmask();
+    }finally{busy=false;}}
+  var deb=null;
+  new MutationObserver(function(){clearTimeout(deb);deb=setTimeout(sync,40);})
+    .observe(panel,{childList:true,subtree:true,characterData:true,
+      attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',function(e){
+    if(e.target&&e.target.id==='guessBtn'){started=true;setTimeout(sync,0);setTimeout(sync,180);}
+    var chip=e.target.closest&&e.target.closest('#chips .chip');
+    if(chip){started=false;guessing=false;
+      var inp=$('zfbGuessInput');if(inp)inp.value='';
+      var fb=$('zfbGuessFb');if(fb)fb.textContent='';
+      setTimeout(sync,200);setTimeout(sync,600);}
+  },true);
+  ui.querySelector('#zfbGuessCheck').onclick=function(){
+    var inp=$('zfbGuessInput'),fb=$('zfbGuessFb'),retry=$('zfbGuessRetry');
+    var g=parseNum(inp.value),res=$('result'),ans=res?parseNum(res.textContent):NaN;
+    if(isNaN(g)){fb.textContent='✏️ اكتب رقم تخمينك الأول وبعدين دوس «اتحقق».';inp.focus();return;}
+    if(isNaN(ans)){fb.textContent='النتيجة مش رقمية في التجربة دي — دوس «أظهر النتيجة» وقارن بنفسك.';return;}
+    var err=Math.abs(g-ans)/Math.max(Math.abs(ans),1e-12);
+    if(err<=0.05){fb.textContent='🎉 صح! تخمينك مظبوط — النتيجة ظهرت تحت، راجع الخطوات.';
+      retry.style.display='none';var gb=$('guessBtn');
+      if(gb&&$('law')&&$('law').classList.contains('hidden-ans'))gb.click();
+      setTimeout(sync,60);}
+    else if(err<=0.2){fb.textContent='👏 قريب جدًا! النتيجة لسه مستخبية — عدّل رقمك وحاول تاني.';
+      retry.style.display='';}
+    else{fb.textContent='❌ مش دي — النتيجة لسه مستخبية، راجع المعطيات وحاول تاني.';
+      retry.style.display='';}};
+  ui.querySelector('#zfbGuessRetry').onclick=function(){
+    var inp=$('zfbGuessInput');inp.value='';inp.focus({preventScroll:true});
+    $('zfbGuessFb').textContent='🔁 حاول تاني — الحل لسه مستخبي.';
+    this.style.display='none';};
+  sync();setTimeout(sync,400);setTimeout(sync,1200);}
+
+/* ---------- drag ghost: clamp inside viewport ---------- */
+function clampGhost(){var g=$('dragGhostEl');
+  if(g){var r=g.getBoundingClientRect(),x=parseFloat(g.style.left)||0,y=parseFloat(g.style.top)||0;
+    var hw=r.width/2;
+    g.style.left=Math.min(Math.max(x,hw+8),Math.max(hw+8,innerWidth-hw-8))+'px';
+    g.style.top=Math.min(Math.max(y,r.height+14),innerHeight-8)+'px';}
+  requestAnimationFrame(clampGhost);}
+
+function init(){initNotebook();initPremium();initCircuitRetry();initLabGuess();
+  requestAnimationFrame(clampGhost);
+  setTimeout(function(){initNotebook();},700);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- /ZLAB-FIXB -->
+</body>
 </html>
