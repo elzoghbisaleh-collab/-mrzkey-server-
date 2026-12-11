@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل المغناطيسية — MR. Z KEY</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0a1628;color:#eef2f8}
+  header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(135deg,#0d1f3c,#122a52);border-bottom:3px solid #d4af37}
+  header img{width:52px;height:52px;border-radius:50%;border:2px solid #d4af37}
+  header h1{margin:0;font-size:20px;color:#f5d76e}
+  header p{margin:2px 0 0;font-size:13px;color:#b9c6dd}
+  header a{color:#9fd8ff;font-size:14px}
+  main{max-width:860px;margin:0 auto;padding:12px}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  button{font-family:inherit;font-size:15px;border:1px solid #d4af37;background:#16294d;color:#f5d76e;border-radius:10px;padding:9px 13px;cursor:pointer}
+  button.active{background:#d4af37;color:#0a1628;font-weight:bold}
+  .card{background:#101f3a;border:1px solid #24406e;border-radius:14px;padding:14px;margin-bottom:12px}
+  svg{width:100%;height:auto;display:block;background:#0d1b33;border-radius:10px}
+  .ctl{margin:14px 0}
+  .ctl label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+  .ctl label b{color:#f5d76e}
+  input[type=range]{width:100%;height:34px;accent-color:#d4af37}
+  .law{font-size:17px;line-height:2;background:#16294d;border:1px dashed #d4af37;border-radius:10px;padding:10px 14px}
+  .law .val{color:#7ee2a8;font-weight:bold;font-size:19px}
+  .note{color:#b9c6dd;line-height:1.9;font-size:14.5px}
+  .field{fill:none;stroke:#4da3ff;stroke-width:2}
+  .arrow{fill:#4da3ff}
+  .wirebody{stroke:#f5d76e;stroke-width:5;stroke-linecap:round}
+  .lbl{fill:#eef2f8;font-size:14px;font-weight:bold;text-anchor:middle}
+  .lbl2{fill:#9fd8ff;font-size:12.5px;text-anchor:middle}
+  .dot{fill:#ffd94d}
+  footer{text-align:center;color:#8fa3c4;font-size:13px;padding:8px 0 20px}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/webp;base64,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" alt="MR. Z KEY">
+  <div>
+    <h1>🧲 معمل المغناطيسية</h1>
+    <p>MR. Z KEY — <a href="../">كل المعامل</a></p>
+  </div>
+</header>
+<main>
+  <div class="tabs" id="tabs">
+    <button data-tab="wire" class="active">سلك مستقيم</button>
+    <button data-tab="loop">ملف دائري</button>
+    <button data-tab="solenoid">ملف لولبي</button>
+    <button data-tab="forceWire">قوة على سلك</button>
+    <button data-tab="forceCharge">قوة على شحنة</button>
+  </div>
+  <div class="card">
+    <svg id="board" viewBox="0 0 500 320"></svg>
+    <div id="controls"></div>
+    <div class="law" id="law"></div>
+    <p class="note" id="note"></p>
+  </div>
+</main>
+<footer>MR. Z KEY — معمل المغناطيسية · μ₀ = 4π×10⁻⁷</footer>
+
+<script>
+'use strict';
+var MU0=4*Math.PI*1e-7;
+function fmt(n){
+  if(n===0)return '0';
+  var a=Math.abs(n);
+  if(a>=0.001&&a<10000)return (Math.round(n*10000)/10000).toString();
+  var e=Math.floor(Math.log10(a)),m=n/Math.pow(10,e);
+  var sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  return (Math.round(m*100)/100)+'×10'+String(e).split('').map(function(c){return sup[c];}).join('');
+}
+/* قوانين */
+var Calc={
+  wire:function(I,r){return MU0*I/(2*Math.PI*r);},                 /* r بالمتر */
+  loop:function(N,I,r){return MU0*N*I/(2*r);},
+  solenoid:function(N,L,I){return MU0*(N/L)*I;},
+  forceWire:function(B,I,L,deg){return B*I*L*Math.sin(deg*Math.PI/180);},
+  forceCharge:function(q,v,B,deg){return q*v*B*Math.sin(deg*Math.PI/180);},
+  chargeRadius:function(m,v,q,B){return m*v/(q*B);}
+};
+
+var LABS={
+ wire:{title:'المجال حول سلك مستقيم',
+   params:[
+     {k:'I',label:'شدة التيار I (أمبير)',min:1,max:30,step:1,val:10},
+     {k:'r',label:'البعد عن السلك r (سم)',min:1,max:20,step:1,val:5},
+     {k:'dir',label:'اتجاه التيار (1 = خارج من الصفحة ⊙ ، ‎-1 = داخل ⊗)',min:-1,max:1,step:2,val:1}],
+   compute:function(p){var B=Calc.wire(p.I,p.r/100);
+     return{law:'B = μ₀I ÷ 2πr = (4π×10⁻⁷ × '+p.I+') ÷ (2π × '+(p.r/100)+') = <span class="val">'+fmt(B)+' تسلا</span>',
+       note:'خطوط المجال دوائر حول السلك. الاتجاه بقاعدة قبضة اليد اليمنى: الإبهام مع التيار والأصابع تلف مع المجال. كل ما تبعد عن السلك المجال يضعف (B ∝ 1/r)، وكل ما التيار يزيد المجال يقوى.',
+       B:B};},
+   draw:function(svg,p,phase){
+     var cx=250,cy=160;
+     [45,80,115].forEach(function(rr,i){
+       el('circle',{cx:cx,cy:cy,r:rr,'class':'field','stroke-opacity':1-i*0.25},svg);
+       for(var k=0;k<4;k++){
+         var a=phase*(p.dir>0?-1:1)+k*Math.PI/2+i*0.5;
+         var x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);
+         var ta=a+(p.dir>0?-Math.PI/2:Math.PI/2);
+         arrowHead(svg,x,y,ta,9);
+       }
+     });
+     el('circle',{cx:cx,cy:cy,r:17,fill:'#16294d',stroke:'#f5d76e','stroke-width':3},svg);
+     if(p.dir>0){el('circle',{cx:cx,cy:cy,r:5,fill:'#f5d76e'},svg);}
+     else{el('line',{x1:cx-9,y1:cy-9,x2:cx+9,y2:cy+9,'class':'wirebody'},svg);
+          el('line',{x1:cx+9,y1:cy-9,x2:cx-9,y2:cy+9,'class':'wirebody'},svg);}
+     text(svg,cx,cy+145,'التيار '+(p.dir>0?'خارج من الصفحة ⊙':'داخل الصفحة ⊗')+' · I = '+p.I+' A','lbl');
+     var rp=45+ (p.r-1)/19*70;
+     el('line',{x1:cx,y1:cy,x2:cx+rp,y2:cy,stroke:'#7ee2a8','stroke-width':2,'stroke-dasharray':'5 4'},svg);
+     text(svg,cx+rp/2,cy-8,'r = '+p.r+' سم','lbl2');
+   }},
+ loop:{title:'المجال عند مركز ملف دائري',
+   params:[
+     {k:'N',label:'عدد اللفات N',min:1,max:200,step:1,val:100},
+     {k:'I',label:'شدة التيار I (أمبير)',min:1,max:10,step:0.5,val:2},
+     {k:'r',label:'نصف قطر الملف r (سم)',min:2,max:30,step:1,val:10}],
+   compute:function(p){var B=Calc.loop(p.N,p.I,p.r/100);
+     return{law:'B = μ₀NI ÷ 2r = (4π×10⁻⁷ × '+p.N+' × '+p.I+') ÷ (2 × '+(p.r/100)+') = <span class="val">'+fmt(B)+' تسلا</span>',
+       note:'المجال عند المركز عمودي على مستوى الملف. اتجاهه بقاعدة قبضة اليد اليمنى: لف أصابعك مع التيار، الإبهام يشاور لاتجاه المجال (وجه الشمال). زوّد اللفات أو التيار يقوى المجال، وكبّر نصف القطر يضعف.',
+       B:B};},
+   draw:function(svg,p,phase){
+     var cx=250,cy=155,rr=55+(p.r-2)/28*65;
+     el('ellipse',{cx:cx,cy:cy,rx:rr,ry:rr*0.42,fill:'none',stroke:'#f5d76e','stroke-width':4},svg);
+     el('ellipse',{cx:cx,cy:cy+7,rx:rr,ry:rr*0.42,fill:'none',stroke:'#b8912f','stroke-width':2.5},svg);
+     for(var k=0;k<6;k++){
+       var a=phase+k*Math.PI/3;
+       var x=cx+rr*Math.cos(a),y=cy+rr*0.42*Math.sin(a);
+       el('circle',{cx:x,cy:y,r:4.5,'class':'dot'},svg);
+     }
+     el('line',{x1:cx,y1:cy+70,x2:cx,y2:cy-85,stroke:'#4da3ff','stroke-width':3},svg);
+     arrowHead(svg,cx,cy-88,-Math.PI/2,12);
+     text(svg,cx+38,cy-70,'B','lbl');
+     text(svg,cx,cy+118,'N = '+p.N+' لفة · I = '+p.I+' A · r = '+p.r+' سم','lbl');
+     text(svg,cx,32,'وجه شمالي N ↑','lbl2');
+   }},
+ solenoid:{title:'المجال داخل ملف لولبي',
+   params:[
+     {k:'N',label:'عدد اللفات N',min:50,max:1000,step:10,val:500},
+     {k:'L',label:'طول الملف L (سم)',min:10,max:50,step:1,val:25},
+     {k:'I',label:'شدة التيار I (أمبير)',min:1,max:10,step:0.5,val:2}],
+   compute:function(p){var B=Calc.solenoid(p.N,p.L/100,p.I),n=p.N/(p.L/100);
+     return{law:'n = N÷L = '+fmt(n)+' لفة/متر<br>B = μ₀nI = 4π×10⁻⁷ × '+fmt(n)+' × '+p.I+' = <span class="val">'+fmt(B)+' تسلا</span>',
+       note:'المجال جوه الملف اللولبي منتظم وموازي لمحوره، وبرّه ضعيف جدًا — الملف بيتصرف زي مغناطيس قضيبي له قطب شمالي وجنوبي. اللي يهم هو عدد اللفات في وحدة الطول n مش العدد الكلي بس.',
+       B:B};},
+   draw:function(svg,p,phase){
+     var x0=110,x1=390,y=160,h=62,turns=9;
+     for(var i=0;i<turns;i++){
+       var x=x0+(x1-x0)*i/(turns-1);
+       el('ellipse',{cx:x,cy:y,rx:13,ry:h,fill:'none',stroke:'#f5d76e','stroke-width':3},svg);
+     }
+     [-34,0,34].forEach(function(dy){
+       el('line',{x1:x0-55,y1:y+dy,x2:x1+55,y2:y+dy,stroke:'#4da3ff','stroke-width':2.5},svg);
+       arrowHead(svg,x1+58,y+dy,0,11);
+     });
+     el('path',{d:'M '+(x1+55)+' '+(y-34)+' C 490 60, 10 60, '+(x0-55)+' '+(y-34),'class':'field'},svg);
+     el('path',{d:'M '+(x1+55)+' '+(y+34)+' C 490 260, 10 260, '+(x0-55)+' '+(y+34),'class':'field'},svg);
+     text(svg,x1+38,y-h-18,'N شمالي','lbl');
+     text(svg,x0-38,y-h-18,'S جنوبي','lbl');
+     text(svg,250,y+h+42,'N = '+p.N+' · L = '+p.L+' سم · I = '+p.I+' A','lbl');
+   }},
+ forceWire:{title:'القوة على سلك يحمل تيارًا في مجال مغناطيسي',
+   params:[
+     {k:'B',label:'شدة المجال B (تسلا)',min:0.1,max:2,step:0.1,val:0.5},
+     {k:'I',label:'شدة التيار I (أمبير)',min:1,max:20,step:1,val:4},
+     {k:'L',label:'طول السلك داخل المجال L (سم)',min:5,max:100,step:5,val:30},
+     {k:'th',label:'الزاوية θ بين السلك والمجال (درجة)',min:0,max:90,step:5,val:90}],
+   compute:function(p){var F=Calc.forceWire(p.B,p.I,p.L/100,p.th);
+     return{law:'F = BIL sinθ = '+p.B+' × '+p.I+' × '+(p.L/100)+' × sin'+p.th+'° = <span class="val">'+fmt(F)+' نيوتن</span>',
+       note:'الاتجاه بقاعدة فلمنج لليد اليسرى: السبابة للمجال B، الوسطى للتيار I، الإبهام للقوة F. أكبر قوة لما السلك عمودي على المجال (θ=90°)، وصفر لما يكون موازيًا له (θ=0°) — وده أساس المحرك الكهربائي.',
+       F:F};},
+   draw:function(svg,p,phase){
+     for(var x=70;x<=430;x+=45)for(var y=45;y<=275;y+=45){
+       el('line',{x1:x-6,y1:y-6,x2:x+6,y2:y+6,stroke:'#33507f','stroke-width':2.5},svg);
+       el('line',{x1:x+6,y1:y-6,x2:x-6,y2:y+6,stroke:'#33507f','stroke-width':2.5},svg);
+     }
+     text(svg,452,40,'B ⊗ داخل','lbl2');
+     var cx=250,cy=175,len=110+(p.L-5)/95*150;
+     el('line',{x1:cx-len/2,y1:cy,x2:cx+len/2,y2:cy,'class':'wirebody'},svg);
+     arrowHead(svg,cx+len/2+4,cy,0,13);
+     for(var k=0;k<5;k++){
+       var fx=cx-len/2+((k/5+phase*0.12)%1)*len;
+       el('circle',{cx:fx,cy:cy,r:4.5,'class':'dot'},svg);
+     }
+     text(svg,cx,cy+30,'I = '+p.I+' A ← التيار','lbl');
+     var F=Calc.forceWire(p.B,p.I,p.L/100,p.th),fl=Math.min(115,F*160);
+     if(fl>4){
+       el('line',{x1:cx,y1:cy,x2:cx,y2:cy-fl,stroke:'#7ee2a8','stroke-width':5},svg);
+       arrowHead(svg,cx,cy-fl-4,-Math.PI/2,14,'#7ee2a8');
+       text(svg,cx+42,cy-fl/2,'F = '+fmt(F)+' N','lbl');
+     }else text(svg,cx,cy-40,'F = صفر (السلك موازي للمجال)','lbl');
+   }},
+ forceCharge:{title:'القوة على شحنة متحركة في مجال مغناطيسي',
+   params:[
+     {k:'q',label:'الشحنة q (×10⁻¹⁹ كولوم)',min:1,max:32,step:1,val:16},
+     {k:'v',label:'السرعة v (×10⁶ م/ث)',min:1,max:20,step:1,val:10},
+     {k:'B',label:'شدة المجال B (تسلا)',min:0.1,max:2,step:0.1,val:0.5},
+     {k:'th',label:'الزاوية θ بين السرعة والمجال (درجة)',min:0,max:90,step:5,val:90}],
+   compute:function(p){var q=p.q*1e-19,v=p.v*1e6,F=Calc.forceCharge(q,v,p.B,p.th);
+     return{law:'F = qvB sinθ = '+p.q+'×10⁻¹⁹ × '+p.v+'×10⁶ × '+p.B+' × sin'+p.th+'° = <span class="val">'+fmt(F)+' نيوتن</span>',
+       note:'القوة دايمًا عمودية على السرعة والمجال، فهي ما بتغيّرش مقدار السرعة لكن بتغيّر اتجاهها — الشحنة تلف في مسار دائري (أو حلزوني لو θ مش 90°). للشحنة السالبة الاتجاه يعكس. ده أساس السيكلوترون ومطياف الكتلة.',
+       F:F};},
+   draw:function(svg,p,phase){
+     for(var x=70;x<=430;x+=45)for(var y=45;y<=275;y+=45){
+       el('line',{x1:x-6,y1:y-6,x2:x+6,y2:y+6,stroke:'#33507f','stroke-width':2.5},svg);
+       el('line',{x1:x+6,y1:y-6,x2:x-6,y2:y+6,stroke:'#33507f','stroke-width':2.5},svg);
+     }
+     text(svg,452,40,'B ⊗ داخل','lbl2');
+     var cx=250,cy=160,rr=52+(p.v-1)/19*55;
+     el('circle',{cx:cx,cy:cy,r:rr,'class':'field','stroke-dasharray':'7 6'},svg);
+     var a=phase*1.4;
+     var x=cx+rr*Math.cos(a),y=cy+rr*Math.sin(a);
+     el('circle',{cx:x,cy:y,r:11,fill:'#d4af37'},svg);
+     text(svg,x,y+5,'+','lbl');
+     var ta=a-Math.PI/2;
+     el('line',{x1:x,y1:y,x2:x+42*Math.cos(ta),y2:y+42*Math.sin(ta),stroke:'#7ee2a8','stroke-width':4},svg);
+     arrowHead(svg,x+46*Math.cos(ta),y+46*Math.sin(ta),ta,12,'#7ee2a8');
+     text(svg,x+58*Math.cos(ta),y+58*Math.sin(ta),'v','lbl');
+     el('line',{x1:x,y1:y,x2:cx,y2:cy,stroke:'#ff9d97','stroke-width':3},svg);
+     text(svg,(x+cx)/2,(y+cy)/2-8,'F نحو المركز','lbl2');
+   }}
+};
+
+var NS='http://www.w3.org/2000/svg';
+var svg=document.getElementById('board');
+function el(name,attrs,parent){var e=document.createElementNS(NS,name);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function text(parent,x,y,s,cls){var t=el('text',{x:x,y:y,'class':cls||'lbl'},parent);t.textContent=s;return t;}
+function arrowHead(parent,x,y,ang,size,color){
+  var p1=[x,y],p2=[x-size*Math.cos(ang-0.42),y-size*Math.sin(ang-0.42)],
+      p3=[x-size*Math.cos(ang+0.42),y-size*Math.sin(ang+0.42)];
+  el('polygon',{points:p1.join(',')+' '+p2.join(',')+' '+p3.join(','),fill:color||'#4da3ff'},parent);
+}
+
+var current='wire',values={},phase=0;
+function buildControls(){
+  var lab=LABS[current],box=document.getElementById('controls');box.innerHTML='';
+  values={};
+  lab.params.forEach(function(pr){
+    values[pr.k]=pr.val;
+    var div=document.createElement('div');div.className='ctl';
+    div.innerHTML='<label><span>'+pr.label+'</span><b id="v-'+pr.k+'">'+pr.val+'</b></label>'+
+      '<input type="range" id="s-'+pr.k+'" min="'+pr.min+'" max="'+pr.max+'" step="'+pr.step+'" value="'+pr.val+'">';
+    box.appendChild(div);
+    div.querySelector('input').addEventListener('input',function(){
+      values[pr.k]=parseFloat(this.value);
+      document.getElementById('v-'+pr.k).textContent=this.value;
+      update();
+    });
+  });
+}
+function update(){
+  var lab=LABS[current],out=lab.compute(values);
+  document.getElementById('law').innerHTML='<b>'+lab.title+'</b><br>'+out.law;
+  document.getElementById('note').textContent=out.note;
+  draw();
+}
+function draw(){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  LABS[current].draw(svg,values,phase);
+}
+document.getElementById('tabs').addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-tab]');if(!b)return;
+  current=b.getAttribute('data-tab');
+  document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('active',x===b);});
+  buildControls();update();
+});
+setInterval(function(){phase+=0.05;draw();},60);
+buildControls();update();
+window.MAG={Calc:Calc,LABS:LABS};
+</script>
+</body>
+</html>
