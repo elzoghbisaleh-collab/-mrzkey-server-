@@ -494,7 +494,7 @@ const EXPS=[
 const state={}; EXPS.forEach(e=>{ state[e.id]={};
   e.sliders.forEach(sl=>state[e.id][sl.k]=sl.val);
   if(e.toggle) state[e.id][e.toggle.k]=e.toggle.val; });
-let active=0, guess=false;
+let active=Math.max(0,EXPS.findIndex(e=>e.id===new URLSearchParams(location.search).get('exp'))), guess=false;
 
 const chipsEl=document.getElementById('chips'), panel=document.getElementById('panel');
 EXPS.forEach((e,i)=>{

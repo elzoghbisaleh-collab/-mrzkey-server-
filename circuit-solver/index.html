@@ -321,6 +321,21 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
 
   <div id="trapBox"></div>
 
+  <section class="card" id="premiumCard">
+    <h2>⭐ Z LAB Premium</h2>
+    <p class="sub" id="premiumStatus">المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة بالذكاء الاصطناعي.</p>
+    <div id="premiumForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="premiumCode" dir="ltr" placeholder="ZLAB-XXXX-XXXX-XX" autocomplete="off"
+        style="flex:1;min-width:190px;font-size:16px;font-weight:800;text-align:center;padding:11px;border-radius:13px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:inherit">
+      <button class="action" id="premiumBtn" style="flex:0 0 auto"><span class="ic">🔓</span>فعّل</button>
+    </div>
+    <p class="sub" id="premiumMsg" style="margin-top:8px"></p>
+    <div id="genBox" style="display:none;margin-top:10px">
+      <button class="action" id="genBtn"><span class="ic">🎟️</span>ولّد ١٠ أكواد (للمعلم)</button>
+      <pre id="genOut" dir="ltr" style="white-space:pre-wrap;font-size:15px;line-height:1.9"></pre>
+    </div>
+  </section>
+
   <section class="card" id="guessBox">
     <h2 id="guessTitle">🎯 خمّن قبل ما تشوف الحل</h2>
     <p class="sub">اكتب تخمينك، وبعدين اكشف — هتعرف كنت قريب قد إيه.</p>
@@ -704,9 +719,88 @@ function photoTransform(){
   return 'translate('+(BW/2+photo.x)+' '+(BH/2+photo.y)+') scale('+photo.scale+') translate('+(-BW/2)+' '+(-BH/2)+')';
 }
 
+
+/* ===== «ليه غلطت؟» تشخيص الخطأ =====
+   نقارن تخمين الطالب بقيم غلط متوقعة (مرشحات) ونحدد نوع الغلطة والخطوة اللي وقع عندها. */
+function diagnoseGuess(gi,gr,solve,comps){
+  var out=[];
+  if(!solve||solve.error)return out;
+  var It=Math.abs(solve.batteryI), Rt=solve.req;
+  var bats=comps.filter(function(c){return c.type==='V';});
+  var ress=comps.filter(function(c){return c.type==='R'||c.type==='L'||c.type==='VR';});
+  var V=bats.length?bats[0].value:0, rInt=(bats.length&&bats[0].r)?bats[0].r:0;
+  var sumR=ress.reduce(function(a,c){return a+c.value;},0);
+  var parR=ress.length?1/ress.reduce(function(a,c){return a+1/c.value;},0):0;
+  function near(g,t){return g!==null&&g!==undefined&&!isNaN(g)&&isFinite(t)&&t!==0&&Math.abs(g-t)/Math.abs(t)<=0.03;}
+  function wrong(g,t){return g!==null&&g!==undefined&&!isNaN(g)&&isFinite(t)&&Math.abs(g-t)/Math.max(Math.abs(t),1e-9)>0.1;}
+  if(wrong(gi,It)){
+    if(gi<0&&near(-gi,It))out.push({kind:'sign',title:'غلطة إشارة',step:'خطوة اتجاه التيار',
+      text:'القيمة صح بس الإشارة سالبة. التيار الكلي بنكتبه موجب في اتجاه خروجه من القطب الموجب، والإشارة السالبة معناها إنك افترضت اتجاه عكسي في كيرشوف.'});
+    else if(near(gi,It*1000)||near(gi,It/1000))out.push({kind:'units',title:'غلطة وحدات',step:'خطوة الوحدات',
+      text:'إجابتك بالملي أمبير (أو العكس). القانون I=V/R بيطلع التيار بالأمبير على طول لو الجهد بالفولت والمقاومة بالأوم — راجع الوحدة قبل ما تسلّم.'});
+    else if(gr!==null&&gr!==undefined&&near(gi,Rt)&&wrong(gr,Rt))out.push({kind:'swap',title:'بدّلت التيار والمقاومة',step:'خطوة قراءة المطلوب',
+      text:'الرقم اللي كتبته للتيار هو قيمة المقاومة المكافئة نفسها. رتّب: الأول Req من الاختزال، وبعدين I=V/Req.'});
+    else if(rInt&&(near(gi,V/Rt)||near(gi,V/(Rt-rInt))))out.push({kind:'internal',title:'نسيت المقاومة الداخلية',step:'خطوة قانون أوم للدائرة الكاملة',
+      text:'حسبت التيار كأن البطارية مثالية. الصح I = E/(R+r) — المقاومة الداخلية r='+fmt(rInt)+'Ω بتتضاف للمقاومة الخارجية قبل القسمة، وعشان كده جهد الطرفين أقل من القوة الدافعة.'});
+    else if(near(gi,V/sumR)&&ress.length>1)out.push({kind:'series-mixup',title:'عاملت الكل توالي',step:'خطوة الاختزال الأولى',
+      text:'جمعت كل المقاومات جمع توالي. بص على التوصيل: المقاومات اللي طرفيها على نفس النقطتين دول توازي، ومكافئتهم أصغر من أصغر واحدة فيهم — اختزل كل مجموعة لوحدها الأول.'});
+    else if(parR&&near(gi,V/parR)&&ress.length>1)out.push({kind:'parallel-mixup',title:'عاملت الكل توازي',step:'خطوة الاختزال الأولى',
+      text:'عملت مكافئة توازي لكل المقاومات مرة واحدة. في مقاومات في الطريق الرئيسي على التوالي لازم تتضاف بعد اختزال مجموعة التوازي، مش تدخل معاها.'});
+    else{
+      var br=(solve.branches||[]).filter(function(b){return !b.dead&&near(gi,Math.abs(b.I))&&wrong(Math.abs(b.I),It);})[0];
+      if(br)out.push({kind:'branch',title:'ده تيار فرع مش التيار الكلي',step:'خطوة قانون كيرشوف الأول',
+        text:'الرقم ده تيار فرع واحد بس ('+fmt(Math.abs(br.I))+'A). التيار الكلي هو اللي خارج من البطارية = مجموع تيارات الفروع عند أي عقدة.'});
+    }
+  }
+  if(Rt&&isFinite(Rt)&&wrong(gr,Rt)){
+    if(near(gr,sumR)&&ress.length>1&&!out.some(function(o){return o.kind==='series-mixup';}))
+      out.push({kind:'series-mixup',title:'عاملت الكل توالي',step:'خطوة الاختزال الأولى',
+        text:'المقاومة المكافئة اللي كتبتها = مجموع كل المقاومات. ده صح لو كلهم توالي بس — مجموعة التوازي مكافئتها بتتحسب بالمقلوبات الأول.'});
+    else if(parR&&near(gr,parR)&&ress.length>1&&!out.some(function(o){return o.kind==='parallel-mixup';}))
+      out.push({kind:'parallel-mixup',title:'عاملت الكل توازي',step:'خطوة الاختزال الأولى',
+        text:'المكافئة اللي كتبتها = توازي الكل مرة واحدة. المقاومة اللي في الطريق الرئيسي على التوالي مع المجموعة، فبتتضاف بعد ما تختزل التوازي.'});
+    else if(rInt&&(near(gr,Rt-rInt)||near(gr,Rt+rInt)))out.push({kind:'internal',title:'نسيت المقاومة الداخلية',step:'خطوة المقاومة الكلية',
+      text:'المقاومة الكلية في قانون أوم للدائرة الكاملة = الخارجية + الداخلية r. اللي كتبته هو الخارجية بس.'});
+    else if(near(gr,It)&&wrong(gi,It))out.push({kind:'swap',title:'بدّلت التيار والمقاومة',step:'خطوة قراءة المطلوب',
+      text:'الرقم اللي كتبته للمقاومة هو قيمة التيار الكلي. رتّب: Req الأول من الاختزال، وبعدين I=V/Req.'});
+  }
+  if(!out.length&&(wrong(gi,It)||(Rt&&isFinite(Rt)&&wrong(gr,Rt))))
+    out.push({kind:'arithmetic',title:'غلطة حساب أو خطوة ناقصة',step:'راجع خطوات الاختزال تحت',
+      text:'طريقتك ممكن تكون صح والغلطة في رقم. امشِ على خطوات الحل تحت خطوة خطوة وقارن كل مكافئة جزئية برقمك — أول خطوة تختلف هي اللي وقعت عندها.'});
+  return out;
+}
+
+/* ===== Z LAB Premium: أكواد تفعيل (نفس نظام أكواد اللعبة) =====
+   الصيغة ZLAB-XXXX-XXXX-CC أو أكواد اللعبة MRZ2-XXXX-XXXX-CC، وختم تحقق
+   محسوب من جسم الكود (djb2) — التحقق محلي أوفلاين زي اللعبة بالظبط. */
+var ZLAB_CODE_CHARS="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function zlabSeal(salt,body){
+  var h=5381,s=salt+"|"+body;
+  for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}
+  var n=ZLAB_CODE_CHARS.length;
+  return ZLAB_CODE_CHARS.charAt(h%n)+ZLAB_CODE_CHARS.charAt(Math.floor(h/n)%n);
+}
+function validatePremiumCode(code){
+  var c=String(code||'').trim().toUpperCase().replace(/\s+/g,'');
+  var m=c.match(/^(ZLAB|MRZ2)-([A-Z2-9]{4})-([A-Z2-9]{4})-([A-Z2-9]{2})$/);
+  if(!m)return{ok:false,reason:'صيغة الكود مش مظبوطة — الكود شكله ZLAB-XXXX-XXXX-XX'};
+  var body=m[2]+'-'+m[3];
+  var seal=zlabSeal(m[1]==='MRZ2'?'MRZ2':'ZLAB',body);
+  if(seal!==m[4])return{ok:false,reason:'الكود ده مش سليم (ختم التحقق مش مطابق) — راجع الحروف أو اطلب كود جديد من مستر صالح.'};
+  return{ok:true,source:m[1]==='MRZ2'?'game':'zlab'};
+}
+function makePremiumCode(rand){
+  rand=rand||Math.random;
+  function part(){var s='';for(var i=0;i<4;i++)s+=ZLAB_CODE_CHARS.charAt(Math.floor(rand()*ZLAB_CODE_CHARS.length));return s;}
+  var body=part()+'-'+part();
+  return 'ZLAB-'+body+'-'+zlabSeal('ZLAB',body);
+}
+var PREMIUM_PRESETS=['bridge','shorted','balanced','fakparallel','ammeterpar','twobat','internal'];
+
 var CS={solveCircuit:solveCircuit,PRESETS:PRESETS,reduceSeriesParallel:reduceSeriesParallel,
   detectTraps:detectTraps,judgeGuess:judgeGuess,makeExamComps:makeExamComps,
-  encodeComps:encodeComps,decodeComps:decodeComps,fmt:fmt,
+  encodeComps:encodeComps,decodeComps:decodeComps,fmt:fmt,diagnoseGuess:diagnoseGuess,
+  validatePremiumCode:validatePremiumCode,makePremiumCode:makePremiumCode,PREMIUM_PRESETS:PREMIUM_PRESETS,
   photo:photo,setPhoto:setPhoto,setPhotoOpacity:setPhotoOpacity,setPhotoScale:setPhotoScale,
   setPhotoOffset:setPhotoOffset,photoTransform:photoTransform};
 if(typeof window!=='undefined')window.CS=CS;
@@ -1347,8 +1441,9 @@ $('topBtn').addEventListener('click',function(){
 var presetBox=$('presets');
 PRESETS.forEach(function(p){
   var b=document.createElement('button');
-  b.className='chip'; b.textContent=p.chip; b.setAttribute('data-preset',p.id);
+  b.className='chip'; b.textContent=p.chip+(isPremiumPreset(p.id)&&!premiumOn()?' 🔒':''); b.setAttribute('data-preset',p.id);
   b.addEventListener('click',function(){
+    if(isPremiumPreset(p.id)&&!requirePremium(p.name))return;
     pushHistory();
     comps=JSON.parse(JSON.stringify(p.comps));
     pendingNode=null;closeEdit();activePreset=p.id;syncPresets();buzz(10);update(); setTimeout(function(){if(revealed&&!flow.on)flowPlay();},380);
@@ -1449,6 +1544,43 @@ function update(){
   if(lastSolve.branches.length)card.style.display='';
 }
 
+
+/* ---------- Z LAB Premium ---------- */
+function premiumOn(){try{return localStorage.getItem('zlabPremium')==='1';}catch(e){return false;}}
+function isPremiumPreset(id){return PREMIUM_PRESETS.indexOf(id)>=0;}
+function requirePremium(what){
+  if(premiumOn())return true;
+  showStatus('⭐ «'+what+'» من مزايا Z LAB Premium — دخّل كود التفعيل في كارت البريميوم تحت، أو اطلبه من مستر صالح.','info');
+  var pc=$('premiumCard'); if(pc&&pc.scrollIntoView)pc.scrollIntoView({behavior:'smooth',block:'center'});
+  return false;
+}
+function syncPremium(){
+  var on=premiumOn();
+  $('premiumStatus').textContent=on?'⭐ البريميوم مفعّل على الجهاز ده — كل الأمثلة ووضع الامتحان مفتوحين.':
+    'المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة بالذكاء الاصطناعي.';
+  $('premiumForm').style.display=on?'none':'flex';
+  document.querySelectorAll('#presets .chip').forEach(function(ch){
+    var id=ch.getAttribute('data-preset');
+    var p=PRESETS.filter(function(x){return x.id===id;})[0];
+    if(p)ch.textContent=p.chip+(isPremiumPreset(id)&&!on?' 🔒':'');
+  });
+}
+$('premiumBtn').addEventListener('click',function(){
+  var r=validatePremiumCode($('premiumCode').value);
+  if(!r.ok){$('premiumMsg').textContent='❌ '+r.reason;return;}
+  try{localStorage.setItem('zlabPremium','1');}catch(e){}
+  $('premiumMsg').textContent='🎉 اتفعّل البريميوم! كل المزايا مفتوحة على الجهاز ده.';
+  buzz(30); syncPremium();
+});
+if(new URLSearchParams(location.search).get('gen')==='1'){
+  $('genBox').style.display='block';
+  $('genBtn').addEventListener('click',function(){
+    var codes=[];for(var i=0;i<10;i++)codes.push(makePremiumCode());
+    $('genOut').textContent=codes.join('\n');
+  });
+}
+syncPremium();
+
 /* ---------- تخمين / امتحان ---------- */
 function setGuess(on){
   guessMode=on; revealed=!on;
@@ -1468,6 +1600,10 @@ $('revealBtn').addEventListener('click',function(){
   var gi=parseFloat($('guessI').value), gr=parseFloat($('guessR').value);
   var fb=['التيار الكلي: '+judgeGuess(gi,Math.abs(lastSolve.batteryI),'أمبير')];
   if(lastSolve.req)fb.push('المقاومة المكافئة: '+judgeGuess(gr,lastSolve.req,'Ω'));
+  var diag=diagnoseGuess(gi,gr,lastSolve,comps);
+  if(diag.length)fb.push('<div style="margin-top:10px;padding:12px;border-radius:14px;background:rgba(233,194,94,.10);border:1.5px solid rgba(233,194,94,.45);text-align:right">'
+    +'<b>🔍 ليه غلطت؟</b>'+diag.map(function(d){
+      return '<div style="margin-top:8px"><b>'+d.title+'</b> — وقعت عند: '+d.step+'<br><span style="font-weight:500">'+d.text+'</span></div>';}).join('')+'</div>');
   $('guessFeedback').innerHTML=fb.join('<br>');
   revealed=true; buzz(24);
   if(examMode)stopExam(false);
@@ -1480,6 +1616,7 @@ function stopExam(hideBox){
   if(hideBox&&!guessMode)$('guessBox').classList.remove('open');
 }
 $('examBtn').addEventListener('click',function(){
+  if(!examMode&&!requirePremium('وضع الامتحان'))return;
   if(examMode){stopExam(true);revealed=true;update();return;}
   examMode=true; revealed=false; guessMode=false;
   $('guessBtn').classList.remove('active');
@@ -1758,7 +1895,8 @@ try{
     var pid=new URLSearchParams(location.search).get('preset')||
             new URLSearchParams(location.search).get('ex');
     if(pid){var p=PRESETS.filter(function(x){return x.id===pid;})[0];
-      if(p){comps=JSON.parse(JSON.stringify(p.comps));activePreset=p.id;syncPresets();update();}}
+      if(p){if(isPremiumPreset(p.id)&&!premiumOn()){update();requirePremium(p.name);}
+        else{comps=JSON.parse(JSON.stringify(p.comps));activePreset=p.id;syncPresets();update();}}}
   }
 }catch(e){}
 
