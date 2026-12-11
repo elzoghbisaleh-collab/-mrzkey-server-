@@ -801,6 +801,103 @@ ready(function(){try{
 }catch(e){}})})();
 </script>
 <!-- /ZLAB-HOLOGRAM -->
+<!-- ZLAB-FORMAT4 -->
+<style>
+/* نموذج تنسيق ٤ — واجهة لعبة HUD كاملة فوق مسرح هولوجرام */
+:root{--bg:#050a08!important;--ink:#e6fff2!important;--muted:#a7d7c5!important;
+--faint:#6fae97!important;--line:rgba(16,185,129,.4)!important;--hud4:#10b981;--hud4bg:#0a2018}
+body{background:#050a08!important;color:#e6fff2!important}
+h1,h2{color:#fff!important;text-shadow:0 0 18px rgba(16,185,129,.5)}
+.sig,.signature{color:#f3da8f!important}
+.zln-bar,header.topbar,.topbar{background:#071410!important;border-bottom:2px solid #10b981!important}
+.zln-btn,.menuBtn{background:#10b981!important;color:#022c1e!important;font-weight:900!important}
+.card,section.card,.zp-panel,.zr-card{background:#0a2018!important;border:1px solid #14532d!important;
+border-radius:20px!important;box-shadow:0 10px 26px rgba(0,0,0,.4)!important}
+.stage,.boardwrap{border:2px solid #10b981!important;border-radius:22px!important;
+background:radial-gradient(120% 100% at 50% 0%,rgba(16,185,129,.16),transparent 55%),
+linear-gradient(rgba(110,231,183,.07) 1px,transparent 1px),
+linear-gradient(90deg,rgba(110,231,183,.07) 1px,transparent 1px),
+linear-gradient(180deg,#0a2a1e,#030806 78%)!important;
+background-size:auto,26px 26px,26px 26px,auto!important;
+box-shadow:0 0 26px rgba(16,185,129,.35),inset 0 0 40px rgba(16,185,129,.10)!important}
+.chip,.badge,.zg-chip,.zp-tag,.gradeChip{border:1px solid #10b981!important;border-radius:999px!important;
+background:#06281c!important;color:#6ee7b7!important}
+.cta,button.cta{background:#e8b93e!important;color:#1a1405!important;font-weight:900!important;
+border-radius:14px!important;box-shadow:0 0 18px rgba(232,185,62,.4)!important}
+input[type=range]{accent-color:#e8b93e!important}
+/* one step at a time */
+.zst li{display:none!important}.zst li.on{display:flex!important;border:1px dashed #10b981!important;
+background:#071410!important;border-radius:16px!important}
+ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
+.zst .n,.step .sn{background:#10b981!important;color:#022c1e!important}
+.zst-bar i{background:linear-gradient(90deg,#10b981,#f3da8f)!important}
+.zst-dots button.on,.pdot.on{background:#e8b93e!important;color:#1a1405!important}
+/* playback + speed */
+.zpb{background:#071410!important;border:1px solid #14532d!important;border-radius:14px!important}
+.zpb button{color:#d1fae5!important}.zpb-sheet{background:#071410!important;border:1px solid #10b981!important}
+.zpb-opt.zpb-on{color:#6ee7b7!important;font-weight:900!important}
+/* ideas / rules / growth */
+.zg-chip,.chips button{background:#0f2f22!important;color:#6ee7b7!important;border:1px solid #14532d!important}
+.zr-btns button,.zr-apply{background:#0f2f22!important;color:#f3da8f!important;border:1px solid #14532d!important}
+.zg-wrap a,.growth a,.growth button{background:#0a2018!important;color:#d1fae5!important;
+border:1px solid #14532d!important;border-radius:999px!important}
+/* HUD counters + energy, above the stage */
+#zhud{display:none!important}
+#zhud4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:760px;
+margin:10px auto 12px;padding:0 12px;box-sizing:border-box;position:relative;z-index:6;background:#050a08}
+#zhud4 .h4{background:#0a2018;border:1px solid #14532d;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+#zhud4 .h4 small{display:block;font-size:10.5px;color:#a7d7c5;line-height:1.5}
+#zhud4 .h4 b{font-size:12.5px;color:#f3da8f;line-height:1.5}
+#zhud4 .e4{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#6ee7b7}
+#zhud4 .ebar{flex:1;height:12px;border-radius:999px;background:#0a2018;border:1px solid #14532d;overflow:hidden;position:relative}
+#zhud4 .ebar i{display:block;height:100%;width:0;border-radius:999px;
+background:linear-gradient(90deg,#10b981,#f3da8f);transition:width .6s}
+#zhud4 .ebar span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;
+font-weight:900;color:#eafff5;text-shadow:0 1px 3px #000}
+@media (prefers-reduced-motion:reduce){#zhud4 .ebar i{transition:none}}
+</style>
+<script>
+(function(){function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
+ready(function(){try{
+ if(document.getElementById('zhud4'))return;
+ var path=location.pathname,key='zlab-hud:'+path;
+ var isHub=/\/labs\/(index\.html)?$/.test(path);
+ var prog=[];try{prog=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+ function save(){try{localStorage.setItem(key,JSON.stringify(prog))}catch(e){}}
+ document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('#chips button,#chips a,#presets button,#presets a,[data-exp]');
+  if(!t)return;var k=t.getAttribute('data-exp')||t.textContent.trim();
+  if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,60)}});
+ var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
+ var bar=document.createElement('div');bar.id='zhud4';bar.setAttribute('aria-label','لوحة تقدم المعمل HUD');
+ var stage=document.querySelector('.stage,.boardwrap');
+ if(isHub){var hd=document.querySelector('.zln-bar,header,nav');
+  if(hd&&hd.parentNode)hd.parentNode.insertBefore(bar,hd.nextSibling);
+  else document.body.insertBefore(bar,document.body.firstChild);}
+ else if(stage&&stage.parentNode)stage.parentNode.insertBefore(bar,stage);
+ else{var anchor=document.querySelector('main .card,main section,.card,main')||document.body.firstChild;
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor);
+  else document.body.insertBefore(bar,document.body.firstChild);}
+ function paint(){
+  var seen={},total=0;
+  document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
+   .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
+    if(k&&!seen[k]){seen[k]=1;total++}});
+  if(isHub)total=document.querySelectorAll('.card .cta,.card a.cta').length||7;
+  var steps=document.querySelectorAll('.zst-dots button').length;
+  var done=Math.min(prog.length,total||prog.length);
+  var pct=total?Math.round(done/total*100):0;
+  var lvl=pct>=100?'🏆 بطل المعمل':pct>=50?'⭐ متقدم':pct>0?'🔥 بدأت':'🎮 جاهز للعب';
+  bar.innerHTML='<div class="h4"><small>⚡ Z LAB HUD</small><b>'+(grade||'MR. Z KEY')+'</b></div>'
+   +'<div class="h4"><small>🧪 '+(isHub?'المعامل':'التجارب')+'</small><b>'+(total||'—')+'</b></div>'
+   +'<div class="h4"><small>🎬 خطوات</small><b>'+(steps||'—')+'</b></div>'
+   +'<div class="h4"><small>المستوى</small><b>'+lvl+'</b></div>'
+   +'<div class="e4"><span>طاقة المعمل</span><div class="ebar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i><span>'+done+'/'+total+' · '+pct+'٪</span></div></div>';
+ }
+ paint();setTimeout(paint,700);setTimeout(paint,1800);
+}catch(e){}})})();
+</script>
+<!-- /ZLAB-FORMAT4 -->
 </head>
 <body>
 <div class="wrap">
@@ -840,7 +937,7 @@ ready(function(){try{
 <button type="button" id="zgShare">📤 شارك المعمل ده</button>
 <a id="zgWa" href="#" target="_blank" rel="noopener">💬 تحدّى صاحبك على واتساب</a>
 <a href="https://www.youtube.com/@Mrzkey-t6r" target="_blank" rel="noopener">▶️ ريل Z LAB اليومي على يوتيوب</a>
-<a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/#premiumCard">🎁 Z LAB مجاني بالكامل</a>
+<a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/#premiumCard">⭐ Z LAB Premium</a>
 </div>
 <nav class="zg-chips" aria-label="كل معامل Z LAB"><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/">الدوائر الكهربائية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/">المغناطيسية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/induction-ac/">الحث والتيار المتردد</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/mechanics/">الميكانيكا</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/waves-optics/">الموجات والبصريات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/">الحرارة والغازات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/">الفيزياء الحديثة</a></nav>
 <p class="zg-visit" id="zgVisit" hidden></p>
