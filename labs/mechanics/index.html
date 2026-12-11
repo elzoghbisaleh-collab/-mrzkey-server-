@@ -45,12 +45,20 @@
   window.cancelAnimationFrame = function (id) { queue.delete(id); };
   try { performance.now = function () { return vnow; }; } catch (e) {}
 
+  /* weak phones (realme C21-Y class): cap animation flush at ~30fps,
+     virtual time still advances in full so physics/steps stay exact */
+  var lite = (navigator.hardwareConcurrency || 8) <= 4 ||
+             (navigator.deviceMemory || 8) <= 4;
+  var lastFlush = 0;
   (function loop() {
     nativeRAF(loop);
     var now = nativeNow();
     var dt = Math.min(100, now - lastReal);
     lastReal = now;
-    if (playing) { vnow += dt * speed; flush(); }
+    if (playing) {
+      vnow += dt * speed;
+      if (!lite || now - lastFlush >= 32) { lastFlush = now; flush(); }
+    }
   })();
 
   /* ---------- CSS / SMIL / steps-card sync ---------- */
@@ -66,7 +74,10 @@
       });
     } catch (e) {}
     document.querySelectorAll('svg').forEach(function (s) {
-      try { playing ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {}
+      try {
+        if (!playing) s.pauseAnimations();
+        else if (!s.closest('.zperf-off')) s.unpauseAnimations();
+      } catch (e) {}
     });
   }
   function syncStepsCard() {
@@ -76,7 +87,7 @@
     if (!playing && stepsPlaying) { btn.click(); stepsPausedByUs = true; }
     else if (playing && stepsPausedByUs && !stepsPlaying) { btn.click(); stepsPausedByUs = false; }
   }
-  setInterval(syncCss, 1000);
+  setInterval(function () { if (!document.hidden) syncCss(); }, 3000);
 
   /* ---------- controls ---------- */
   var bar = null, statusEl = null, playBtn = null, sheet = null, inFs = false, fakeFs = false;
@@ -445,7 +456,7 @@
 
 </script>
 <!-- /ZLAB-PLAYBACK -->
-<meta name="theme-color" content="#060d1f">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230a1730%27 stroke=%27%23d9b45b%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-size=%2732%27 font-weight=%27900%27 fill=%27%23f3da8f%27 text-anchor=%27middle%27 font-family=%27Arial%27%3EZ%3C/text%3E%3C/svg%3E">
 <title>معمل الميكانيكا ٢ث ترم أول — Z LAB | MR. Z KEY</title>
 <!-- SEO:ZLAB -->
@@ -714,7 +725,7 @@ background:radial-gradient(50% 100% at 50% 50%,rgba(45,212,191,.55),rgba(34,211,
 filter:blur(3px);animation:zholopulse 3.2s ease-in-out infinite}
 @keyframes zholopulse{0%,100%{opacity:.55;transform:scaleX(.94)}50%{opacity:1;transform:scaleX(1)}}
 .stage canvas,.stage svg,.boardwrap svg{filter:drop-shadow(0 0 7px rgba(45,212,191,.45)) saturate(1.12)}
-.zholobadge{position:absolute;top:8px;inset-inline-start:10px;z-index:4;pointer-events:none;
+.zholobadge{position:absolute;top:8px;inset-inline-end:10px;z-index:4;pointer-events:none;
 font-size:11px;font-weight:900;letter-spacing:1.5px;color:#a5f3fc;
 border:1px solid rgba(45,212,191,.6);border-radius:999px;padding:2px 10px;
 background:rgba(4,32,43,.72);text-shadow:0 0 8px rgba(45,212,191,.9)}
@@ -731,6 +742,7 @@ ready(function(){try{
 }catch(e){}})})();
 </script>
 <!-- /ZLAB-HOLOGRAM -->
+
 <!-- ZLAB-FORMAT4 -->
 <style>
 /* نموذج تنسيق ٤ — واجهة لعبة HUD كاملة فوق مسرح هولوجرام */
@@ -804,7 +816,7 @@ ready(function(){try{
  if(isHub){var hd=document.querySelector('.zln-bar,header,nav');
   if(hd&&hd.parentNode)hd.parentNode.insertBefore(bar,hd.nextSibling);
   else document.body.insertBefore(bar,document.body.firstChild);}
- else if(stage&&stage.parentNode)stage.parentNode.insertBefore(bar,stage);
+ else if(stage&&stage.parentNode){var w=stage.parentNode.classList&&stage.parentNode.classList.contains('zpb-wrap')?stage.parentNode:stage;w.parentNode.insertBefore(bar,w);}
  else{var anchor=document.querySelector('main .card,main section,.card,main')||document.body.firstChild;
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor);
   else document.body.insertBefore(bar,document.body.firstChild);}
@@ -868,7 +880,7 @@ ready(function(){try{
 <button type="button" id="zgShare">📤 شارك المعمل ده</button>
 <a id="zgWa" href="#" target="_blank" rel="noopener">💬 تحدّى صاحبك على واتساب</a>
 <a href="https://www.youtube.com/@Mrzkey-t6r" target="_blank" rel="noopener">▶️ ريل Z LAB اليومي على يوتيوب</a>
-<a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/#premiumCard">⭐ Z LAB Premium</a>
+<a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/#premiumCard">🎁 Z LAB مجاني بالكامل</a>
 </div>
 <nav class="zg-chips" aria-label="كل معامل Z LAB"><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/">الدوائر الكهربائية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/">المغناطيسية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/induction-ac/">الحث والتيار المتردد</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/mechanics/">الميكانيكا</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/waves-optics/">الموجات والبصريات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/">الحرارة والغازات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/">الفيزياء الحديثة</a></nav>
 <p class="zg-visit" id="zgVisit" hidden></p>
@@ -1904,7 +1916,7 @@ function updateTexts(){
   document.getElementById('friendly').textContent=e.friendly?e.friendly(s):'';
 }
 function sizeCanvas(){if(!canvas)return;
-  const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(1.5,window.devicePixelRatio||1);
   cw=r.width;ch=r.height;canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);}
 window.addEventListener('resize',sizeCanvas);
@@ -2800,5 +2812,376 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
 </script>
 <!-- /ZLAB-STEPS -->
+<!--ZLAB-WORLD--><script>
+/* Z LAB — World-class lab tools (best-of PhET/Labster/Gizmos/PhysicsClassroom/oPhysics)
+   PhET: measurement tools (ruler+protractor) · Labster: story mission+points+retry
+   Gizmos: exploration sheet (warm-up+vocabulary) · Physics Classroom: data table+graph
+   oPhysics/Fendt: freeze-and-compare snapshot. Inline-injected, idempotent marker. */
+(function(){'use strict';if(window.__zlabWorld)return;window.__zlabWorld=true;
+var path=location.pathname;
+var LABS={
+circuit:{n:'الدوائر الكهربائية',story:'انقطعت الكهرباء عن ورشة صغيرة، ومهمتك ترجع تشغّلها بأقل مقاومة مكافئة من غير ما تحرق الفيوز.',warm:'لو زوّدت مقاومة على التوازي، المقاومة المكافئة تزيد ولا تقل؟ خمّن قبل ما تجرّب.',vocab:[['المقاومة المكافئة','Req'],['فرق الجهد','V'],['شدة التيار','I'],['قانون أوم','V=IR'],['التوصيل على التوازي','نفس الجهد'],['القدرة','P=VI']]},
+magnetism:{n:'المغناطيسية',story:'بوصلة فريق إنقاذ اتلخبطت جنب سلك شايل تيار، ومهمتك تحدد اتجاه المجال وقيمته.',warm:'لو عكست اتجاه التيار، إيه اللي يحصل لاتجاه المجال المغناطيسي؟',vocab:[['كثافة الفيض','B'],['الفيض المغناطيسي','Φ'],['قاعدة اليد اليمنى','الاتجاه'],['العزم المغناطيسي','τ'],['نقطة التعادل','B=0'],['النفاذية','μ']]},
+'induction-ac':{n:'الحث والتيار المتردد',story:'مولّد محطة صغيرة وقف، ومهمتك ترجع تولّد قوة دافعة مستحثة وتظبط ترددها.',warm:'المغناطيس ثابت جوه الملف: فيه تيار مستحث ولا لأ؟ وليه؟',vocab:[['القوة الدافعة المستحثة','ε'],['قانون فاراداي','ε=-NΔΦ/Δt'],['قانون لنز','يعاكس التغير'],['القيمة الفعالة','Irms'],['الرنين','XL=XC'],['المحول','Np/Ns']]},
+modern:{n:'الفيزياء الحديثة',story:'حساس ضوئي في قمر صناعي مش بيستجيب، ومهمتك تختار فوتونات طاقتها كافية لتحرير الإلكترونات.',warm:'تزود شدة الضوء ولا تردده عشان تطلّع إلكترونات أسرع؟',vocab:[['الفوتون','E=hf'],['دالة الشغل','φ'],['طاقة الحركة العظمى','Kmax'],['مستويات الطاقة','بور'],['الطيف','λ'],['الثنائي','Diode']]},
+mechanics:{n:'الميكانيكا',story:'مهندس ملاهي بيصمم لعبة آمنة، ومهمتك تتحقق من السرعات والشد قبل الافتتاح.',warm:'عند أعلى نقطة في المقذوف، السرعة صفر ولا المركبة الرأسية بس؟',vocab:[['الإزاحة','x'],['العجلة','a'],['كمية التحرك','p=mv'],['الشغل','W'],['طاقة الحركة','½mv²'],['الشد','T']]},
+'waves-optics':{n:'الموجات والبصريات',story:'فريق تصوير عاوز صورة واضحة بعدسة واحدة، ومهمتك تظبط مكان الصورة وحجمها.',warm:'الجسم قرب من العدسة المحدبة: الصورة تكبر ولا تصغر؟',vocab:[['الطول الموجي','λ'],['التردد','f'],['الانكسار','سنل'],['البعد البؤري','f'],['التكبير','m'],['الحيود','شقا يونج']]},
+'heat-gases':{n:'الحرارة والغازات',story:'أسطوانة غاز في مصنع سخنت فجأة، ومهمتك تتوقع الضغط قبل ما الصمام يفتح.',warm:'في قانون شارل بنستخدم درجة الحرارة بالمئوي ولا بالكلفن؟ وليه؟',vocab:[['الضغط','P'],['الحجم','V'],['درجة الحرارة المطلقة','K'],['قانون بويل','PV=ثابت'],['القانون الأول','ΔU=Q-W'],['الحرارة النوعية','c']]}};
+var key='circuit';for(var k in LABS)if(path.indexOf('/'+k+'/')>=0)key=k;
+if(path.indexOf('circuit-solver')>=0||/\/labs\/?$/.test(path))key='circuit';
+var L=LABS[key],isHub=/\/labs\/?(index\.html)?$/.test(path);
+function load(k2,d){try{var v=JSON.parse(localStorage.getItem(k2)||'null');return v==null?d:v}catch(e){return d}}
+function save(k2,v){try{localStorage.setItem(k2,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var st=load('zlabWorld',{points:0,done:{},rows:{}});
+st.rows[key]=st.rows[key]||[];st.done[key]=st.done[key]||{};
+var css=document.createElement('style');css.textContent=
+'#zwFab{position:fixed;bottom:14px;inset-inline-start:12px;z-index:99980;background:linear-gradient(135deg,#0b2a5b,#123f86);color:#ffd76a;border:1.5px solid #ffd76a;border-radius:999px;padding:10px 14px;font:800 14px Cairo,system-ui;box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer}'+
+'#zwPanel{position:fixed;inset-inline:8px;bottom:8px;z-index:99981;max-height:78vh;overflow:auto;background:#081631;color:#eaf2ff;border:1.5px solid #2b5aa8;border-radius:18px;padding:14px;font:600 14px/1.7 Cairo,system-ui;box-shadow:0 14px 44px rgba(0,0,0,.6);display:none}'+
+'#zwPanel h3{margin:2px 0 6px;color:#ffd76a;font-size:17px}#zwPanel .zwTabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}'+
+'#zwPanel button{background:#123f86;color:#fff;border:1px solid #3d74c9;border-radius:10px;padding:7px 11px;font:800 13px Cairo,system-ui;cursor:pointer}'+
+'#zwPanel button.on{background:#ffd76a;color:#081631}#zwPanel table{width:100%;border-collapse:collapse;font-size:12px}'+
+'#zwPanel td,#zwPanel th{border:1px solid #2b5aa8;padding:5px;text-align:center}#zwPanel .voc{display:flex;flex-wrap:wrap;gap:6px}'+
+'#zwPanel .voc span{background:#0e2c5e;border:1px solid #3d74c9;border-radius:999px;padding:4px 10px}'+
+'#zwPanel .task{display:flex;gap:8px;align-items:center;background:#0e2c5e;border-radius:12px;padding:8px 10px;margin:6px 0}'+
+'.zwTool{position:fixed;z-index:99979;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}'+
+'#zwRuler{width:230px;height:38px;background:rgba(255,215,106,.88);color:#222;border-radius:6px;font:700 10px system-ui;'+
+'background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.65) 22px 23px);padding:3px 6px;box-sizing:border-box}'+
+'#zwProt{width:170px;height:92px;border:2px solid rgba(120,220,255,.95);border-bottom:none;border-radius:170px 170px 0 0;color:#bfeaff;font:700 11px system-ui;text-align:center;background:rgba(40,140,220,.14)}'+
+'#zwPanel img.snap{width:100%;border-radius:12px;border:1px solid #3d74c9}';
+document.head.appendChild(css);
+var fab=document.createElement('button');fab.id='zwFab';fab.textContent='🌍 أدوات المعمل';
+var panel=document.createElement('div');panel.id='zwPanel';panel.setAttribute('dir','rtl');
+document.body.appendChild(fab);document.body.appendChild(panel);
+var tab='mission',snapA=null;
+function sliders(){return[].slice.call(document.querySelectorAll('input[type=range]')).filter(function(s){return s.offsetParent!==null}).slice(0,6)}
+function labelOf(s){var t='';var p=s.closest('label,div');if(p)t=(p.innerText||'').split('\n')[0].slice(0,26);return t||s.id||'متغير'}
+function resultText(){var els=document.querySelectorAll('[class*=result],[id*=result],[class*=readout],[class*=output],.hud-val');
+for(var i=0;i<els.length;i++){var t=(els[i].innerText||'').trim();if(t&&/\d/.test(t)&&t.length<90)return t.replace(/\n/g,' ')}return ''}
+function num(t){var m=String(t).replace(/[٠-٩]/g,function(d){return'٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/-?\d+(\.\d+)?([eE][-+]?\d+)?/);return m?parseFloat(m[0]):null}
+function award(task,pts){if(st.done[key][task])return;st.done[key][task]=1;st.points+=pts;save('zlabWorld',st);render()}
+function tasks(){return[['record','سجّل قراءة في جدول البيانات',10],['measure','استخدم المسطرة أو المنقلة على المسرح',10],['compare','جمّد لقطة وقارنها بعد تغيير متغير واحد',15],['graph','ارسم العلاقة من قراءتين على الأقل',15]]}
+function render(){
+var h='<button style="float:left" id="zwX">✕</button><h3>🌍 أدوات المعمل العالمي — '+esc(L.n)+'</h3>'+
+'<div>⭐ نقاطك: <b dir="ltr">'+st.points+'</b> · جرّب واغلط براحتك، مفيش خصم على المحاولة.</div><div class="zwTabs">'+
+[['mission','🎯 المهمة'],['measure','📏 قياس'],['data','📋 بيانات ورسم'],['compare','🆚 قارن'],['vocab','📖 استكشاف ومفردات']].map(function(t){
+return '<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="zwBody">';
+if(tab==='mission'){h+='<p>🎬 <b>قصة المهمة:</b> '+esc(L.story)+'</p><p>🔥 <b>سخّن دماغك:</b> '+esc(L.warm)+'</p>'+
+tasks().map(function(t){return '<div class="task"><span>'+(st.done[key][t[0]]?'✅':'⬜')+'</span><span style="flex:1">'+t[1]+'</span><b dir="ltr">+'+t[2]+'</b></div>'}).join('')+
+(tasks().every(function(t){return st.done[key][t[0]]})?'<p>🏆 <b>المهمة اكتملت! شارة باحث المعمل 🎖️</b></p>':'<p>كمّل المهام الأربعة وخد الشارة.</p>')}
+else if(tab==='measure'){h+='<p>أدوات قياس زي PhET: اسحبها بإصبعك فوق المسرح، ودوّرها عند الحاجة.</p>'+
+'<button id="zwAddRuler">📏 مسطرة</button> <button id="zwAddProt">📐 منقلة</button> <button id="zwRot">↻ دوّر ١٥°</button> <button id="zwHideTools">إخفاء الأدوات</button>'+
+'<p>غيّر متغيرًا واحدًا بس في كل مرة (قاعدة oPhysics) عشان تعرف سببه لوحده.</p>'}
+else if(tab==='data'){var rows=st.rows[key];
+h+='<p>سجّل قراءاتك زي ورقة استكشاف Gizmos وجداول Physics Classroom، وبعدين ارسم العلاقة.</p>'+
+'<button id="zwRec">➕ سجّل قراءة دلوقتي</button> <button id="zwClear">🗑️ امسح الجدول</button> <button id="zwCopy">📋 انسخ الجدول</button>';
+if(rows.length){h+='<table><tr><th>#</th>'+rows[0].vars.map(function(v){return '<th>'+esc(v[0])+'</th>'}).join('')+'<th>النتيجة</th></tr>'+
+rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.vars.map(function(v){return '<td dir="ltr">'+esc(v[1])+'</td>'}).join('')+'<td dir="ltr">'+esc(r.res||'—')+'</td></tr>'}).join('')+'</table>'+graph(rows)}
+else h+='<p>لسه مفيش قراءات. ظبط السلايدرات ودوس «سجّل قراءة».</p>'}
+else if(tab==='compare'){h+='<p>جمّد الحالة الحالية (A)، غيّر متغيرًا واحدًا، وقارن بالحالة الجديدة (B).</p>'+
+'<button id="zwSnap">📸 جمّد لقطة A</button><div id="zwSnapBox">'+(snapA?'<p><b>A قبل:</b></p><img class="snap" src="'+snapA.img+'"><p dir="ltr">'+esc(snapA.txt)+'</p><p><b>B دلوقتي:</b> <span dir="ltr">'+esc(currentTxt())+'</span></p>':'')+'</div>'}
+else{h+='<p>🔥 <b>سؤال التسخين:</b> '+esc(L.warm)+'</p><p><b>مفردات الدرس:</b></p><div class="voc">'+
+L.vocab.map(function(v){return '<span>'+esc(v[0])+' · <b dir="ltr">'+esc(v[1])+'</b></span>'}).join('')+'</div>'+
+'<p>✍️ اكتب في كراستك: إيه اللي توقعته؟ وإيه اللي حصل فعلًا؟ وإيه السبب؟</p>'}
+panel.innerHTML=h+'</div>';wire()}
+function currentTxt(){return sliders().map(function(s){return labelOf(s)+'='+s.value}).join(' · ')+(resultText()?' → '+resultText():'')}
+function graph(rows){var pts=rows.map(function(r){return[num(r.vars[0]&&r.vars[0][1]),num(r.res)]}).filter(function(p){return p[0]!=null&&p[1]!=null});
+if(pts.length<2)return '<p>سجّل قراءتين بنتيجة رقمية عشان الرسم يظهر.</p>';
+var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
+var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
+var P=pts.map(function(p){return(30+(p[0]-x0)/(x1-x0)*300)+','+(150-(p[1]-y0)/(y1-y0)*125)}).join(' ');
+setTimeout(function(){award('graph',15)},50);
+return '<svg viewBox="0 0 350 175" style="width:100%;background:#0a1f45;border-radius:12px;margin-top:8px" dir="ltr">'+
+'<line x1="30" y1="150" x2="340" y2="150" stroke="#7fb2ff"/><line x1="30" y1="150" x2="30" y2="15" stroke="#7fb2ff"/>'+
+'<polyline points="'+P+'" fill="none" stroke="#ffd76a" stroke-width="3"/>'+
+pts.map(function(p){var cx=30+(p[0]-x0)/(x1-x0)*300,cy=150-(p[1]-y0)/(y1-y0)*125;return '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#5ee1ff"/>'}).join('')+
+'<text x="300" y="168" fill="#cfe4ff" font-size="11">x</text><text x="8" y="24" fill="#cfe4ff" font-size="11">y</text></svg>'+
+'<p>الرسم من أول متغير (x) مقابل النتيجة (y). العلاقة طردية ولا عكسية؟</p>'}
+var rot=0;
+function drag(el){el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);
+var dx=e.clientX-el.offsetLeft,dy=e.clientY-el.offsetTop;
+function mv(ev){el.style.left=(ev.clientX-dx)+'px';el.style.top=(ev.clientY-dy)+'px';el.style.bottom='auto'}
+function up(){el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)}
+el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
+function tool(id,html,top){var el=document.getElementById(id);if(el){el.style.display='block';return}
+el=document.createElement('div');el.id=id;el.className='zwTool';el.innerHTML=html;
+el.style.left='60px';el.style.top=top+'px';document.body.appendChild(el);drag(el);award('measure',10)}
+function wire(){
+panel.querySelector('#zwX').onclick=function(){panel.style.display='none'};
+panel.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;render()}});
+var q=function(s){return panel.querySelector(s)};
+if(q('#zwAddRuler'))q('#zwAddRuler').onclick=function(){tool('zwRuler','0&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;10 cm',150)};
+if(q('#zwAddProt'))q('#zwAddProt').onclick=function(){tool('zwProt','90°<br>135° &nbsp;&nbsp;&nbsp; 45°<br>180° &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0°',230)};
+if(q('#zwRot'))q('#zwRot').onclick=function(){rot+=15;['zwRuler','zwProt'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.transform='rotate('+rot+'deg)'})};
+if(q('#zwHideTools'))q('#zwHideTools').onclick=function(){['zwRuler','zwProt'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'})};
+if(q('#zwRec'))q('#zwRec').onclick=function(){st.rows[key].push({vars:sliders().map(function(s){return[labelOf(s),s.value]}),res:resultText()});
+save('zlabWorld',st);award('record',10);render()};
+if(q('#zwClear'))q('#zwClear').onclick=function(){st.rows[key]=[];save('zlabWorld',st);render()};
+if(q('#zwCopy'))q('#zwCopy').onclick=function(){var t=st.rows[key].map(function(r,i){return(i+1)+'\t'+r.vars.map(function(v){return v[0]+'='+v[1]}).join('\t')+'\t'+r.res}).join('\n');
+if(navigator.clipboard)navigator.clipboard.writeText(t);q('#zwCopy').textContent='✅ اتنسخ'};
+if(q('#zwSnap'))q('#zwSnap').onclick=function(){var cs=[].slice.call(document.querySelectorAll('canvas')).filter(function(c){return c.width>80});
+cs.sort(function(a,b){return b.width*b.height-a.width*a.height});
+var img='';try{if(cs[0])img=cs[0].toDataURL('image/png')}catch(e){}
+snapA={img:img,txt:currentTxt()};award('compare',15);render()}}
+fab.onclick=function(){panel.style.display=panel.style.display==='block'?'none':'block';if(panel.style.display==='block')render()};
+if(isHub)fab.textContent='🌍 أدوات المعمل العالمي';
+})();
+
+</script><!--/ZLAB-WORLD-->
+<!--ZLAB-OVERHAUL--><script>
+/* Z LAB OVERHAUL — bold visual + easy navigation (Saleh: weak/hard/not eye-catching).
+   Bottom nav, big cards/chips/targets, swipe + prev/next between experiments,
+   bold type. Light: solid colours, transform/opacity only, no blur. */
+(function(){
+"use strict";
+if(window.__zoOverhaul)return;window.__zoOverhaul=1;
+var css=[
+"html{scroll-behavior:smooth}",
+"body{font-size:17px!important;line-height:1.75!important;padding-bottom:92px!important}",
+"*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
+".cine-dust{display:none!important}",
+"h1,h2,.exp-title,.sec-head h2{font-weight:900!important;letter-spacing:0!important}",
+"h2,.sec-head h2{font-size:26px!important}",
+".exp-title{font-size:24px!important}",
+".hero{padding-top:26px!important}",
+".hero .logo{width:118px!important;height:auto!important}",
+".hero .tagline,.tagline{font-size:31px!important;font-weight:900!important;line-height:1.35!important}",
+".hero .sub{font-size:17.5px!important;font-weight:600!important}",
+".stats .stat .n,.stat .n{font-size:26px!important;font-weight:900!important}",
+".card{border:2px solid rgba(34,211,238,.45)!important;border-radius:24px!important;padding:20px!important;box-shadow:0 10px 24px rgba(0,0,0,.45)!important;transition:transform .15s ease,border-color .15s ease!important}",
+".card:active{transform:scale(.98)!important}",
+".card .name{font-size:25px!important;font-weight:900!important}",
+".card .sub,.card p{font-size:16px!important;line-height:1.7!important}",
+".card .art{height:128px!important}",
+".card .art svg{width:100%!important;height:100%!important}",
+".card .badge,.badge{font-size:14px!important;font-weight:800!important;padding:6px 12px!important}",
+".card .cta,.cta{font-size:17px!important;font-weight:900!important;min-height:52px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:16px!important}",
+".chip,#chips .chip,#presets .chip,#presets button{min-height:54px!important;padding:8px 20px!important;font-size:16.5px!important;font-weight:800!important;border-radius:17px!important;border-width:2px!important;scroll-snap-align:center}",
+"#chips,#presets{scroll-snap-type:x proximity;padding:8px 4px!important;gap:10px!important}",
+"button{min-height:48px}",
+"input[type=range]{height:38px!important}",
+"input[type=range]::-webkit-slider-thumb{width:30px!important;height:30px!important}",
+"input[type=range]::-moz-range-thumb{width:30px;height:30px}",
+".idea-btn,.guess-btn,.zg-cta{min-height:54px!important;font-size:16.5px!important;font-weight:800!important;border-radius:16px!important}",
+"#zwFab{bottom:96px!important}",
+"#zoNav{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:flex;background:#071022;border-top:2px solid rgba(217,180,91,.65);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}",
+"#zoNav button{flex:1;background:transparent;border:0;color:#cfe9ff;font-family:inherit;font-size:13.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;border-radius:16px;cursor:pointer;transition:transform .12s ease,background .12s ease}",
+"#zoNav button .zi{font-size:24px;line-height:1.1}",
+"#zoNav button:active{transform:scale(.94)}",
+"#zoNav button.zo-on{background:linear-gradient(180deg,#f2cf7a,#d9b45b);color:#1a1205}",
+"#zoExpNav{display:flex;align-items:center;gap:10px;margin:10px 2px 4px}",
+"#zoExpNav button{flex:1;min-height:56px;border-radius:17px;border:2px solid rgba(34,211,238,.55);background:#0a1a33;color:#eaf7ff;font-family:inherit;font-size:17px;font-weight:900;cursor:pointer;transition:transform .12s ease}",
+"#zoExpNav button:active{transform:scale(.96)}",
+"#zoExpCount{font-size:15px;font-weight:900;color:#f2cf7a;white-space:nowrap;min-width:86px;text-align:center}",
+".zo-flash{outline:3px solid #f2cf7a!important;outline-offset:4px}",
+"@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#zoNav button,.card{transition:none!important}}"
+].join("\n");
+var st=document.createElement("style");st.id="zoStyle";st.textContent=css;document.head.appendChild(st);
+
+var path=location.pathname;
+var inLab=/\/labs\/[^\/]+\//.test(path), inCircuit=/circuit-solver/.test(path);
+var hub=inLab?"../":(inCircuit?"../labs/":"./");
+function go(hash){
+  var el=hash&&document.querySelector(hash);
+  if(el){el.scrollIntoView({behavior:"smooth",block:"start"});
+    el.classList.add("zo-flash");setTimeout(function(){el.classList.remove("zo-flash")},1600);}
+  else location.href=hub+(hash||"");
+}
+var nav=document.createElement("nav");nav.id="zoNav";nav.setAttribute("aria-label","التنقل الرئيسي");
+var items=[
+ ["🏠","الرئيسية",function(){ if(!inLab&&!inCircuit){window.scrollTo({top:0,behavior:"smooth"})}else location.href=hub; },!inLab&&!inCircuit],
+ ["🧪","المعامل",function(){ var c=document.querySelector(".card"); if(c&&!inLab&&!inCircuit){c.scrollIntoView({behavior:"smooth",block:"center"})}else location.href=hub+"#zlFind"; },inLab||inCircuit],
+ ["⭐","تقدمي",function(){go("#zl2Progress")},false],
+ ["🧰","القواعد",function(){go("#zlab-rules")},false]
+];
+items.forEach(function(it){
+  var b=document.createElement("button");b.type="button";
+  if(it[3])b.className="zo-on";
+  b.innerHTML='<span class="zi">'+it[0]+'</span><span>'+it[1]+"</span>";
+  b.addEventListener("click",it[2]);nav.appendChild(b);
+});
+document.body.appendChild(nav);
+if(location.hash){setTimeout(function(){var el=document.querySelector(location.hash);
+  if(el)el.scrollIntoView({block:"start"})},650);}
+
+/* ---- experiments: big prev/next + swipe ---- */
+function chipList(){
+  var box=document.getElementById("chips")||document.getElementById("presets");
+  if(!box)return null;
+  var chips=[].slice.call(box.querySelectorAll(".chip,button")).filter(function(c){return c.offsetParent!==null||c.classList.contains("chip")});
+  return chips.length>1?{box:box,chips:chips}:null;
+}
+function activeIdx(chips){
+  for(var i=0;i<chips.length;i++){var c=chips[i];
+    if(c.classList.contains("on")||c.classList.contains("active")||c.classList.contains("sel")||c.getAttribute("aria-pressed")==="true"||c.getAttribute("aria-current")==="true")return i;}
+  return 0;
+}
+function ar(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+var countEl=null;
+function refreshCount(){
+  var d=chipList();if(!d||!countEl)return;
+  countEl.textContent="تجربة "+ar(activeIdx(d.chips)+1)+" من "+ar(d.chips.length);
+}
+function stepExp(dir){
+  var d=chipList();if(!d)return;
+  var i=(activeIdx(d.chips)+dir+d.chips.length)%d.chips.length;
+  d.chips[i].click();
+  d.chips[i].scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+  setTimeout(refreshCount,120);
+}
+function buildExpNav(){
+  var d=chipList();if(!d||document.getElementById("zoExpNav"))return;
+  var bar=document.createElement("div");bar.id="zoExpNav";
+  var prev=document.createElement("button");prev.type="button";prev.textContent="⏮ التجربة اللي قبلها";
+  var next=document.createElement("button");next.type="button";next.textContent="التجربة اللي بعدها ⏭";
+  countEl=document.createElement("span");countEl.id="zoExpCount";
+  prev.addEventListener("click",function(){stepExp(-1)});
+  next.addEventListener("click",function(){stepExp(1)});
+  bar.appendChild(prev);bar.appendChild(countEl);bar.appendChild(next);
+  d.box.parentNode.insertBefore(bar,d.box.nextSibling);
+  d.box.addEventListener("click",function(){setTimeout(refreshCount,120)});
+  refreshCount();
+}
+buildExpNav();setTimeout(buildExpNav,800);setTimeout(buildExpNav,2000);
+
+var tx=0,ty=0,tok=false;
+document.addEventListener("touchstart",function(e){
+  var t=e.target;
+  tok=!t.closest("input,button,a,select,textarea,#zoNav,#chips,#presets,.chips")&&!(inCircuit&&t.closest("canvas"));
+  if(tok){tx=e.touches[0].clientX;ty=e.touches[0].clientY;}
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(!tok)return;tok=false;
+  var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>72&&Math.abs(dx)>Math.abs(dy)*1.6)stepExp(dx<0?1:-1); /* RTL: swipe left = next */
+},{passive:true});
+
+/* lazy images below the fold */
+[].forEach.call(document.images,function(im,i){if(i>2&&!im.loading)im.loading="lazy";});
+})();
+
+</script><!--/ZLAB-OVERHAUL-->
+<!-- ZLAB-PERF -->
+<style>
+/* ZLAB-PERF: anti-lag / anti-jitter */
+html{scroll-behavior:auto!important;overflow-anchor:none;-webkit-text-size-adjust:100%}
+body{overflow-anchor:none}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  -webkit-tap-highlight-color:transparent}
+.stage,.boardwrap{contain:layout paint;box-shadow:0 10px 26px -16px rgba(34,211,238,.45)!important}
+.stage::before,.boardwrap::before,.stage::after,.boardwrap::after{animation:none!important}
+.zr-card{content-visibility:auto;contain-intrinsic-size:auto 460px;contain:layout paint}
+.zperf-off,.zperf-off *{animation-play-state:paused!important}
+html.zperf-hidden *,html.zperf-hidden *::before,html.zperf-hidden *::after{animation-play-state:paused!important}
+html.zperf-lite *{text-shadow:none!important}
+html.zperf-lite .stage,html.zperf-lite .boardwrap{box-shadow:none!important}
+img{max-width:100%;height:auto}
+@media (max-width:700px){
+  .stage,.boardwrap{position:relative!important}
+}
+</style>
+<script>
+/* Z LAB — performance governor (Saleh: «بيهنج وبيتهز»).
+   Pauses offscreen SMIL/CSS animation, kills backdrop-blur cost,
+   content-visibility for below-fold cards, lite mode on weak phones. */
+(function () {
+  'use strict';
+  if (window.__zlabPerf) return; window.__zlabPerf = true;
+  var lite = (navigator.hardwareConcurrency || 8) <= 4 ||
+             (navigator.deviceMemory || 8) <= 4 ||
+             (navigator.connection && navigator.connection.saveData);
+  if (lite) document.documentElement.classList.add('zperf-lite');
+  window.__zperfLite = !!lite;
+
+  function pauseSvg(s, off) {
+    try { off ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) {}
+  }
+  function watch(root) {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var el = en.target, off = !en.isIntersecting;
+        el.classList.toggle('zperf-off', off);
+        if (el.tagName === 'svg' || el.tagName === 'SVG') pauseSvg(el, off);
+        el.querySelectorAll && el.querySelectorAll('svg').forEach(function (s) { pauseSvg(s, off); });
+      });
+    }, { rootMargin: '240px 0px' });
+    root.querySelectorAll('.zr-card,.stage,.boardwrap,section,svg').forEach(function (el) {
+      if (!el.__zperf) { el.__zperf = 1; io.observe(el); }
+    });
+  }
+  function init() {
+    watch(document);
+    /* sections/cards injected late (rules, world, learn): watch once more, cheaply */
+    setTimeout(function () { watch(document); }, 1600);
+    setTimeout(function () { watch(document); }, 4200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  document.addEventListener('visibilitychange', function () {
+    var hidden = document.hidden;
+    document.documentElement.classList.toggle('zperf-hidden', hidden);
+    document.querySelectorAll('svg').forEach(function (s) {
+      if (hidden) pauseSvg(s, true);
+      else if (!s.closest('.zperf-off')) pauseSvg(s, false);
+    });
+  });
+})();
+
+</script>
+<!-- /ZLAB-PERF -->
+<!-- ZLAB-COLOR3 -->
+<style>
+/* ZLAB-COLOR3 Apple black+blue */
+:root{--bg:#000;--ink:#f5f5f7;--txt:#f5f5f7;--sub:#a1a1a6;--mut:#a1a1a6;
+ --navy:#000;--navy2:#1c1c1e;--card:#1c1c1e;--card2:#2c2c2e;--chip:#2c2c2e;
+ --acc:#0a84ff;--accent:#0a84ff;--acc2:#30d158;--bd:#38383a;--border:#38383a;
+ --stage:#111113;--top:#1c1c1e}
+html{background:#000!important}
+body{background:#000!important;color:#f5f5f7!important;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif!important}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+h1,h2,h3,h4,.tt,.name,.brand b{color:#f5f5f7!important}
+.sub,.mut,.lead,.src,.mini,.foot-credit{color:#a1a1a6!important}
+a{color:#0a84ff}
+.top,.topbar,header,.drawer,.zlab-drawer,#zoNav{background:#1c1c1e!important;border-color:#38383a!important}
+.drawer a,.zlab-drawer a{background:#2c2c2e!important;color:#f5f5f7!important}
+.drawer a.here,.zlab-drawer a.here{outline:2px solid #0a84ff!important}
+.card,.panel,.sec,.zp-panel,.zp-item,.idea,.idea-box,.zh,.hudItem,.zenergy,
+.zr-card,.zg-wrap,.step,.faq,.final,.hero,.stat,.results,.result{
+ background:#1c1c1e!important;border-color:#38383a!important;color:#f5f5f7!important;
+ box-shadow:none!important}
+.card .body,.idea .body{background:transparent!important}
+.chip,.chips button,.zg-chip,.zp-tag,.badge,.gradeChip,.sval,.bval,.stageTag{
+ background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important}
+button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}
+button.on,button.active,.chips button.on,.pdot.on{background:#0a84ff!important;color:#fff!important}
+.cta,.bigbtn,.gold,.menuBtn,.dirBtn,.stepCtl .gold,.zg-actions button:first-child{
+ background:#0a84ff!important;color:#fff!important;border-color:#0a84ff!important}
+.ghost{background:transparent!important;color:#0a84ff!important;border:1px solid #0a84ff!important}
+.stage,.boardwrap{background-color:#111113!important;border:2px solid #38383a!important;
+ box-shadow:none!important;
+ background-image:linear-gradient(rgba(10,132,255,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(10,132,255,.05) 1px,transparent 1px)!important;
+ background-size:28px 28px!important}
+.stage::before,.stage::after,.boardwrap::before,.boardwrap::after{animation:none!important;opacity:.35!important}
+.ebar{background:#2c2c2e!important}
+#energyFill,.ebar i,.ebar b{background:#0a84ff!important}
+.zh b,.hudItem b,.stat b{color:#0a84ff!important}
+input,select,textarea{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
+input[type=range]{accent-color:#0a84ff!important;background:transparent!important}
+#zlab-playback button{background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important}
+#zlab-playback button.on,#zlab-playback button.active{background:#0a84ff!important;color:#fff!important}
+.zpb-sheet,.speedSheet{background:#1c1c1e!important;border-color:#38383a!important}
+.zpb-opt,.speedSheet button{color:#f5f5f7!important}
+.zpb-opt.on,.speedSheet button.on{color:#0a84ff!important;font-weight:900}
+.sig{color:#e9c25e!important}
+.cine-bg,.cine-dust{opacity:.25!important}
+::selection{background:#0a84ff;color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- /ZLAB-COLOR3 -->
 </body>
 </html>

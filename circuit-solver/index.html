@@ -45,12 +45,20 @@
   window.cancelAnimationFrame = function (id) { queue.delete(id); };
   try { performance.now = function () { return vnow; }; } catch (e) {}
 
+  /* weak phones (realme C21-Y class): cap animation flush at ~30fps,
+     virtual time still advances in full so physics/steps stay exact */
+  var lite = (navigator.hardwareConcurrency || 8) <= 4 ||
+             (navigator.deviceMemory || 8) <= 4;
+  var lastFlush = 0;
   (function loop() {
     nativeRAF(loop);
     var now = nativeNow();
     var dt = Math.min(100, now - lastReal);
     lastReal = now;
-    if (playing) { vnow += dt * speed; flush(); }
+    if (playing) {
+      vnow += dt * speed;
+      if (!lite || now - lastFlush >= 32) { lastFlush = now; flush(); }
+    }
   })();
 
   /* ---------- CSS / SMIL / steps-card sync ---------- */
@@ -66,7 +74,10 @@
       });
     } catch (e) {}
     document.querySelectorAll('svg').forEach(function (s) {
-      try { playing ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {}
+      try {
+        if (!playing) s.pauseAnimations();
+        else if (!s.closest('.zperf-off')) s.unpauseAnimations();
+      } catch (e) {}
     });
   }
   function syncStepsCard() {
@@ -76,7 +87,7 @@
     if (!playing && stepsPlaying) { btn.click(); stepsPausedByUs = true; }
     else if (playing && stepsPausedByUs && !stepsPlaying) { btn.click(); stepsPausedByUs = false; }
   }
-  setInterval(syncCss, 1000);
+  setInterval(function () { if (!document.hidden) syncCss(); }, 3000);
 
   /* ---------- controls ---------- */
   var bar = null, statusEl = null, playBtn = null, sheet = null, inFs = false, fakeFs = false;
@@ -445,7 +456,7 @@
 
 </script>
 <!-- /ZLAB-PLAYBACK -->
-<meta name="theme-color" content="#0a1830">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230a1730%27 stroke=%27%23d9b45b%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-size=%2732%27 font-weight=%27900%27 fill=%27%23f3da8f%27 text-anchor=%27middle%27 font-family=%27Arial%27%3EZ%3C/text%3E%3C/svg%3E">
 <title>محلّل الدوائر الكهربية — Z LAB | MR. Z KEY</title>
 <!-- SEO:ZLAB -->
@@ -840,11 +851,11 @@ input[type=range]{accent-color:var(--hud)}
 /* compact: one step at a time */
 .zst li{display:none!important}.zst li.on{display:flex!important}
 ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
-#zhud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 2px;max-width:760px;margin:0 auto}
+#zhud{display:flex;width:100%;grid-column:1/-1;box-sizing:border-box;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 2px;max-width:760px;margin:0 auto}
 #zhud .zh{border:1px solid rgba(34,211,238,.6);border-radius:999px;padding:5px 12px;font-size:13px;
 font-weight:700;color:#a5f3fc;background:var(--hudbg);white-space:nowrap}
 #zhud .zh b{color:#fff}
-#zhud .zenergy{flex:1 1 120px;min-width:110px;height:14px;border:1px solid rgba(34,211,238,.6);
+#zhud .zenergy{flex:1 1 100%;min-width:110px;height:19px;border:1px solid rgba(34,211,238,.6);
 border-radius:999px;background:#04121c;overflow:hidden;position:relative}
 #zhud .zenergy i{display:block;height:100%;width:0;border-radius:999px;
 background:linear-gradient(90deg,#22d3ee,#34d399,#f3da8f);transition:width .6s}
@@ -866,10 +877,11 @@ ready(function(){try{
   if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,50)}});
  var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
  var bar=document.createElement('div');bar.id='zhud';bar.setAttribute('aria-label','لوحة تقدم المعمل');
- var anchor=document.querySelector('header,.zln-bar,nav')||document.body.firstChild;
- if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
- else document.body.insertBefore(bar,document.body.firstChild);
- function paint(){
+ function place(){var nav=document.querySelector('.zln-bar');
+  if(nav&&nav.parentNode){if(bar.previousSibling!==nav)nav.parentNode.insertBefore(bar,nav.nextSibling)}
+  else if(bar.parentNode!==document.body)document.body.insertBefore(bar,document.body.firstChild)}
+ place();
+ function paint(){place();
   var seen={},total=0;
   document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
    .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
@@ -890,103 +902,7 @@ ready(function(){try{
 }catch(e){}})})();
 </script>
 <!-- /ZLAB-HUD -->
-<!-- ZLAB-FORMAT4 -->
-<style>
-/* نموذج تنسيق ٤ — واجهة لعبة HUD كاملة فوق مسرح هولوجرام */
-:root{--bg:#050a08!important;--ink:#e6fff2!important;--muted:#a7d7c5!important;
---faint:#6fae97!important;--line:rgba(16,185,129,.4)!important;--hud4:#10b981;--hud4bg:#0a2018}
-body{background:#050a08!important;color:#e6fff2!important}
-h1,h2{color:#fff!important;text-shadow:0 0 18px rgba(16,185,129,.5)}
-.sig,.signature{color:#f3da8f!important}
-.zln-bar,header.topbar,.topbar{background:#071410!important;border-bottom:2px solid #10b981!important}
-.zln-btn,.menuBtn{background:#10b981!important;color:#022c1e!important;font-weight:900!important}
-.card,section.card,.zp-panel,.zr-card{background:#0a2018!important;border:1px solid #14532d!important;
-border-radius:20px!important;box-shadow:0 10px 26px rgba(0,0,0,.4)!important}
-.stage,.boardwrap{border:2px solid #10b981!important;border-radius:22px!important;
-background:radial-gradient(120% 100% at 50% 0%,rgba(16,185,129,.16),transparent 55%),
-linear-gradient(rgba(110,231,183,.07) 1px,transparent 1px),
-linear-gradient(90deg,rgba(110,231,183,.07) 1px,transparent 1px),
-linear-gradient(180deg,#0a2a1e,#030806 78%)!important;
-background-size:auto,26px 26px,26px 26px,auto!important;
-box-shadow:0 0 26px rgba(16,185,129,.35),inset 0 0 40px rgba(16,185,129,.10)!important}
-.chip,.badge,.zg-chip,.zp-tag,.gradeChip{border:1px solid #10b981!important;border-radius:999px!important;
-background:#06281c!important;color:#6ee7b7!important}
-.cta,button.cta{background:#e8b93e!important;color:#1a1405!important;font-weight:900!important;
-border-radius:14px!important;box-shadow:0 0 18px rgba(232,185,62,.4)!important}
-input[type=range]{accent-color:#e8b93e!important}
-/* one step at a time */
-.zst li{display:none!important}.zst li.on{display:flex!important;border:1px dashed #10b981!important;
-background:#071410!important;border-radius:16px!important}
-ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
-.zst .n,.step .sn{background:#10b981!important;color:#022c1e!important}
-.zst-bar i{background:linear-gradient(90deg,#10b981,#f3da8f)!important}
-.zst-dots button.on,.pdot.on{background:#e8b93e!important;color:#1a1405!important}
-/* playback + speed */
-.zpb{background:#071410!important;border:1px solid #14532d!important;border-radius:14px!important}
-.zpb button{color:#d1fae5!important}.zpb-sheet{background:#071410!important;border:1px solid #10b981!important}
-.zpb-opt.zpb-on{color:#6ee7b7!important;font-weight:900!important}
-/* ideas / rules / growth */
-.zg-chip,.chips button{background:#0f2f22!important;color:#6ee7b7!important;border:1px solid #14532d!important}
-.zr-btns button,.zr-apply{background:#0f2f22!important;color:#f3da8f!important;border:1px solid #14532d!important}
-.zg-wrap a,.growth a,.growth button{background:#0a2018!important;color:#d1fae5!important;
-border:1px solid #14532d!important;border-radius:999px!important}
-/* HUD counters + energy, above the stage */
-#zhud{display:none!important}
-#zhud4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:760px;
-margin:10px auto 12px;padding:0 12px;box-sizing:border-box;position:relative;z-index:6;background:#050a08}
-#zhud4 .h4{background:#0a2018;border:1px solid #14532d;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
-#zhud4 .h4 small{display:block;font-size:10.5px;color:#a7d7c5;line-height:1.5}
-#zhud4 .h4 b{font-size:12.5px;color:#f3da8f;line-height:1.5}
-#zhud4 .e4{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#6ee7b7}
-#zhud4 .ebar{flex:1;height:12px;border-radius:999px;background:#0a2018;border:1px solid #14532d;overflow:hidden;position:relative}
-#zhud4 .ebar i{display:block;height:100%;width:0;border-radius:999px;
-background:linear-gradient(90deg,#10b981,#f3da8f);transition:width .6s}
-#zhud4 .ebar span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;
-font-weight:900;color:#eafff5;text-shadow:0 1px 3px #000}
-@media (prefers-reduced-motion:reduce){#zhud4 .ebar i{transition:none}}
-</style>
-<script>
-(function(){function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
-ready(function(){try{
- if(document.getElementById('zhud4'))return;
- var path=location.pathname,key='zlab-hud:'+path;
- var isHub=/\/labs\/(index\.html)?$/.test(path);
- var prog=[];try{prog=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
- function save(){try{localStorage.setItem(key,JSON.stringify(prog))}catch(e){}}
- document.addEventListener('click',function(ev){
-  var t=ev.target.closest&&ev.target.closest('#chips button,#chips a,#presets button,#presets a,[data-exp]');
-  if(!t)return;var k=t.getAttribute('data-exp')||t.textContent.trim();
-  if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,60)}});
- var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
- var bar=document.createElement('div');bar.id='zhud4';bar.setAttribute('aria-label','لوحة تقدم المعمل HUD');
- var stage=document.querySelector('.stage,.boardwrap');
- if(isHub){var hd=document.querySelector('.zln-bar,header,nav');
-  if(hd&&hd.parentNode)hd.parentNode.insertBefore(bar,hd.nextSibling);
-  else document.body.insertBefore(bar,document.body.firstChild);}
- else if(stage&&stage.parentNode)stage.parentNode.insertBefore(bar,stage);
- else{var anchor=document.querySelector('main .card,main section,.card,main')||document.body.firstChild;
-  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor);
-  else document.body.insertBefore(bar,document.body.firstChild);}
- function paint(){
-  var seen={},total=0;
-  document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
-   .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
-    if(k&&!seen[k]){seen[k]=1;total++}});
-  if(isHub)total=document.querySelectorAll('.card .cta,.card a.cta').length||7;
-  var steps=document.querySelectorAll('.zst-dots button').length;
-  var done=Math.min(prog.length,total||prog.length);
-  var pct=total?Math.round(done/total*100):0;
-  var lvl=pct>=100?'🏆 بطل المعمل':pct>=50?'⭐ متقدم':pct>0?'🔥 بدأت':'🎮 جاهز للعب';
-  bar.innerHTML='<div class="h4"><small>⚡ Z LAB HUD</small><b>'+(grade||'MR. Z KEY')+'</b></div>'
-   +'<div class="h4"><small>🧪 '+(isHub?'المعامل':'التجارب')+'</small><b>'+(total||'—')+'</b></div>'
-   +'<div class="h4"><small>🎬 خطوات</small><b>'+(steps||'—')+'</b></div>'
-   +'<div class="h4"><small>المستوى</small><b>'+lvl+'</b></div>'
-   +'<div class="e4"><span>طاقة المعمل</span><div class="ebar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i><span>'+done+'/'+total+' · '+pct+'٪</span></div></div>';
- }
- paint();setTimeout(paint,700);setTimeout(paint,1800);
-}catch(e){}})})();
-</script>
-<!-- /ZLAB-FORMAT4 -->
+
 <!-- ZLAB-FIXC -->
 <style>
 /* ===== Team C: layout/sticky/bidi/tabs/objective/HUD ===== */
@@ -1201,7 +1117,7 @@ new MutationObserver(function(muts){
     return !(t&&t.closest&&t.closest('#zfcObjective,.zfc-tabs-wrap'));
   });
   if(!relevant||bidiBusy)return;
-  clearTimeout(deb);deb=setTimeout(runAll,180);
+  clearTimeout(deb);deb=setTimeout(runAll,900);
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
 document.addEventListener('click',function(ev){
   if(ev.target.closest&&ev.target.closest('#chips button,#chips a,#presets button,.chip')){
@@ -1211,6 +1127,144 @@ document.addEventListener('click',function(ev){
 }catch(e){}})})();
 </script>
 <!-- /ZLAB-FIXC -->
+<!-- ZLAB-HOLOGRAM -->
+<style>
+/* نموذج ٢ — مختبر الهولوجرام: مسرح سماوي شفاف على شبكة ضوئية وخطوط مسح */
+.stage,.boardwrap{position:relative!important;isolation:isolate;
+background:
+ radial-gradient(120% 90% at 50% 0%,rgba(45,212,191,.16),transparent 55%),
+ radial-gradient(90% 70% at 50% 115%,rgba(34,211,238,.20),transparent 60%),
+ linear-gradient(rgba(125,211,252,.07) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(125,211,252,.07) 1px,transparent 1px),
+ linear-gradient(180deg,#04121f,#020810 70%,#03141d)!important;
+background-size:auto,auto,26px 26px,26px 26px,auto!important;
+border:1.5px solid rgba(45,212,191,.65)!important;border-radius:20px!important;
+box-shadow:0 0 34px rgba(45,212,191,.30),0 18px 34px -18px rgba(34,211,238,.55),
+ inset 0 0 46px rgba(34,211,238,.14),inset 0 -26px 34px -18px rgba(45,212,191,.45)!important}
+.stage::before,.boardwrap::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+border-radius:inherit;
+background:repeating-linear-gradient(0deg,rgba(165,243,252,.055) 0 1px,transparent 1px 4px);
+mix-blend-mode:screen}
+.stage::after,.boardwrap::after{content:"";position:absolute;left:6%;right:6%;bottom:5px;height:14px;z-index:3;
+pointer-events:none;border-radius:50%;
+background:radial-gradient(50% 100% at 50% 50%,rgba(45,212,191,.55),rgba(34,211,238,.18) 55%,transparent 75%);
+filter:blur(3px);animation:zholopulse 3.2s ease-in-out infinite}
+@keyframes zholopulse{0%,100%{opacity:.55;transform:scaleX(.94)}50%{opacity:1;transform:scaleX(1)}}
+.stage canvas,.stage svg,.boardwrap svg{filter:drop-shadow(0 0 7px rgba(45,212,191,.45)) saturate(1.12)}
+.zholobadge{position:absolute;top:8px;inset-inline-end:10px;z-index:4;pointer-events:none;
+font-size:11px;font-weight:900;letter-spacing:1.5px;color:#a5f3fc;
+border:1px solid rgba(45,212,191,.6);border-radius:999px;padding:2px 10px;
+background:rgba(4,32,43,.72);text-shadow:0 0 8px rgba(45,212,191,.9)}
+@media (prefers-reduced-motion:reduce){.stage::after,.boardwrap::after{animation:none}}
+</style>
+<script>
+(function(){function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
+ready(function(){try{
+ document.querySelectorAll('.stage,.boardwrap').forEach(function(s){
+  if(s.querySelector('.zholobadge'))return;
+  var b=document.createElement('span');b.className='zholobadge';
+  b.textContent='◈ HOLOGRAM LAB';b.setAttribute('aria-hidden','true');
+  s.appendChild(b);});
+}catch(e){}})})();
+</script>
+<!-- /ZLAB-HOLOGRAM -->
+<!-- ZLAB-FORMAT4 -->
+<style>
+/* نموذج تنسيق ٤ — واجهة لعبة HUD كاملة فوق مسرح هولوجرام */
+:root{--bg:#050a08!important;--ink:#e6fff2!important;--muted:#a7d7c5!important;
+--faint:#6fae97!important;--line:rgba(16,185,129,.4)!important;--hud4:#10b981;--hud4bg:#0a2018}
+body{background:#050a08!important;color:#e6fff2!important}
+h1,h2{color:#fff!important;text-shadow:0 0 18px rgba(16,185,129,.5)}
+.sig,.signature{color:#f3da8f!important}
+.zln-bar,header.topbar,.topbar{background:#071410!important;border-bottom:2px solid #10b981!important}
+.zln-btn,.menuBtn{background:#10b981!important;color:#022c1e!important;font-weight:900!important}
+.card,section.card,.zp-panel,.zr-card{background:#0a2018!important;border:1px solid #14532d!important;
+border-radius:20px!important;box-shadow:0 10px 26px rgba(0,0,0,.4)!important}
+.stage,.boardwrap{border:2px solid #10b981!important;border-radius:22px!important;
+background:radial-gradient(120% 100% at 50% 0%,rgba(16,185,129,.16),transparent 55%),
+linear-gradient(rgba(110,231,183,.07) 1px,transparent 1px),
+linear-gradient(90deg,rgba(110,231,183,.07) 1px,transparent 1px),
+linear-gradient(180deg,#0a2a1e,#030806 78%)!important;
+background-size:auto,26px 26px,26px 26px,auto!important;
+box-shadow:0 0 26px rgba(16,185,129,.35),inset 0 0 40px rgba(16,185,129,.10)!important}
+.chip,.badge,.zg-chip,.zp-tag,.gradeChip{border:1px solid #10b981!important;border-radius:999px!important;
+background:#06281c!important;color:#6ee7b7!important}
+.cta,button.cta{background:#e8b93e!important;color:#1a1405!important;font-weight:900!important;
+border-radius:14px!important;box-shadow:0 0 18px rgba(232,185,62,.4)!important}
+input[type=range]{accent-color:#e8b93e!important}
+/* one step at a time */
+.zst li{display:none!important}.zst li.on{display:flex!important;border:1px dashed #10b981!important;
+background:#071410!important;border-radius:16px!important}
+ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
+.zst .n,.step .sn{background:#10b981!important;color:#022c1e!important}
+.zst-bar i{background:linear-gradient(90deg,#10b981,#f3da8f)!important}
+.zst-dots button.on,.pdot.on{background:#e8b93e!important;color:#1a1405!important}
+/* playback + speed */
+.zpb{background:#071410!important;border:1px solid #14532d!important;border-radius:14px!important}
+.zpb button{color:#d1fae5!important}.zpb-sheet{background:#071410!important;border:1px solid #10b981!important}
+.zpb-opt.zpb-on{color:#6ee7b7!important;font-weight:900!important}
+/* ideas / rules / growth */
+.zg-chip,.chips button{background:#0f2f22!important;color:#6ee7b7!important;border:1px solid #14532d!important}
+.zr-btns button,.zr-apply{background:#0f2f22!important;color:#f3da8f!important;border:1px solid #14532d!important}
+.zg-wrap a,.growth a,.growth button{background:#0a2018!important;color:#d1fae5!important;
+border:1px solid #14532d!important;border-radius:999px!important}
+/* HUD counters + energy, above the stage */
+#zhud{display:none!important}
+#zhud4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:760px;
+margin:10px auto 12px;padding:0 12px;box-sizing:border-box;position:relative;z-index:6;background:#050a08}
+#zhud4 .h4{background:#0a2018;border:1px solid #14532d;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+#zhud4 .h4 small{display:block;font-size:10.5px;color:#a7d7c5;line-height:1.5}
+#zhud4 .h4 b{font-size:12.5px;color:#f3da8f;line-height:1.5}
+#zhud4 .e4{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#6ee7b7}
+#zhud4 .ebar{flex:1;height:12px;border-radius:999px;background:#0a2018;border:1px solid #14532d;overflow:hidden;position:relative}
+#zhud4 .ebar i{display:block;height:100%;width:0;border-radius:999px;
+background:linear-gradient(90deg,#10b981,#f3da8f);transition:width .6s}
+#zhud4 .ebar span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;
+font-weight:900;color:#eafff5;text-shadow:0 1px 3px #000}
+@media (prefers-reduced-motion:reduce){#zhud4 .ebar i{transition:none}}
+</style>
+<script>
+(function(){function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
+ready(function(){try{
+ if(document.getElementById('zhud4'))return;
+ var path=location.pathname,key='zlab-hud:'+path;
+ var isHub=/\/labs\/(index\.html)?$/.test(path);
+ var prog=[];try{prog=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+ function save(){try{localStorage.setItem(key,JSON.stringify(prog))}catch(e){}}
+ document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('#chips button,#chips a,#presets button,#presets a,[data-exp]');
+  if(!t)return;var k=t.getAttribute('data-exp')||t.textContent.trim();
+  if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,60)}});
+ var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
+ var bar=document.createElement('div');bar.id='zhud4';bar.setAttribute('aria-label','لوحة تقدم المعمل HUD');
+ var stage=document.querySelector('.stage,.boardwrap');
+ if(isHub){var hd=document.querySelector('.zln-bar,header,nav');
+  if(hd&&hd.parentNode)hd.parentNode.insertBefore(bar,hd.nextSibling);
+  else document.body.insertBefore(bar,document.body.firstChild);}
+ else if(stage&&stage.parentNode){var w=stage.parentNode.classList&&stage.parentNode.classList.contains('zpb-wrap')?stage.parentNode:stage;w.parentNode.insertBefore(bar,w);}
+ else{var anchor=document.querySelector('main .card,main section,.card,main')||document.body.firstChild;
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor);
+  else document.body.insertBefore(bar,document.body.firstChild);}
+ function paint(){
+  var seen={},total=0;
+  document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
+   .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
+    if(k&&!seen[k]){seen[k]=1;total++}});
+  if(isHub)total=document.querySelectorAll('.card .cta,.card a.cta').length||7;
+  var steps=document.querySelectorAll('.zst-dots button').length;
+  var done=Math.min(prog.length,total||prog.length);
+  var pct=total?Math.round(done/total*100):0;
+  var lvl=pct>=100?'🏆 بطل المعمل':pct>=50?'⭐ متقدم':pct>0?'🔥 بدأت':'🎮 جاهز للعب';
+  bar.innerHTML='<div class="h4"><small>⚡ Z LAB HUD</small><b>'+(grade||'MR. Z KEY')+'</b></div>'
+   +'<div class="h4"><small>🧪 '+(isHub?'المعامل':'التجارب')+'</small><b>'+(total||'—')+'</b></div>'
+   +'<div class="h4"><small>🎬 خطوات</small><b>'+(steps||'—')+'</b></div>'
+   +'<div class="h4"><small>المستوى</small><b>'+lvl+'</b></div>'
+   +'<div class="e4"><span>طاقة المعمل</span><div class="ebar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i><span>'+done+'/'+total+' · '+pct+'٪</span></div></div>';
+ }
+ paint();setTimeout(paint,700);setTimeout(paint,1800);
+}catch(e){}})})();
+</script>
+<!-- /ZLAB-FORMAT4 -->
 </head>
 <body>
 <header>
@@ -5483,7 +5537,7 @@ function scan(){
   }finally{busy=false;}
 }
 var timer=null;
-function queue(){clearTimeout(timer);timer=setTimeout(scan,60);}
+function queue(){clearTimeout(timer);timer=setTimeout(scan,700);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){scan();});
 else scan();
 new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
@@ -5887,5 +5941,259 @@ if(isHub)fab.textContent='🌍 أدوات المعمل العالمي';
 })();
 
 </script><!--/ZLAB-WORLD-->
+<!--ZLAB-OVERHAUL--><script>
+/* Z LAB OVERHAUL — bold visual + easy navigation (Saleh: weak/hard/not eye-catching).
+   Bottom nav, big cards/chips/targets, swipe + prev/next between experiments,
+   bold type. Light: solid colours, transform/opacity only, no blur. */
+(function(){
+"use strict";
+if(window.__zoOverhaul)return;window.__zoOverhaul=1;
+var css=[
+"html{scroll-behavior:smooth}",
+"body{font-size:17px!important;line-height:1.75!important;padding-bottom:92px!important}",
+"*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
+".cine-dust{display:none!important}",
+"h1,h2,.exp-title,.sec-head h2{font-weight:900!important;letter-spacing:0!important}",
+"h2,.sec-head h2{font-size:26px!important}",
+".exp-title{font-size:24px!important}",
+".hero{padding-top:26px!important}",
+".hero .logo{width:118px!important;height:auto!important}",
+".hero .tagline,.tagline{font-size:31px!important;font-weight:900!important;line-height:1.35!important}",
+".hero .sub{font-size:17.5px!important;font-weight:600!important}",
+".stats .stat .n,.stat .n{font-size:26px!important;font-weight:900!important}",
+".card{border:2px solid rgba(34,211,238,.45)!important;border-radius:24px!important;padding:20px!important;box-shadow:0 10px 24px rgba(0,0,0,.45)!important;transition:transform .15s ease,border-color .15s ease!important}",
+".card:active{transform:scale(.98)!important}",
+".card .name{font-size:25px!important;font-weight:900!important}",
+".card .sub,.card p{font-size:16px!important;line-height:1.7!important}",
+".card .art{height:128px!important}",
+".card .art svg{width:100%!important;height:100%!important}",
+".card .badge,.badge{font-size:14px!important;font-weight:800!important;padding:6px 12px!important}",
+".card .cta,.cta{font-size:17px!important;font-weight:900!important;min-height:52px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:16px!important}",
+".chip,#chips .chip,#presets .chip,#presets button{min-height:54px!important;padding:8px 20px!important;font-size:16.5px!important;font-weight:800!important;border-radius:17px!important;border-width:2px!important;scroll-snap-align:center}",
+"#chips,#presets{scroll-snap-type:x proximity;padding:8px 4px!important;gap:10px!important}",
+"button{min-height:48px}",
+"input[type=range]{height:38px!important}",
+"input[type=range]::-webkit-slider-thumb{width:30px!important;height:30px!important}",
+"input[type=range]::-moz-range-thumb{width:30px;height:30px}",
+".idea-btn,.guess-btn,.zg-cta{min-height:54px!important;font-size:16.5px!important;font-weight:800!important;border-radius:16px!important}",
+"#zwFab{bottom:96px!important}",
+"#zoNav{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:flex;background:#071022;border-top:2px solid rgba(217,180,91,.65);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}",
+"#zoNav button{flex:1;background:transparent;border:0;color:#cfe9ff;font-family:inherit;font-size:13.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;border-radius:16px;cursor:pointer;transition:transform .12s ease,background .12s ease}",
+"#zoNav button .zi{font-size:24px;line-height:1.1}",
+"#zoNav button:active{transform:scale(.94)}",
+"#zoNav button.zo-on{background:linear-gradient(180deg,#f2cf7a,#d9b45b);color:#1a1205}",
+"#zoExpNav{display:flex;align-items:center;gap:10px;margin:10px 2px 4px}",
+"#zoExpNav button{flex:1;min-height:56px;border-radius:17px;border:2px solid rgba(34,211,238,.55);background:#0a1a33;color:#eaf7ff;font-family:inherit;font-size:17px;font-weight:900;cursor:pointer;transition:transform .12s ease}",
+"#zoExpNav button:active{transform:scale(.96)}",
+"#zoExpCount{font-size:15px;font-weight:900;color:#f2cf7a;white-space:nowrap;min-width:86px;text-align:center}",
+".zo-flash{outline:3px solid #f2cf7a!important;outline-offset:4px}",
+"@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#zoNav button,.card{transition:none!important}}"
+].join("\n");
+var st=document.createElement("style");st.id="zoStyle";st.textContent=css;document.head.appendChild(st);
+
+var path=location.pathname;
+var inLab=/\/labs\/[^\/]+\//.test(path), inCircuit=/circuit-solver/.test(path);
+var hub=inLab?"../":(inCircuit?"../labs/":"./");
+function go(hash){
+  var el=hash&&document.querySelector(hash);
+  if(el){el.scrollIntoView({behavior:"smooth",block:"start"});
+    el.classList.add("zo-flash");setTimeout(function(){el.classList.remove("zo-flash")},1600);}
+  else location.href=hub+(hash||"");
+}
+var nav=document.createElement("nav");nav.id="zoNav";nav.setAttribute("aria-label","التنقل الرئيسي");
+var items=[
+ ["🏠","الرئيسية",function(){ if(!inLab&&!inCircuit){window.scrollTo({top:0,behavior:"smooth"})}else location.href=hub; },!inLab&&!inCircuit],
+ ["🧪","المعامل",function(){ var c=document.querySelector(".card"); if(c&&!inLab&&!inCircuit){c.scrollIntoView({behavior:"smooth",block:"center"})}else location.href=hub+"#zlFind"; },inLab||inCircuit],
+ ["⭐","تقدمي",function(){go("#zl2Progress")},false],
+ ["🧰","القواعد",function(){go("#zlab-rules")},false]
+];
+items.forEach(function(it){
+  var b=document.createElement("button");b.type="button";
+  if(it[3])b.className="zo-on";
+  b.innerHTML='<span class="zi">'+it[0]+'</span><span>'+it[1]+"</span>";
+  b.addEventListener("click",it[2]);nav.appendChild(b);
+});
+document.body.appendChild(nav);
+if(location.hash){setTimeout(function(){var el=document.querySelector(location.hash);
+  if(el)el.scrollIntoView({block:"start"})},650);}
+
+/* ---- experiments: big prev/next + swipe ---- */
+function chipList(){
+  var box=document.getElementById("chips")||document.getElementById("presets");
+  if(!box)return null;
+  var chips=[].slice.call(box.querySelectorAll(".chip,button")).filter(function(c){return c.offsetParent!==null||c.classList.contains("chip")});
+  return chips.length>1?{box:box,chips:chips}:null;
+}
+function activeIdx(chips){
+  for(var i=0;i<chips.length;i++){var c=chips[i];
+    if(c.classList.contains("on")||c.classList.contains("active")||c.classList.contains("sel")||c.getAttribute("aria-pressed")==="true"||c.getAttribute("aria-current")==="true")return i;}
+  return 0;
+}
+function ar(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+var countEl=null;
+function refreshCount(){
+  var d=chipList();if(!d||!countEl)return;
+  countEl.textContent="تجربة "+ar(activeIdx(d.chips)+1)+" من "+ar(d.chips.length);
+}
+function stepExp(dir){
+  var d=chipList();if(!d)return;
+  var i=(activeIdx(d.chips)+dir+d.chips.length)%d.chips.length;
+  d.chips[i].click();
+  d.chips[i].scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+  setTimeout(refreshCount,120);
+}
+function buildExpNav(){
+  var d=chipList();if(!d||document.getElementById("zoExpNav"))return;
+  var bar=document.createElement("div");bar.id="zoExpNav";
+  var prev=document.createElement("button");prev.type="button";prev.textContent="⏮ التجربة اللي قبلها";
+  var next=document.createElement("button");next.type="button";next.textContent="التجربة اللي بعدها ⏭";
+  countEl=document.createElement("span");countEl.id="zoExpCount";
+  prev.addEventListener("click",function(){stepExp(-1)});
+  next.addEventListener("click",function(){stepExp(1)});
+  bar.appendChild(prev);bar.appendChild(countEl);bar.appendChild(next);
+  d.box.parentNode.insertBefore(bar,d.box.nextSibling);
+  d.box.addEventListener("click",function(){setTimeout(refreshCount,120)});
+  refreshCount();
+}
+buildExpNav();setTimeout(buildExpNav,800);setTimeout(buildExpNav,2000);
+
+var tx=0,ty=0,tok=false;
+document.addEventListener("touchstart",function(e){
+  var t=e.target;
+  tok=!t.closest("input,button,a,select,textarea,#zoNav,#chips,#presets,.chips")&&!(inCircuit&&t.closest("canvas"));
+  if(tok){tx=e.touches[0].clientX;ty=e.touches[0].clientY;}
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(!tok)return;tok=false;
+  var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>72&&Math.abs(dx)>Math.abs(dy)*1.6)stepExp(dx<0?1:-1); /* RTL: swipe left = next */
+},{passive:true});
+
+/* lazy images below the fold */
+[].forEach.call(document.images,function(im,i){if(i>2&&!im.loading)im.loading="lazy";});
+})();
+
+</script><!--/ZLAB-OVERHAUL-->
+<!-- ZLAB-PERF -->
+<style>
+/* ZLAB-PERF: anti-lag / anti-jitter */
+html{scroll-behavior:auto!important;overflow-anchor:none;-webkit-text-size-adjust:100%}
+body{overflow-anchor:none}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  -webkit-tap-highlight-color:transparent}
+.stage,.boardwrap{contain:layout paint;box-shadow:0 10px 26px -16px rgba(34,211,238,.45)!important}
+.stage::before,.boardwrap::before,.stage::after,.boardwrap::after{animation:none!important}
+.zr-card{content-visibility:auto;contain-intrinsic-size:auto 460px;contain:layout paint}
+.zperf-off,.zperf-off *{animation-play-state:paused!important}
+html.zperf-hidden *,html.zperf-hidden *::before,html.zperf-hidden *::after{animation-play-state:paused!important}
+html.zperf-lite *{text-shadow:none!important}
+html.zperf-lite .stage,html.zperf-lite .boardwrap{box-shadow:none!important}
+img{max-width:100%;height:auto}
+@media (max-width:700px){
+  .stage,.boardwrap{position:relative!important}
+}
+</style>
+<script>
+/* Z LAB — performance governor (Saleh: «بيهنج وبيتهز»).
+   Pauses offscreen SMIL/CSS animation, kills backdrop-blur cost,
+   content-visibility for below-fold cards, lite mode on weak phones. */
+(function () {
+  'use strict';
+  if (window.__zlabPerf) return; window.__zlabPerf = true;
+  var lite = (navigator.hardwareConcurrency || 8) <= 4 ||
+             (navigator.deviceMemory || 8) <= 4 ||
+             (navigator.connection && navigator.connection.saveData);
+  if (lite) document.documentElement.classList.add('zperf-lite');
+  window.__zperfLite = !!lite;
+
+  function pauseSvg(s, off) {
+    try { off ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) {}
+  }
+  function watch(root) {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var el = en.target, off = !en.isIntersecting;
+        el.classList.toggle('zperf-off', off);
+        if (el.tagName === 'svg' || el.tagName === 'SVG') pauseSvg(el, off);
+        el.querySelectorAll && el.querySelectorAll('svg').forEach(function (s) { pauseSvg(s, off); });
+      });
+    }, { rootMargin: '240px 0px' });
+    root.querySelectorAll('.zr-card,.stage,.boardwrap,section,svg').forEach(function (el) {
+      if (!el.__zperf) { el.__zperf = 1; io.observe(el); }
+    });
+  }
+  function init() {
+    watch(document);
+    /* sections/cards injected late (rules, world, learn): watch once more, cheaply */
+    setTimeout(function () { watch(document); }, 1600);
+    setTimeout(function () { watch(document); }, 4200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  document.addEventListener('visibilitychange', function () {
+    var hidden = document.hidden;
+    document.documentElement.classList.toggle('zperf-hidden', hidden);
+    document.querySelectorAll('svg').forEach(function (s) {
+      if (hidden) pauseSvg(s, true);
+      else if (!s.closest('.zperf-off')) pauseSvg(s, false);
+    });
+  });
+})();
+
+</script>
+<!-- /ZLAB-PERF -->
+<!-- ZLAB-COLOR3 -->
+<style>
+/* ZLAB-COLOR3 Apple black+blue */
+:root{--bg:#000;--ink:#f5f5f7;--txt:#f5f5f7;--sub:#a1a1a6;--mut:#a1a1a6;
+ --navy:#000;--navy2:#1c1c1e;--card:#1c1c1e;--card2:#2c2c2e;--chip:#2c2c2e;
+ --acc:#0a84ff;--accent:#0a84ff;--acc2:#30d158;--bd:#38383a;--border:#38383a;
+ --stage:#111113;--top:#1c1c1e}
+html{background:#000!important}
+body{background:#000!important;color:#f5f5f7!important;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif!important}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+h1,h2,h3,h4,.tt,.name,.brand b{color:#f5f5f7!important}
+.sub,.mut,.lead,.src,.mini,.foot-credit{color:#a1a1a6!important}
+a{color:#0a84ff}
+.top,.topbar,header,.drawer,.zlab-drawer,#zoNav{background:#1c1c1e!important;border-color:#38383a!important}
+.drawer a,.zlab-drawer a{background:#2c2c2e!important;color:#f5f5f7!important}
+.drawer a.here,.zlab-drawer a.here{outline:2px solid #0a84ff!important}
+.card,.panel,.sec,.zp-panel,.zp-item,.idea,.idea-box,.zh,.hudItem,.zenergy,
+.zr-card,.zg-wrap,.step,.faq,.final,.hero,.stat,.results,.result{
+ background:#1c1c1e!important;border-color:#38383a!important;color:#f5f5f7!important;
+ box-shadow:none!important}
+.card .body,.idea .body{background:transparent!important}
+.chip,.chips button,.zg-chip,.zp-tag,.badge,.gradeChip,.sval,.bval,.stageTag{
+ background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important}
+button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}
+button.on,button.active,.chips button.on,.pdot.on{background:#0a84ff!important;color:#fff!important}
+.cta,.bigbtn,.gold,.menuBtn,.dirBtn,.stepCtl .gold,.zg-actions button:first-child{
+ background:#0a84ff!important;color:#fff!important;border-color:#0a84ff!important}
+.ghost{background:transparent!important;color:#0a84ff!important;border:1px solid #0a84ff!important}
+.stage,.boardwrap{background-color:#111113!important;border:2px solid #38383a!important;
+ box-shadow:none!important;
+ background-image:linear-gradient(rgba(10,132,255,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(10,132,255,.05) 1px,transparent 1px)!important;
+ background-size:28px 28px!important}
+.stage::before,.stage::after,.boardwrap::before,.boardwrap::after{animation:none!important;opacity:.35!important}
+.ebar{background:#2c2c2e!important}
+#energyFill,.ebar i,.ebar b{background:#0a84ff!important}
+.zh b,.hudItem b,.stat b{color:#0a84ff!important}
+input,select,textarea{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
+input[type=range]{accent-color:#0a84ff!important;background:transparent!important}
+#zlab-playback button{background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important}
+#zlab-playback button.on,#zlab-playback button.active{background:#0a84ff!important;color:#fff!important}
+.zpb-sheet,.speedSheet{background:#1c1c1e!important;border-color:#38383a!important}
+.zpb-opt,.speedSheet button{color:#f5f5f7!important}
+.zpb-opt.on,.speedSheet button.on{color:#0a84ff!important;font-weight:900}
+.sig{color:#e9c25e!important}
+.cine-bg,.cine-dust{opacity:.25!important}
+::selection{background:#0a84ff;color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- /ZLAB-COLOR3 -->
 </body>
 </html>
