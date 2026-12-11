@@ -42,6 +42,10 @@
   th{background:#16294d;color:#f5d76e}
   .big{font-size:17px;color:#f5d76e;font-weight:bold;line-height:1.9}
   h2{margin:2px 0 8px;font-size:17px;color:#f5d76e}
+  #trapBox{display:none;background:#3a2410;border:1px solid #e8a33d;border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.9;font-size:15px}
+  #guessBox{display:none;background:#16294d;border:1px dashed #7ee2a8;border-radius:12px;padding:12px;margin-bottom:12px}
+  #guessBox input{width:110px;font-size:17px;padding:8px;border-radius:8px;border:1px solid #d4af37;background:#0a1628;color:#fff;text-align:center;margin:4px}
+  #savedList{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   footer{text-align:center;color:#8fa3c4;font-size:13px;padding:8px 0 20px}
   .presets{display:flex;flex-wrap:wrap;gap:8px}
 </style>
@@ -81,6 +85,26 @@
     </div>
   </div>
 
+  <div class="card">
+    <div class="tools">
+      <button id="guessBtn">🎯 خمّن قبل ما تشوف</button>
+      <button id="examBtn">📝 وضع الامتحان</button>
+      <button id="voiceBtn">🔊 اسمع الشرح</button>
+      <button id="saveBtn">💾 احفظ الدائرة</button>
+      <button id="shareBtn">🔗 انسخ رابط المشاركة</button>
+      <button id="imgBtn">🖼 نزّل صورة الحل</button>
+    </div>
+    <div id="savedList"></div>
+    <p class="hint" id="examInfo"></p>
+  </div>
+  <div id="guessBox">
+    <b id="guessTitle">🎯 خمّن الأول:</b>
+    التيار الكلي <input id="guessI" type="number" step="any" inputmode="decimal"> أمبير ·
+    المقاومة المكافئة <input id="guessR" type="number" step="any" inputmode="decimal"> Ω
+    <button id="revealBtn">اكشف الحل 👀</button>
+    <div id="guessFeedback" style="margin-top:8px;line-height:1.9"></div>
+  </div>
+  <div id="trapBox"></div>
   <div class="card">
     <h2>الحل خطوة بخطوة</h2>
     <div id="msg"></div>
@@ -177,9 +201,9 @@ function solveCircuit(comps){
   res.groundLetter=gLetter[ground];
   /* فروع المقاومات */
   ress.forEach(function(c,ri){
-    if(!seen[grp(c.a)]){res.branches.push({index:ri,R:c.value,V:0,I:0,P:0,dead:true});return;}
+    if(!seen[grp(c.a)]){res.branches.push({index:ri,R:c.value,V:0,I:0,P:0,dead:true,shorted:grp(c.a)===grp(c.b)});return;}
     var va=volt(grp(c.a)),vb=volt(grp(c.b)),dv=va-vb,I=dv/c.value;
-    res.branches.push({index:ri,R:c.value,V:Math.abs(dv),I:I,P:Math.abs(dv*I)});
+    res.branches.push({index:ri,R:c.value,V:Math.abs(dv),I:I,P:Math.abs(dv*I),shorted:grp(c.a)===grp(c.b),acrossBattery:bats.length===1&&((grp(c.a)===grp(bats[0].a)&&grp(c.b)===ground)||(grp(c.b)===grp(bats[0].a)&&grp(c.a)===ground))});
   });
   /* تيار البطارية الأولى: سالب قيمة MNA = خارج من الموجب */
   var bi=liveV.indexOf(bats[0]);
@@ -244,27 +268,28 @@ function R(a,b,v){return{type:'R',a:a,b:b,value:v};}
 function V(a,b,v){return{type:'V',a:a,b:b,value:v};}
 function W(a,b){return{type:'W',a:a,b:b,value:0};}
 var PRESETS=[
- {name:'⭐ مثال الريل (٢٠ فولت)',comps:[
+ {id:'reel',name:'⭐ مثال الريل (٢٠ فولت) — ٣ث كهربية: توصيل المقاومات',comps:[
    V([0,1],[0,3],20), W([0,3],[6,3]), W([6,3],[6,1]),
    R([0,1],[2,1],3), R([2,1],[4,1],3), R([2,1],[4,1],3), R([2,1],[4,1],3),
    R([4,1],[6,1],6), R([4,1],[6,1],3),
    W([0,1],[0,2]), R([0,2],[3,2],6), W([3,2],[3,3]) ]},
- {name:'توالي بسيط',comps:[
+ {id:'series',name:'توالي بسيط — ٣ث كهربية درس توصيل المقاومات',comps:[
    V([0,1],[0,3],12), R([0,1],[2,1],2), R([2,1],[4,1],4), R([4,1],[6,1],6),
    W([6,1],[6,3]), W([6,3],[0,3]) ]},
- {name:'توازي بسيط',comps:[
+ {id:'parallel',name:'توازي بسيط — ٣ث كهربية درس توصيل المقاومات',comps:[
    V([0,1],[0,3],12), W([0,1],[6,1]), W([0,3],[6,3]),
    R([2,1],[2,3],6), R([4,1],[4,3],3), R([6,1],[6,3],4) ]},
- {name:'مختلط (٣ث)',comps:[
+ {id:'mixed',name:'مختلط — ٣ث كهربية: أمثلة شاملة',comps:[
    V([0,1],[0,3],24), R([0,1],[2,1],4), R([2,1],[4,1],6), R([2,1],[4,1],3),
    R([4,1],[6,1],2), W([6,1],[6,3]), W([6,3],[0,3]) ]},
- {name:'جسر (كيرشوف)',comps:[
+ {id:'bridge',name:'جسر — ٣ث كهربية: قوانين كيرشوف',comps:[
    V([6,1],[6,3],12), W([6,3],[0,3]), W([0,3],[0,1]), W([0,1],[1,1]), W([5,1],[6,1]),
    R([1,1],[3,0],2), R([3,0],[5,1],4), R([1,1],[3,2],4), R([3,2],[5,1],2), R([3,0],[3,2],5) ]}
 ];
 
 /* ============ الواجهة ============ */
 var comps=[], tool='sel', pendingNode=null, selected=null, playing=true, lastSolve=null, dotPhase=0;
+var guessMode=false, revealed=true, examMode=false, examTimer=null, examLeft=0;
 var svg=document.getElementById('board');
 var NS='http://www.w3.org/2000/svg';
 function el(name,attrs,parent){var e=document.createElementNS(NS,name);
@@ -403,7 +428,12 @@ function update(){
   render();
   var sol=document.getElementById('solution'),card=document.getElementById('tableCard');
   sol.innerHTML=''; card.style.display='none';
+  showTraps();
   if(lastSolve.error){showMsg(lastSolve.error,true);return;}
+  if((guessMode||examMode)&&!revealed){
+    showMsg('الحل مستخبي 🙈 خمّن التيار الكلي والمقاومة المكافئة وبعدين اكشف.',false);
+    return;
+  }
   showMsg(lastSolve.warn||'',!!lastSolve.warn);
   var bat=comps.filter(function(c){return c.type==='V';})[0];
   var html='';
@@ -460,7 +490,173 @@ PRESETS.forEach(function(p){
 comps=JSON.parse(JSON.stringify(PRESETS[0].comps));
 update();
 
-window.CS={solveCircuit:solveCircuit,PRESETS:PRESETS,reduceSeriesParallel:reduceSeriesParallel};
+
+/* ============ إضافات: فخاخ / تخمين / امتحان / حفظ ومشاركة / صوت ============ */
+function detectTraps(){
+  var out=[];
+  if(!lastSolve||lastSolve.error)return out;
+  lastSolve.branches.forEach(function(br,i){
+    if(br.shorted)out.push('⚠️ فخ! المقاومة R'+(i+1)+' ('+fmt(br.R)+'Ω) طرفاها متوصلين بسلك، فهي ملغية ومش بيمر فيها تيار — السلك بيقصرها.');
+    else if(!br.dead&&Math.abs(br.I)<1e-9)out.push('⚠️ انتبه! المقاومة R'+(i+1)+' مش بيمر فيها تيار خالص (جهد طرفيها متساوي — زي جسر متزن)، فهي كأنها مش موجودة في الحل.');
+    else if(br.acrossBattery)out.push('💡 المقاومة R'+(i+1)+' متوصل مباشرة على طرفي البطارية، فجهدها = جهد البطارية كامل مهما حصل في باقي الدائرة.');
+  });
+  var vals={};
+  comps.filter(function(c){return c.type==='R';}).forEach(function(c){vals[c.value]=(vals[c.value]||0)+1;});
+  return out;
+}
+function showTraps(){
+  var box=document.getElementById('trapBox'),t=detectTraps();
+  if(t.length){box.style.display='block';box.innerHTML=t.join('<br>');}
+  else box.style.display='none';
+}
+function setGuess(on){
+  guessMode=on;revealed=!on;
+  document.getElementById('guessBox').style.display=(on||examMode)?'block':'none';
+  document.getElementById('guessBtn').classList.toggle('active',on);
+  document.getElementById('guessFeedback').textContent='';
+  update();
+}
+document.getElementById('guessBtn').addEventListener('click',function(){setGuess(!guessMode);});
+document.getElementById('revealBtn').addEventListener('click',function(){
+  if(!lastSolve||lastSolve.error){showMsg('الدائرة لسه مش بتتحل — راجع التوصيلات الأول.',true);return;}
+  var gi=parseFloat(document.getElementById('guessI').value),
+      gr=parseFloat(document.getElementById('guessR').value);
+  var ti=Math.abs(lastSolve.batteryI),tr=lastSolve.req,fb=[];
+  function judge(g,t,unit){
+    if(isNaN(g))return 'ما خمّنتش — الصح '+fmt(t)+' '+unit;
+    var err=Math.abs(g-t)/Math.max(t,1e-9);
+    if(err<=0.02)return '🎉 صح بالظبط! '+fmt(t)+' '+unit;
+    if(err<=0.1)return '👏 قريب جدًا! الصح '+fmt(t)+' '+unit;
+    return '❌ مش دي — الصح '+fmt(t)+' '+unit+' (تخمينك '+fmt(g)+')';
+  }
+  fb.push('التيار الكلي: '+judge(gi,ti,'أمبير'));
+  if(tr)fb.push('المقاومة المكافئة: '+judge(gr,tr,'Ω'));
+  document.getElementById('guessFeedback').innerHTML=fb.join('<br>');
+  revealed=true;
+  if(examMode)stopExam();
+  update();
+});
+/* وضع الامتحان */
+function randomExam(){
+  var templates=[PRESETS[1],PRESETS[2],PRESETS[3],PRESETS[0]];
+  var t=templates[Math.floor(Math.random()*templates.length)];
+  comps=JSON.parse(JSON.stringify(t.comps));
+  comps.forEach(function(c){
+    if(c.type==='R')c.value=[2,3,4,5,6,8,10,12][Math.floor(Math.random()*8)];
+    if(c.type==='V')c.value=[6,9,12,18,20,24][Math.floor(Math.random()*6)];
+  });
+  pendingNode=null;closeEdit();
+}
+function stopExam(){
+  examMode=false;clearInterval(examTimer);
+  document.getElementById('examBtn').classList.remove('active');
+  document.getElementById('examInfo').textContent='';
+}
+document.getElementById('examBtn').addEventListener('click',function(){
+  if(examMode){stopExam();document.getElementById('guessBox').style.display=guessMode?'block':'none';revealed=true;update();return;}
+  examMode=true;revealed=false;guessMode=false;
+  document.getElementById('guessBtn').classList.remove('active');
+  this.classList.add('active');
+  document.getElementById('guessBox').style.display='block';
+  document.getElementById('guessTitle').textContent='📝 سؤال امتحان: احسب التيار الكلي والمقاومة المكافئة';
+  document.getElementById('guessFeedback').textContent='';
+  randomExam();update();
+  examLeft=180;
+  var info=document.getElementById('examInfo');
+  clearInterval(examTimer);
+  examTimer=setInterval(function(){
+    examLeft--;
+    info.textContent='⏱ الوقت المتبقي: '+Math.floor(examLeft/60)+':'+String(examLeft%60).padStart(2,'0');
+    if(examLeft<=0){clearInterval(examTimer);info.textContent='⏰ الوقت خلص! الحل ظهر تحت.';
+      revealed=true;stopExam();document.getElementById('guessBox').style.display='none';update();}
+  },1000);
+  info.textContent='⏱ الوقت المتبقي: 3:00 — دوس «اكشف الحل» لما تخلص.';
+});
+/* حفظ ومشاركة وصورة */
+function encodeComps(){return btoa(unescape(encodeURIComponent(JSON.stringify(comps)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function decodeComps(s){return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));}
+function refreshSaved(){
+  var box=document.getElementById('savedList');box.innerHTML='';
+  var saved=[];try{saved=JSON.parse(localStorage.getItem('mrzkey-circuits')||'[]');}catch(e){}
+  saved.forEach(function(s,i){
+    var b=document.createElement('button');b.textContent='📂 '+s.name;
+    b.addEventListener('click',function(){comps=JSON.parse(JSON.stringify(s.comps));closeEdit();update();});
+    box.appendChild(b);
+    var d=document.createElement('button');d.textContent='✕';d.className='danger';
+    d.addEventListener('click',function(){saved.splice(i,1);localStorage.setItem('mrzkey-circuits',JSON.stringify(saved));refreshSaved();});
+    box.appendChild(d);
+  });
+}
+document.getElementById('saveBtn').addEventListener('click',function(){
+  var saved=[];try{saved=JSON.parse(localStorage.getItem('mrzkey-circuits')||'[]');}catch(e){}
+  saved.push({name:'دائرة '+(saved.length+1),comps:comps});
+  localStorage.setItem('mrzkey-circuits',JSON.stringify(saved));
+  refreshSaved();showMsg('اتحفظت الدائرة على جهازك ✅ دوس على اسمها في أي وقت عشان ترجعها.',false);
+});
+document.getElementById('shareBtn').addEventListener('click',function(){
+  var url=location.origin+location.pathname+'#c='+encodeComps();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){showMsg('اتنسخ رابط المشاركة ✅ ابعته لأي حد وهيفتح نفس الدائرة.',false);},
+      function(){showMsg(url,false);});
+  }else showMsg(url,false);
+});
+document.getElementById('imgBtn').addEventListener('click',function(){
+  var clone=svg.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  var bg=document.createElementNS(NS,'rect');
+  bg.setAttribute('x',0);bg.setAttribute('y',0);bg.setAttribute('width',500);bg.setAttribute('height',360);
+  bg.setAttribute('fill','#0d1b33');clone.insertBefore(bg,clone.firstChild);
+  var css=document.createElementNS(NS,'style');
+  css.textContent='.wire{stroke:#cfe0f5;stroke-width:3}.res-body{fill:#16294d;stroke:#f5d76e;stroke-width:2.5}.bat-long{stroke:#f5d76e;stroke-width:4}.bat-short{stroke:#cfe0f5;stroke-width:7}.lbl{fill:#eef2f8;font-size:13px;font-weight:bold;text-anchor:middle;font-family:sans-serif}.lbl2{fill:#9fd8ff;font-size:11.5px;text-anchor:middle;font-family:sans-serif}.grid-dot{fill:#33507f}.node-letter{fill:#7ee2a8;font-size:12px;font-weight:bold;text-anchor:middle}.dot{fill:#ffd94d}';
+  clone.insertBefore(css,clone.firstChild);
+  var blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'});
+  var img=new Image();
+  img.onload=function(){
+    var lines=[];
+    if(lastSolve&&!lastSolve.error){
+      lines.push('MR. Z KEY — حل الدائرة');
+      if(lastSolve.req)lines.push('المقاومة المكافئة = '+fmt(lastSolve.req)+' Ω · التيار الكلي = '+fmt(Math.abs(lastSolve.batteryI))+' A');
+      lastSolve.branches.forEach(function(br,i){lines.push('R'+(i+1)+' = '+fmt(br.R)+'Ω · '+fmt(br.V)+'V · '+fmt(Math.abs(br.I))+'A · '+fmt(br.P)+'W');});
+    }
+    var cv=document.createElement('canvas');cv.width=1000;cv.height=720+lines.length*44+30;
+    var ctx=cv.getContext('2d');ctx.fillStyle='#0a1628';ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.drawImage(img,0,0,1000,720);
+    ctx.fillStyle='#f5d76e';ctx.font='bold 30px sans-serif';ctx.textAlign='center';
+    lines.forEach(function(l,i){ctx.fillText(l,500,720+44*(i+1));});
+    var a=document.createElement('a');a.download='mrzkey-circuit.png';a.href=cv.toDataURL('image/png');a.click();
+    URL.revokeObjectURL(img.src);
+  };
+  img.src=URL.createObjectURL(blob);
+});
+/* شرح صوتي */
+var speaking=false;
+document.getElementById('voiceBtn').addEventListener('click',function(){
+  if(!('speechSynthesis' in window)){showMsg('المتصفح ده مش بيدعم النطق الصوتي.',true);return;}
+  if(speaking){speechSynthesis.cancel();speaking=false;this.textContent='🔊 اسمع الشرح';return;}
+  if(!lastSolve||lastSolve.error){showMsg('مفيش حل يتشرح — كمّل الدائرة الأول.',true);return;}
+  var txt='';
+  if(lastSolve.reducible)txt='بنختزل الدائرة خطوة خطوة. '+lastSolve.steps.join('. ')+'. ';
+  else txt='الدائرة دي مش بتتاختزل بتوالي وتوازي بسيط، فحليناها بقوانين كيرشوف. ';
+  txt+='المقاومة المكافئة '+fmt(lastSolve.req)+' أوم، والتيار الكلي الخارج من البطارية '+fmt(Math.abs(lastSolve.batteryI))+' أمبير.';
+  var u=new SpeechSynthesisUtterance(txt);u.lang='ar-EG';u.rate=0.95;
+  u.onend=function(){speaking=false;document.getElementById('voiceBtn').textContent='🔊 اسمع الشرح';};
+  speaking=true;this.textContent='⏹ وقّف الصوت';
+  speechSynthesis.speak(u);
+});
+refreshSaved();
+/* فتح من رابط: #c= دائرة مشتركة أو ?preset= مثال من الكتاب */
+(function(){
+  try{
+    var m=location.hash.match(/#c=([A-Za-z0-9\-_]+)/);
+    if(m){comps=decodeComps(m[1]);update();return;}
+    var q=new URLSearchParams(location.search);
+    var pid=q.get('preset')||q.get('ex');
+    if(pid){var p=PRESETS.filter(function(x){return x.id===pid;})[0];
+      if(p){comps=JSON.parse(JSON.stringify(p.comps));update();}}
+  }catch(e){}
+})();
+
+window.CS={solveCircuit:solveCircuit,PRESETS:PRESETS,reduceSeriesParallel:reduceSeriesParallel,detectTraps:detectTraps,encodeComps:encodeComps,decodeComps:decodeComps};
 </script>
 </body>
 </html>
