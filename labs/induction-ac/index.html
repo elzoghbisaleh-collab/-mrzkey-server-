@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://mrzkey-circuit-ai.mrzkey.workers.dev; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- zlab-meeting-perf-v1: decision-7 lite/offscreen wins (patch-meeting-perf.py) -->
 <style>html.zmp-lite *,html.zmp-lite *::before,html.zmp-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.zmp-lite *:not(canvas){filter:none!important}
@@ -774,7 +776,7 @@ window.addEventListener('online',function(){showToast('النت رجع ✅');});
 
 
 
-<!-- ZLAB-PERF -->
+<style>/*QA1540*/.zmd-row{flex-wrap:wrap!important}.zmd-row>.zshape-bar{flex:1 1 100%!important;order:9!important}</style><!-- ZLAB-PERF -->
 <style>
 /* ZLAB-PERF v2: anti-lag / anti-jitter (realme C21-Y) */
 html{scroll-behavior:auto!important;overflow-anchor:none;-webkit-text-size-adjust:100%}
@@ -903,20 +905,9 @@ img{max-width:100%;height:auto}
   }
   function init() {
     watch(document);
-    /* QA1540: stage node is recreated on every experiment switch; the old
-       observer then reports the detached node offscreen and stageOff sticks
-       true -> blank stage. Re-watch periodically and clear stageOff when
-       the CURRENT stage is on screen. */
-    setInterval(function () {
-      watch(document);
-      if (!stageOff) return;
-      var st = document.querySelector('.stage,.boardwrap');
-      if (!st) return;
-      var r = st.getBoundingClientRect();
-      if (r.bottom > -160 && r.top < window.innerHeight + 160 && r.width > 10) {
-        stageOff = false; window.__zperfStageOff = false; flushHeld();
-      }
-    }, 700);
+    /* late-injected sections/cards: re-watch twice, cheaply, then stop */
+    setTimeout(function () { watch(document); }, 1600);
+    setTimeout(function () { watch(document); }, 4200);
     document.querySelectorAll('img').forEach(function (img, i) {
       img.decoding = 'async';
       if (i > 0 && !img.loading) img.loading = 'lazy';
@@ -937,7 +928,7 @@ img{max-width:100%;height:auto}
 
 </script>
 <!-- /ZLAB-PERF -->
-<style>/*QA1540*/.zmd-row{flex-wrap:wrap!important}.zmd-row>.zshape-bar{flex:1 1 100%!important;order:9!important}</style></head>
+<link rel="stylesheet" href="../../zlab-katex.css?v=1"><script src="../../zlab-katex.js?v=1" defer></script></head>
 <body>
 <div class="wrap">
 
@@ -1080,7 +1071,7 @@ const EXPS=[
   title:'الحث الكهرومغناطيسي — قانون فاراداي ولنز',
   idea:'قرّب المغناطيس من الملف أو بعّده، فيتولد تيار مستحث لحظيًا. الفكرة كلها في <b>تغيّر الفيض المغناطيسي</b>، مش في وجوده.',
   tag:'حركة المغناطيس تولّد ق.د.ك',
-  formula:'emf = − N <span class="fr"><span class="t">ΔΦ</span><span class="b">Δt</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="emf = − N (ΔΦ)/(Δt)"><math><semantics><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi></mrow><mo>=</mo><mo>−</mo><mi>N</mi><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></semantics></math><span class="zk-fb" hidden>emf = − N (ΔΦ)/(Δt)</span></span>',
   sliders:[
     {k:'N',lab:'عدد لفات الملف',sym:'N',unit:'لفة',min:50,max:500,step:10,val:200,fmt:v=>v},
     {k:'B',lab:'قوة قطب المغناطيس',sym:'B',unit:'T',min:.1,max:1,step:.1,val:.5,fmt:v=>n1(v)},
@@ -1143,7 +1134,7 @@ const EXPS=[
   title:'عزم الازدواج على ملف والجلفانومتر',
   idea:'ملف فيه تيار وموجود في مجال مغناطيسي، فبيتأثر بـ<b>عزم ازدواج</b> يدوّره. دي فكرة <b>الموتور</b> و<b>الجلفانومتر</b> معًا.',
   tag:'منظر علوي — θ مع العمودي',
-  formula:'τ = N B I A sin θ',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="τ = N B I A sin θ"><math><semantics><mrow><mi>τ</mi><mo>=</mo><mi>N</mi><mi>B</mi><mi>I</mi><mi>A</mi><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></semantics></math><span class="zk-fb" hidden>τ = N B I A sin θ</span></span>',
   sliders:[
     {k:'N',lab:'عدد لفات الملف',sym:'N',unit:'لفة',min:20,max:300,step:10,val:100,fmt:v=>v},
     {k:'B',lab:'شدة المجال المغناطيسي',sym:'B',unit:'T',min:.05,max:.5,step:.05,val:.1,fmt:v=>n2(v)},
@@ -1220,7 +1211,7 @@ const EXPS=[
   title:'مولد التيار المتردد (الدينامو)',
   idea:'ملف بيدور في مجال مغناطيسي، فالفيض اللي بيخترقه بيتغير باستمرار، وتتولد ق.د.ك <b>جيبية</b> بتغيّر اتجاهها كل نصف دورة.',
   tag:'دوران الملف والمنحنى',
-  formula:'emf = N B A ω sin ωt',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="emf = N B A ω sin ωt"><math><semantics><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi></mrow><mo>=</mo><mi>N</mi><mi>B</mi><mi>A</mi><mi>ω</mi><mi>sin</mi><mo>⁡</mo><mi>ω</mi><mi>t</mi></mrow></semantics></math><span class="zk-fb" hidden>emf = N B A ω sin ωt</span></span>',
   sliders:[
     {k:'N',lab:'عدد لفات الملف',sym:'N',unit:'لفة',min:20,max:300,step:10,val:100,fmt:v=>v},
     {k:'B',lab:'شدة المجال المغناطيسي',sym:'B',unit:'T',min:.05,max:.5,step:.05,val:.2,fmt:v=>n2(v)},
@@ -1295,7 +1286,7 @@ const EXPS=[
   title:'المحول الكهربي',
   idea:'ملفان على قلب حديدي واحد: التيار المتردد في الملف الابتدائي بيولّد فيضًا متغيرًا يخترق الملف الثانوي فيولّد فيه ق.د.ك — <b>رفعًا أو خفضًا للجهد</b> حسب عدد اللفات.',
   tag:'الحث المتبادل',
-  formula:'<span class="fr"><span class="t">V<sub>s</sub></span><span class="b">V<sub>p</sub></span></span> = <span class="fr"><span class="t">N<sub>s</sub></span><span class="b">N<sub>p</sub></span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="(V_s)/(V_p) = (N_s)/(N_p)"><math><semantics><mrow><mfrac><msub><mi>V</mi><mi>s</mi></msub><msub><mi>V</mi><mi>p</mi></msub></mfrac><mo>=</mo><mfrac><msub><mi>N</mi><mi>s</mi></msub><msub><mi>N</mi><mi>p</mi></msub></mfrac></mrow></semantics></math><span class="zk-fb" hidden>(V_s)/(V_p) = (N_s)/(N_p)</span></span>',
   sliders:[
     {k:'Np',lab:'لفات الملف الابتدائي',sym:'N<sub>p</sub>',unit:'لفة',min:100,max:2000,step:50,val:1000,fmt:v=>v},
     {k:'Ns',lab:'لفات الملف الثانوي',sym:'N<sub>s</sub>',unit:'لفة',min:50,max:2000,step:50,val:100,fmt:v=>v},
@@ -1383,7 +1374,7 @@ const EXPS=[
   title:'دائرة RLC على التوالي والرنين',
   idea:'مقاومة وملف ومكثف على التوالي مع مصدر متردد. عند تردد معين <b>الرنين</b> بيحصل: المفاعلتان بيلغوا بعض، والتيار يوصل لأكبر قيمة.',
   tag:'أكبر تيار عند الرنين',
-  formula:'Z = √( R² + (X<sub>L</sub> − X<sub>C</sub>)² ) &nbsp;•&nbsp; I = <span class="fr"><span class="t">V</span><span class="b">Z</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="Z = √( R² + (X_L − X_C)² ) • I = (V)/(Z)"><math><semantics><mrow><mi>Z</mi><mo>=</mo><msqrt><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>X</mi><mi>L</mi></msub><mo>−</mo><msub><mi>X</mi><mi>C</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <math><semantics><mrow><mi>I</mi><mo>=</mo><mfrac><mi>V</mi><mi>Z</mi></mfrac></mrow></semantics></math><span class="zk-fb" hidden>Z = √( R² + (X_L − X_C)² ) • I = (V)/(Z)</span></span>',
   sliders:[
     {k:'V',lab:'جهد المصدر (فعال)',sym:'V',unit:'V',min:10,max:220,step:5,val:100,fmt:v=>v},
     {k:'R',lab:'المقاومة',sym:'R',unit:'Ω',min:5,max:100,step:5,val:20,fmt:v=>v},
@@ -1491,7 +1482,7 @@ const EXPS=[
   title:'قانون لنز — اتجاه التيار المستحث',
   idea:'التيار المستحث دايمًا <b>بيعارض التغيّر</b> اللي ولّده. بدّل القطب والحركة وشوف اتجاه التيار في الملف بيقلب إزاي.',
   tag:'المعارضة للتغيّر، مش للمجال نفسه',
-  formula:'emf = − N <span class="fr"><span class="t">ΔΦ</span><span class="b">Δt</span></span> &nbsp;•&nbsp; الإشارة السالبة = لنز',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="emf = − N (ΔΦ)/(Δt) • الإشارة السالبة = لنز"><math><semantics><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi></mrow><mo>=</mo><mo>−</mo><mi>N</mi><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <bdi dir="rtl">الإشارة السالبة</bdi> <math><semantics><mrow><mo>=</mo></mrow></semantics></math> <bdi dir="rtl">لنز</bdi><span class="zk-fb" hidden>emf = − N (ΔΦ)/(Δt) • الإشارة السالبة = لنز</span></span>',
   sliders:[{k:'v',lab:'سرعة حركة المغناطيس',sym:'v',unit:'m/s',min:.2,max:2,step:.1,val:1,fmt:v=>n1(v)}],
   toggles:[
     {k:'pole',cap:'القطب المواجه للملف',opts:[{v:1,t:'الشمالي N'},{v:-1,t:'الجنوبي S'}],val:1},
@@ -1526,8 +1517,8 @@ const EXPS=[
 { id:'motional', chip:'موصل متحرك', h:330, grade:'٣ث · الحث الكهرومغناطيسي',
   title:'القوة الدافعة المستحثة في موصل متحرك',
   idea:'سلك بيتحرك قاطعًا خطوط المجال، فالشحنات جواه بتتزق لطرف من الطرفين وتتولد ق.د.ك <b>BLv</b>.',
-  tag:'emf = B L v sin θ',
-  formula:'emf = B L v sin θ',
+  tag:'<span class="zk" dir="ltr" role="math" aria-label="emf = B L v sin θ"><math><semantics><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi></mrow><mo>=</mo><mi>B</mi><mi>L</mi><mi>v</mi><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></semantics></math><span class="zk-fb" hidden>emf = B L v sin θ</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="emf = B L v sin θ"><math><semantics><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi></mrow><mo>=</mo><mi>B</mi><mi>L</mi><mi>v</mi><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></semantics></math><span class="zk-fb" hidden>emf = B L v sin θ</span></span>',
   sliders:[
     {k:'B',lab:'شدة المجال',sym:'B',unit:'T',min:.1,max:2,step:.1,val:.5,fmt:v=>n1(v)},
     {k:'L',lab:'طول الموصل في المجال',sym:'L',unit:'cm',min:10,max:100,step:5,val:40,fmt:v=>v},
@@ -1573,7 +1564,7 @@ const EXPS=[
   title:'المغناطيس الكهربي — قوة على قد التيار',
   idea:'ملف لولبي على قلب حديدي: شغّل التيار يبقى مغناطيس قوي، اقطعه يختفي. القوة بتتوقف على <b>N·I</b> والنفاذية.',
   tag:'B = μr μ₀ (N/l) I',
-  formula:'B = μ<sub>r</sub> μ₀ <span class="fr"><span class="t">N</span><span class="b">l</span></span> I',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="B = μ_r μ₀ (N)/(l) I"><math><semantics><mrow><mi>B</mi><mo>=</mo><msub><mi>μ</mi><mi>r</mi></msub><msub><mi>μ</mi><mn>0</mn></msub><mfrac><mi>N</mi><mi>l</mi></mfrac><mi>I</mi></mrow></semantics></math><span class="zk-fb" hidden>B = μ_r μ₀ (N)/(l) I</span></span>',
   sliders:[
     {k:'N',lab:'عدد اللفات',sym:'N',unit:'لفة',min:50,max:1000,step:50,val:400,fmt:v=>v},
     {k:'I',lab:'شدة التيار',sym:'I',unit:'A',min:0,max:10,step:.5,val:3,fmt:v=>n1(v)},
@@ -1612,7 +1603,7 @@ const EXPS=[
   title:'الحث الذاتي L — الملف بيعارض تغيّر تياره',
   idea:'الملف بيولّد ق.د.ك عكسية ضد أي تغيّر في تياره هو نفسه. معامل الحث الذاتي <b>L</b> بيقيس قوة المعارضة دي.',
   tag:'L = μ₀ n² A l',
-  formula:'L = μ₀ n² A l &nbsp;•&nbsp; emf = − L <span class="fr"><span class="t">ΔI</span><span class="b">Δt</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="L = μ₀ n² A l • emf = − L (ΔI)/(Δt)"><math><semantics><mrow><mi>L</mi><mo>=</mo><msub><mi>μ</mi><mn>0</mn></msub><msup><mi>n</mi><mn>2</mn></msup><mi>A</mi><mi>l</mi></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <math><semantics><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi></mrow><mo>=</mo><mo>−</mo><mi>L</mi><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>I</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></semantics></math><span class="zk-fb" hidden>L = μ₀ n² A l • emf = − L (ΔI)/(Δt)</span></span>',
   sliders:[
     {k:'N',lab:'عدد اللفات',sym:'N',unit:'لفة',min:100,max:2000,step:50,val:1000,fmt:v=>v},
     {k:'l',lab:'طول الملف',sym:'l',unit:'cm',min:5,max:50,step:1,val:20,fmt:v=>v},
@@ -1666,7 +1657,7 @@ const EXPS=[
   title:'الحث المتبادل M وطاقة الملف',
   idea:'ملفان قريبين: تغيّر تيار الأول بيولّد ق.د.ك في التاني. ده أساس <b>المحول</b>. والملف نفسه بيخزّن طاقة في مجاله.',
   tag:'emf₂ = −M ΔI₁/Δt',
-  formula:'emf₂ = − M <span class="fr"><span class="t">ΔI₁</span><span class="b">Δt</span></span> &nbsp;•&nbsp; U = ½ L I²',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="emf₂ = − M (ΔI₁)/(Δt) • U = ½ L I²"><math><semantics><mrow><msub><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">f</mi></mrow><mn>2</mn></msub><mo>=</mo><mo>−</mo><mi>M</mi><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>I</mi><mn>1</mn></msub></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <math><semantics><mrow><mi>U</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>L</mi><msup><mi>I</mi><mn>2</mn></msup></mrow></semantics></math><span class="zk-fb" hidden>emf₂ = − M (ΔI₁)/(Δt) • U = ½ L I²</span></span>',
   sliders:[
     {k:'M',lab:'معامل الحث المتبادل',sym:'M',unit:'mH',min:1,max:100,step:1,val:20,fmt:v=>v},
     {k:'dIdt',lab:'معدل تغيّر تيار الملف الأول',sym:'ΔI₁/Δt',unit:'A/s',min:1,max:200,step:1,val:50,fmt:v=>v},
@@ -1702,7 +1693,7 @@ const EXPS=[
   title:'التيارات الدوامية — فرملة وتسخين',
   idea:'قطعة معدن بتتحرك في مجال مغناطيسي فتتولد جواها تيارات دائرية بتسخّنها و<b>تفرملها</b>. الشرائح المعزولة بتقتلها.',
   tag:'فرملة مغناطيسية',
-  formula:'قوة الفرملة ∝ v &nbsp;•&nbsp; التسخين ∝ I²R',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="قوة الفرملة ∝ v • التسخين ∝ I²R"><bdi dir="rtl">قوة الفرملة</bdi> <math><semantics><mrow><mo>∝</mo><mi>v</mi></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <bdi dir="rtl">التسخين</bdi> <math><semantics><mrow><mo>∝</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi></mrow></semantics></math><span class="zk-fb" hidden>قوة الفرملة ∝ v • التسخين ∝ I²R</span></span>',
   sliders:[
     {k:'v',lab:'سرعة القطعة المعدنية',sym:'v',unit:'m/s',min:1,max:20,step:1,val:8,fmt:v=>v},
     {k:'B',lab:'شدة المجال',sym:'B',unit:'T',min:.1,max:2,step:.1,val:.8,fmt:v=>n1(v)}],
@@ -1739,7 +1730,7 @@ const EXPS=[
   title:'القيمة الفعالة والعظمى والمتوسطة',
   idea:'الجهد المتردد بيطلع وينزل، فبنقيسه بـ<b>القيمة الفعالة</b>: اللي بتسخّن زي المستمر بالضبط. بيتنا 220 V فعالة، وعظماها 311 V.',
   tag:'Vrms = Vmax/√2',
-  formula:'V<sub>rms</sub> = <span class="fr"><span class="t">V<sub>max</sub></span><span class="b">√2</span></span> &nbsp;•&nbsp; V<sub>avg</sub> = 0.637 V<sub>max</sub>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="V_rms = (V_max)/(√2) • V_avg = 0.637 V_max"><math><semantics><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mfrac><msub><mi>V</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub><msqrt><mn>2</mn></msqrt></mfrac></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <math><semantics><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mn>0.637</mn><msub><mi>V</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub></mrow></semantics></math><span class="zk-fb" hidden>V_rms = (V_max)/(√2) • V_avg = 0.637 V_max</span></span>',
   sliders:[
     {k:'Vmax',lab:'القيمة العظمى للجهد',sym:'Vmax',unit:'V',min:10,max:400,step:1,val:311,fmt:v=>v},
     {k:'f',lab:'التردد',sym:'f',unit:'Hz',min:10,max:200,step:1,val:50,fmt:v=>v}],
@@ -1778,7 +1769,7 @@ labelBG(c,'v = '+(vv<0?'−':'')+trimNum(Math.abs(vv),0)+' V',W-72,68,GOLD,13);
   title:'المفاعلة الحثية والسعوية ضد التردد',
   idea:'الملف بيقاوم التردد العالي، والمكثف بيقاوم التردد الواطي. عشان كده بنعمل بيهم <b>مرشحات</b> بتعدّي ترددات وتمنع غيرها.',
   tag:'المفاعلة ضد التردد',
-  formula:'X<sub>L</sub> = 2πfL &nbsp;•&nbsp; X<sub>C</sub> = <span class="fr"><span class="t">1</span><span class="b">2πfC</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="X_L = 2πfL • X_C = (1)/(2πfC)"><math><semantics><mrow><msub><mi>X</mi><mi>L</mi></msub><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>L</mi></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <math><semantics><mrow><msub><mi>X</mi><mi>C</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>f</mi><mi>C</mi></mrow></mfrac></mrow></semantics></math><span class="zk-fb" hidden>X_L = 2πfL • X_C = (1)/(2πfC)</span></span>',
   sliders:[
     {k:'f',lab:'تردد المصدر',sym:'f',unit:'Hz',min:10,max:600,step:1,val:100,fmt:v=>v},
     {k:'L',lab:'معامل الحث',sym:'L',unit:'mH',min:10,max:500,step:10,val:100,fmt:v=>v},
@@ -1833,7 +1824,7 @@ labelBG(c,'v = '+(vv<0?'−':'')+trimNum(Math.abs(vv),0)+' V',W-72,68,GOLD,13);
   title:'القدرة في دوائر المتردد ومعامل القدرة',
   idea:'مش كل V×I بيتحول لشغل مفيد: الجزء الحقيقي بس هو <b>VI cos φ</b>. المصانع بتصلّح معامل القدرة بمكثفات عشان متدفعش غرامات.',
   tag:'Pw = V I cos φ',
-  formula:'P<sub>w</sub> = V I cos φ &nbsp;•&nbsp; cos φ = <span class="fr"><span class="t">R</span><span class="b">Z</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="P_w = V I cos φ • cos φ = (R)/(Z)"><math><semantics><mrow><msub><mi>P</mi><mi>w</mi></msub><mo>=</mo><mi>V</mi><mi>I</mi><mi>cos</mi><mo>⁡</mo><mi>ϕ</mi></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <math><semantics><mrow><mi>cos</mi><mo>⁡</mo><mi>ϕ</mi><mo>=</mo><mfrac><mi>R</mi><mi>Z</mi></mfrac></mrow></semantics></math><span class="zk-fb" hidden>P_w = V I cos φ • cos φ = (R)/(Z)</span></span>',
   sliders:[
     {k:'V',lab:'جهد المصدر (فعال)',sym:'V',unit:'V',min:10,max:400,step:5,val:220,fmt:v=>v},
     {k:'I',lab:'شدة التيار (فعالة)',sym:'I',unit:'A',min:.5,max:20,step:.5,val:5,fmt:v=>n1(v)},
@@ -1869,7 +1860,7 @@ labelBG(c,'v = '+(vv<0?'−':'')+trimNum(Math.abs(vv),0)+' V',W-72,68,GOLD,13);
   title:'الدائرة المهتزة LC والرنين المتوازي',
   idea:'مكثف مشحون بيفرّغ في ملف، فالطاقة بتتنقل بين <b>كهربية في المكثف</b> و<b>مغناطيسية في الملف</b> رايح جاي بتردد محدد.',
   tag:'f₀ = 1 / 2π√(LC)',
-  formula:'f₀ = <span class="fr"><span class="t">1</span><span class="b">2π √(L C)</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="f₀ = (1)/(2π √(L C))"><math><semantics><mrow><msub><mi>f</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><msqrt><mrow><mi>L</mi><mi>C</mi></mrow></msqrt></mrow></mfrac></mrow></semantics></math><span class="zk-fb" hidden>f₀ = (1)/(2π √(L C))</span></span>',
   sliders:[
     {k:'L',lab:'معامل الحث',sym:'L',unit:'mH',min:1,max:500,step:1,val:100,fmt:v=>v},
     {k:'C',lab:'سعة المكثف',sym:'C',unit:'μF',min:1,max:100,step:1,val:10,fmt:v=>v}],
@@ -2129,14 +2120,15 @@ var DAY=864e5;
 function mistakes(){return load('zlabMistakes',[]);}
 function logMistake(m){
   var list=mistakes();
-  m.ts=Date.now(); m.stage=0; m.nextDue=Date.now()+DAY; m.id='m'+m.ts+Math.floor(Math.random()*999);
+  m.ts=Date.now(); m.stage=0; m.nextDue=Date.now()+DAY; if(window.ZLabFSRS)ZLabFSRS.seedNew(m); m.id='m'+m.ts+Math.floor(Math.random()*999);
   list.unshift(m); save('zlabMistakes',list.slice(0,200)); return m;
 }
 function dueItems(){var now=Date.now();return mistakes().filter(function(m){return !m.done&&m.nextDue<=now;});}
 function advance(id,ok){
   var list=mistakes(),gaps=[1,3,7];
   list.forEach(function(m){if(m.id===id){
-    if(ok){m.stage=(m.stage||0)+1; if(m.stage>=3){m.done=true;} else m.nextDue=Date.now()+gaps[m.stage]*DAY;}
+    if(window.ZLabFSRS){ZLabFSRS.gradeMistake(m,ok?3:1);}
+    else if(ok){m.stage=(m.stage||0)+1; if(m.stage>=3){m.done=true;} else m.nextDue=Date.now()+gaps[m.stage]*DAY;}
     else{m.stage=0;m.nextDue=Date.now()+DAY;}
   }});
   save('zlabMistakes',list);
@@ -2167,7 +2159,7 @@ if(isHub){
   sec.className='zplus'; sec.style.cssText='max-width:880px;margin:18px auto;padding:0 16px';
   sec.innerHTML='<div style="border:1.5px solid rgba(233,194,94,.5);border-radius:20px;padding:18px;background:rgba(255,255,255,.045)">'
     +'<h2 style="margin:0 0 6px">📓 دفتر أخطائي · 🔁 مراجعة النهاردة</h2>'
-    +'<p style="margin:0 0 12px;opacity:.85;line-height:1.9">عندك <b>'+all.length+'</b> غلطة متسجلة، منهم <b>'+due.length+'</b> مستحقة للمراجعة النهاردة (بتظهر بعد يوم، ثم ٣، ثم ٧ أيام).</p>'
+    +'<p style="margin:0 0 12px;opacity:.85;line-height:1.9">عندك <b>'+all.length+'</b> غلطة متسجلة، منهم <b>'+due.length+'</b> مستحقة للمراجعة النهاردة (مواعيدها بتتحسب على قد ثبات كل غلطة في ذاكرتك، ودروسها مخلوطة).</p>'
     +'<a href="../circuit-solver/#notebook" style="display:inline-block;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;font-weight:900;text-decoration:none">افتح دفتر أخطائي وراجع</a></div>';
   var main=document.querySelector('main')||document.body; main.appendChild(sec);
 }
@@ -2312,10 +2304,10 @@ $('zpReviewBtn').onclick=function(){
   var due=dueItems();
   if(!due.length){
     var next=mistakes().filter(function(m){return !m.done;}).sort(function(a,b){return a.nextDue-b.nextDue;})[0];
-    show('<b>🔁 مراجعة النهاردة: مفيش حاجة مستحقة 🎉</b><br>'+(next?('أقرب مراجعة جاية: '+new Date(next.nextDue).toLocaleDateString('ar-EG')+' — الغلطات بترجع بعد يوم، ثم ٣، ثم ٧ أيام لحد ما تتقنها.'):'سجّل أول غلطة من التخمين أو الامتحان وهتظهر هنا في معادها.'));
+    show('<b>🔁 مراجعة النهاردة: مفيش حاجة مستحقة 🎉</b><br>'+(next?('أقرب مراجعة جاية: '+new Date(next.nextDue).toLocaleDateString('ar-EG')+' — كل غلطة بترجع في معادها على قد ثباتها في ذاكرتك لحد ما تتقنها.'):'سجّل أول غلطة من التخمين أو الامتحان وهتظهر هنا في معادها.'));
     return;
   }
-  var m=due[0];
+  var m=(window.ZLabFSRS?ZLabFSRS.buildQueue(due)[0]:due[0]);
   show('<b>🔁 مراجعة النهاردة ('+due.length+' مستحقة)</b><div class="zp-item"><span class="zp-tag">'+esc(m.lesson)+'</span><b>'+esc(m.title)+'</b><br>'+esc(m.detail)+'</div>'
     +'<p>ارجع للمثال وحلّه من غير ما تبص على الحل، وبعدين قيّم نفسك:</p>'
     +'<div class="zp-grid"><button id="zpRevGo">▶ افتح المثال وخمّن</button><button id="zpRevOk">✅ حليتها صح</button><button id="zpRevNo" style="grid-column:1/-1">❌ لسه بغلط فيها</button></div>');
@@ -2335,7 +2327,7 @@ $('zpDiscoverBtn').onclick=function(){
   var firstR=CMPS().filter(function(c){return c.type==='R'||c.type==='VR';})[0];
   show('<b>🔍 جرّب بنفسك قبل القانون</b><br>الحل والقانون مستخبيين. حرّك مقاومة أول فرع وشوف التيار الكلي بيتحرك إزاي:'
     +'<p style="font-size:20px;font-weight:900;text-align:center" id="zpDiscI">I = …</p>'
-    +(firstR?'<label>المقاومة: <b id="zpDiscRV">'+firstR.value+'Ω</b></label><input type="range" id="zpDiscRange" min="1" max="30" step="1" value="'+firstR.value+'">':'')
+    +(firstR?'<label>المقاومة: <b id="zpDiscRV">'+(isFinite(firstR.value)?Number(firstR.value):0)+'Ω</b></label><input type="range" id="zpDiscRange" min="1" max="30" step="1" value="'+(isFinite(firstR.value)?Number(firstR.value):0)+'">':'')
     +'<p><b>لاحظت العلاقة؟</b></p><div class="zp-grid">'
     +'<button data-a="inv">المقاومة تكبر ← التيار يقل</button><button data-a="dir">المقاومة تكبر ← التيار يكبر</button></div>'
     +'<p id="zpDiscMsg"></p><button id="zpDiscReveal" style="width:100%">اكشف القانون والحل 👀</button>');
@@ -4841,7 +4833,7 @@ window.addEventListener('load',function(){
 </script>
 <!-- /ZLAB-MEETING-DESIGN -->
 
-<style id="zlab-legendary-css">/*ZLAB-LEGENDARY*/
+<style id="zlab-legendary-css">/*ZLAB-LEGENDARY-V3*/
 :root{--lg-bg:#05070d;--lg-surface:#101012;--lg-navy:#0a1a33;--lg-gold:#d4af37;--lg-blue:#2997ff}
 html,body{overflow-x:clip!important;background:#05070d}
 body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
@@ -4851,10 +4843,11 @@ body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
 img,svg,canvas{max-width:100%}
 .zstep,.step,.steps li,.law,.result,.results{white-space:normal!important;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
-/* legendary compare bar */
+/* legendary compare bar — beside result/stage (order 3 = result row in .panel) */
 .lg-bar{margin:10px 0;padding:10px 12px;background:linear-gradient(180deg,#0a1a33,#05070d);
  border:1px solid rgba(212,175,55,.45);border-radius:14px;color:#f5f5f7;
  font:600 13px/1.6 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.panel>.lg-bar{order:3!important;margin:6px 16px 10px}
 .lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lg-btn{appearance:none;border:1px solid var(--lg-gold);background:transparent;color:var(--lg-gold);
  border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:36px}
@@ -4870,55 +4863,162 @@ img,svg,canvas{max-width:100%}
  background:linear-gradient(180deg,#0a1a33,#05070d);border:1px solid rgba(212,175,55,.55);color:#f5f5f7}
 .lg-tour b{color:var(--lg-gold);font-size:16px}
 .lg-tour span{display:block;color:#d6d6da;font-size:13px;margin-top:2px}
+/* V3 CLS reserves: hold space before late patch injections land */
+.chips{min-height:54px}.chip{min-height:52px}
+#panel{min-height:70dvh}
+.zs-result{min-height:92px}
+.stage,.boardwrap{min-height:400px}
+.zmd-row{min-height:400px}
+.exp-title{min-height:1.4em}
+.lg-bar{min-height:60px}
+@media (max-width:600px){.lg-bar{min-height:92px}}
+/* V3 stage must not be squeezed by row siblings */
+html body .panel .zmd-row>.zpb-wrap{flex:1 1 0!important;min-width:0!important}
+html body .panel .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 0!important;min-width:0!important}
+.panel>.zshape-bar{margin:8px 16px 0}
+.panel>.zst{margin:10px 16px}
+/* V3 defer below-fold rendering (circuit sections after the builder,
+   feature grids) — content-visibility skips offscreen layout/paint */
+main>section.card~section.card{content-visibility:auto;
+ contain-intrinsic-size:auto 560px}
+/* shape/steps bars swept into the stage row: full-width wrapped rows,
+   never squeezing the stage (CSS-only, no DOM move = no extra shift) */
+html body .panel .zmd-row{flex-wrap:wrap!important}
+html body .panel .zmd-row>.zshape-bar{flex:1 1 100%!important;order:-1}
+html body .panel .zmd-row>.zst{flex:1 1 100%!important;order:3}
 </style>
 
-<script id="zlab-legendary-js">/*ZLAB-LEGENDARY-JS*/
+<script id="zlab-legendary-js">/*ZLAB-LEGENDARY-V3-JS*/
 (function(){'use strict';
 if(window.__zlabLegendary)return;window.__zlabLegendary=1;
+var DIGITS=/[0-9٠-٩۰-۹]/;
+function lgNorm(t){
+  /* Arabic-Indic + Extended Arabic-Indic digits, Arabic decimal/thousands
+     separators, unicode minus, superscript exponents (10⁻⁵ -> 10^-5) */
+  var sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6',
+           '⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+  return String(t==null?'':t)
+    .replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x660;})
+    .replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-0x6F0;})
+    .replace(/٫/g,'.').replace(/٬/g,'')
+    .replace(/[−–]/g,'-')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){
+      return '^'+m.split('').map(function(c){return sup[c];}).join('');});
+}
+function firstNum(t){
+  var s=lgNorm(t).replace(/,/g,'');
+  /* mantissa, then optional: ×10^exp | ×10exp (site renders ×10<sup>exp</sup>,
+     textContent flattens it to "4 × 10-5" / "4 × 105") | e-exp | ^exp */
+  var m=s.match(/-?\d+(?:\.\d+)?(?:\s*(?:[×xX*·]\s*10\s*\^?\s*[+-]?\d+|e\s*[+-]?\d+)|\s*\^\s*[+-]?\d+)?/i);
+  if(!m)return null;
+  var tok=m[0].replace(/\s+/g,'');
+  var sci=tok.match(/^(-?\d+(?:\.\d+)?)(?:[×xX*·]10|e)\^?([+-]?\d+)$/i);
+  if(sci)return parseFloat(sci[1])*Math.pow(10,parseInt(sci[2],10));
+  var pow=tok.match(/^(-?\d+(?:\.\d+)?)\^([+-]?\d+)$/);
+  if(pow)return Math.pow(parseFloat(pow[1]),parseInt(pow[2],10));
+  return parseFloat(tok);
+}
+function fmt(n){if(n===null||!isFinite(n))return '—';if(n===0)return '0';
+  var a=Math.abs(n);
+  if(a!==0&&(a<0.001||a>=100000))
+    return (n>0?'+':'')+n.toExponential(2).replace('e','×10^').replace('×10^+','×10^');
+  return (n>0?'+':'')+(a>=100?n.toFixed(1):a>=1?n.toFixed(2):n.toPrecision(2));}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function scope(){
+  return document.querySelector('.panel')||document.querySelector('main')||document.body;}
 function nums(root){
   var els=root.querySelectorAll('.val,.result,.results,output,.num,.readout,.hudItem');
   var out=[],seen={};
   function push(t){t=(t||'').replace(/\s+/g,' ').trim();
-    if(!t||t.length>60||!/[0-9]/.test(t)||seen[t])return;seen[t]=1;out.push(t);}
+    if(!t||t.length>60||!DIGITS.test(t)||seen[t])return;seen[t]=1;out.push(t);}
   els.forEach(function(e){if(!e.closest('.lg-bar'))push(e.textContent);});
   if(out.length<2){(root.innerText||'').split('\n').forEach(function(l){
-    if(/[0-9]/.test(l)&&/(=|µ|Ω|A\b|V\b|m\b|s\b|Hz|eV|T\b|W\b|J\b|K\b|Pa|N\b)/.test(l))push(l);});}
+    if(DIGITS.test(l)&&/(=|µ|Ω|A\b|V\b|m\b|s\b|Hz|eV|T\b|W\b|J\b|K\b|Pa|N\b)/.test(l))push(l);});}
   return out.slice(0,6);
 }
-function firstNum(t){var m=String(t).replace(/,/g,'').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
-  return m?parseFloat(m[0]):null;}
-function fmt(n){if(n===null||!isFinite(n))return '—';
-  var a=Math.abs(n);return (n>0?'+':'')+(a>=100?n.toFixed(1):a>=1?n.toFixed(2):n.toPrecision(2));}
-function mount(){
-  var host=document.querySelector('.panel')||document.querySelector('.results')||
-           document.querySelector('main')||document.querySelector('.wrap');
-  if(!host||document.querySelector('.lg-bar'))return;
-  var bar=document.createElement('div');bar.className='lg-bar';bar.dir='rtl';
+var bar=null,A=null,btn=null,out=null,mission=null;
+function render(){
+  if(!bar)return;
+  if(!A){out.innerHTML='';return;}
+  var B=nums(scope()),rows='',changed=false;
+  for(var i=0;i<Math.max(A.length,B.length);i++){
+    var a=A[i]||'—',b=B[i]||'—',na=firstNum(a),nb=firstNum(b);
+    var d=(na!==null&&nb!==null)?fmt(nb-na):'—';
+    if(d!=='—'&&Math.abs(nb-na)>1e-12)changed=true;
+    rows+='<tr><td class="lg-num">'+esc(a)+'</td><td class="lg-num">'+esc(b)+
+          '</td><td class="lg-delta">'+d+'</td></tr>';
+  }
+  out.innerHTML='<table class="lg-table"><tr><th>A</th><th>B</th><th>Δ</th></tr>'+rows+'</table>';
+  mission.innerHTML=changed?'أحسنت — الفرق Δ ظاهر أمامك. جمّد A من جديد لتجربة أخرى.':
+    'مهمة: غيّر قيمة واحدة الآن وقارن B بـ A';
+}
+function build(){
+  bar=document.createElement('div');bar.className='lg-bar';bar.dir='rtl';
   bar.innerHTML='<div class="lg-row"><button type="button" class="lg-btn" id="lgFreeze">جمّد A</button>'+
     '<span class="lg-mission" id="lgMission">مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ</span></div>'+
     '<div id="lgOut"></div>';
-  if(host.classList.contains('panel')||host.classList.contains('results'))host.appendChild(bar);
-  else host.insertBefore(bar,host.children[1]||null);
-  var A=null,btn=bar.querySelector('#lgFreeze'),out=bar.querySelector('#lgOut'),
-      mission=bar.querySelector('#lgMission');
-  function render(){
-    if(!A){out.innerHTML='';return;}
-    var B=nums(host),rows='',changed=false;
-    for(var i=0;i<Math.max(A.length,B.length);i++){
-      var a=A[i]||'—',b=B[i]||'—',na=firstNum(a),nb=firstNum(b);
-      var d=(na!==null&&nb!==null)?fmt(nb-na):'—';
-      if(d!=='—'&&Math.abs(nb-na)>1e-9)changed=true;
-      rows+='<tr><td class="lg-num">'+a+'</td><td class="lg-num">'+b+'</td><td class="lg-delta">'+d+'</td></tr>';
-    }
-    out.innerHTML='<table class="lg-table"><tr><th>A</th><th>B</th><th>Δ</th></tr>'+rows+'</table>';
-    mission.innerHTML=changed?'أحسنت — الفرق Δ ظاهر أمامك. جمّد A من جديد لتجربة أخرى.':
-      'مهمة: غيّر قيمة واحدة الآن وقارن B بـ A';
-  }
+  btn=bar.querySelector('#lgFreeze');out=bar.querySelector('#lgOut');
+  mission=bar.querySelector('#lgMission');
   btn.addEventListener('click',function(){
     if(A){A=null;btn.textContent='جمّد A';
       mission.textContent='مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ';render();return;}
-    A=nums(host);btn.textContent='مسح A';render();
+    A=nums(scope());btn.textContent='مسح A';render();
   });
+}
+function anchor(){
+  /* beside the result first (labs), else beside the stage (circuit);
+     never the end of main */
+  return document.querySelector('.panel>.zs-result')||
+         document.querySelector('.zs-result')||
+         document.querySelector('.zmd-row')||
+         document.querySelector('.zpb-wrap')||
+         document.querySelector('.stage,.boardwrap')||
+         document.querySelector('.results,#result,.result');
+}
+var EMOJI=/[\u{1F000}-\u{1FAFF}\uFE0F\u2B50\u26A0\u26A1\u26F6\u2699\u274C\u2705]/gu;
+var EMOJI_WORD={'🔊':'صوت','🔇':'كتم','📸':'لقطة','⛶':'ملء الشاشة',
+  '⚙':'إعدادات','🔍':'بحث','🏠':'الرئيسية','✅':'صح','❌':'خطأ','⚠':'تنبيه'};
+function cleanEmoji(root){
+  if(!root||root.nodeType!==1)return;
+  var els=[];
+  if(root.matches&&root.matches('button,a,label,[role=button]'))els.push(root);
+  if(root.querySelectorAll)
+    els.push.apply(els,root.querySelectorAll('button,a,label,[role=button]'));
+  els.forEach(function(el){
+    if(el.closest('.lg-bar'))return;
+    var only=(el.textContent||'').trim();
+    if(EMOJI_WORD[only.replace(/\uFE0F/g,'')]){
+      el.textContent=EMOJI_WORD[only.replace(/\uFE0F/g,'')];return;}
+    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;
+    while((n=walker.nextNode())){
+      if(/[\u{1F000}-\u{1FAFF}\uFE0F\u2B50\u26A0\u26A1\u26F6\u2699\u274C\u2705]/u
+           .test(n.nodeValue))
+        n.nodeValue=n.nodeValue.replace(EMOJI,'').replace(/\s{2,}/g,' ');
+    }
+    if(!(el.textContent||'').trim())
+      el.textContent=el.getAttribute('aria-label')||el.title||'زر';
+  });
+}
+function place(){
+  var a=anchor();
+  if(!a||!a.parentNode)return;
+  if(!bar)build();
+  if(bar.parentNode&&bar.previousElementSibling===a)return;
+  a.parentNode.insertBefore(bar,a.nextSibling);
+  if(A)render();
+}
+function mount(){
+  cleanEmoji(document.body);
+  place();
+  /* panel.innerHTML is rebuilt on experiment switch: re-place beside the
+     new result/stage, keeping the frozen A */
+  var queued=false;
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){m.addedNodes.forEach(cleanEmoji);});
+    if(queued)return;queued=true;
+    setTimeout(function(){queued=false;place();},60);
+  }).observe(document.body,{childList:true,subtree:true});
   var t=null;
   document.addEventListener('input',function(){if(!A)return;
     clearTimeout(t);t=setTimeout(render,120);},true);
@@ -4927,8 +5027,392 @@ function mount(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
 else mount();
-setTimeout(mount,1200);
+setTimeout(place,1200);
 })();
 </script>
+<!-- ZLAB-FSRS -->
+<script>
+/* ============================================================
+   Z LAB — FSRS spaced repetition + interleaving (Feature 2/8)
+   Replaces the fixed 1/3/7-day gaps for the mistakes notebook
+   (shared localStorage 'zlabMistakes' with zlab-plus / zlab-learn2).
+
+   Algorithm: FSRS-5 (Free Spaced Repetition Scheduler), DSR model
+   (Difficulty / Stability / Retrievability), default parameters.
+   Formula source: open-spaced-repetition/fsrs4anki wiki, "The
+   Algorithm" (FSRS-5 section + FSRS-4.5 forgetting curve + FSRS v4
+   recall/forget stability), cross-checked against the ts-fsrs
+   reference implementation (next_difficulty linear damping +
+   mean reversion to D0(4), post-lapse stability cap, short-term
+   stability). Grades G: 1=Again 2=Hard 3=Good 4=Easy.
+     R(t,S)  = (1 + FACTOR * t/S)^DECAY,  DECAY=-0.5, FACTOR=19/81
+               (so R = 0.9 when t = S, by definition of stability)
+     I(r,S)  = S/FACTOR * (r^(1/DECAY) - 1)   (I = S when r = 0.9)
+     S0(G)   = w[G-1]
+     D0(G)   = w4 - e^(w5*(G-1)) + 1          (clamped to [1,10])
+     D'      : delta = -w6*(G-3); D1 = D + delta*(10-D)/9  (linear
+               damping); D' = w7*D0(4) + (1-w7)*D1 (mean reversion)
+     S'r     = S * (1 + e^w8 * (11-D) * S^-w9 * (e^(w10*(1-R)) - 1)
+               * (w15 if G=2) * (w16 if G=4))          [recall]
+     S'f     = min( w11 * D^-w12 * ((S+1)^w13 - 1) * e^(w14*(1-R)),
+                    S / e^(w17*w18) )                  [lapse]
+     S'short = S * e^(w17*(G-3+w18))      [same-day review, t < 1d]
+   Deliberate Z LAB simplifications (documented, not hidden):
+     - target retention r = 0.9 (FSRS default), max interval 180d
+       (a school term; FSRS max_interval is a config knob),
+     - minimum interval 1 day: no minute-level relearn steps, a
+       physics mistake comes back tomorrow at the earliest,
+     - a mistake graduates (done=true, leaves the queue) once its
+       stability reaches 60 days, so the notebook still empties.
+   Interleaving: the due queue is ordered by retrievability
+   (most-at-risk first), then greedily re-ordered so two items from
+   the same lesson never sit back-to-back when an alternative due
+   item exists — mixed practice instead of blocked practice.
+   UI: ONE entry pill, shown only when something is due (nothing
+   on screen otherwise — no clutter), opening one bottom sheet.
+   All free. No phone number. RTL Arabic, Apple black + navy/gold.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (typeof window !== 'undefined' && window.__zlabFsrs) return;
+  if (typeof window !== 'undefined') window.__zlabFsrs = true;
+
+  var DAY = 864e5;
+  /* FSRS-5 default parameters w0..w18 (fsrs4anki wiki, see header) */
+  var W = [0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651,
+           0.0234, 1.616, 0.1544, 1.0824, 1.9813, 0.0953, 0.2975,
+           2.2042, 0.2407, 2.9466, 0.5034, 0.6567];
+  var DECAY = -0.5, FACTOR = 19 / 81;
+  var RETENTION = 0.9, MAX_INTERVAL = 180, GRADUATE_S = 60;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function clampD(d) { return clamp(d, 1, 10); }
+  function clampS(s) { return clamp(s, 0.01, 36500); }
+
+  /* R(t,S): probability of recall t days after the last review */
+  function retrievability(tDays, S) {
+    if (!(S > 0)) return 0;
+    return Math.pow(1 + FACTOR * Math.max(0, tDays) / S, DECAY);
+  }
+  /* I(r,S): days until retrievability falls to the target r */
+  function intervalFor(S, r) {
+    r = r || RETENTION;
+    var days = S / FACTOR * (Math.pow(r, 1 / DECAY) - 1);
+    return clamp(Math.round(days), 1, MAX_INTERVAL);
+  }
+  function initStability(g) { return Math.max(W[g - 1], 0.1); }
+  function initDifficulty(g) {
+    return clampD(W[4] - Math.exp(W[5] * (g - 1)) + 1);
+  }
+  function nextDifficulty(D, g) {
+    var delta = -W[6] * (g - 3);
+    var damped = D + delta * (10 - D) / 9;              /* linear damping */
+    return clampD(W[7] * initDifficulty(4) + (1 - W[7]) * damped);
+  }
+  function recallStability(D, S, R, g) {
+    var hard = g === 2 ? W[15] : 1, easy = g === 4 ? W[16] : 1;
+    return clampS(S * (1 + Math.exp(W[8]) * (11 - D) *
+      Math.pow(S, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hard * easy));
+  }
+  function forgetStability(D, S, R) {
+    var sf = W[11] * Math.pow(D, -W[12]) *
+      (Math.pow(S + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R));
+    return clampS(Math.min(sf, S / Math.exp(W[17] * W[18])));
+  }
+  function shortTermStability(S, g) {
+    return clampS(S * Math.exp(W[17] * (g - 3 + W[18])));
+  }
+
+  /* Pure state transition. state={S,D}, elapsed in days (float). */
+  function nextState(state, g, elapsedDays) {
+    g = clamp(Math.round(g) || 3, 1, 4);
+    var t = Math.max(0, elapsedDays || 0);
+    var R = retrievability(t, state.S);
+    var S;
+    if (t < 1) S = shortTermStability(state.S, g);
+    else if (g === 1) S = forgetStability(state.D, state.S, R);
+    else S = recallStability(state.D, state.S, R, g);
+    return { S: S, D: nextDifficulty(state.D, g), R: R, grade: g };
+  }
+  function initState(g) {
+    g = clamp(Math.round(g) || 1, 1, 4);
+    return { S: initStability(g), D: initDifficulty(g) };
+  }
+
+  /* ---- mistake records (shared 'zlabMistakes' shape) ---- */
+  function seedNew(m, now) {
+    /* a fresh mistake is itself an "Again" (G=1) event */
+    now = now || Date.now();
+    var st = initState(1);
+    m.fsrs = { S: st.S, D: st.D, last: now, reps: 1, lapses: 1,
+               interval: intervalFor(st.S) };
+    m.nextDue = now + m.fsrs.interval * DAY;
+    return m;
+  }
+  function seedFromLegacy(m) {
+    /* Pre-FSRS record (stage 0..3 from the 1/3/7 scheme): replay the
+       history it implies — Again, then a Good after each old gap —
+       then anchor `last` so the existing nextDue is preserved
+       exactly (migration never moves a student's due date). */
+    var stage = clamp(m.stage | 0, 0, 3), gaps = [1, 3, 7];
+    var st = initState(1);
+    for (var i = 0; i < stage; i++) {
+      var nx = nextState(st, 3, gaps[i]);
+      st = { S: nx.S, D: nx.D };
+    }
+    var interval = intervalFor(st.S);
+    var due = m.nextDue > 0 ? m.nextDue : (m.ts || Date.now()) + DAY;
+    m.fsrs = { S: st.S, D: st.D, last: due - interval * DAY,
+               reps: stage + 1, lapses: 1, interval: interval,
+               migrated: true };
+    m.nextDue = due;
+    return m;
+  }
+  function ensureFsrs(m) {
+    if (!m.fsrs || !(m.fsrs.S > 0) || !(m.fsrs.D >= 1)) seedFromLegacy(m);
+    return m.fsrs;
+  }
+  function gradeMistake(m, g, now) {
+    now = now || Date.now();
+    var f = ensureFsrs(m);
+    var elapsed = (now - (f.last || now)) / DAY;
+    var nx = nextState({ S: f.S, D: f.D }, g, elapsed);
+    f.S = nx.S; f.D = nx.D; f.last = now;
+    f.reps = (f.reps || 0) + 1;
+    if (nx.grade === 1) f.lapses = (f.lapses || 0) + 1;
+    f.interval = intervalFor(f.S);
+    m.nextDue = now + f.interval * DAY;
+    m.stage = clamp(f.reps - 1, 0, 3);      /* legacy readers */
+    m.done = f.S >= GRADUATE_S;
+    return m;
+  }
+  /* interval each grade would give, without mutating (button hints) */
+  function previewIntervals(m, now) {
+    now = now || Date.now();
+    var f = ensureFsrs(m), out = {};
+    for (var g = 1; g <= 4; g++) {
+      var nx = nextState({ S: f.S, D: f.D }, g, (now - (f.last || now)) / DAY);
+      out[g] = intervalFor(nx.S);
+    }
+    return out;
+  }
+  function currentR(m, now) {
+    var f = ensureFsrs(m);
+    return retrievability(((now || Date.now()) - (f.last || now)) / DAY, f.S);
+  }
+
+  /* ---- interleaved due queue ---- */
+  function lessonKey(m) { return (m.lab || '') + '|' + (m.lesson || ''); }
+  function buildQueue(items, now) {
+    now = now || Date.now();
+    var due = (items || []).filter(function (m) {
+      return m && !m.done && (m.nextDue || 0) <= now;
+    }).map(function (m) { return { m: m, r: currentR(m, now) }; });
+    due.sort(function (a, b) {
+      return a.r - b.r || (a.m.nextDue - b.m.nextDue) ||
+        String(a.m.id).localeCompare(String(b.m.id));
+    });
+    /* greedy interleave: highest priority first, but never the same
+       lesson twice in a row while another lesson is still waiting */
+    var out = [], lastKey = null;
+    while (due.length) {
+      var idx = 0;
+      if (lessonKey(due[0].m) === lastKey) {
+        for (var i = 1; i < due.length; i++) {
+          if (lessonKey(due[i].m) !== lastKey) { idx = i; break; }
+        }
+      }
+      var picked = due.splice(idx, 1)[0].m;
+      out.push(picked);
+      lastKey = lessonKey(picked);
+    }
+    return out;
+  }
+
+  var api = {
+    version: 'fsrs5-1.0', W: W, RETENTION: RETENTION,
+    retrievability: retrievability, intervalFor: intervalFor,
+    initState: initState, nextState: nextState,
+    seedNew: seedNew, seedFromLegacy: seedFromLegacy,
+    gradeMistake: gradeMistake, previewIntervals: previewIntervals,
+    currentR: currentR, buildQueue: buildQueue, lessonKey: lessonKey
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  window.ZLabFSRS = api;
+
+  /* ================= UI: one entry, one sheet ================= */
+  function load(k, d) {
+    try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
+    catch (e) { return d; }
+  }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function mistakes() {
+    var l = load('zlabMistakes', []);
+    return Array.isArray(l) ? l.filter(function (m) { return m && typeof m === 'object'; }) : [];
+  }
+  function migrate() {
+    var list = mistakes(), changed = 0;
+    list.forEach(function (m) {
+      if (!m.done && (!m.fsrs || !(m.fsrs.S > 0))) { seedFromLegacy(m); changed++; }
+    });
+    if (changed) save('zlabMistakes', list);
+    return list;
+  }
+  function daysLabel(n) {
+    return n <= 1 ? 'بكرة' : n === 2 ? 'بعد يومين' : 'بعد ' + n + ' يوم';
+  }
+
+  var css = document.createElement('style');
+  css.textContent = [
+    '#zfsrsPill{position:fixed;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100vw - 32px);',
+    'bottom:calc(84px + env(safe-area-inset-bottom));z-index:9995;display:none;align-items:center;gap:4px;',
+    'background:linear-gradient(135deg,#e9c25e,#b98a2e);border-radius:999px;padding:6px 8px 6px 18px;',
+    'box-shadow:0 10px 28px rgba(0,0,0,.45)}',
+    '#zfsrsPill .zmain{background:none!important;border:0!important;color:#101a30!important;',
+    'font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;padding:6px 2px;min-height:44px}',
+    '#zfsrsPill .zx{background:rgba(16,26,48,.16)!important;border:0!important;border-radius:999px;',
+    'font-family:inherit;font-size:13px;font-weight:900;color:#101a30!important;cursor:pointer;',
+    'padding:6px 12px;min-height:36px}',
+    '#zfsrsWrap{position:fixed;inset:0;z-index:10000;display:none;background:rgba(0,0,0,.72)}',
+    '#zfsrsWrap.open{display:block}',
+    '#zfsrsSheet{position:absolute;inset-inline:0;bottom:0;margin-inline:auto;max-width:560px;',
+    'background:#0a1730;color:#f5f5f7;border:1.5px solid rgba(233,194,94,.5);border-bottom:0;',
+    'border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));',
+    'direction:rtl;font-family:inherit;max-height:88vh;overflow:auto;box-sizing:border-box}',
+    '#zfsrsSheet *{box-sizing:border-box}',
+    '#zfsrsSheet h3{margin:0 0 4px;font-size:19px;color:#e9c25e}',
+    '#zfsrsSheet .zsub{opacity:.8;font-size:13.5px;margin:0 0 12px}',
+    '#zfsrsSheet .ztag{display:inline-block;padding:1px 10px;border-radius:999px;',
+    'background:rgba(233,194,94,.18);color:#e9c25e;font-size:12.5px;font-weight:800;margin-bottom:8px}',
+    '#zfsrsSheet .ztitle{font-size:17px;font-weight:800;line-height:1.7}',
+    '#zfsrsSheet details{margin:10px 0;line-height:1.9}',
+    '#zfsrsSheet summary{cursor:pointer;font-weight:800;color:#e9c25e}',
+    '#zfsrsSheet .zgrades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}',
+    '#zfsrsSheet .zgrades button{min-height:58px;border-radius:14px;border:1.5px solid rgba(233,194,94,.45);',
+    'background:#1c1c1e!important;color:#f5f5f7!important;font-family:inherit;font-weight:900;',
+    'font-size:15px;cursor:pointer;padding:6px 2px}',
+    '#zfsrsSheet .zgrades button small{display:block;font-weight:700;font-size:11.5px;opacity:.75;margin-top:2px}',
+    '#zfsrsSheet .zgrades button:active{background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30}',
+    '#zfsrsClose{position:absolute;top:12px;inset-inline-end:12px;background:#1c1c1e!important;',
+    'color:#f5f5f7!important;border:1px solid #38383a!important;border-radius:999px;',
+    'font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:6px 14px;min-height:36px}',
+    '#zfsrsSheet .zmsg{text-align:center;font-size:17px;font-weight:800;line-height:2;padding:14px 0}'
+  ].join('');
+  document.head.appendChild(css);
+
+  var pill = document.createElement('div');
+  pill.id = 'zfsrsPill';
+  var wrap = document.createElement('div');
+  wrap.id = 'zfsrsWrap';
+  wrap.innerHTML = '<div id="zfsrsSheet" role="dialog" aria-modal="true" ' +
+    'aria-label="مراجعة النهاردة"><button id="zfsrsClose" aria-label="اقفل">✕</button>' +
+    '<div id="zfsrsBody"></div></div>';
+
+  var queue = [], pos = 0, sessionTotal = 0;
+  function dismissed() {
+    try { return sessionStorage.getItem('zfsrsDismissed') === '1'; } catch (e) { return false; }
+  }
+  function refreshPill() {
+    if (!document.body) return;
+    if (!pill.parentNode) { document.body.appendChild(pill); document.body.appendChild(wrap); }
+    var due = buildQueue(migrate());
+    if (!due.length || dismissed() || wrap.classList.contains('open')) {
+      pill.style.display = 'none'; return;
+    }
+    pill.innerHTML = '<button type="button" class="zmain" id="zfsrsOpen">' +
+      '🔁 مراجعة النهاردة · ' + due.length + '</button>' +
+      '<button type="button" class="zx" id="zfsrsDismiss" aria-label="اخفي">اخفي</button>';
+    pill.style.display = 'flex';
+    document.getElementById('zfsrsOpen').onclick = openSheet;
+    var x = document.getElementById('zfsrsDismiss');
+    if (x) x.onclick = function (e) {
+      e.stopPropagation();
+      try { sessionStorage.setItem('zfsrsDismissed', '1'); } catch (err) {}
+      pill.style.display = 'none';
+    };
+  }
+  function renderItem() {
+    var body = document.getElementById('zfsrsBody');
+    if (pos >= queue.length) {
+      body.innerHTML = '<div class="zmsg">🎉 خلصت مراجعة النهاردة<br>' +
+        '<span style="font-size:14px;opacity:.85">كل غلطة هترجع في معادها على قد ثباتها في ذاكرتك.</span></div>';
+      refreshPill();
+      return;
+    }
+    var m = queue[pos], prev = previewIntervals(m);
+    var labels = { 1: 'نسيتها', 2: 'صعبة', 3: 'فاكرها', 4: 'سهلة' };
+    body.innerHTML =
+      '<h3>🔁 مراجعة النهاردة</h3>' +
+      '<p class="zsub">' + (pos + 1) + ' من ' + sessionTotal +
+      ' · دروس مخلوطة عشان تفتكر بجد مش بالترتيب</p>' +
+      '<span class="ztag">' + esc(m.lesson || 'غلطة') + '</span>' +
+      '<div class="ztitle">' + esc(m.title || 'راجع الغلطة دي') + '</div>' +
+      (m.detail ? '<details><summary>👁 شوف تفاصيل الغلطة (بعد ما تحاول)</summary>' +
+        esc(m.detail) + '</details>' : '') +
+      '<p class="zsub" style="margin-top:10px">حلّها في دماغك الأول، وبعدين قيّم نفسك بصدق:</p>' +
+      '<div class="zgrades">' + [1, 2, 3, 4].map(function (g) {
+        return '<button type="button" data-zg="' + g + '">' + labels[g] +
+          '<small>' + daysLabel(prev[g]) + '</small></button>';
+      }).join('') + '</div>';
+    body.querySelectorAll('[data-zg]').forEach(function (b) {
+      b.onclick = function () { gradeCurrent(parseInt(b.getAttribute('data-zg'), 10)); };
+    });
+  }
+  function gradeCurrent(g) {
+    var m = queue[pos];
+    var list = mistakes();
+    var rec = list.filter(function (x) { return x.id === m.id; })[0] || m;
+    gradeMistake(rec, g);
+    save('zlabMistakes', list.indexOf(rec) >= 0 ? list : list.concat([rec]));
+    pos++;
+    renderItem();
+  }
+  function openSheet() {
+    queue = buildQueue(migrate());
+    pos = 0; sessionTotal = queue.length;
+    if (!queue.length) { refreshPill(); return; }
+    wrap.classList.add('open');
+    pill.style.display = 'none';
+    renderItem();
+    var c = document.getElementById('zfsrsClose');
+    if (c) c.focus();
+  }
+  function closeSheet() {
+    wrap.classList.remove('open');
+    refreshPill();
+  }
+  wrap.addEventListener('click', function (e) { if (e.target === wrap) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && wrap.classList.contains('open')) closeSheet();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'zfsrsClose') closeSheet();
+    /* old notebook/review buttons may change the due count */
+    if (e.target && e.target.closest && e.target.closest('.zplus,.zl2')) {
+      setTimeout(refreshPill, 350);
+    }
+  });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'zlabMistakes') refreshPill();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refreshPill();
+  });
+  api.openReview = openSheet;
+  api.refresh = refreshPill;
+  api.dueCount = function () { return buildQueue(mistakes()).length; };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', refreshPill);
+  } else refreshPill();
+})();
+
+</script>
+<!-- /ZLAB-FSRS -->
 </body>
 </html>

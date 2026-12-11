@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://mrzkey-circuit-ai.mrzkey.workers.dev; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- zlab-meeting-perf-v1: decision-7 lite/offscreen wins (patch-meeting-perf.py) -->
 <style>html.zmp-lite *,html.zmp-lite *::before,html.zmp-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.zmp-lite *:not(canvas){filter:none!important}
@@ -888,20 +890,9 @@ img{max-width:100%;height:auto}
   }
   function init() {
     watch(document);
-    /* QA1540: stage node is recreated on every experiment switch; the old
-       observer then reports the detached node offscreen and stageOff sticks
-       true -> blank stage. Re-watch periodically and clear stageOff when
-       the CURRENT stage is on screen. */
-    setInterval(function () {
-      watch(document);
-      if (!stageOff) return;
-      var st = document.querySelector('.stage,.boardwrap');
-      if (!st) return;
-      var r = st.getBoundingClientRect();
-      if (r.bottom > -160 && r.top < window.innerHeight + 160 && r.width > 10) {
-        stageOff = false; window.__zperfStageOff = false; flushHeld();
-      }
-    }, 700);
+    /* late-injected sections/cards: re-watch twice, cheaply, then stop */
+    setTimeout(function () { watch(document); }, 1600);
+    setTimeout(function () { watch(document); }, 4200);
     document.querySelectorAll('img').forEach(function (img, i) {
       img.decoding = 'async';
       if (i > 0 && !img.loading) img.loading = 'lazy';
@@ -922,7 +913,7 @@ img{max-width:100%;height:auto}
 
 </script>
 <!-- /ZLAB-PERF -->
-</head>
+<link rel="stylesheet" href="../../zlab-katex.css?v=1"><script src="../../zlab-katex.js?v=1" defer></script></head>
 <body>
 <div class="wrap">
   <div class="top">
@@ -1050,7 +1041,7 @@ const EXPS=[
   title:'قانون بويل — الضغط والحجم',
   idea:'عند ثبوت درجة الحرارة، كل ما تضغط الغاز في <b>حجم أصغر</b>… ضغطه <b>بيزيد</b>. العلاقة عكسية: حاصل ضرب الضغط في الحجم ثابت.',
   tag:'درجة الحرارة ثابتة',
-  formula:'P₁V₁ = P₂V₂',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="P₁V₁ = P₂V₂"><math><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><msub><mi>P</mi><mn>2</mn></msub><msub><mi>V</mi><mn>2</mn></msub></mrow></semantics></math><span class="zk-fb" hidden>P₁V₁ = P₂V₂</span></span>',
   sliders:[
     {k:'P1',lab:'الضغط الابتدائي',sym:'P₁',unit:'atm',min:.5,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
     {k:'V1',lab:'الحجم الابتدائي',sym:'V₁',unit:'L',min:.5,max:4,step:.1,val:2,fmt:v=>trimNum(v,1)},
@@ -1091,7 +1082,7 @@ const EXPS=[
   title:'قانون شارل — الحجم والحرارة',
   idea:'عند ثبوت الضغط، تسخين الغاز بيخليه <b>يتمدّد</b>: الحجم بيتناسب طرديًا مع درجة الحرارة… بس بشرط تقيسها بـ<b>الكلفن</b>.',
   tag:'الضغط ثابت — الحرارة بالكلفن',
-  formula:'<span class="fr"><span class="t">V₁</span><span class="b">T₁</span></span> = <span class="fr"><span class="t">V₂</span><span class="b">T₂</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="(V₁)/(T₁) = (V₂)/(T₂)"><math><semantics><mrow><mfrac><msub><mi>V</mi><mn>1</mn></msub><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>V</mi><mn>2</mn></msub><msub><mi>T</mi><mn>2</mn></msub></mfrac></mrow></semantics></math><span class="zk-fb" hidden>(V₁)/(T₁) = (V₂)/(T₂)</span></span>',
   sliders:[
     {k:'V1',lab:'الحجم الابتدائي',sym:'V₁',unit:'L',min:.1,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
     {k:'t1',lab:'الحرارة الابتدائية',sym:'t₁',unit:'°C',min:0,max:100,step:1,val:27,fmt:v=>v},
@@ -1130,7 +1121,7 @@ const EXPS=[
   title:'قانون الضغط — الضغط والحرارة',
   idea:'غاز محبوس في وعاء <b>صلب حجمه ثابت</b> ونسخّنه: الجزيئات بتخبط أقوى وأسرع، فالضغط <b>بيزيد</b> مع الحرارة بالكلفن.',
   tag:'الحجم ثابت — الحرارة بالكلفن',
-  formula:'<span class="fr"><span class="t">P₁</span><span class="b">T₁</span></span> = <span class="fr"><span class="t">P₂</span><span class="b">T₂</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="(P₁)/(T₁) = (P₂)/(T₂)"><math><semantics><mrow><mfrac><msub><mi>P</mi><mn>1</mn></msub><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>P</mi><mn>2</mn></msub><msub><mi>T</mi><mn>2</mn></msub></mfrac></mrow></semantics></math><span class="zk-fb" hidden>(P₁)/(T₁) = (P₂)/(T₂)</span></span>',
   sliders:[
     {k:'P1',lab:'الضغط الابتدائي',sym:'P₁',unit:'atm',min:.5,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
     {k:'t1',lab:'الحرارة الابتدائية',sym:'t₁',unit:'°C',min:0,max:100,step:1,val:27,fmt:v=>v},
@@ -1181,7 +1172,7 @@ const EXPS=[
   title:'القانون العام للغازات',
   idea:'لما <b>الضغط والحجم والحرارة</b> يتغيّروا كلهم مع بعض، القانون العام بيجمع بويل وشارل والضغط في معادلة واحدة.',
   tag:'P و V و T بيتغيّروا مع بعض',
-  formula:'<span class="fr"><span class="t">P₁V₁</span><span class="b">T₁</span></span> = <span class="fr"><span class="t">P₂V₂</span><span class="b">T₂</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="(P₁V₁)/(T₁) = (P₂V₂)/(T₂)"><math><semantics><mrow><mfrac><mrow><msub><mi>P</mi><mn>1</mn></msub><msub><mi>V</mi><mn>1</mn></msub></mrow><msub><mi>T</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mn>2</mn></msub><msub><mi>V</mi><mn>2</mn></msub></mrow><msub><mi>T</mi><mn>2</mn></msub></mfrac></mrow></semantics></math><span class="zk-fb" hidden>(P₁V₁)/(T₁) = (P₂V₂)/(T₂)</span></span>',
   sliders:[
     {k:'P1',lab:'الضغط الابتدائي',sym:'P₁',unit:'atm',min:.5,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
     {k:'V1',lab:'الحجم الابتدائي',sym:'V₁',unit:'L',min:.5,max:4,step:.1,val:2,fmt:v=>trimNum(v,1)},
@@ -1212,7 +1203,7 @@ const EXPS=[
   title:'التمدد الطولي الحراري',
   idea:'القضيب المعدني لما يسخن <b>بيطول</b> حتة صغيرة. الزيادة بتتوقف على طوله الأصلي وفرق الحرارة ونوع المعدن.',
   tag:'التمدد مكبّر للتوضيح',
-  formula:'ΔL = α L₀ ΔT',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="ΔL = α L₀ ΔT"><math><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>L</mi><mo>=</mo><mi>α</mi><msub><mi>L</mi><mn>0</mn></msub><mi mathvariant="normal">Δ</mi><mi>T</mi></mrow></semantics></math><span class="zk-fb" hidden>ΔL = α L₀ ΔT</span></span>',
   sliders:[
     {k:'alpha',lab:'معامل التمدد الطولي',sym:'α',unit:'×10⁻⁶ /°C',min:5,max:30,step:1,val:12,fmt:v=>v},
     {k:'L0',lab:'الطول الأصلي',sym:'L₀',unit:'m',min:.5,max:5,step:.1,val:2,fmt:v=>trimNum(v,1)},
@@ -1260,7 +1251,7 @@ const EXPS=[
   title:'الاتزان الحراري — خلط سائلين',
   idea:'سائل سخن وسائل بارد بيتخلطوا: السخن <b>بيفقد</b> حرارة والبارد <b>بيكسبها</b> لحد ما يوصلوا لدرجة حرارة واحدة هي <b>درجة الاتزان</b>.',
   tag:'الحرارة المفقودة = الحرارة المكتسبة',
-  formula:'m₁c₁(t₁−t) = m₂c₂(t−t₂)',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="m₁c₁(t₁−t) = m₂c₂(t−t₂)"><math><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>c</mi><mn>1</mn></msub><mo stretchy="false">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>c</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></semantics></math><span class="zk-fb" hidden>m₁c₁(t₁−t) = m₂c₂(t−t₂)</span></span>',
   sliders:[
     {k:'m1',lab:'كتلة السائل السخن',sym:'m₁',unit:'kg',min:.1,max:1,step:.05,val:.5,fmt:v=>trimNum(v,2)},
     {k:'c1',lab:'الحرارة النوعية ١',sym:'c₁',unit:'J/kg°C',min:100,max:4200,step:100,val:4200,fmt:v=>v},
@@ -1324,7 +1315,7 @@ const EXPS=[
  title:'انتقال الحرارة بالتوصيل: معدل الفقد',
  idea:'الحرارة بتتسرب من السخن للبارد. معدل التسرب بيزيد مع <b>مساحة</b> الجدار وفرق الحرارة، وبيقل كل ما الجدار يبقى <b>أتخن</b> أو مادته عازلة.',
  tag:'جدار أتخن = فقد أقل',
- formula:'Q/t = kAΔT ÷ d',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="Q/t = kAΔT ÷ d"><math><semantics><mrow><mi>Q</mi><mi mathvariant="normal">/</mi><mi>t</mi><mo>=</mo><mi>k</mi><mi>A</mi><mi mathvariant="normal">Δ</mi><mi>T</mi><mo>÷</mo><mi>d</mi></mrow></semantics></math><span class="zk-fb" hidden>Q/t = kAΔT ÷ d</span></span>',
  sliders:[
   {k:'k',lab:'معامل التوصيل الحراري',sym:'k',unit:'W/m·°C',min:.05,max:2,step:.01,val:1,fmt:v=>trimNum(v,2)},
   {k:'A',lab:'مساحة الجدار/النافذة',sym:'A',unit:'m²',min:.5,max:10,step:.5,val:2,fmt:v=>trimNum(v,1)},
@@ -1356,7 +1347,7 @@ const EXPS=[
  title:'التمدد السطحي والحجمي وتمدد السوائل',
  idea:'لو الطول بيتمدّد بـ α، المساحة بتتمدّد بـ <b>2α</b> والحجم بـ <b>3α</b>. والسائل في إناء: اللي بيفيض هو الفرق بين تمدده وتمدد الإناء.',
  tag:'β الحجمي = 3α',
- formula:'ΔV = β V₀ ΔT &nbsp;،&nbsp; β = 3α',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="ΔV = β V₀ ΔT ، β = 3α"><math><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>V</mi><mo>=</mo><mi>β</mi><msub><mi>V</mi><mn>0</mn></msub><mi mathvariant="normal">Δ</mi><mi>T</mi></mrow></semantics></math> <bdi dir="rtl">،</bdi> <math><semantics><mrow><mi>β</mi><mo>=</mo><mn>3</mn><mi>α</mi></mrow></semantics></math><span class="zk-fb" hidden>ΔV = β V₀ ΔT ، β = 3α</span></span>',
  sliders:[
   {k:'alpha',lab:'معامل التمدد الطولي',sym:'α',unit:'×10⁻⁶/°C',min:5,max:30,step:1,val:12,fmt:v=>v},
   {k:'V0',lab:'الحجم الابتدائي',sym:'V₀',unit:'cm³',min:100,max:2000,step:50,val:1000,fmt:v=>v},
@@ -1387,7 +1378,7 @@ const EXPS=[
  title:'كمية الحرارة والحرارة النوعية',
  idea:'تسخين جسم بيحتاج حرارة على قد <b>كتلته</b> وحرارته النوعية وفرق الحرارة. الماء حرارته النوعية كبيرة، عشان كده بيسخن ببطء.',
  tag:'Q = mcΔT',
- formula:'Q = m c ΔT',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="Q = m c ΔT"><math><semantics><mrow><mi>Q</mi><mo>=</mo><mi>m</mi><mi>c</mi><mi mathvariant="normal">Δ</mi><mi>T</mi></mrow></semantics></math><span class="zk-fb" hidden>Q = m c ΔT</span></span>',
  sliders:[
   {k:'m',lab:'الكتلة',sym:'m',unit:'kg',min:.1,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
   {k:'c',lab:'الحرارة النوعية',sym:'c',unit:'J/kg·°C',min:100,max:4200,step:50,val:4200,fmt:v=>v},
@@ -1420,7 +1411,7 @@ const EXPS=[
  title:'الحرارة الكامنة: انصهار وتبخر من غير ما الحرارة تزيد',
  idea:'أثناء الانصهار أو الغليان الحرارة الداخلة بتفك الروابط بين الجزيئات، فـ<b>درجة الحرارة بتثبت</b> لحد ما التحول يخلص.',
  tag:'الحرارة ثابتة أثناء التحول',
- formula:'Q = m L',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="Q = m L"><math><semantics><mrow><mi>Q</mi><mo>=</mo><mi>m</mi><mi>L</mi></mrow></semantics></math><span class="zk-fb" hidden>Q = m L</span></span>',
  sliders:[
   {k:'m',lab:'الكتلة',sym:'m',unit:'kg',min:.1,max:2,step:.1,val:.5,fmt:v=>trimNum(v,1)}],
  toggle:{k:'kind',val:'fusion',opts:[{v:'fusion',t:'انصهار ثلج (Lf)'},{v:'vapor',t:'تبخر ماء (Lv)'}]},
@@ -1454,7 +1445,7 @@ const EXPS=[
  title:'معادلة الحالة للغاز المثالي PV = nRT',
  idea:'قانون واحد بيجمع الضغط والحجم والحرارة وعدد المولات. ثابت الغازات R هو مفتاح الربط بينهم.',
  tag:'PV = nRT',
- formula:'P V = n R T',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="P V = n R T"><math><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>n</mi><mi>R</mi><mi>T</mi></mrow></semantics></math><span class="zk-fb" hidden>P V = n R T</span></span>',
  sliders:[
   {k:'n',lab:'عدد المولات',sym:'n',unit:'mol',min:.2,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
   {k:'tc',lab:'درجة الحرارة',sym:'t',unit:'°C',min:0,max:227,step:1,val:27,fmt:v=>v},
@@ -1482,7 +1473,7 @@ const EXPS=[
  title:'النظرية الحركية: سرعة جزيئات الغاز',
  idea:'ضغط الغاز جاي من خبطات الجزيئات في الجدران. كل ما الحرارة تعلى الجزيئات تسرع، والجزيئات الخفيفة أسرع من التقيلة عند نفس الحرارة.',
  tag:'أخفّ = أسرع… أسخن = أسرع',
- formula:'v<sub>rms</sub> = √(3RT/M)',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="v_rms = √(3RT/M)"><math><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><msqrt><mrow><mn>3</mn><mi>R</mi><mi>T</mi><mi mathvariant="normal">/</mi><mi>M</mi></mrow></msqrt></mrow></semantics></math><span class="zk-fb" hidden>v_rms = √(3RT/M)</span></span>',
  sliders:[
   {k:'tc',lab:'درجة الحرارة',sym:'t',unit:'°C',min:0,max:327,step:1,val:27,fmt:v=>v},
   {k:'M',lab:'الكتلة المولية',sym:'M',unit:'g/mol',min:2,max:64,step:1,val:32,fmt:v=>v}],
@@ -1510,7 +1501,7 @@ const EXPS=[
  title:'الطاقة الداخلية للغاز المثالي',
  idea:'الطاقة الداخلية للغاز المثالي أحادي الذرة معتمدة على <b>حرارته بس</b>، مش على ضغطه ولا حجمه.',
  tag:'U تعتمد على T فقط',
- formula:'U = 3/2 · nRT',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="U = 3/2 · nRT"><math><semantics><mrow><mi>U</mi><mo>=</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo>⋅</mo><mi>n</mi><mi>R</mi><mi>T</mi></mrow></semantics></math><span class="zk-fb" hidden>U = 3/2 · nRT</span></span>',
  sliders:[
   {k:'n',lab:'عدد المولات',sym:'n',unit:'mol',min:.2,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
   {k:'tc',lab:'درجة الحرارة',sym:'t',unit:'°C',min:0,max:327,step:1,val:27,fmt:v=>v}],
@@ -1536,7 +1527,7 @@ const EXPS=[
  title:'القانون الأول: محاسبة الحرارة والشغل',
  idea:'الطاقة الداخلية بتتغير بحاجتين بس: حرارة داخلة للغاز، وشغل معمول <b>على</b> الغاز. القانون الأول بيحاسب كل جول: ΔU = Q_in + W_in.',
  tag:'ΔU = Q_in + W_in',
- formula:'ΔU = Q<sub>in</sub> + W<sub>in</sub>',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="ΔU = Q_in + W_in"><math><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>U</mi><mo>=</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>+</mo><msub><mi>W</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow></semantics></math><span class="zk-fb" hidden>ΔU = Q_in + W_in</span></span>',
  sliders:[
   {k:'Q',lab:'الحرارة الداخلة للغاز',sym:'Q_in',unit:'J',min:-500,max:1000,step:50,val:500,fmt:v=>v},
   {k:'W',lab:'الشغل المبذول على الغاز',sym:'W_in',unit:'J',min:-500,max:1000,step:50,val:-200,fmt:v=>v}],
@@ -1565,7 +1556,7 @@ const EXPS=[
  title:'السعة الحرارية المولية Cp و Cv',
  idea:'تسخين الغاز عند ضغط ثابت بيحتاج حرارة أكتر من حجم ثابت، لأن جزء منها بيروح في <b>شغل التمدد</b>. الفرق دايمًا R.',
  tag:'Cp − Cv = R',
- formula:'C<sub>p</sub> − C<sub>v</sub> = R',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="C_p − C_v = R"><math><semantics><mrow><msub><mi>C</mi><mi>p</mi></msub><mo>−</mo><msub><mi>C</mi><mi>v</mi></msub><mo>=</mo><mi>R</mi></mrow></semantics></math><span class="zk-fb" hidden>C_p − C_v = R</span></span>',
  sliders:[
   {k:'n',lab:'عدد المولات',sym:'n',unit:'mol',min:.2,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
   {k:'dT',lab:'ارتفاع الحرارة',sym:'ΔT',unit:'K',min:10,max:200,step:10,val:100,fmt:v=>v}],
@@ -1592,7 +1583,7 @@ const EXPS=[
  title:'الضغط عند نقطة في سائل',
  idea:'كل ما تنزل أعمق في المية الضغط بيزيد بوزن عمود السائل فوقك، وبيتضاف عليه الضغط الجوي على السطح.',
  tag:'P = P₀ + ρgh',
- formula:'P = P₀ + ρ g h',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="P = P₀ + ρ g h"><math><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>P</mi><mn>0</mn></msub><mo>+</mo><mi>ρ</mi><mi>g</mi><mi>h</mi></mrow></semantics></math><span class="zk-fb" hidden>P = P₀ + ρ g h</span></span>',
  sliders:[
   {k:'h',lab:'العمق تحت السطح',sym:'h',unit:'m',min:0,max:30,step:1,val:10,fmt:v=>v},
   {k:'rho',lab:'كثافة السائل',sym:'ρ',unit:'kg/m³',min:700,max:1400,step:25,val:1000,fmt:v=>v}],
@@ -1622,7 +1613,7 @@ const EXPS=[
  title:'قاعدة باسكال والمكبس الهيدروليكي',
  idea:'الضغط في سائل محبوس بيتنقل زي ما هو لكل النقط، فالقوة الصغيرة على مكبس صغير بترفع حمل كبير على مكبس كبير.',
  tag:'F₁/A₁ = F₂/A₂',
- formula:'<span class="fr"><span class="t">F₁</span><span class="b">A₁</span></span> = <span class="fr"><span class="t">F₂</span><span class="b">A₂</span></span>',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="(F₁)/(A₁) = (F₂)/(A₂)"><math><semantics><mrow><mfrac><msub><mi>F</mi><mn>1</mn></msub><msub><mi>A</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>F</mi><mn>2</mn></msub><msub><mi>A</mi><mn>2</mn></msub></mfrac></mrow></semantics></math><span class="zk-fb" hidden>(F₁)/(A₁) = (F₂)/(A₂)</span></span>',
  sliders:[
   {k:'F1',lab:'القوة على المكبس الصغير',sym:'F₁',unit:'N',min:10,max:500,step:10,val:50,fmt:v=>v},
   {k:'ratio',lab:'نسبة المساحتين A₂/A₁',sym:'A₂/A₁',unit:'',min:2,max:100,step:1,val:50,fmt:v=>v}],
@@ -1654,7 +1645,7 @@ const EXPS=[
  title:'الأنبوبة ذات الشعبتين والمانومتر',
  idea:'عند سطح الفصل الأفقي الضغط من الناحيتين متساوي: ρ₁h₁ = ρ₂h₂. والمانومتر بيقيس ضغط غاز بفرق عمود زئبق يزيد أو ينقص عن الجوي.',
  tag:'ρ₁h₁ = ρ₂h₂',
- formula:'ρ₁ h₁ = ρ₂ h₂',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="ρ₁ h₁ = ρ₂ h₂"><math><semantics><mrow><msub><mi>ρ</mi><mn>1</mn></msub><msub><mi>h</mi><mn>1</mn></msub><mo>=</mo><msub><mi>ρ</mi><mn>2</mn></msub><msub><mi>h</mi><mn>2</mn></msub></mrow></semantics></math><span class="zk-fb" hidden>ρ₁ h₁ = ρ₂ h₂</span></span>',
  sliders:[
   {k:'rho1',lab:'كثافة السائل الأول',sym:'ρ₁',unit:'kg/m³',min:600,max:1400,step:50,val:800,fmt:v=>v},
   {k:'h1',lab:'ارتفاع عموده',sym:'h₁',unit:'cm',min:4,max:40,step:1,val:20,fmt:v=>v},
@@ -1685,7 +1676,7 @@ const EXPS=[
  title:'قاعدة أرخميدس والطفو والوزن الظاهري',
  idea:'السائل بيدفع الجسم لفوق بقوة تساوي <b>وزن السائل المزاح</b>. والجسم الطافي نسبة المغمور منه = نسبة كثافته لكثافة السائل.',
  tag:'Fb = ρVg',
- formula:'F<sub>b</sub> = ρ<sub>سائل</sub> V<sub>مغمور</sub> g',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="F_b = ρ_سائل V_مغمور g"><math><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><msub><mi>ρ</mi><mtext>سائل</mtext></msub><msub><mi>V</mi><mtext>مغمور</mtext></msub><mi>g</mi></mrow></semantics></math><span class="zk-fb" hidden>F_b = ρ_سائل V_مغمور g</span></span>',
  sliders:[
   {k:'rhoB',lab:'كثافة الجسم',sym:'ρ_b',unit:'kg/m³',min:200,max:2000,step:50,val:600,fmt:v=>v},
   {k:'V',lab:'حجم الجسم',sym:'V',unit:'×10⁻³ m³',min:1,max:10,step:.5,val:4,fmt:v=>trimNum(v,1)},
@@ -1720,7 +1711,7 @@ const EXPS=[
  title:'معادلة الاستمرارية: الأنبوبة تضيق فالسرعة تزيد',
  idea:'السائل مش بيتراكم في الأنبوبة: اللي بيدخل كل ثانية هو اللي بيخرج. مساحة أصغر تعني سرعة <b>أكبر</b> بنفس النسبة.',
  tag:'A₁v₁ = A₂v₂',
- formula:'A₁ v₁ = A₂ v₂',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="A₁ v₁ = A₂ v₂"><math><semantics><mrow><msub><mi>A</mi><mn>1</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msub><mi>A</mi><mn>2</mn></msub><msub><mi>v</mi><mn>2</mn></msub></mrow></semantics></math><span class="zk-fb" hidden>A₁ v₁ = A₂ v₂</span></span>',
  sliders:[
   {k:'A1',lab:'مساحة المقطع الواسع',sym:'A₁',unit:'cm²',min:2,max:20,step:1,val:10,fmt:v=>v},
   {k:'v1',lab:'السرعة في الواسع',sym:'v₁',unit:'m/s',min:.2,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
@@ -1751,8 +1742,8 @@ const EXPS=[
 {id:'bernoulli',chip:'برنولي',grade:'٢ث — كتاب الحرارة والموائع · الموائع المتحركة',
  title:'معادلة برنولي: أسرع يعني ضغط أقل',
  idea:'في السريان المستقر، مجموع الضغط وطاقة الحركة وطاقة الوضع لوحدة الحجوم ثابت. المكان الأسرع ضغطه <b>أقل</b> — ده سر رفع جناح الطيارة.',
- tag:'P + ½ρv² + ρgh = ثابت',
- formula:'P + ½ρv² + ρgh = ثابت',
+ tag:'<span class="zk" dir="ltr" role="math" aria-label="P + ½ρv² + ρgh = ثابت"><math><semantics><mrow><mi>P</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mi>ρ</mi><mi>g</mi><mi>h</mi><mo>=</mo></mrow></semantics></math> <bdi dir="rtl">ثابت</bdi><span class="zk-fb" hidden>P + ½ρv² + ρgh = ثابت</span></span>',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="P + ½ρv² + ρgh = ثابت"><math><semantics><mrow><mi>P</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mi>ρ</mi><mi>g</mi><mi>h</mi><mo>=</mo></mrow></semantics></math> <bdi dir="rtl">ثابت</bdi><span class="zk-fb" hidden>P + ½ρv² + ρgh = ثابت</span></span>',
  sliders:[
   {k:'v1',lab:'السرعة في الواسع',sym:'v₁',unit:'m/s',min:.5,max:5,step:.5,val:1,fmt:v=>trimNum(v,1)},
   {k:'v2',lab:'السرعة في الضيق',sym:'v₂',unit:'m/s',min:1,max:10,step:.5,val:4,fmt:v=>trimNum(v,1)},
@@ -1785,7 +1776,7 @@ const EXPS=[
  title:'الشد السطحي والخاصية الشعرية',
  idea:'سطح السائل بيتصرف زي غشاء مشدود. في أنبوبة شعرية ضيقة الماء <b>بيطلع</b> لفوق، وكل ما الأنبوبة تضيق الارتفاع يزيد.',
  tag:'أنبوبة أضيق = صعود أعلى',
- formula:'h ∝ 1/r',
+ formula:'<span class="zk" dir="ltr" role="math" aria-label="h ∝ 1/r"><math><semantics><mrow><mi>h</mi><mo>∝</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>r</mi></mrow></semantics></math><span class="zk-fb" hidden>h ∝ 1/r</span></span>',
  sliders:[
   {k:'r',lab:'نصف قطر الأنبوبة الشعرية',sym:'r',unit:'mm',min:.1,max:2,step:.1,val:.5,fmt:v=>trimNum(v,1)}],
  toggle:{k:'liq',val:'water',opts:[{v:'water',t:'ماء (يبلل الزجاج)'},{v:'mercury',t:'زئبق (لا يبلل)'}]},
@@ -4048,7 +4039,7 @@ window.addEventListener('load',function(){
 </script>
 <!-- /ZLAB-MEETING-DESIGN -->
 
-<style id="zlab-legendary-css">/*ZLAB-LEGENDARY*/
+<style id="zlab-legendary-css">/*ZLAB-LEGENDARY-V3*/
 :root{--lg-bg:#05070d;--lg-surface:#101012;--lg-navy:#0a1a33;--lg-gold:#d4af37;--lg-blue:#2997ff}
 html,body{overflow-x:clip!important;background:#05070d}
 body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
@@ -4058,10 +4049,11 @@ body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
 img,svg,canvas{max-width:100%}
 .zstep,.step,.steps li,.law,.result,.results{white-space:normal!important;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
-/* legendary compare bar */
+/* legendary compare bar — beside result/stage (order 3 = result row in .panel) */
 .lg-bar{margin:10px 0;padding:10px 12px;background:linear-gradient(180deg,#0a1a33,#05070d);
  border:1px solid rgba(212,175,55,.45);border-radius:14px;color:#f5f5f7;
  font:600 13px/1.6 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.panel>.lg-bar{order:3!important;margin:6px 16px 10px}
 .lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lg-btn{appearance:none;border:1px solid var(--lg-gold);background:transparent;color:var(--lg-gold);
  border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:36px}
@@ -4077,55 +4069,162 @@ img,svg,canvas{max-width:100%}
  background:linear-gradient(180deg,#0a1a33,#05070d);border:1px solid rgba(212,175,55,.55);color:#f5f5f7}
 .lg-tour b{color:var(--lg-gold);font-size:16px}
 .lg-tour span{display:block;color:#d6d6da;font-size:13px;margin-top:2px}
+/* V3 CLS reserves: hold space before late patch injections land */
+.chips{min-height:54px}.chip{min-height:52px}
+#panel{min-height:70dvh}
+.zs-result{min-height:92px}
+.stage,.boardwrap{min-height:400px}
+.zmd-row{min-height:400px}
+.exp-title{min-height:1.4em}
+.lg-bar{min-height:60px}
+@media (max-width:600px){.lg-bar{min-height:92px}}
+/* V3 stage must not be squeezed by row siblings */
+html body .panel .zmd-row>.zpb-wrap{flex:1 1 0!important;min-width:0!important}
+html body .panel .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 0!important;min-width:0!important}
+.panel>.zshape-bar{margin:8px 16px 0}
+.panel>.zst{margin:10px 16px}
+/* V3 defer below-fold rendering (circuit sections after the builder,
+   feature grids) — content-visibility skips offscreen layout/paint */
+main>section.card~section.card{content-visibility:auto;
+ contain-intrinsic-size:auto 560px}
+/* shape/steps bars swept into the stage row: full-width wrapped rows,
+   never squeezing the stage (CSS-only, no DOM move = no extra shift) */
+html body .panel .zmd-row{flex-wrap:wrap!important}
+html body .panel .zmd-row>.zshape-bar{flex:1 1 100%!important;order:-1}
+html body .panel .zmd-row>.zst{flex:1 1 100%!important;order:3}
 </style>
 
-<script id="zlab-legendary-js">/*ZLAB-LEGENDARY-JS*/
+<script id="zlab-legendary-js">/*ZLAB-LEGENDARY-V3-JS*/
 (function(){'use strict';
 if(window.__zlabLegendary)return;window.__zlabLegendary=1;
+var DIGITS=/[0-9٠-٩۰-۹]/;
+function lgNorm(t){
+  /* Arabic-Indic + Extended Arabic-Indic digits, Arabic decimal/thousands
+     separators, unicode minus, superscript exponents (10⁻⁵ -> 10^-5) */
+  var sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6',
+           '⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+  return String(t==null?'':t)
+    .replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x660;})
+    .replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-0x6F0;})
+    .replace(/٫/g,'.').replace(/٬/g,'')
+    .replace(/[−–]/g,'-')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){
+      return '^'+m.split('').map(function(c){return sup[c];}).join('');});
+}
+function firstNum(t){
+  var s=lgNorm(t).replace(/,/g,'');
+  /* mantissa, then optional: ×10^exp | ×10exp (site renders ×10<sup>exp</sup>,
+     textContent flattens it to "4 × 10-5" / "4 × 105") | e-exp | ^exp */
+  var m=s.match(/-?\d+(?:\.\d+)?(?:\s*(?:[×xX*·]\s*10\s*\^?\s*[+-]?\d+|e\s*[+-]?\d+)|\s*\^\s*[+-]?\d+)?/i);
+  if(!m)return null;
+  var tok=m[0].replace(/\s+/g,'');
+  var sci=tok.match(/^(-?\d+(?:\.\d+)?)(?:[×xX*·]10|e)\^?([+-]?\d+)$/i);
+  if(sci)return parseFloat(sci[1])*Math.pow(10,parseInt(sci[2],10));
+  var pow=tok.match(/^(-?\d+(?:\.\d+)?)\^([+-]?\d+)$/);
+  if(pow)return Math.pow(parseFloat(pow[1]),parseInt(pow[2],10));
+  return parseFloat(tok);
+}
+function fmt(n){if(n===null||!isFinite(n))return '—';if(n===0)return '0';
+  var a=Math.abs(n);
+  if(a!==0&&(a<0.001||a>=100000))
+    return (n>0?'+':'')+n.toExponential(2).replace('e','×10^').replace('×10^+','×10^');
+  return (n>0?'+':'')+(a>=100?n.toFixed(1):a>=1?n.toFixed(2):n.toPrecision(2));}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function scope(){
+  return document.querySelector('.panel')||document.querySelector('main')||document.body;}
 function nums(root){
   var els=root.querySelectorAll('.val,.result,.results,output,.num,.readout,.hudItem');
   var out=[],seen={};
   function push(t){t=(t||'').replace(/\s+/g,' ').trim();
-    if(!t||t.length>60||!/[0-9]/.test(t)||seen[t])return;seen[t]=1;out.push(t);}
+    if(!t||t.length>60||!DIGITS.test(t)||seen[t])return;seen[t]=1;out.push(t);}
   els.forEach(function(e){if(!e.closest('.lg-bar'))push(e.textContent);});
   if(out.length<2){(root.innerText||'').split('\n').forEach(function(l){
-    if(/[0-9]/.test(l)&&/(=|µ|Ω|A\b|V\b|m\b|s\b|Hz|eV|T\b|W\b|J\b|K\b|Pa|N\b)/.test(l))push(l);});}
+    if(DIGITS.test(l)&&/(=|µ|Ω|A\b|V\b|m\b|s\b|Hz|eV|T\b|W\b|J\b|K\b|Pa|N\b)/.test(l))push(l);});}
   return out.slice(0,6);
 }
-function firstNum(t){var m=String(t).replace(/,/g,'').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
-  return m?parseFloat(m[0]):null;}
-function fmt(n){if(n===null||!isFinite(n))return '—';
-  var a=Math.abs(n);return (n>0?'+':'')+(a>=100?n.toFixed(1):a>=1?n.toFixed(2):n.toPrecision(2));}
-function mount(){
-  var host=document.querySelector('.panel')||document.querySelector('.results')||
-           document.querySelector('main')||document.querySelector('.wrap');
-  if(!host||document.querySelector('.lg-bar'))return;
-  var bar=document.createElement('div');bar.className='lg-bar';bar.dir='rtl';
+var bar=null,A=null,btn=null,out=null,mission=null;
+function render(){
+  if(!bar)return;
+  if(!A){out.innerHTML='';return;}
+  var B=nums(scope()),rows='',changed=false;
+  for(var i=0;i<Math.max(A.length,B.length);i++){
+    var a=A[i]||'—',b=B[i]||'—',na=firstNum(a),nb=firstNum(b);
+    var d=(na!==null&&nb!==null)?fmt(nb-na):'—';
+    if(d!=='—'&&Math.abs(nb-na)>1e-12)changed=true;
+    rows+='<tr><td class="lg-num">'+esc(a)+'</td><td class="lg-num">'+esc(b)+
+          '</td><td class="lg-delta">'+d+'</td></tr>';
+  }
+  out.innerHTML='<table class="lg-table"><tr><th>A</th><th>B</th><th>Δ</th></tr>'+rows+'</table>';
+  mission.innerHTML=changed?'أحسنت — الفرق Δ ظاهر أمامك. جمّد A من جديد لتجربة أخرى.':
+    'مهمة: غيّر قيمة واحدة الآن وقارن B بـ A';
+}
+function build(){
+  bar=document.createElement('div');bar.className='lg-bar';bar.dir='rtl';
   bar.innerHTML='<div class="lg-row"><button type="button" class="lg-btn" id="lgFreeze">جمّد A</button>'+
     '<span class="lg-mission" id="lgMission">مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ</span></div>'+
     '<div id="lgOut"></div>';
-  if(host.classList.contains('panel')||host.classList.contains('results'))host.appendChild(bar);
-  else host.insertBefore(bar,host.children[1]||null);
-  var A=null,btn=bar.querySelector('#lgFreeze'),out=bar.querySelector('#lgOut'),
-      mission=bar.querySelector('#lgMission');
-  function render(){
-    if(!A){out.innerHTML='';return;}
-    var B=nums(host),rows='',changed=false;
-    for(var i=0;i<Math.max(A.length,B.length);i++){
-      var a=A[i]||'—',b=B[i]||'—',na=firstNum(a),nb=firstNum(b);
-      var d=(na!==null&&nb!==null)?fmt(nb-na):'—';
-      if(d!=='—'&&Math.abs(nb-na)>1e-9)changed=true;
-      rows+='<tr><td class="lg-num">'+a+'</td><td class="lg-num">'+b+'</td><td class="lg-delta">'+d+'</td></tr>';
-    }
-    out.innerHTML='<table class="lg-table"><tr><th>A</th><th>B</th><th>Δ</th></tr>'+rows+'</table>';
-    mission.innerHTML=changed?'أحسنت — الفرق Δ ظاهر أمامك. جمّد A من جديد لتجربة أخرى.':
-      'مهمة: غيّر قيمة واحدة الآن وقارن B بـ A';
-  }
+  btn=bar.querySelector('#lgFreeze');out=bar.querySelector('#lgOut');
+  mission=bar.querySelector('#lgMission');
   btn.addEventListener('click',function(){
     if(A){A=null;btn.textContent='جمّد A';
       mission.textContent='مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ';render();return;}
-    A=nums(host);btn.textContent='مسح A';render();
+    A=nums(scope());btn.textContent='مسح A';render();
   });
+}
+function anchor(){
+  /* beside the result first (labs), else beside the stage (circuit);
+     never the end of main */
+  return document.querySelector('.panel>.zs-result')||
+         document.querySelector('.zs-result')||
+         document.querySelector('.zmd-row')||
+         document.querySelector('.zpb-wrap')||
+         document.querySelector('.stage,.boardwrap')||
+         document.querySelector('.results,#result,.result');
+}
+var EMOJI=/[\u{1F000}-\u{1FAFF}\uFE0F\u2B50\u26A0\u26A1\u26F6\u2699\u274C\u2705]/gu;
+var EMOJI_WORD={'🔊':'صوت','🔇':'كتم','📸':'لقطة','⛶':'ملء الشاشة',
+  '⚙':'إعدادات','🔍':'بحث','🏠':'الرئيسية','✅':'صح','❌':'خطأ','⚠':'تنبيه'};
+function cleanEmoji(root){
+  if(!root||root.nodeType!==1)return;
+  var els=[];
+  if(root.matches&&root.matches('button,a,label,[role=button]'))els.push(root);
+  if(root.querySelectorAll)
+    els.push.apply(els,root.querySelectorAll('button,a,label,[role=button]'));
+  els.forEach(function(el){
+    if(el.closest('.lg-bar'))return;
+    var only=(el.textContent||'').trim();
+    if(EMOJI_WORD[only.replace(/\uFE0F/g,'')]){
+      el.textContent=EMOJI_WORD[only.replace(/\uFE0F/g,'')];return;}
+    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;
+    while((n=walker.nextNode())){
+      if(/[\u{1F000}-\u{1FAFF}\uFE0F\u2B50\u26A0\u26A1\u26F6\u2699\u274C\u2705]/u
+           .test(n.nodeValue))
+        n.nodeValue=n.nodeValue.replace(EMOJI,'').replace(/\s{2,}/g,' ');
+    }
+    if(!(el.textContent||'').trim())
+      el.textContent=el.getAttribute('aria-label')||el.title||'زر';
+  });
+}
+function place(){
+  var a=anchor();
+  if(!a||!a.parentNode)return;
+  if(!bar)build();
+  if(bar.parentNode&&bar.previousElementSibling===a)return;
+  a.parentNode.insertBefore(bar,a.nextSibling);
+  if(A)render();
+}
+function mount(){
+  cleanEmoji(document.body);
+  place();
+  /* panel.innerHTML is rebuilt on experiment switch: re-place beside the
+     new result/stage, keeping the frozen A */
+  var queued=false;
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){m.addedNodes.forEach(cleanEmoji);});
+    if(queued)return;queued=true;
+    setTimeout(function(){queued=false;place();},60);
+  }).observe(document.body,{childList:true,subtree:true});
   var t=null;
   document.addEventListener('input',function(){if(!A)return;
     clearTimeout(t);t=setTimeout(render,120);},true);
@@ -4134,7 +4233,7 @@ function mount(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
 else mount();
-setTimeout(mount,1200);
+setTimeout(place,1200);
 })();
 </script>
 </body>

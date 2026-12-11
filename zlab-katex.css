@@ -1,0 +1,40 @@
+/* Z LAB — KaTeX pre-rendered MathML + bidi isolation (Feature 4/8).
+   Shared asset: link with ?v=N, bump N on change. ~1 KB, no fonts,
+   no CDN. Equations are build-time KaTeX MathML (see
+   katex-prerender.mjs); this file only fixes direction, sizing and
+   the dynamic (slider-driven) formula areas. */
+
+/* Static equations: LTR island, Arabic can never scramble them */
+.zk{direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;
+  vertical-align:middle;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.zk::-webkit-scrollbar{display:none}
+.zk math{font-family:"STIX Two Math","Cambria Math","Noto Sans Math",serif;
+  font-size:1em;line-height:1.35}
+.zk bdi{font-family:inherit}
+.zk-sep{opacity:.55;margin:0 .15em}
+.zk-fb{font-weight:700} /* plain-text fallback, shown only w/o MathML */
+
+/* Dynamic areas (subs / result / steps): same LTR isolation everywhere,
+   including labs that lacked bidiWrap (magnetism, mechanics, waves,
+   circuit root). Arabic runs inside get <bdi> from zlab-katex.js. */
+.formula,#subs,.subs,#result,.result,.friendly,.zr-formula,
+.zst li .b .fr,.idea-box .fr,.why .fr,td.f{
+  direction:ltr!important;unicode-bidi:isolate!important}
+.formula{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.formula::-webkit-scrollbar{display:none}
+#subs bdi,.subs bdi,.zst li .b bdi,.formula bdi{unicode-bidi:isolate}
+sub,sup{unicode-bidi:isolate}
+
+/* Laws sheets: equations print as MathML, no JS needed.
+   MathML is unbreakable min-content: without fixed layout it widens
+   td.f and pushes the table past 390px (measured 442px). Fixed
+   layout on small screens keeps the column, .zk scrolls inside it. */
+td.f .zk{overflow-x:auto}
+@media screen and (max-width:640px){
+  table{table-layout:fixed}
+  th:nth-child(1){width:16%}th:nth-child(2){width:31%}
+  th:nth-child(3){width:25%}th:nth-child(4){width:28%}
+  td.f .zk{font-size:10.5px}
+}
+@media print{.zk{overflow:visible}.zk-fb{display:none!important}}

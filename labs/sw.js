@@ -5,7 +5,7 @@
    revalidation below also refreshes navigations on next visit). */
 'use strict';
 
-var VERSION = 'zlab-v2-qa1540';
+var VERSION = 'zlab-v3-batch8';
 var CACHE = VERSION;
 
 var PRECACHE = [
@@ -20,7 +20,8 @@ var PRECACHE = [
   './manifest.webmanifest',
   './og-zlab.png',
   './og-zlab.svg',
-  './zlab-ux.js','./zlab-learn2.js','./zlab-welcome.js','./zlab-share.js'
+  './zlab-ux.js','./zlab-learn2.js','./zlab-welcome.js','./zlab-share.js',
+  '../zlab-katex.css', '../zlab-katex.js', './quiz-room/'
 ];
 
 var OFFLINE_HTML =

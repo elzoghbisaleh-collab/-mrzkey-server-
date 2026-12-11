@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://mrzkey-circuit-ai.mrzkey.workers.dev; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Z LAB للمكتبات والسناتر والمدارس — مجاني بالكامل وQR للكتب | MR. Z KEY</title>
 <meta name="description" content="Z LAB من MR. Z KEY: معامل فيزياء تفاعلية للصفين الثاني والثالث الثانوي. مجاني بالكامل للمكتبات والسناتر والمدارس والطلبة، وأكواد QR داخل الكتب تفتح التجربة جنب كل مثال.">
@@ -244,7 +246,7 @@ input[type=range]{accent-color:#0a84ff!important;background:transparent!importan
 </style>
 <!-- /ZLAB-COLOR3 -->
 
-<style id="zlab-legendary-css">/*ZLAB-LEGENDARY*/
+<style id="zlab-legendary-css">/*ZLAB-LEGENDARY-V3*/
 :root{--lg-bg:#05070d;--lg-surface:#101012;--lg-navy:#0a1a33;--lg-gold:#d4af37;--lg-blue:#2997ff}
 html,body{overflow-x:clip!important;background:#05070d}
 body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
@@ -254,10 +256,11 @@ body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
 img,svg,canvas{max-width:100%}
 .zstep,.step,.steps li,.law,.result,.results{white-space:normal!important;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
-/* legendary compare bar */
+/* legendary compare bar — beside result/stage (order 3 = result row in .panel) */
 .lg-bar{margin:10px 0;padding:10px 12px;background:linear-gradient(180deg,#0a1a33,#05070d);
  border:1px solid rgba(212,175,55,.45);border-radius:14px;color:#f5f5f7;
  font:600 13px/1.6 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.panel>.lg-bar{order:3!important;margin:6px 16px 10px}
 .lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lg-btn{appearance:none;border:1px solid var(--lg-gold);background:transparent;color:var(--lg-gold);
  border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:36px}
@@ -273,6 +276,29 @@ img,svg,canvas{max-width:100%}
  background:linear-gradient(180deg,#0a1a33,#05070d);border:1px solid rgba(212,175,55,.55);color:#f5f5f7}
 .lg-tour b{color:var(--lg-gold);font-size:16px}
 .lg-tour span{display:block;color:#d6d6da;font-size:13px;margin-top:2px}
+/* V3 CLS reserves: hold space before late patch injections land */
+.chips{min-height:54px}.chip{min-height:52px}
+#panel{min-height:70dvh}
+.zs-result{min-height:92px}
+.stage,.boardwrap{min-height:400px}
+.zmd-row{min-height:400px}
+.exp-title{min-height:1.4em}
+.lg-bar{min-height:60px}
+@media (max-width:600px){.lg-bar{min-height:92px}}
+/* V3 stage must not be squeezed by row siblings */
+html body .panel .zmd-row>.zpb-wrap{flex:1 1 0!important;min-width:0!important}
+html body .panel .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 0!important;min-width:0!important}
+.panel>.zshape-bar{margin:8px 16px 0}
+.panel>.zst{margin:10px 16px}
+/* V3 defer below-fold rendering (circuit sections after the builder,
+   feature grids) — content-visibility skips offscreen layout/paint */
+main>section.card~section.card{content-visibility:auto;
+ contain-intrinsic-size:auto 560px}
+/* shape/steps bars swept into the stage row: full-width wrapped rows,
+   never squeezing the stage (CSS-only, no DOM move = no extra shift) */
+html body .panel .zmd-row{flex-wrap:wrap!important}
+html body .panel .zmd-row>.zshape-bar{flex:1 1 100%!important;order:-1}
+html body .panel .zmd-row>.zst{flex:1 1 100%!important;order:3}
 </style>
 </body>
 </html>

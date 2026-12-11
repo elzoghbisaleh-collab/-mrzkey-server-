@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://mrzkey-circuit-ai.mrzkey.workers.dev; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- zlab-meeting-perf-v1: decision-7 lite/offscreen wins (patch-meeting-perf.py) -->
 <style>html.zmp-lite *,html.zmp-lite *::before,html.zmp-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.zmp-lite *:not(canvas){filter:none!important}
@@ -880,20 +882,9 @@ img{max-width:100%;height:auto}
   }
   function init() {
     watch(document);
-    /* QA1540: stage node is recreated on every experiment switch; the old
-       observer then reports the detached node offscreen and stageOff sticks
-       true -> blank stage. Re-watch periodically and clear stageOff when
-       the CURRENT stage is on screen. */
-    setInterval(function () {
-      watch(document);
-      if (!stageOff) return;
-      var st = document.querySelector('.stage,.boardwrap');
-      if (!st) return;
-      var r = st.getBoundingClientRect();
-      if (r.bottom > -160 && r.top < window.innerHeight + 160 && r.width > 10) {
-        stageOff = false; window.__zperfStageOff = false; flushHeld();
-      }
-    }, 700);
+    /* late-injected sections/cards: re-watch twice, cheaply, then stop */
+    setTimeout(function () { watch(document); }, 1600);
+    setTimeout(function () { watch(document); }, 4200);
     document.querySelectorAll('img').forEach(function (img, i) {
       img.decoding = 'async';
       if (i > 0 && !img.loading) img.loading = 'lazy';
@@ -914,7 +905,7 @@ img{max-width:100%;height:auto}
 
 </script>
 <!-- /ZLAB-PERF -->
-</head>
+<link rel="stylesheet" href="../../zlab-katex.css?v=1"><script src="../../zlab-katex.js?v=1" defer></script></head>
 <body>
 <div class="wrap">
 
@@ -1049,7 +1040,7 @@ const EXPS=[
   title:'سرعة الموجة: التردد × الطول الموجي',
   idea:'الموجة بتنقل <b>طاقة</b> من مكان لمكان، لكن جزيئات الوسط بتتهز مكانها ومش بتسافر معاها. سرعة الموجة بتتحدد من ترددها وطولها الموجي.',
   tag:'القمم بتتحرك… والجزيئات بتتهز مكانها',
-  formula:'v = f λ',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="v = f λ"><math><semantics><mrow><mi>v</mi><mo>=</mo><mi>f</mi><mi>λ</mi></mrow></semantics></math><span class="zk-fb" hidden>v = f λ</span></span>',
   sliders:[
     {k:'f',lab:'التردد',sym:'f',unit:'Hz',min:.5,max:5,step:.5,val:2,fmt:v=>trimNum(v,1)},
     {k:'lam',lab:'الطول الموجي',sym:'λ',unit:'m',min:.5,max:4,step:.25,val:1.5,fmt:v=>trimNum(v,2)}],
@@ -1128,7 +1119,7 @@ const EXPS=[
   title:'انعكاس الضوء عن سطح مستوٍ',
   idea:'لما شعاع ضوء يخبط في مراية مستوية بيرتد بنفس الزاوية اللي جه بيها — بس الزاوية بتتقاس من <b>العمود المقام</b> على السطح، مش من السطح نفسه.',
   tag:'زاوية السقوط = زاوية الانعكاس',
-  formula:'θ<sub>r</sub> = θ<sub>i</sub>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="θ_r = θ_i"><math><semantics><mrow><msub><mi>θ</mi><mi>r</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub></mrow></semantics></math><span class="zk-fb" hidden>θ_r = θ_i</span></span>',
   sliders:[
     {k:'th',lab:'زاوية السقوط من العمود',sym:'θᵢ',unit:'°',min:0,max:80,step:1,val:40,fmt:v=>v}],
   resultHTML:s=>trimNum(CALC.reflection(s.th),0)+'°',
@@ -1174,7 +1165,7 @@ const EXPS=[
   title:'الانكسار والانعكاس الكلي الداخلي',
   idea:'لما الضوء يعدي من وسط لوسط تاني سرعته بتتغير فبينكسر. ولو رايح من وسط <b>أكبر كثافة ضوئية لأقل</b> بزاوية كبيرة، ممكن ما يعدّيش خالص وينعكس كليًا جوّه الوسط.',
   tag:'قانون سنل والزاوية الحرجة',
-  formula:'n<sub>1</sub> sin θ<sub>1</sub> = n<sub>2</sub> sin θ<sub>2</sub>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="n_1 sin θ_1 = n_2 sin θ_2"><math><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mi>sin</mi><mo>⁡</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>n</mi><mn>2</mn></msub><mi>sin</mi><mo>⁡</mo><msub><mi>θ</mi><mn>2</mn></msub></mrow></semantics></math><span class="zk-fb" hidden>n_1 sin θ_1 = n_2 sin θ_2</span></span>',
   sliders:[
     {k:'n1',lab:'معامل انكسار الأول',sym:'n₁',unit:'',min:1,max:1.6,step:.01,val:1,fmt:v=>trimNum(v,2)},
     {k:'n2',lab:'معامل انكسار الثاني',sym:'n₂',unit:'',min:1,max:1.6,step:.01,val:1.5,fmt:v=>trimNum(v,2)},
@@ -1244,7 +1235,7 @@ const EXPS=[
   title:'تكوين الصور بالعدسات والمرايا',
   idea:'شعاعين بس كفاية عشان نحدد مكان الصورة وطبيعتها: شعاع <b>موازي للمحور</b> وشعاع <b>مار بالمركز أو القطب</b>. بدّل بين العدسات والمرايا وحرّك الجسم وشوف الصورة بتتغير إزاي.',
   tag:'الشعاعان الرئيسيان',
-  formula:'<span class="fr"><span class="t">1</span><span class="b">f</span></span> = <span class="fr"><span class="t">1</span><span class="b">v</span></span> + <span class="fr"><span class="t">1</span><span class="b">u</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="(1)/(f) = (1)/(v) + (1)/(u)"><math><semantics><mrow><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>v</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>u</mi></mfrac></mrow></semantics></math><span class="zk-fb" hidden>(1)/(f) = (1)/(v) + (1)/(u)</span></span>',
   sliders:[
     {k:'u',lab:'بعد الجسم',sym:'u',unit:'cm',min:5,max:60,step:1,val:30,fmt:v=>v},
     {k:'f',lab:'البعد البؤري',sym:'f',unit:'cm',min:5,max:25,step:1,val:10,fmt:v=>v}],
@@ -1394,7 +1385,7 @@ const EXPS=[
   title:'تداخل الضوء: تجربة الشقين (يونج)',
   idea:'لما الضوء يعدي من شقين ضيقين قريبين من بعض، الموجتين بيتداخلوا: أماكن يقوّوا بعض فتبقى <b>هدب مضيئة</b>، وأماكن يلغوا بعض فتبقى <b>هدب مظلمة</b>.',
   tag:'هدب مضيئة ومظلمة على الشاشة',
-  formula:'Δy = <span class="fr"><span class="t">λ L</span><span class="b">d</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="Δy = (λ L)/(d)"><math><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi><mo>=</mo><mfrac><mrow><mi>λ</mi><mi>L</mi></mrow><mi>d</mi></mfrac></mrow></semantics></math><span class="zk-fb" hidden>Δy = (λ L)/(d)</span></span>',
   sliders:[
     {k:'lam',lab:'الطول الموجي للضوء',sym:'λ',unit:'nm',min:400,max:700,step:10,val:600,fmt:v=>v},
     {k:'d',lab:'المسافة بين الشقين',sym:'d',unit:'mm',min:.1,max:1,step:.05,val:.5,fmt:v=>trimNum(v,2)},
@@ -1472,7 +1463,7 @@ const EXPS=[
   title:'الحركة التوافقية البسيطة: سرعة وعجلة وطاقة',
   idea:'الجسم بيروح وييجي حوالين موضع الاتزان. أقصى سرعة عند <b>الاتزان</b>، وأقصى عجلة عند <b>الطرفين</b>، والطاقة الكلية ثابتة وبتتبدل بين حركة ووضع.',
   tag:'أسرع ما يكون عند الاتزان… وبيقف عند الطرف',
-  formula:'v<sub>max</sub> = Aω &nbsp;،&nbsp; ω = 2πf',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="v_max = Aω ، ω = 2πf"><math><semantics><mrow><msub><mi>v</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></msub><mo>=</mo><mi>A</mi><mi>ω</mi></mrow></semantics></math> <bdi dir="rtl">،</bdi> <math><semantics><mrow><mi>ω</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi></mrow></semantics></math><span class="zk-fb" hidden>v_max = Aω ، ω = 2πf</span></span>',
   sliders:[
     {k:'A',lab:'السعة',sym:'A',unit:'cm',min:2,max:20,step:1,val:10,fmt:v=>v},
     {k:'f',lab:'التردد',sym:'f',unit:'Hz',min:.5,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)}],
@@ -1514,7 +1505,7 @@ const EXPS=[
   title:'البندول الزنبركي: الزمن الدوري وثابت الزنبرك',
   idea:'كل ما الكتلة تكبر الاهتزاز يبطأ، وكل ما الزنبرك ينشف (k أكبر) يسرع. الزمن الدوري مش بيتأثر بالسعة.',
   tag:'كتلة أكبر = اهتزاز أبطأ',
-  formula:'T = 2π √<span class="fr"><span class="t">m</span><span class="b">k</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="T = 2π √(m)/(k)"><math><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>m</mi><mi>k</mi></mfrac></msqrt></mrow></semantics></math><span class="zk-fb" hidden>T = 2π √(m)/(k)</span></span>',
   sliders:[
     {k:'m',lab:'الكتلة',sym:'m',unit:'kg',min:.1,max:2,step:.1,val:.5,fmt:v=>trimNum(v,1)},
     {k:'k',lab:'ثابت الزنبرك',sym:'k',unit:'N/m',min:10,max:200,step:5,val:50,fmt:v=>v}],
@@ -1549,7 +1540,7 @@ const EXPS=[
   title:'البندول البسيط: الطول هو اللي بيحكم',
   idea:'زمن اهتزازة البندول بيعتمد على <b>طوله</b> وعلى g بس — لا الكتلة ولا سعة الاهتزازة الصغيرة بتفرق.',
   tag:'أطول = أبطأ… والكتلة ملهاش دعوة',
-  formula:'T = 2π √<span class="fr"><span class="t">L</span><span class="b">g</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="T = 2π √(L)/(g)"><math><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></semantics></math><span class="zk-fb" hidden>T = 2π √(L)/(g)</span></span>',
   sliders:[
     {k:'L',lab:'طول البندول',sym:'L',unit:'m',min:.25,max:2.5,step:.05,val:1,fmt:v=>trimNum(v,2)},
     {k:'g',lab:'عجلة الجاذبية',sym:'g',unit:'m/s²',min:1.6,max:12,step:.1,val:9.8,fmt:v=>trimNum(v,1)}],
@@ -1582,7 +1573,7 @@ const EXPS=[
   title:'الموجات الموقوفة على وتر: عقد وبطون',
   idea:'موجتين زي بعض ماشيين عكس بعض على وتر مثبت الطرفين بيعملوا <b>عقد</b> ساكنة و<b>بطون</b> بتتهز بأقصى سعة. عدد البطون = رقم التوافقية.',
   tag:'العقدة ساكنة… والبطن بيتهز على آخره',
-  formula:'f<sub>n</sub> = n · <span class="fr"><span class="t">v</span><span class="b">2L</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="f_n = n · (v)/(2L)"><math><semantics><mrow><msub><mi>f</mi><mi>n</mi></msub><mo>=</mo><mi>n</mi><mo>⋅</mo><mfrac><mi>v</mi><mrow><mn>2</mn><mi>L</mi></mrow></mfrac></mrow></semantics></math><span class="zk-fb" hidden>f_n = n · (v)/(2L)</span></span>',
   sliders:[
     {k:'n',lab:'رقم التوافقية (عدد البطون)',sym:'n',unit:'',min:1,max:5,step:1,val:2,fmt:v=>v},
     {k:'L',lab:'طول الوتر',sym:'L',unit:'m',min:.4,max:2,step:.1,val:1,fmt:v=>trimNum(v,1)},
@@ -1621,7 +1612,7 @@ const EXPS=[
   title:'انكسار الموجات: التردد ثابت والطول الموجي يتغير',
   idea:'لما الموجة تعدي لوسط سرعتها فيه مختلفة، <b>ترددها بيفضل ثابت</b> (المصدر هو اللي بيحدده) وطولها الموجي هو اللي بيتغير مع السرعة.',
   tag:'f ثابت… λ و v بيتحركوا مع بعض',
-  formula:'<span class="fr"><span class="t">λ₂</span><span class="b">λ₁</span></span> = <span class="fr"><span class="t">v₂</span><span class="b">v₁</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="(λ₂)/(λ₁) = (v₂)/(v₁)"><math><semantics><mrow><mfrac><msub><mi>λ</mi><mn>2</mn></msub><msub><mi>λ</mi><mn>1</mn></msub></mfrac><mo>=</mo><mfrac><msub><mi>v</mi><mn>2</mn></msub><msub><mi>v</mi><mn>1</mn></msub></mfrac></mrow></semantics></math><span class="zk-fb" hidden>(λ₂)/(λ₁) = (v₂)/(v₁)</span></span>',
   sliders:[
     {k:'v1',lab:'سرعة الموجة في الوسط الأول',sym:'v₁',unit:'m/s',min:1,max:10,step:.5,val:6,fmt:v=>trimNum(v,1)},
     {k:'v2',lab:'سرعتها في الوسط الثاني',sym:'v₂',unit:'m/s',min:1,max:10,step:.5,val:3,fmt:v=>trimNum(v,1)},
@@ -1661,7 +1652,7 @@ const EXPS=[
   title:'تداخل الصوت: فرق المسار بيحدد تسمع ولا لأ',
   idea:'مصدران مترابطان: لو فرق المسار لنقطة = <b>عدد صحيح من λ</b> الصوت بيقوى، ولو = <b>نصف λ فردي</b> بيتلغي وتسمع سكون.',
   tag:'فرق مسار = λ يقوّي… = λ/2 يلغي',
-  formula:'Δd = nλ &nbsp;(بناء) &nbsp;،&nbsp; Δd = (n+½)λ &nbsp;(هدم)',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="Δd = nλ (بناء) ، Δd = (n+½)λ (هدم)"><math><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>d</mi><mo>=</mo><mi>n</mi><mi>λ</mi><mo stretchy="false">(</mo></mrow></semantics></math> <bdi dir="rtl">بناء</bdi> <math><semantics><mrow><mo stretchy="false">)</mo></mrow></semantics></math> <bdi dir="rtl">،</bdi> <math><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>d</mi><mo>=</mo><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">)</mo><mi>λ</mi><mo stretchy="false">(</mo></mrow></semantics></math> <bdi dir="rtl">هدم</bdi> <math><semantics><mrow><mo stretchy="false">)</mo></mrow></semantics></math><span class="zk-fb" hidden>Δd = nλ (بناء) ، Δd = (n+½)λ (هدم)</span></span>',
   sliders:[
     {k:'dd',lab:'فرق المسار بين الموجتين',sym:'Δd',unit:'m',min:0,max:3,step:.05,val:1,fmt:v=>trimNum(v,2)},
     {k:'lam',lab:'الطول الموجي للصوت',sym:'λ',unit:'m',min:.2,max:2,step:.05,val:1,fmt:v=>trimNum(v,2)}],
@@ -1758,7 +1749,7 @@ const EXPS=[
   title:'العمق الظاهري: العملة باينة أقرب من حقيقتها',
   idea:'شعاع طالع من العملة في المية بينكسر مبتعدًا عن العمود، وعينك بتمدّه على استقامته فتشوف العملة <b>أعلى</b> من مكانها الحقيقي.',
   tag:'المية بتقرّب اللي تحتها',
-  formula:'<span class="fr"><span class="t">العمق الحقيقي</span><span class="b">العمق الظاهري</span></span> = n',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="(العمق الحقيقي)/(العمق الظاهري) = n"><math><semantics><mrow><mfrac><mtext>العمق الحقيقي</mtext><mtext>العمق الظاهري</mtext></mfrac><mo>=</mo><mi>n</mi></mrow></semantics></math><span class="zk-fb" hidden>(العمق الحقيقي)/(العمق الظاهري) = n</span></span>',
   sliders:[
     {k:'d',lab:'العمق الحقيقي',sym:'d',unit:'cm',min:10,max:100,step:5,val:40,fmt:v=>v},
     {k:'n',lab:'معامل انكسار السائل',sym:'n',unit:'',min:1,max:1.6,step:.01,val:1.33,fmt:v=>trimNum(v,2)}],
@@ -1800,7 +1791,7 @@ const EXPS=[
   title:'المنشور الثلاثي: انحراف وتفريق ألوان',
   idea:'المنشور بيكسر الضوء مرتين فينحرف ناحية <b>قاعدته</b>، وكل لون بينحرف بمقدار مختلف: البنفسجي أكتر والأحمر أقل.',
   tag:'البنفسجي ينحرف أكتر… والأحمر أقل',
-  formula:'δ = (n − 1) A &nbsp;(منشور رقيق)',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="δ = (n − 1) A (منشور رقيق)"><math><semantics><mrow><mi>δ</mi><mo>=</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>A</mi><mo stretchy="false">(</mo></mrow></semantics></math> <bdi dir="rtl">منشور رقيق</bdi> <math><semantics><mrow><mo stretchy="false">)</mo></mrow></semantics></math><span class="zk-fb" hidden>δ = (n − 1) A (منشور رقيق)</span></span>',
   sliders:[
     {k:'A',lab:'زاوية رأس المنشور',sym:'A',unit:'°',min:5,max:30,step:1,val:10,fmt:v=>v},
     {k:'n',lab:'معامل انكسار الزجاج',sym:'n',unit:'',min:1.3,max:1.8,step:.01,val:1.5,fmt:v=>trimNum(v,2)}],
@@ -4176,7 +4167,7 @@ window.addEventListener('load',function(){
 </script>
 <!-- /ZLAB-MEETING-DESIGN -->
 
-<style id="zlab-legendary-css">/*ZLAB-LEGENDARY*/
+<style id="zlab-legendary-css">/*ZLAB-LEGENDARY-V3*/
 :root{--lg-bg:#05070d;--lg-surface:#101012;--lg-navy:#0a1a33;--lg-gold:#d4af37;--lg-blue:#2997ff}
 html,body{overflow-x:clip!important;background:#05070d}
 body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
@@ -4186,10 +4177,11 @@ body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
 img,svg,canvas{max-width:100%}
 .zstep,.step,.steps li,.law,.result,.results{white-space:normal!important;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
-/* legendary compare bar */
+/* legendary compare bar — beside result/stage (order 3 = result row in .panel) */
 .lg-bar{margin:10px 0;padding:10px 12px;background:linear-gradient(180deg,#0a1a33,#05070d);
  border:1px solid rgba(212,175,55,.45);border-radius:14px;color:#f5f5f7;
  font:600 13px/1.6 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.panel>.lg-bar{order:3!important;margin:6px 16px 10px}
 .lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lg-btn{appearance:none;border:1px solid var(--lg-gold);background:transparent;color:var(--lg-gold);
  border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:36px}
@@ -4205,55 +4197,162 @@ img,svg,canvas{max-width:100%}
  background:linear-gradient(180deg,#0a1a33,#05070d);border:1px solid rgba(212,175,55,.55);color:#f5f5f7}
 .lg-tour b{color:var(--lg-gold);font-size:16px}
 .lg-tour span{display:block;color:#d6d6da;font-size:13px;margin-top:2px}
+/* V3 CLS reserves: hold space before late patch injections land */
+.chips{min-height:54px}.chip{min-height:52px}
+#panel{min-height:70dvh}
+.zs-result{min-height:92px}
+.stage,.boardwrap{min-height:400px}
+.zmd-row{min-height:400px}
+.exp-title{min-height:1.4em}
+.lg-bar{min-height:60px}
+@media (max-width:600px){.lg-bar{min-height:92px}}
+/* V3 stage must not be squeezed by row siblings */
+html body .panel .zmd-row>.zpb-wrap{flex:1 1 0!important;min-width:0!important}
+html body .panel .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 0!important;min-width:0!important}
+.panel>.zshape-bar{margin:8px 16px 0}
+.panel>.zst{margin:10px 16px}
+/* V3 defer below-fold rendering (circuit sections after the builder,
+   feature grids) — content-visibility skips offscreen layout/paint */
+main>section.card~section.card{content-visibility:auto;
+ contain-intrinsic-size:auto 560px}
+/* shape/steps bars swept into the stage row: full-width wrapped rows,
+   never squeezing the stage (CSS-only, no DOM move = no extra shift) */
+html body .panel .zmd-row{flex-wrap:wrap!important}
+html body .panel .zmd-row>.zshape-bar{flex:1 1 100%!important;order:-1}
+html body .panel .zmd-row>.zst{flex:1 1 100%!important;order:3}
 </style>
 
-<script id="zlab-legendary-js">/*ZLAB-LEGENDARY-JS*/
+<script id="zlab-legendary-js">/*ZLAB-LEGENDARY-V3-JS*/
 (function(){'use strict';
 if(window.__zlabLegendary)return;window.__zlabLegendary=1;
+var DIGITS=/[0-9٠-٩۰-۹]/;
+function lgNorm(t){
+  /* Arabic-Indic + Extended Arabic-Indic digits, Arabic decimal/thousands
+     separators, unicode minus, superscript exponents (10⁻⁵ -> 10^-5) */
+  var sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6',
+           '⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+  return String(t==null?'':t)
+    .replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-0x660;})
+    .replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-0x6F0;})
+    .replace(/٫/g,'.').replace(/٬/g,'')
+    .replace(/[−–]/g,'-')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,function(m){
+      return '^'+m.split('').map(function(c){return sup[c];}).join('');});
+}
+function firstNum(t){
+  var s=lgNorm(t).replace(/,/g,'');
+  /* mantissa, then optional: ×10^exp | ×10exp (site renders ×10<sup>exp</sup>,
+     textContent flattens it to "4 × 10-5" / "4 × 105") | e-exp | ^exp */
+  var m=s.match(/-?\d+(?:\.\d+)?(?:\s*(?:[×xX*·]\s*10\s*\^?\s*[+-]?\d+|e\s*[+-]?\d+)|\s*\^\s*[+-]?\d+)?/i);
+  if(!m)return null;
+  var tok=m[0].replace(/\s+/g,'');
+  var sci=tok.match(/^(-?\d+(?:\.\d+)?)(?:[×xX*·]10|e)\^?([+-]?\d+)$/i);
+  if(sci)return parseFloat(sci[1])*Math.pow(10,parseInt(sci[2],10));
+  var pow=tok.match(/^(-?\d+(?:\.\d+)?)\^([+-]?\d+)$/);
+  if(pow)return Math.pow(parseFloat(pow[1]),parseInt(pow[2],10));
+  return parseFloat(tok);
+}
+function fmt(n){if(n===null||!isFinite(n))return '—';if(n===0)return '0';
+  var a=Math.abs(n);
+  if(a!==0&&(a<0.001||a>=100000))
+    return (n>0?'+':'')+n.toExponential(2).replace('e','×10^').replace('×10^+','×10^');
+  return (n>0?'+':'')+(a>=100?n.toFixed(1):a>=1?n.toFixed(2):n.toPrecision(2));}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function scope(){
+  return document.querySelector('.panel')||document.querySelector('main')||document.body;}
 function nums(root){
   var els=root.querySelectorAll('.val,.result,.results,output,.num,.readout,.hudItem');
   var out=[],seen={};
   function push(t){t=(t||'').replace(/\s+/g,' ').trim();
-    if(!t||t.length>60||!/[0-9]/.test(t)||seen[t])return;seen[t]=1;out.push(t);}
+    if(!t||t.length>60||!DIGITS.test(t)||seen[t])return;seen[t]=1;out.push(t);}
   els.forEach(function(e){if(!e.closest('.lg-bar'))push(e.textContent);});
   if(out.length<2){(root.innerText||'').split('\n').forEach(function(l){
-    if(/[0-9]/.test(l)&&/(=|µ|Ω|A\b|V\b|m\b|s\b|Hz|eV|T\b|W\b|J\b|K\b|Pa|N\b)/.test(l))push(l);});}
+    if(DIGITS.test(l)&&/(=|µ|Ω|A\b|V\b|m\b|s\b|Hz|eV|T\b|W\b|J\b|K\b|Pa|N\b)/.test(l))push(l);});}
   return out.slice(0,6);
 }
-function firstNum(t){var m=String(t).replace(/,/g,'').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
-  return m?parseFloat(m[0]):null;}
-function fmt(n){if(n===null||!isFinite(n))return '—';
-  var a=Math.abs(n);return (n>0?'+':'')+(a>=100?n.toFixed(1):a>=1?n.toFixed(2):n.toPrecision(2));}
-function mount(){
-  var host=document.querySelector('.panel')||document.querySelector('.results')||
-           document.querySelector('main')||document.querySelector('.wrap');
-  if(!host||document.querySelector('.lg-bar'))return;
-  var bar=document.createElement('div');bar.className='lg-bar';bar.dir='rtl';
+var bar=null,A=null,btn=null,out=null,mission=null;
+function render(){
+  if(!bar)return;
+  if(!A){out.innerHTML='';return;}
+  var B=nums(scope()),rows='',changed=false;
+  for(var i=0;i<Math.max(A.length,B.length);i++){
+    var a=A[i]||'—',b=B[i]||'—',na=firstNum(a),nb=firstNum(b);
+    var d=(na!==null&&nb!==null)?fmt(nb-na):'—';
+    if(d!=='—'&&Math.abs(nb-na)>1e-12)changed=true;
+    rows+='<tr><td class="lg-num">'+esc(a)+'</td><td class="lg-num">'+esc(b)+
+          '</td><td class="lg-delta">'+d+'</td></tr>';
+  }
+  out.innerHTML='<table class="lg-table"><tr><th>A</th><th>B</th><th>Δ</th></tr>'+rows+'</table>';
+  mission.innerHTML=changed?'أحسنت — الفرق Δ ظاهر أمامك. جمّد A من جديد لتجربة أخرى.':
+    'مهمة: غيّر قيمة واحدة الآن وقارن B بـ A';
+}
+function build(){
+  bar=document.createElement('div');bar.className='lg-bar';bar.dir='rtl';
   bar.innerHTML='<div class="lg-row"><button type="button" class="lg-btn" id="lgFreeze">جمّد A</button>'+
     '<span class="lg-mission" id="lgMission">مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ</span></div>'+
     '<div id="lgOut"></div>';
-  if(host.classList.contains('panel')||host.classList.contains('results'))host.appendChild(bar);
-  else host.insertBefore(bar,host.children[1]||null);
-  var A=null,btn=bar.querySelector('#lgFreeze'),out=bar.querySelector('#lgOut'),
-      mission=bar.querySelector('#lgMission');
-  function render(){
-    if(!A){out.innerHTML='';return;}
-    var B=nums(host),rows='',changed=false;
-    for(var i=0;i<Math.max(A.length,B.length);i++){
-      var a=A[i]||'—',b=B[i]||'—',na=firstNum(a),nb=firstNum(b);
-      var d=(na!==null&&nb!==null)?fmt(nb-na):'—';
-      if(d!=='—'&&Math.abs(nb-na)>1e-9)changed=true;
-      rows+='<tr><td class="lg-num">'+a+'</td><td class="lg-num">'+b+'</td><td class="lg-delta">'+d+'</td></tr>';
-    }
-    out.innerHTML='<table class="lg-table"><tr><th>A</th><th>B</th><th>Δ</th></tr>'+rows+'</table>';
-    mission.innerHTML=changed?'أحسنت — الفرق Δ ظاهر أمامك. جمّد A من جديد لتجربة أخرى.':
-      'مهمة: غيّر قيمة واحدة الآن وقارن B بـ A';
-  }
+  btn=bar.querySelector('#lgFreeze');out=bar.querySelector('#lgOut');
+  mission=bar.querySelector('#lgMission');
   btn.addEventListener('click',function(){
     if(A){A=null;btn.textContent='جمّد A';
       mission.textContent='مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ';render();return;}
-    A=nums(host);btn.textContent='مسح A';render();
+    A=nums(scope());btn.textContent='مسح A';render();
   });
+}
+function anchor(){
+  /* beside the result first (labs), else beside the stage (circuit);
+     never the end of main */
+  return document.querySelector('.panel>.zs-result')||
+         document.querySelector('.zs-result')||
+         document.querySelector('.zmd-row')||
+         document.querySelector('.zpb-wrap')||
+         document.querySelector('.stage,.boardwrap')||
+         document.querySelector('.results,#result,.result');
+}
+var EMOJI=/[\u{1F000}-\u{1FAFF}\uFE0F\u2B50\u26A0\u26A1\u26F6\u2699\u274C\u2705]/gu;
+var EMOJI_WORD={'🔊':'صوت','🔇':'كتم','📸':'لقطة','⛶':'ملء الشاشة',
+  '⚙':'إعدادات','🔍':'بحث','🏠':'الرئيسية','✅':'صح','❌':'خطأ','⚠':'تنبيه'};
+function cleanEmoji(root){
+  if(!root||root.nodeType!==1)return;
+  var els=[];
+  if(root.matches&&root.matches('button,a,label,[role=button]'))els.push(root);
+  if(root.querySelectorAll)
+    els.push.apply(els,root.querySelectorAll('button,a,label,[role=button]'));
+  els.forEach(function(el){
+    if(el.closest('.lg-bar'))return;
+    var only=(el.textContent||'').trim();
+    if(EMOJI_WORD[only.replace(/\uFE0F/g,'')]){
+      el.textContent=EMOJI_WORD[only.replace(/\uFE0F/g,'')];return;}
+    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n;
+    while((n=walker.nextNode())){
+      if(/[\u{1F000}-\u{1FAFF}\uFE0F\u2B50\u26A0\u26A1\u26F6\u2699\u274C\u2705]/u
+           .test(n.nodeValue))
+        n.nodeValue=n.nodeValue.replace(EMOJI,'').replace(/\s{2,}/g,' ');
+    }
+    if(!(el.textContent||'').trim())
+      el.textContent=el.getAttribute('aria-label')||el.title||'زر';
+  });
+}
+function place(){
+  var a=anchor();
+  if(!a||!a.parentNode)return;
+  if(!bar)build();
+  if(bar.parentNode&&bar.previousElementSibling===a)return;
+  a.parentNode.insertBefore(bar,a.nextSibling);
+  if(A)render();
+}
+function mount(){
+  cleanEmoji(document.body);
+  place();
+  /* panel.innerHTML is rebuilt on experiment switch: re-place beside the
+     new result/stage, keeping the frozen A */
+  var queued=false;
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){m.addedNodes.forEach(cleanEmoji);});
+    if(queued)return;queued=true;
+    setTimeout(function(){queued=false;place();},60);
+  }).observe(document.body,{childList:true,subtree:true});
   var t=null;
   document.addEventListener('input',function(){if(!A)return;
     clearTimeout(t);t=setTimeout(render,120);},true);
@@ -4262,8 +4361,478 @@ function mount(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
 else mount();
-setTimeout(mount,1200);
+setTimeout(place,1200);
 })();
 </script>
+<!-- ZLAB-NAMING -->
+<script>
+/* Z LAB — «سمّي الرسمة» image-occlusion / diagram-naming mode (Feature 7/8).
+   Labels are hidden: each part of a real lab diagram carries only a numbered
+   pin. Student taps a pin (or it auto-advances), then taps the name or types
+   it; instant check + score. Wrong/revealed parts are logged into the SAME
+   spaced-repetition store the notebook uses (localStorage 'zlabMistakes',
+   same record shape as zlab-plus.js logMistake) so they resurface on the
+   hub notebook review. Diagrams are clean symbol-only renditions of parts
+   that already exist in the labs:
+     circuit    -> palette symbols in index.html (مقاومة/بطارية/مفتاح/أميتر/
+                   فولتميتر/مصباح/ريوستات/مكثف/فيوز)
+     magnetism  -> solenoid + core (chip 'ملف لولبي'/'النفاذية والقلب الحديدي')
+                   and moving-coil galvanometer (chip 'الجلفانومتر ذو الملف
+                   المتحرك': ملف خفيف بين قطبي مغناطيس حول قلب حديدي + زنبرك)
+     waves      -> lens diagram (chip 'عدسات ومرايا') with geometrically
+                   exact rays (f=45, object at 2f -> image at 2f, inverted,
+                   same size) and wave properties (chip 'خصائص الموجة').
+   No text labels inside the drawings (symbols A/V/N/S/λ only) and pins sit
+   clear of each other — binding no-overlap rule. All free, no phone. */
+(function () {
+  'use strict';
+  if (window.__zlabNaming) return; window.__zlabNaming = 1;
+
+  var W = '#d7e5f7', G = '#f5d76e', C = '#82d8ff', R = '#f87171', GR = '#4ade80';
+  function pin(x, y, lx, ly) { return { x: x, y: y, lx: lx, ly: ly }; }
+
+  function wavePath() {
+    var d = '', x, y;
+    for (x = 30; x <= 330; x += 5) {
+      y = 125 - 55 * Math.sin(2 * Math.PI * (x - 30) / 150);
+      d += (x === 30 ? 'M' : 'L') + x + ' ' + y.toFixed(1) + ' ';
+    }
+    return d;
+  }
+
+  var DIAGRAMS = [
+    { id: 'circuit-basic', lab: 'circuit', title: 'دائرة كهربية بسيطة', vb: '-6 -8 372 256',
+      svg:
+      '<path d="M60 50H84M120 50H138M218 50H300M300 50V102M300 138V190H194M166 190H60M60 190V138M60 102V50" fill="none" stroke="' + W + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M86 50L116 30" stroke="' + G + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<circle cx="86" cy="50" r="4" fill="' + G + '"/><circle cx="120" cy="50" r="4" fill="' + G + '"/>' +
+      '<polyline points="138,50 148,35 160,65 172,35 184,65 196,35 208,65 218,50" fill="none" stroke="' + G + '" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="300" cy="120" r="18" fill="rgba(245,215,110,.22)" stroke="' + G + '" stroke-width="3"/>' +
+      '<polyline points="291,127 297,113 303,127 309,113" fill="none" stroke="' + G + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M172 168V212" stroke="' + G + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M188 178V202" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="120" r="18" fill="#0d1526" stroke="' + G + '" stroke-width="3"/>' +
+      '<text x="60" y="127" text-anchor="middle" font-size="19" font-weight="900" fill="' + G + '">A</text>',
+      parts: [
+        { name: 'مقاومة', accept: ['مقاومه', 'المقاومة', 'مقاومة كهربية'], pin: pin(178, 18, 178, 34) },
+        { name: 'مصباح', accept: ['المصباح', 'لمبة', 'لمبه'], pin: pin(332, 120, 320, 120) },
+        { name: 'بطارية', accept: ['البطارية', 'بطاريه'], pin: pin(180, 228, 180, 214) },
+        { name: 'أميتر', accept: ['اميتر', 'الأميتر', 'الاميتر'], pin: pin(28, 120, 40, 120) },
+        { name: 'مفتاح', accept: ['المفتاح', 'مفتاح كهربي'], pin: pin(100, 16, 102, 34) }
+      ] },
+    { id: 'circuit-measure', lab: 'circuit', title: 'دائرة قياس وتحكّم', vb: '-8 -8 376 268',
+      svg:
+      '<path d="M70 60H128M228 60H290M290 60V100M290 140V185H196M164 185H70M70 185V140M70 100V60" fill="none" stroke="' + W + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<polyline points="128,60 138,45 150,75 162,45 174,75 186,45 198,75 208,60" fill="none" stroke="' + G + '" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M208 60H228" stroke="' + W + '" stroke-width="3"/>' +
+      '<path d="M140 82L202 34" stroke="' + C + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M188 32h15v15" fill="none" stroke="' + C + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="272" y="100" width="36" height="40" rx="6" fill="none" stroke="' + G + '" stroke-width="3"/>' +
+      '<path d="M290 106V134" stroke="' + G + '" stroke-width="2.6"/>' +
+      '<path d="M172 163V207" stroke="' + G + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M188 173V197" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M50 112H90M50 128H90" stroke="' + C + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M120 185V222H162M198 222H240V185" fill="none" stroke="' + W + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="180" cy="222" r="17" fill="#0d1526" stroke="' + C + '" stroke-width="3"/>' +
+      '<text x="180" y="229" text-anchor="middle" font-size="18" font-weight="900" fill="' + C + '">V</text>',
+      parts: [
+        { name: 'ريوستات', accept: ['الريوستات', 'مقاومة متغيرة', 'مقاومه متغيره'], pin: pin(168, 18, 172, 40) },
+        { name: 'فيوز', accept: ['الفيوز', 'منصهر', 'المنصهر'], pin: pin(332, 120, 312, 120) },
+        { name: 'مكثف', accept: ['المكثف', 'مكثف كهربي'], pin: pin(26, 120, 46, 120) },
+        { name: 'فولتميتر', accept: ['الفولتميتر', 'فولت ميتر'], pin: pin(180, 243, 180, 240) },
+        { name: 'بطارية', accept: ['البطارية', 'بطاريه'], pin: pin(262, 172, 198, 182) }
+      ] },
+    { id: 'mag-solenoid', lab: 'magnetism', title: 'الملف اللولبي', vb: '-8 -8 376 266',
+      svg:
+      '<rect x="66" y="106" width="228" height="26" rx="5" fill="#3b4a68" stroke="' + W + '" stroke-width="2"/>' +
+      [105, 135, 165, 195, 225, 255].map(function (x) {
+        return '<ellipse cx="' + x + '" cy="119" rx="15" ry="46" fill="none" stroke="' + G + '" stroke-width="3.2"/>';
+      }).join('') +
+      '<path d="M120 119H238" stroke="' + GR + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M226 110l14 9-14 9" fill="none" stroke="' + GR + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M96 52C150 26 214 26 268 52" fill="none" stroke="' + C + '" stroke-width="2.6" stroke-dasharray="7 7" stroke-linecap="round"/>' +
+      '<path d="M254 40l15 12-18 3" fill="none" stroke="' + C + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M105 165V205H162M198 205H255V165" fill="none" stroke="' + W + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M172 183V227" stroke="' + G + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M188 193V217" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/>',
+      parts: [
+        { name: 'ملف لولبي', accept: ['الملف اللولبي', 'ملف', 'سولينويد'], pin: pin(105, 52, 105, 72) },
+        { name: 'قلب حديدي', accept: ['القلب الحديدي', 'قلب حديد', 'قلب من الحديد'], pin: pin(322, 119, 298, 119) },
+        { name: 'خطوط المجال المغناطيسي', accept: ['خطوط المجال', 'المجال المغناطيسي', 'مجال مغناطيسي'], pin: pin(180, 16, 182, 34) },
+        { name: 'بطارية', accept: ['البطارية', 'بطاريه', 'مصدر التيار'], pin: pin(238, 222, 196, 212) }
+      ] },
+    { id: 'mag-galvanometer', lab: 'magnetism', title: 'الجلفانومتر ذو الملف المتحرك', vb: '-8 -8 376 266',
+      svg:
+      '<path d="M92 78A104 104 0 0 1 268 78" fill="none" stroke="' + W + '" stroke-width="2.6"/>' +
+      [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+        var a = Math.PI * (0.82 - i * 0.1067), x1 = 180 + 96 * Math.cos(a), y1 = 150 - 96 * Math.sin(a),
+            x2 = 180 + 108 * Math.cos(a), y2 = 150 - 108 * Math.sin(a);
+        return '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="' + W + '" stroke-width="2.4" stroke-linecap="round"/>';
+      }).join('') +
+      '<rect x="34" y="88" width="52" height="96" rx="8" fill="#7f1d2d" stroke="' + R + '" stroke-width="2.6"/>' +
+      '<text x="60" y="146" text-anchor="middle" font-size="26" font-weight="900" fill="#fecdd3">N</text>' +
+      '<rect x="274" y="88" width="52" height="96" rx="8" fill="#1e3a5f" stroke="' + C + '" stroke-width="2.6"/>' +
+      '<text x="300" y="146" text-anchor="middle" font-size="26" font-weight="900" fill="#bae6fd">S</text>' +
+      '<rect x="138" y="88" width="84" height="96" rx="10" fill="rgba(245,215,110,.10)" stroke="' + G + '" stroke-width="3.4"/>' +
+      '<circle cx="180" cy="136" r="27" fill="#3b4a68" stroke="' + W + '" stroke-width="2.4"/>' +
+      '<path d="M180 136L222 58" stroke="' + R + '" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<circle cx="180" cy="136" r="5" fill="' + G + '"/>' +
+      '<path d="M180 184v8" stroke="' + W + '" stroke-width="2.6"/>' +
+      '<path d="M162 206a18 10 0 1 1 36 0a12 7 0 1 1-24 0a6 4 0 1 1 12 0" fill="none" stroke="' + C + '" stroke-width="2.8" stroke-linecap="round"/>',
+      parts: [
+        { name: 'قطب شمالي', accept: ['القطب الشمالي', 'قطب شمالى', 'شمالي'], pin: pin(60, 62, 60, 84) },
+        { name: 'قطب جنوبي', accept: ['القطب الجنوبي', 'قطب جنوبى', 'جنوبي'], pin: pin(300, 62, 300, 84) },
+        { name: 'ملف متحرك', accept: ['الملف المتحرك', 'ملف', 'الملف'], pin: pin(122, 74, 140, 92) },
+        { name: 'قلب حديدي', accept: ['القلب الحديدي', 'قلب حديد'], pin: pin(238, 168, 208, 148) },
+        { name: 'مؤشر', accept: ['المؤشر', 'موشر', 'إبرة', 'ابرة'], pin: pin(248, 40, 226, 56) },
+        { name: 'زنبرك', accept: ['الزنبرك', 'نابض', 'ياي'], pin: pin(222, 212, 200, 208) }
+      ] },
+    { id: 'waves-lens', lab: 'waves-optics', title: 'تكوين الصورة بعدسة محدبة', vb: '-8 -8 376 256',
+      svg:
+      '<path d="M24 130H336" stroke="' + W + '" stroke-width="2.2" stroke-dasharray="8 7"/>' +
+      '<path d="M180 34C206 78 206 182 180 226C154 182 154 78 180 34Z" fill="rgba(130,216,255,.20)" stroke="' + C + '" stroke-width="3"/>' +
+      '<path d="M90 130V74" stroke="' + G + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M79 88l11-16 11 16" fill="none" stroke="' + G + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M270 130V186" stroke="' + GR + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M259 172l11 16 11-16" fill="none" stroke="' + GR + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M90 70H178L270 190" fill="none" stroke="' + R + '" stroke-width="2.6"/>' +
+      '<path d="M90 70L270 190" fill="none" stroke="' + R + '" stroke-width="2.6" opacity=".65"/>' +
+      '<circle cx="225" cy="130" r="5" fill="' + G + '"/><circle cx="135" cy="130" r="5" fill="' + G + '"/>',
+      parts: [
+        { name: 'عدسة محدبة', accept: ['العدسة المحدبة', 'عدسه محدبه', 'عدسة', 'عدسه'], pin: pin(180, 16, 180, 32) },
+        { name: 'المحور الأصلي', accept: ['محور أصلي', 'المحور الاصلي', 'محور اصلي', 'المحور'], pin: pin(330, 104, 330, 124) },
+        { name: 'الجسم', accept: ['جسم'], pin: pin(62, 62, 84, 76) },
+        { name: 'الصورة', accept: ['صورة', 'صوره', 'الصوره'], pin: pin(298, 198, 276, 188) },
+        { name: 'البؤرة', accept: ['بؤرة', 'البوره', 'بوره', 'نقطة البؤرة'], pin: pin(202, 170, 220, 138) }
+      ] },
+    { id: 'waves-wave', lab: 'waves-optics', title: 'خصائص الموجة', vb: '-8 -8 376 271',
+      svg:
+      '<path d="M24 125H338" stroke="' + W + '" stroke-width="2.2" stroke-dasharray="8 7"/>' +
+      '<path d="' + wavePath() + '" fill="none" stroke="' + C + '" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path d="M88 70V125" stroke="' + G + '" stroke-width="2.6"/>' +
+      '<path d="M82 80l6-12 6 12M82 115l6 12 6-12" fill="none" stroke="' + G + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M67 218H217M67 208v20M217 208v20" stroke="' + GR + '" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<text x="142" y="210" text-anchor="middle" font-size="19" font-weight="900" fill="' + GR + '">λ</text>',
+      parts: [
+        { name: 'قمة الموجة', accept: ['قمة', 'القمة', 'قمه الموجة', 'قمه'], pin: pin(67, 42, 67, 66) },
+        { name: 'قاع الموجة', accept: ['قاع', 'القاع', 'قاع الموجة'], pin: pin(104, 196, 136, 178) },
+        { name: 'الطول الموجي', accept: ['طول موجي', 'الطول الموجى', 'لامدا'], pin: pin(142, 240, 142, 222) },
+        { name: 'سعة الموجة', accept: ['سعة', 'السعة', 'سعه الموجة', 'سعه'], pin: pin(28, 94, 58, 96) },
+        { name: 'موضع الاتزان', accept: ['خط الاتزان', 'الاتزان', 'موضع اتزان'], pin: pin(330, 100, 330, 120) }
+      ] }
+  ];
+
+  /* ---------- storage: score + spaced-repetition hook ---------- */
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var DAY = 864e5;
+  function logNamingMistake(d, part, given) {
+    var list = load('zlabMistakes', []);
+    if (!Array.isArray(list)) list = [];
+    var title = 'سمّي الرسمة: ' + part.name;
+    var now = Date.now(), found = null;
+    list.forEach(function (m) { if (m && m.type === 'naming' && m.title === title && !m.done) found = m; });
+    if (found) { found.stage = 0; found.nextDue = now + DAY; found.ts = now; }
+    else {
+      list.unshift({
+        lesson: 'سمّي الرسمة — ' + d.title, type: 'naming', title: title,
+        detail: 'في رسمة «' + d.title + '» الجزء ده اسمه ' + part.name +
+          (given ? ' وانت قلت «' + given + '».' : ' وانت كشفت الإجابة.') +
+          ' ارجع لمعمل Z LAB ودوس «سمّي الرسمة» وجرّب تاني.',
+        preset: null, ts: now, stage: 0, nextDue: now + DAY,
+        id: 'm' + now + Math.floor(Math.random() * 999)
+      });
+    }
+    save('zlabMistakes', list.slice(0, 200));
+  }
+  function recordScore(okCount, total) {
+    var s = load('zlabNaming', { best: 0, correct: 0, answered: 0, rounds: 0 });
+    s.correct += okCount; s.answered += total; s.rounds += 1;
+    if (total && okCount / total > (s.best || 0)) s.best = okCount / total;
+    save('zlabNaming', s); return s;
+  }
+
+  /* ---------- helpers ---------- */
+  function norm(s) {
+    return String(s || '').trim().toLowerCase()
+      .replace(/[ً-ٰٟ]/g, '').replace(/ـ/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ');
+  }
+  function isCorrect(part, given) {
+    var g = norm(given); if (!g) return false;
+    if (g === norm(part.name)) return true;
+    return (part.accept || []).some(function (a) { return norm(a) === g; });
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function labKey() {
+    var p = location.pathname;
+    if (document.getElementById('board')) return 'circuit';
+    if (/magnetism/.test(p)) return 'magnetism';
+    if (/waves-optics/.test(p)) return 'waves-optics';
+    if (/induction-ac/.test(p)) return 'magnetism';
+    return null; /* hub / other labs: offer every diagram */
+  }
+  function diagramsForLab() {
+    var k = labKey();
+    var list = k ? DIAGRAMS.filter(function (d) { return d.lab === k; }) : DIAGRAMS.slice();
+    return list.length ? list : DIAGRAMS.slice();
+  }
+
+  /* ---------- UI ---------- */
+  var css = document.createElement('style');
+  css.textContent = [
+    '.zn-open-btn{white-space:nowrap;font-size:15.5px!important}',
+    '#znOverlay{position:fixed;inset:0;z-index:99990;background:#000;color:#f5f5f7;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:inherit}',
+    '#znOverlay .zn-card{max-width:560px;margin:0 auto;padding:16px 16px 40px;box-sizing:border-box}',
+    '#znOverlay .zn-head{display:flex;align-items:center;gap:10px;margin:4px 0 6px}',
+    '#znOverlay h2{font-size:24px;margin:0;flex:1;line-height:1.35}',
+    '#znOverlay .zn-x{min-width:48px;min-height:48px;border:0;border-radius:999px;background:#1c1c1e;color:#f5f5f7;font-size:20px;cursor:pointer;font-family:inherit}',
+    '#znOverlay .zn-sub{color:#aeaeb2;font-size:15px;line-height:1.8;margin:0 0 12px}',
+    '#znOverlay .zn-stage{background:#0d1526;border:1px solid rgba(217,180,91,.30);border-radius:18px;padding:8px 4px}',
+    '#znOverlay .zn-stage svg{display:block;width:100%;height:auto}',
+    '#znOverlay .zn-pin{cursor:pointer}',
+    '#znOverlay .zn-pin circle.zn-dot{fill:#0a84ff;stroke:#fff;stroke-width:2.2}',
+    '#znOverlay .zn-pin text{fill:#fff;font-size:14px;font-weight:900;text-anchor:middle;pointer-events:none}',
+    '#znOverlay .zn-pin.zn-cur circle.zn-dot{fill:#d9b45b}',
+    '#znOverlay .zn-pin.zn-ok circle.zn-dot{fill:#30d158}',
+    '#znOverlay .zn-pin.zn-bad circle.zn-dot{fill:#ff453a}',
+    '#znOverlay .zn-pin circle.zn-ring{fill:none;stroke:#d9b45b;stroke-width:2.4;opacity:0}',
+    '#znOverlay .zn-pin.zn-cur circle.zn-ring{opacity:.9;animation:znPulse 1.1s ease-in-out infinite}',
+    '@keyframes znPulse{0%{r:16}50%{r:21}100%{r:16}}',
+    '#znOverlay .zn-q{font-size:19px;font-weight:800;margin:16px 2px 10px;line-height:1.6}',
+    '#znOverlay .zn-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+    '#znOverlay .zn-choice{min-height:54px;border-radius:16px;border:1.5px solid rgba(255,255,255,.22);background:#1c1c1e;color:#f5f5f7;font-size:16.5px;font-weight:700;cursor:pointer;font-family:inherit;padding:8px 6px;line-height:1.5}',
+    '#znOverlay .zn-choice.zn-right{background:#14532d;border-color:#30d158}',
+    '#znOverlay .zn-choice.zn-wrong{background:#5b1a16;border-color:#ff453a}',
+    '#znOverlay .zn-choice:disabled{opacity:.85;cursor:default}',
+    '#znOverlay .zn-type{display:flex;gap:8px;margin-top:12px}',
+    '#znOverlay .zn-type input{flex:1;min-width:0;min-height:52px;border-radius:16px;border:1.5px solid rgba(255,255,255,.25);background:#1c1c1e;color:#f5f5f7;font-size:17px;padding:6px 14px;font-family:inherit;box-sizing:border-box}',
+    '#znOverlay .zn-type button,#znOverlay .zn-main{min-height:52px;border:0;border-radius:16px;background:#0a84ff;color:#fff;font-size:16.5px;font-weight:800;cursor:pointer;font-family:inherit;padding:6px 18px}',
+    '#znOverlay .zn-feedback{min-height:30px;font-size:16.5px;font-weight:700;line-height:1.8;margin:12px 2px 0}',
+    '#znOverlay .zn-meta{display:flex;align-items:center;gap:10px;margin-top:10px;color:#aeaeb2;font-size:15px;font-weight:700}',
+    '#znOverlay .zn-meta .zn-grow{flex:1}',
+    '#znOverlay .zn-ghost{min-height:48px;border:1.5px solid rgba(255,255,255,.25);border-radius:999px;background:transparent;color:#f5f5f7;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;padding:6px 16px}',
+    '#znOverlay .zn-done{text-align:center;padding:18px 4px}',
+    '#znOverlay .zn-done .zn-score{font-size:40px;font-weight:900;color:#f3da8f;margin:8px 0}',
+    '#znOverlay .zn-done p{color:#d6d6da;line-height:1.9;font-size:16.5px}',
+    '#znOverlay .zn-list{display:grid;gap:10px;margin-top:8px}',
+    '#znOverlay .zn-diagram-btn{min-height:56px;border-radius:16px;border:1.5px solid rgba(217,180,91,.45);background:#1c1c1e;color:#f5f5f7;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;text-align:right;padding:10px 16px;line-height:1.5}',
+    '#znOverlay .zn-diagram-btn small{display:block;color:#aeaeb2;font-size:13.5px;font-weight:600}'
+  ].join('');
+  document.head.appendChild(css);
+
+  var overlay = null, state = null;
+
+  function close() {
+    if (overlay) overlay.remove();
+    overlay = null; state = null;
+    document.documentElement.style.overflow = '';
+    if (location.hash.indexOf('#naming') === 0) history.replaceState(null, '', location.pathname + location.search);
+  }
+  function open(startId) {
+    if (overlay) close();
+    overlay = document.createElement('div');
+    overlay.id = 'znOverlay'; overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'سمّي الرسمة');
+    document.body.appendChild(overlay);
+    document.documentElement.style.overflow = 'hidden';
+    var list = diagramsForLab();
+    var d = list.filter(function (x) { return x.id === startId; })[0] ||
+            DIAGRAMS.filter(function (x) { return x.id === startId; })[0];
+    if (d) startDiagram(d); else showPicker(list);
+    overlay.scrollTop = 0;
+  }
+  function head(title, sub) {
+    return '<div class="zn-card"><div class="zn-head"><h2>🏷️ ' + esc(title) + '</h2>' +
+      '<button type="button" class="zn-x" id="znClose" aria-label="إغلاق">✕</button></div>' +
+      (sub ? '<p class="zn-sub">' + sub + '</p>' : '');
+  }
+  function bindClose() {
+    var b = document.getElementById('znClose');
+    if (b) b.onclick = close;
+  }
+  function showPicker(list) {
+    var s = load('zlabNaming', null);
+    overlay.innerHTML = head('سمّي الرسمة',
+      'الأسماء مستخبية! كل جزء عليه رقم — دوس الرقم واختار اسمه أو اكتبه.' +
+      (s && s.answered ? ' نتيجتك لحد دلوقتي: ' + ar(s.correct) + ' صح من ' + ar(s.answered) + '.' : '')) +
+      '<div class="zn-list">' + list.map(function (d) {
+        return '<button type="button" class="zn-diagram-btn" data-zn-diagram="' + d.id + '">' +
+          esc(d.title) + '<small>' + ar(d.parts.length) + ' أجزاء تتسمّى</small></button>';
+      }).join('') + '</div></div>';
+    bindClose();
+    overlay.querySelectorAll('[data-zn-diagram]').forEach(function (b) {
+      b.onclick = function () {
+        startDiagram(DIAGRAMS.filter(function (d) { return d.id === b.getAttribute('data-zn-diagram'); })[0]);
+      };
+    });
+  }
+
+  function choicesFor(d, part) {
+    var pool = [];
+    DIAGRAMS.forEach(function (x) {
+      x.parts.forEach(function (p) { if (pool.indexOf(p.name) < 0) pool.push(p.name); });
+    });
+    var same = d.parts.map(function (p) { return p.name; }).filter(function (n) { return n !== part.name; });
+    var others = shuffle(pool.filter(function (n) { return n !== part.name && same.indexOf(n) < 0; }));
+    var picks = shuffle(same).slice(0, 2).concat(others.slice(0, 1));
+    while (picks.length < 3) picks.push(others[picks.length]);
+    return shuffle([part.name].concat(picks.slice(0, 3)));
+  }
+
+  function startDiagram(d) {
+    state = { d: d, cur: 0, score: 0, answered: {}, locked: false, counted: false };
+    state.choices = choicesFor(d, d.parts[0]);
+    render();
+  }
+  function pinsSVG(d) {
+    return d.parts.map(function (p, i) {
+      var a = state.answered[i];
+      var cls = 'zn-pin' + (a ? (a.ok ? ' zn-ok' : ' zn-bad') : (i === state.cur ? ' zn-cur' : ''));
+      return '<g class="' + cls + '" data-zn-pin="' + i + '" role="button" aria-label="الجزء رقم ' + (i + 1) + '">' +
+        '<line x1="' + p.pin.x + '" y1="' + p.pin.y + '" x2="' + p.pin.lx + '" y2="' + p.pin.ly +
+        '" stroke="rgba(255,255,255,.55)" stroke-width="1.8" stroke-dasharray="3 4"/>' +
+        '<circle class="zn-ring" cx="' + p.pin.x + '" cy="' + p.pin.y + '" r="16"/>' +
+        '<circle class="zn-dot" cx="' + p.pin.x + '" cy="' + p.pin.y + '" r="13"/>' +
+        '<text x="' + p.pin.x + '" y="' + (p.pin.y + 5) + '">' + (i + 1) + '</text></g>';
+    }).join('');
+  }
+  function render(feedback) {
+    var d = state.d, i = state.cur, part = d.parts[i];
+    var doneCount = Object.keys(state.answered).length;
+    var allDone = doneCount >= d.parts.length;
+    if (allDone && !state.counted) { state.counted = true; recordScore(state.score, d.parts.length); }
+    var html = head('سمّي الرسمة — ' + d.title,
+      'دوس أي رقم في الرسمة، وبعدين اختار الاسم أو اكتبه بنفسك.');
+    html += '<div class="zn-stage"><svg viewBox="' + d.vb + '" role="img" aria-label="رسمة ' +
+      esc(d.title) + ' بأرقام على أجزائها">' + d.svg + pinsSVG(d) + '</svg></div>';
+    if (allDone) {
+      html += '<div class="zn-done"><div class="zn-score"><bdi dir="ltr">' + state.score + ' / ' + d.parts.length + '</bdi></div>' +
+        '<p>' + (state.score === d.parts.length
+          ? '🎉 كل الأجزاء صح! كده انت حافظ الرسمة.'
+          : 'الغلطات اتسجّلت في كراسة أخطائك وهترجعلك في المراجعة المتباعدة عشان تثبت.') + '</p>' +
+        '<button type="button" class="zn-main" id="znAgain">🔁 العب الرسمة دي تاني</button> ' +
+        '<button type="button" class="zn-ghost" id="znMore">رسمة تانية</button></div>';
+    } else {
+      html += '<p class="zn-q">الجزء رقم ' + ar(i + 1) + ' اسمه إيه؟</p>' +
+        '<div class="zn-choices">' + state.choices.map(function (name) {
+          return '<button type="button" class="zn-choice" data-zn-choice="' + esc(name) + '">' + esc(name) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="zn-type"><input id="znInput" type="text" autocomplete="off" placeholder="أو اكتب الاسم هنا…">' +
+        '<button type="button" id="znCheck">اتأكد</button></div>' +
+        '<div class="zn-feedback" id="znFeedback" role="status">' + (feedback || '') + '</div>' +
+        '<div class="zn-meta"><span>النقط: <bdi>' + state.score + '</bdi> · جاوبت <bdi>' + doneCount + '/' + d.parts.length + '</bdi></span>' +
+        '<span class="zn-grow"></span>' +
+        '<button type="button" class="zn-ghost" id="znReveal">اكشف الإجابة</button></div>';
+    }
+    html += '</div>';
+    overlay.innerHTML = html;
+    bindClose();
+    overlay.querySelectorAll('[data-zn-pin]').forEach(function (g) {
+      g.addEventListener('click', function () {
+        var idx = +g.getAttribute('data-zn-pin');
+        if (state.answered[idx] || state.locked) return;
+        state.cur = idx; state.choices = choicesFor(state.d, state.d.parts[idx]); render();
+      });
+    });
+    if (allDone) {
+      document.getElementById('znAgain').onclick = function () { startDiagram(state.d); };
+      document.getElementById('znMore').onclick = function () { showPicker(diagramsForLab()); };
+      return;
+    }
+    overlay.querySelectorAll('[data-zn-choice]').forEach(function (b) {
+      b.onclick = function () { answer(b.getAttribute('data-zn-choice'), b); };
+    });
+    var input = document.getElementById('znInput');
+    document.getElementById('znCheck').onclick = function () {
+      if (!input.value.trim()) { input.focus(); return; }
+      answer(input.value, null);
+    };
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('znCheck').click(); });
+    document.getElementById('znReveal').onclick = function () { answer('', null, true); };
+  }
+  function answer(given, btn, reveal) {
+    if (state.locked) return;
+    var d = state.d, i = state.cur, part = d.parts[i];
+    if (state.answered[i]) return;
+    var ok = !reveal && isCorrect(part, given);
+    state.locked = true;
+    state.answered[i] = { ok: ok, given: given };
+    if (ok) state.score++; else logNamingMistake(d, part, reveal ? '' : given);
+    overlay.querySelectorAll('.zn-choice').forEach(function (b) {
+      b.disabled = true;
+      if (b.getAttribute('data-zn-choice') === part.name) b.classList.add('zn-right');
+      else if (btn && b === btn) b.classList.add('zn-wrong');
+    });
+    var fb = document.getElementById('znFeedback');
+    if (fb) fb.innerHTML = ok
+      ? '✅ صح! ده <b>' + esc(part.name) + '</b>.'
+      : (reveal ? '👀 ده <b>' + esc(part.name) + '</b> — اتسجّل في كراسة أخطائك للمراجعة.'
+                : '❌ لأ، ده <b>' + esc(part.name) + '</b> — اتسجّل في كراسة أخطائك للمراجعة.');
+    var pins = overlay.querySelectorAll('[data-zn-pin]');
+    if (pins[i]) { pins[i].classList.remove('zn-cur'); pins[i].classList.add(ok ? 'zn-ok' : 'zn-bad'); }
+    setTimeout(function () {
+      state.locked = false;
+      var next = -1;
+      for (var k = 1; k <= d.parts.length; k++) {
+        var idx = (i + k) % d.parts.length;
+        if (!state.answered[idx]) { next = idx; break; }
+      }
+      if (next >= 0) { state.cur = next; state.choices = choicesFor(d, d.parts[next]); }
+      render();
+      overlay.scrollTop = 0;
+    }, 1250);
+  }
+
+  /* ---------- entry button (one, inside the existing actions row) ---------- */
+  function ensureButton() {
+    if (document.getElementById('znOpenBtn')) return;
+    var row = document.querySelector('.zs-actions');
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'znOpenBtn';
+    btn.textContent = '🏷️ سمّي الرسمة';
+    btn.onclick = function () { open(); };
+    if (row) {
+      btn.className = 'zs-btn zn-open-btn';
+      row.appendChild(btn);
+    } else {
+      btn.className = 'zn-open-btn';
+      btn.style.cssText = 'position:fixed;inset-inline-start:14px;bottom:calc(14px + env(safe-area-inset-bottom));' +
+        'z-index:99980;min-height:52px;border:0;border-radius:999px;background:#0a84ff;color:#fff;' +
+        'font-size:16px;font-weight:800;font-family:inherit;padding:8px 18px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer';
+      document.body.appendChild(btn);
+    }
+  }
+  function init() {
+    ensureButton();
+    var t = null;
+    new MutationObserver(function () {
+      if (document.getElementById('znOpenBtn')) return;
+      clearTimeout(t); t = setTimeout(ensureButton, 150);
+    }).observe(document.body, { childList: true, subtree: true });
+    if (location.hash.indexOf('#naming') === 0) {
+      open(location.hash.split('=')[1] || null);
+    }
+    window.addEventListener('hashchange', function () {
+      if (location.hash.indexOf('#naming') === 0) {
+        open(location.hash.split('=')[1] || null);
+      }
+    });
+  }
+  /* exposed for QA / coordinator checks (read-only data + pure helpers) */
+  window.ZLAB_NAMING = { diagrams: DIAGRAMS, isCorrect: isCorrect, norm: norm, open: open, close: close };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<!-- /ZLAB-NAMING -->
 </body>
 </html>
