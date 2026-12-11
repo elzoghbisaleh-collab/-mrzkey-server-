@@ -303,6 +303,124 @@ html,body{overflow-x:hidden}
       <div class="cine-read"><span>V = <b>12 V</b></span><span>R = <b>6 Ω</b></span><span>I = <b>2 A</b></span><span>P = <b>24 W</b></span></div>
     </div>
   </header>
+<!-- ZLAB-LEARN-1: student finder (grade filter + experiment search + resume + visited) -->
+<section class="zl-find" id="zlFind" aria-label="ابحث عن معملك">
+<style>
+.zl-find{max-width:880px;margin:26px auto 4px;padding:0 16px;font-family:inherit}
+.zl-box{border:1.5px solid rgba(233,194,94,.45);border-radius:22px;padding:18px 16px;background:rgba(255,255,255,.04)}
+.zl-box h2{margin:0 0 4px;font-size:22px;color:#f3da8f}
+.zl-box p.zl-sub{margin:0 0 14px;opacity:.85;line-height:1.8;font-size:15px}
+.zl-resume{display:none;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:rgba(233,194,94,.13);border:1px solid rgba(233,194,94,.5);line-height:1.8}
+.zl-resume.show{display:block}
+.zl-resume a{display:inline-block;margin-top:6px;padding:10px 18px;border-radius:12px;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;font-weight:900;text-decoration:none}
+.zl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.zl-chips button{min-height:48px;padding:10px 16px;border-radius:999px;border:1.5px solid rgba(233,194,94,.45);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.zl-chips button.on{background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;border-color:transparent}
+.zl-search{width:100%;box-sizing:border-box;min-height:54px;padding:12px 16px;border-radius:16px;border:1.5px solid rgba(233,194,94,.5);background:rgba(0,0,0,.25);color:inherit;font-family:inherit;font-size:16px}
+.zl-search::placeholder{color:rgba(230,238,255,.55)}
+.zl-count{margin:10px 2px 0;font-size:14px;opacity:.85;line-height:1.7}
+.zl-empty{display:none;margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);line-height:1.8}
+.zl-empty.show{display:block}
+.zl-empty button{min-height:44px;margin-top:6px;padding:8px 16px;border-radius:12px;border:1.5px solid rgba(233,194,94,.5);background:transparent;color:#f3da8f;font-family:inherit;font-weight:800;cursor:pointer}
+.zl-steps{display:grid;grid-template-columns:1fr;gap:8px;margin-top:16px}
+@media(min-width:640px){.zl-steps{grid-template-columns:1fr 1fr 1fr}}
+.zl-step{padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);line-height:1.75;font-size:14.5px}
+.zl-step b{color:#f3da8f;display:block;font-size:15.5px;margin-bottom:2px}
+.zl-visited{display:none;margin:12px 0 0;padding:7px 12px;border-radius:999px;background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.45);color:#86efac;font-weight:800;font-size:13.5px;width:fit-content}
+.zl-visited.show{display:block}
+</style>
+<div class="zl-box">
+<h2>🎯 ابدأ منين؟</h2>
+<p class="zl-sub">اختر سنتك، أو ابحث باسم التجربة اللي بتذاكرها (مثال: بندول، عدسات، بويل، فاراداي) — وادخل على طول.</p>
+<div class="zl-resume" id="zlResume"></div>
+<div class="zl-chips" id="zlChips" role="group" aria-label="اختر السنة الدراسية">
+<button type="button" data-g="all" class="on">كل المعامل</button>
+<button type="button" data-g="g2t1">٢ث · ترم أول</button>
+<button type="button" data-g="g2t2">٢ث · ترم ثاني</button>
+<button type="button" data-g="g3">٣ث</button>
+</div>
+<input class="zl-search" id="zlSearch" type="search" inputmode="search" autocomplete="off" placeholder="🔍 ابحث عن تجربة أو درس…" aria-label="ابحث عن تجربة أو درس">
+<p class="zl-count" id="zlCount" aria-live="polite"></p>
+<div class="zl-empty" id="zlEmpty">مش لاقي تجربة بالاسم ده. جرّب كلمة أقصر، أو شوف كل المعامل.<br><button type="button" id="zlClear">اعرض كل المعامل</button></div>
+<div class="zl-steps">
+<div class="zl-step"><b>١ · جرّب بإيدك</b>غيّر القيم بالسلايدر وشوف النتيجة بتتحرك قدامك لحظة بلحظة.</div>
+<div class="zl-step"><b>٢ · خمّن قبل ما تشوف</b>توقّع النتيجة الأول، بعدين اكشفها — التخمين بيخلي المعلومة تثبت.</div>
+<div class="zl-step"><b>٣ · راجع أخطاءك</b>غلطاتك بتتسجل في دفتر الأخطاء وبترجعلك للمراجعة بعد يوم، ثم ٣، ثم ٧ أيام.</div>
+</div>
+</div>
+</section>
+<script>
+(function(){
+'use strict';
+function zlInit(){
+var META={
+'circuit-solver':{g:'g3',name:'محلّل الدوائر الكهربية',kw:'كهرباء دائرة دوائر مقاومة مقاومات توالي توازي اوم أوم تيار جهد بطارية مصباح لمبة جسر ويتستون كيرشوف قدرة فيوز ريستات اميتر فولتميتر'},
+'magnetism':{g:'g3',name:'معمل المغناطيسية',kw:'مغناطيس مجال سلك ملف لولبي قوة شحنة تعادل جلفانومتر موتور عزم فلمنج اميتر فولتميتر اوميتر'},
+'mechanics':{g:'g2t1',name:'معمل الميكانيكا',kw:'مقذوفات حركة دائرية بندول احتكاك تصادمات شغل طاقة سرعة عجلة زاوية قذف'},
+'waves-optics':{g:'g2t1',name:'معمل الموجات والبصريات',kw:'موجة انعكاس انكسار عدسات عدسة مرايا مرآة شقين يونج ضوء تردد طول موجي صورة'},
+'heat-gases':{g:'g2t2',name:'معمل الحرارة والغازات',kw:'بويل شارل ضغط غاز غازات تمدد حراري اتزان حرارة درجة حرارة قانون عام'},
+'induction-ac':{g:'g3',name:'معمل الحث والتيار المتردد',kw:'فاراداي لنز مولد محول رنين ملف حث تيار متردد جهد فعال'},
+'modern':{g:'g3',name:'معمل الفيزياء الحديثة',kw:'كهروضوئي بور اشعة سينية دايود ليزر فوتون الكترون ذرة مستويات طاقة'}
+};
+function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).trim();}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var cards=[].slice.call(document.querySelectorAll('a.card'));
+var items=[];
+cards.forEach(function(c){
+  var href=c.getAttribute('href')||'',key=null;
+  Object.keys(META).forEach(function(k){if(href.indexOf(k)>-1)key=k;});
+  if(!key)return;
+  var meta=META[key];
+  var tag=document.createElement('span');tag.className='zl-visited';tag.textContent='✓ زرت المعمل ده قبل كده';(c.querySelector('.body')||c).appendChild(tag);
+  items.push({el:c,key:key,meta:meta,tag:tag,hay:norm(meta.name+' '+meta.kw+' '+(c.textContent||''))});
+  c.addEventListener('click',function(){
+    var visited=load('zlabVisitedLabs',[]);if(visited.indexOf(key)<0)visited.push(key);
+    save('zlabVisitedLabs',visited);save('zlabLastLab',{key:key,name:meta.name,href:href,ts:Date.now()});
+  });
+});
+if(!items.length)return;
+var visited=load('zlabVisitedLabs',[]);
+items.forEach(function(it){if(visited.indexOf(it.key)>-1)it.tag.classList.add('show');});
+var last=load('zlabLastLab',null),resume=document.getElementById('zlResume');
+if(last&&last.href&&META[last.key]){
+  resume.innerHTML='👋 <b>كمّل من حيث وقفت:</b> آخر معمل دخلته كان «'+last.name+'».<br><a href="'+last.href+'">ارجع للمعمل ←</a>';
+  resume.classList.add('show');
+}
+var grade='all',q='';
+var count=document.getElementById('zlCount'),empty=document.getElementById('zlEmpty');
+function apply(){
+  var shown=0;
+  items.forEach(function(it){
+    var ok=(grade==='all'||it.meta.g===grade)&&(!q||it.hay.indexOf(q)>-1);
+    it.el.style.display=ok?'':'none';if(ok)shown++;
+  });
+  document.querySelectorAll('section.sec').forEach(function(sec){
+    var any=[].slice.call(sec.querySelectorAll('a.card')).some(function(c){return c.style.display!=='none';});
+    sec.style.display=any?'':'none';
+  });
+  count.textContent=shown===items.length?('المعامل الجاهزة: '+shown+' — اختر وابدأ.'):(shown?('ظهر '+shown+' من '+items.length+' معامل.'):'');
+  empty.classList.toggle('show',shown===0);
+}
+document.getElementById('zlChips').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-g]');if(!b)return;
+  grade=b.getAttribute('data-g');
+  [].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
+  apply();
+});
+document.getElementById('zlSearch').addEventListener('input',function(){q=norm(this.value);apply();});
+document.getElementById('zlClear').addEventListener('click',function(){
+  grade='all';q='';document.getElementById('zlSearch').value='';
+  [].forEach.call(document.querySelectorAll('#zlChips button'),function(x){x.classList.toggle('on',x.getAttribute('data-g')==='all');});
+  apply();
+});
+apply();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',zlInit);else zlInit();
+})();
+</script>
+<!-- /ZLAB-LEARN-1 -->
+
 
   <section class="sec">
     <div class="sec-head rise d3"><h2>المعامل الجاهزة</h2><span class="bar"></span><span class="n">ادخل وجرّب فورًا</span></div>
