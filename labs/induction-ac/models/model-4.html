@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>اللوحة ثلاثية الأبعاد | Z LAB — مولد التيار المتردد</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#eef2ff;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:430px;margin:0 auto;padding:14px 12px 26px;position:relative;z-index:2}
+header{text-align:center;padding:8px 0 4px}
+.brand{letter-spacing:3px;font-weight:900;font-size:21px;color:#fff}.brand b{color:var(--gold)}
+.tag{color:var(--mut);font-size:12.5px;margin-top:2px}
+.badge{display:inline-block;margin-top:8px;background:var(--gold);color:#1a1200;font-weight:800;font-size:12.5px;padding:4px 14px;border-radius:99px}
+h1{font-size:23px;margin:12px 0 2px;line-height:1.35}
+.sub{color:var(--mut);font-size:13.5px;line-height:1.7}
+.stage{margin-top:14px;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:10px 6px 4px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.lbl{font-size:13px;font-weight:800;fill:#fff}
+.small{font-size:11px;fill:var(--mut)}
+.graphbox{margin-top:12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:10px 6px 4px;box-shadow:var(--shadow)}
+.gtitle{display:flex;justify-content:space-between;align-items:center;padding:0 8px 2px;font-weight:800;font-size:14px;gap:8px}
+.emfchip{background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--gold);font-weight:900;direction:ltr;white-space:nowrap}
+.controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+button{background:var(--gold);border:0;color:#1a1200;font-weight:900;font-size:15px;padding:11px 18px;border-radius:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.slider{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.slider label{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+.slider label b{color:var(--gold);direction:ltr}
+input[type=range]{width:100%;accent-color:var(--gold);margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
+td{padding:9px 12px;border-bottom:1px solid var(--line)}
+td.v{text-align:left;font-weight:900;color:var(--gold);direction:ltr;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.formula{margin-top:12px;text-align:center;background:var(--panel);border:1px dashed var(--gold);border-radius:16px;padding:12px;font-size:16px;font-weight:900;direction:ltr}
+.formula span{color:var(--gold)}
+.steps{margin-top:14px;display:grid;gap:8px}
+.step{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.65;color:var(--mut);transition:all .25s}
+.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--chip);color:var(--gold);font-weight:900;display:grid;place-items:center;font-size:13px}
+.step.on{border-color:var(--gold);color:#fff;box-shadow:0 0 0 1px var(--gold)}
+.step.on .n{background:var(--gold);color:#1a1200}
+.fleming{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.fleming h3{font-size:15px;margin-bottom:8px}
+.frow{display:flex;gap:8px}
+.fcell{flex:1;text-align:center;background:var(--chip);border-radius:12px;padding:9px 4px;font-size:12.5px;line-height:1.6}
+.fcell .arr{font-size:20px;display:block}
+.fcell b{color:var(--gold)}
+footer{text-align:center;margin-top:20px;color:var(--mut);font-size:12.5px;line-height:1.9}
+.sig{font-family:'Comic Sans MS','Segoe Print',cursive;font-size:19px;color:var(--gold)}
+.nav{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.nav a{color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:700}
+.nav a.cur{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+body.t1{--panel:rgba(10,16,34,.92);--line:#1d2c52;--gold:#ffc233;--mut:#9fb0d8;--chip:#0d1730;--shadow:0 18px 50px rgba(0,0,0,.7),inset 0 0 60px rgba(30,80,255,.08);background:radial-gradient(600px 300px at 50% -60px,rgba(255,194,51,.16),transparent),radial-gradient(500px 340px at 50% 320px,rgba(40,110,255,.18),transparent),#02040a}
+body.t2{--panel:rgba(6,32,54,.72);--line:#155e7a;--gold:#37e0ff;--mut:#9fd8ea;--chip:rgba(10,50,76,.8);--shadow:0 0 34px rgba(55,224,255,.22);background:radial-gradient(520px 300px at 50% 0,rgba(55,224,255,.16),transparent),#03101f}
+body.t2 .stage,body.t2 .graphbox{background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(55,224,255,.05) 3px 4px)}
+body.t3{--panel:rgba(7,34,40,.92);--line:#14555c;--gold:#ffb347;--mut:#a8d8d2;--chip:#0a2e33;--shadow:0 18px 44px rgba(0,0,0,.55);background:linear-gradient(180deg,#06222b,#03100f 70%)}
+body.t4{--panel:#101936;--line:#2a3a6e;--gold:#ffc233;--mut:#a9b6dd;--chip:#16224a;--shadow:0 22px 0 -6px #060a1a,0 30px 50px rgba(0,0,0,.6);background:radial-gradient(560px 320px at 50% -40px,rgba(90,120,255,.22),transparent),#0a0f22}
+body.t4 .stage{transform:perspective(900px) rotateX(4deg);border-width:2px}
+body.t5{--panel:rgba(22,14,52,.88);--line:#3d2a7a;--gold:#ffd166;--mut:#c3b6f2;--chip:#1d1444;--shadow:0 18px 50px rgba(0,0,0,.65),0 0 40px rgba(124,77,255,.18);background:radial-gradient(500px 300px at 85% 0,rgba(124,77,255,.30),transparent),radial-gradient(460px 300px at 10% 30%,rgba(255,77,166,.14),transparent),#070318}
+.star{position:fixed;border-radius:50%;background:#fff;z-index:1;pointer-events:none;animation:tw 2.6s infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+</style></head>
+<body class="t4" data-theme="4"><div class="wrap">
+<header><div class="brand">Z <b>LAB</b></div><div class="tag">MR. Z KEY — مفتاحك لفهم فيزياء الثانوية العامة</div><div class="badge">نموذج ٤ من ٥</div></header>
+<h1>مولد التيار المتردد ⚡</h1>
+<p class="sub">لوحة مائلة بمنظور وعمق وظلال كمجسّم على طاولة المعمل.<br>ملف يدور بين قطبي مغناطيس، فتتولد قوة دافعة مستحثة تتغير جيبيًا مع زاوية الدوران — شوف الموجة بتترسم متزامنة مع لفة الملف. (الحركة مبطّأة للعرض)</p>
+<div class="stage"><svg viewBox="0 0 360 292" role="img" aria-label="ملف يدور بين قطبي مغناطيس">
+<defs>
+<linearGradient id="magN" x1="0" x2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset="1" stop-color="#c81e3a"/></linearGradient>
+<linearGradient id="magS" x1="0" x2="1"><stop offset="0" stop-color="#3a7bff"/><stop offset="1" stop-color="#123a9e"/></linearGradient>
+<filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g id="field"></g>
+<rect x="14" y="72" width="46" height="140" rx="10" fill="url(#magN)"/>
+<rect x="300" y="72" width="46" height="140" rx="10" fill="url(#magS)"/>
+<text x="37" y="152" text-anchor="middle" class="lbl" font-size="24">N</text>
+<text x="323" y="152" text-anchor="middle" class="lbl" font-size="24">S</text>
+<text x="37" y="234" text-anchor="middle" class="small">شمالي</text>
+<text x="323" y="234" text-anchor="middle" class="small">جنوبي</text>
+<line x1="180" y1="40" x2="180" y2="250" stroke="#8fa3d9" stroke-width="2" stroke-dasharray="5 5" opacity=".65"/>
+<text x="180" y="30" text-anchor="middle" class="small">محور الدوران</text>
+<g id="coil" filter="url(#glow)"></g>
+<g id="dots"></g>
+<path id="arc" fill="none" stroke="#ffc233" stroke-width="2.5"/>
+<text id="thetaLbl" class="lbl" fill="#ffc233"></text>
+<text x="180" y="286" text-anchor="middle" class="small">اتجاه المجال B من N إلى S</text>
+</svg></div>
+<div class="graphbox">
+<div class="gtitle"><span>القوة الدافعة المستحثة emf مع الزمن</span><span class="emfchip" id="emfChip">emf = 0 V</span></div>
+<svg viewBox="0 0 360 168">
+<line x1="34" y1="84" x2="348" y2="84" stroke="#5b6fa8" stroke-width="1.4"/>
+<line x1="34" y1="12" x2="34" y2="156" stroke="#5b6fa8" stroke-width="1.4"/>
+<line x1="34" y1="24" x2="348" y2="24" stroke="#ffc233" stroke-width="1" stroke-dasharray="4 5" opacity=".55"/>
+<line x1="34" y1="144" x2="348" y2="144" stroke="#ffc233" stroke-width="1" stroke-dasharray="4 5" opacity=".55"/>
+<text style="direction:ltr" x="344" y="20" text-anchor="end" class="small" id="peakP"></text>
+<text style="direction:ltr" x="344" y="162" text-anchor="end" class="small" id="peakN"></text>
+<text x="342" y="78" text-anchor="end" class="small">t</text>
+<path id="sine" fill="none" stroke="#ffc233" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+<circle id="gdot" r="6" fill="#fff" stroke="#ffc233" stroke-width="3"/>
+</svg></div>
+
+<div class="controls"><button id="play">⏸ إيقاف</button>
+<div class="slider"><label><span>السرعة الزاوية ω</span><b id="omVal">314 rad/s</b></label>
+<input type="range" id="om" min="100" max="500" step="1" value="314"></div></div>
+<div class="formula">emf = N·B·A·ω·sinθ = <span id="vMax">314 V</span> × sinθ</div>
+<table>
+<tr><td>عدد اللفات N</td><td class="v">100</td></tr>
+<tr><td>كثافة الفيض B</td><td class="v">0.5 T</td></tr>
+<tr><td>مساحة الملف A</td><td class="v">0.02 m²</td></tr>
+<tr><td>السرعة الزاوية ω</td><td class="v" id="vOm">314 rad/s</td></tr>
+<tr><td>زاوية الدوران θ الآن</td><td class="v" id="vTh">—</td></tr>
+<tr><td>sinθ الآن</td><td class="v" id="vSin">—</td></tr>
+<tr><td>القوة الدافعة الآن emf</td><td class="v" id="vEmf">—</td></tr>
+</table>
+<div class="steps">
+<div class="step"><span class="n">١</span><span>من θ = 0° إلى 90°: الملف بيقطع خطوط المجال أسرع فأسرع، وemf بتزيد لحد أقصى قيمة.</span></div>
+<div class="step"><span class="n">٢</span><span>من 90° إلى 180°: القطع بيقل تدريجيًا، وemf بتنزل لحد الصفر عند 180°.</span></div>
+<div class="step"><span class="n">٣</span><span>من 180° إلى 270°: اتجاه التيار بينعكس، وemf سالبة وبتوصل لأقصى قيمة سالبة.</span></div>
+<div class="step"><span class="n">٤</span><span>من 270° إلى 360°: emf بترجع للصفر، وتكتمل دورة كاملة من التيار المتردد.</span></div>
+</div>
+<div class="fleming"><h3>قاعدة فلمنج لليد اليمنى 🖐</h3><div class="frow">
+<div class="fcell"><span class="arr">👍</span><b>الإبهام</b><br>اتجاه الحركة</div>
+<div class="fcell"><span class="arr">☝️</span><b>السبابة</b><br>اتجاه المجال B</div>
+<div class="fcell"><span class="arr">🖖</span><b>الوسطى</b><br>اتجاه التيار المستحث</div>
+</div></div>
+<div class="nav"><a href="model-1.html">نموذج 1</a><a href="model-2.html">نموذج 2</a><a href="model-3.html">نموذج 3</a><a href="model-4.html" class="cur">نموذج 4</a><a href="model-5.html">نموذج 5</a><a href="index.html">كل النماذج</a></div>
+<footer><div class="sig">Mr. Saleh El-Zoghby</div>Z LAB — MR. Z KEY · فيزياء ٣ث · الحث والتيار المتردد</footer>
+</div><script>const N=100,B=0.5,A=0.02;let om=314,playing=true,th=0.6,last=performance.now(),hist=Array.from({length:150},(_,i)=>Math.sin(0.6-(149-i)*0.0192));
+const $=id=>document.getElementById(id);
+let fl='';
+[92,122,152,182].forEach(y=>{fl+='<line x1="66" y1="'+y+'" x2="286" y2="'+y+'" stroke="#6f9dff" stroke-width="1.6" opacity=".5"/><path d="M292 '+y+' l-9 -4.5 v9 z" fill="#6f9dff" opacity=".8"/>'});
+$('field').innerHTML=fl;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(playing)th+=dt*1.15;
+ const c=Math.cos(th),s=Math.sin(th),cx=180,cy=142,hw=62,hh=58,dep=20;
+ const p=[[cx-hw*c,cy-hh-dep*s],[cx+hw*c,cy-hh+dep*s],[cx+hw*c,cy+hh+dep*s],[cx-hw*c,cy+hh-dep*s]];
+ const pts=p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+ $('coil').innerHTML='<polygon points="'+pts+'" fill="rgba(255,194,51,'+(0.05+0.13*Math.abs(s)).toFixed(2)+')" stroke="#ffc233" stroke-width="'+(3+2.5*Math.abs(s)).toFixed(1)+'" stroke-linejoin="round" opacity="'+(0.45+0.55*Math.abs(s)).toFixed(2)+'"/>'
+ +'<line x1="'+cx+'" y1="'+(cy-hh-16)+'" x2="'+cx+'" y2="'+(cy-hh)+'" stroke="#dfe8ff" stroke-width="3"/>'
+ +'<line x1="'+cx+'" y1="'+(cy+hh)+'" x2="'+cx+'" y2="'+(cy+hh+16)+'" stroke="#dfe8ff" stroke-width="3"/>'
+ +'<circle cx="'+cx+'" cy="'+(cy-hh-16)+'" r="5" fill="#fff"/><circle cx="'+cx+'" cy="'+(cy+hh+16)+'" r="5" fill="#fff"/>';
+ let d='';const dir=s>=0?1:-1,spd=Math.abs(s);
+ if(spd>0.06){for(let i=0;i<3;i++){let t=((now/650*spd)+i/3)%1;
+  const a=dir>0?p[0]:p[3],b=dir>0?p[3]:p[0],e=dir>0?p[2]:p[1],f=dir>0?p[1]:p[2];
+  d+='<circle cx="'+(a[0]+(b[0]-a[0])*t).toFixed(1)+'" cy="'+(a[1]+(b[1]-a[1])*t).toFixed(1)+'" r="4.5" fill="#37e0ff"/>';
+  d+='<circle cx="'+(e[0]+(f[0]-e[0])*t).toFixed(1)+'" cy="'+(e[1]+(f[1]-e[1])*t).toFixed(1)+'" r="4.5" fill="#37e0ff"/>';}}
+ $('dots').innerHTML=d;
+ const deg=((th*180/Math.PI)%360+360)%360;
+ const r=32,ax=cx+r*Math.cos(-th),ay=246+r*0.3*Math.sin(-th);
+ $('arc').setAttribute('d','M '+(cx+r)+' 246 A '+r+' '+(r*0.3)+' 0 '+(deg>180?1:0)+' '+(s>=0?1:0)+' '+ax.toFixed(1)+' '+ay.toFixed(1));
+ const tl=$('thetaLbl');tl.textContent='θ = '+Math.round(deg)+'°';tl.setAttribute('x',cx+72);tl.setAttribute('y',255);
+ const emax=N*B*A*om,emf=emax*s;
+ $('emfChip').textContent='emf = '+Math.round(emf)+' V';
+ $('peakP').textContent='+'+Math.round(emax)+' V';$('peakN').textContent='−'+Math.round(emax)+' V';
+ if(playing||hist.length<2){hist.push(s);if(hist.length>150)hist.shift();}
+ const gx=i=>34+i*(314/149),gy=v=>84-v*60;
+ $('sine').setAttribute('d',hist.map((v,i)=>(i?'L':'M')+gx(i).toFixed(1)+' '+gy(v).toFixed(1)).join(' '));
+ const gd=$('gdot');gd.setAttribute('cx',gx(hist.length-1));gd.setAttribute('cy',gy(hist[hist.length-1]));
+ $('vTh').textContent=Math.round(deg)+'°';$('vSin').textContent=s.toFixed(2);
+ $('vEmf').textContent=Math.round(emf)+' V';$('vMax').textContent=Math.round(emax)+' V';
+ $('vOm').textContent=om+' rad/s';
+ const idx=deg<90?0:deg<180?1:deg<270?2:3;
+ document.querySelectorAll('.step').forEach((el,i)=>el.classList.toggle('on',i===idx));
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ إيقاف':'▶ تشغيل';last=performance.now()};
+$('om').oninput=e=>{om=+e.target.value;$('omVal').textContent=om+' rad/s'};
+if(document.body.dataset.theme==='5'){for(let i=0;i<70;i++){const st=document.createElement('div');st.className='star';const z=(Math.random()*2.4+0.6).toFixed(1);st.style.cssText='left:'+(Math.random()*100)+'vw;top:'+(Math.random()*100)+'vh;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*2)+'s';document.body.appendChild(st)}}
+</script></body></html>
