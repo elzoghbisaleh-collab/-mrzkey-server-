@@ -17,7 +17,12 @@
 <meta property="og:description" content="معمل فيزياء حديثة تفاعلي للصف الثالث الثانوي: التأثير الكهروضوئي وطيف الهيدروجين وأنبوبة الأشعة السينية وأشباه الموصلات، بتجارب حية وقوانين بالتعويض مع مستر صالح الزغبي.">
 <meta property="og:url" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/">
 <meta property="og:locale" content="ar_EG">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Z LAB — معامل الفيزياء التفاعلية | MR. Z KEY">
+<meta name="twitter:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="معمل الفيزياء الحديثة | Z LAB — MR. Z KEY">
 <meta name="twitter:description" content="معمل فيزياء حديثة تفاعلي للصف الثالث الثانوي: التأثير الكهروضوئي وطيف الهيدروجين وأنبوبة الأشعة السينية وأشباه الموصلات، بتجارب حية وقوانين بالتعويض مع مستر صالح الزغبي.">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "معمل الفيزياء الحديثة | Z LAB — MR. Z KEY", "description": "معمل فيزياء حديثة تفاعلي للصف الثالث الثانوي: التأثير الكهروضوئي وطيف الهيدروجين وأنبوبة الأشعة السينية وأشباه الموصلات، بتجارب حية وقوانين بالتعويض مع مستر صالح الزغبي.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
@@ -188,6 +193,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 </style>
 <style>
 canvas{height:330px}
+.stage{padding-top:46px}
+.stage .tag{max-width:calc(100% - 26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{flex-wrap:wrap}
 .seg button{flex:1 1 30%;min-width:96px;padding:6px 8px;line-height:1.45}
 .presets button{font-size:13.5px;min-height:48px}
@@ -226,7 +233,67 @@ canvas{height:330px}
   </div>
   <nav class="chips" id="chips" aria-label="التجارب"></nav>
   <main id="panel"></main>
-  <footer>
+  <!-- GROWTH:ZLAB -->
+<style>
+.zg-wrap{max-width:880px;margin:22px auto 6px;padding:0 16px;font-family:inherit}
+.zg-bar,.zg-prem{border:1.5px solid rgba(233,194,94,.5);border-radius:20px;padding:18px;background:rgba(255,255,255,.045);line-height:1.9}
+.zg-prem{margin-bottom:14px}.zg-prem h2{margin:0 0 10px;font-size:21px}
+.zg-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zg-cols h3{margin:0 0 6px;font-size:16px}.zg-cols ul{margin:0;padding-inline-start:20px;font-size:14.5px}
+.zg-note{font-size:14px;opacity:.88;margin:12px 0}
+.zg-cta{display:inline-block;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30!important;font-weight:900;text-decoration:none}
+.zg-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.zg-actions a,.zg-actions button{min-height:52px;border-radius:14px;border:1.5px solid rgba(233,194,94,.45);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:10px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.zg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.zg-chip{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:inherit;text-decoration:none;font-size:13.5px;font-weight:700}
+.zg-visit{font-size:13.5px;opacity:.85;margin:10px 0 0}
+.zg-qr{max-width:880px;margin:14px auto 0;padding:0 16px}
+.zg-qr-in{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid rgba(56,189,248,.55);border-radius:16px;padding:12px 16px;background:rgba(56,189,248,.08);line-height:1.8;font-size:14.5px}
+.zg-qr button{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-size:16px;cursor:pointer}
+@media(max-width:560px){.zg-cols{grid-template-columns:1fr}}
+</style>
+<div class="zg-wrap" dir="rtl">
+<div class="zg-bar">
+<div class="zg-actions">
+<button type="button" id="zgShare">📤 شارك المعمل ده</button>
+<a id="zgWa" href="#" target="_blank" rel="noopener">💬 تحدّى صاحبك على واتساب</a>
+<a href="https://www.youtube.com/@Mrzkey-t6r" target="_blank" rel="noopener">▶️ ريل Z LAB اليومي على يوتيوب</a>
+<a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/#premiumCard">⭐ Z LAB Premium</a>
+</div>
+<nav class="zg-chips" aria-label="كل معامل Z LAB"><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/">الدوائر الكهربائية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/">المغناطيسية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/induction-ac/">الحث والتيار المتردد</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/mechanics/">الميكانيكا</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/waves-optics/">الموجات والبصريات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/">الحرارة والغازات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/">الفيزياء الحديثة</a></nav>
+<p class="zg-visit" id="zgVisit" hidden></p>
+</div></div>
+<script>
+(function(){
+var url=location.href.split('#')[0];
+var text='🧪 جرّب بنفسك في Z LAB — معامل فيزياء تفاعلية لثانوية عامة مع مستر صالح الزغبي MR. Z KEY: ';
+var wa=document.getElementById('zgWa');
+if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(text+url);
+var sh=document.getElementById('zgShare');
+if(sh)sh.onclick=function(){
+  if(navigator.share){navigator.share({title:document.title,text:text,url:url}).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(text+url).then(function(){sh.textContent='✅ اتنسخ الرابط — الصقه لأي حد';});}
+};
+try{
+  var q=new URLSearchParams(location.search);
+  var src=q.get('src')||q.get('utm_source');
+  if(src)localStorage.setItem('zlabSrc',src);
+  var today=new Date().toDateString();
+  var v=JSON.parse(localStorage.getItem('zlabVisits')||'{}');
+  if(v.day!==today){v={day:today,n:(v.n||0)+1};localStorage.setItem('zlabVisits',JSON.stringify(v));}
+  if(v.n>1){var el=document.getElementById('zgVisit');el.hidden=false;
+    el.innerHTML='👋 أهلاً بيك تاني — دي زيارتك رقم <b>'+v.n+'</b>. كمّل من <a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/#notebook" style="color:#e9c25e;font-weight:800">دفتر أخطائك ومراجعة النهاردة</a>.';}
+  if((q.get('preset')||q.get('exp')||src==='qr'||src==='book')&&!sessionStorage.getItem('zgQrSeen')){
+    var b=document.createElement('div');b.className='zg-qr';b.dir='rtl';
+    b.innerHTML='<div class="zg-qr-in"><span>📖 <b>وصلت من الكتاب!</b> المثال جاهز قدامك — حرّك وعدّل عليه براحتك وشوف النتيجة لحظة بلحظة، وبعدين جرّب <a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/" style="color:#7dd3fc;font-weight:800">باقي المعامل</a>.</span><button type="button" aria-label="إغلاق">✕</button></div>';
+    document.body.insertBefore(b,document.body.firstChild);
+    b.querySelector('button').onclick=function(){b.remove();sessionStorage.setItem('zgQrSeen','1');};
+  }
+}catch(e){}
+})();
+</script>
+<!-- /GROWTH:ZLAB -->
+<footer>
     <div class="name">MR. SALEH EL-ZOGHBY</div>
     <p class="sub">مفتاحك لفهم فيزياء الثانوية العامة</p>
     <div class="foot-credit">إعداد <b>مستر صالح الزغبي</b> — MR. Z KEY</div>
@@ -265,7 +332,7 @@ function trimNum(x,d=3){return String(parseFloat(x.toFixed(d)))}
 function sciHTML(x,digits=2){
   if(x===0)return '0';
   const e=Math.floor(Math.log10(Math.abs(x))),m=x/Math.pow(10,e);
-  if(e>=-3&&e<=3)return trimNum(x,4);
+  if(e>=-3&&e<=2)return trimNum(x,4);
   return m.toFixed(digits).replace(/\.?0+$/,'')+' × 10<sup>'+e+'</sup>';
 }
 const GOLD='#f3da8f',GOLD2='#d9b45b',CYAN='#7dd3fc',RED='#f87171',BLUE='#93c5fd',
@@ -280,8 +347,12 @@ function arrow(c,x1,y1,x2,y2,color,w=3){
   c.closePath();c.fill();
 }
 function label(c,txt,x,y,color=IVORY,size=15,align='center',weight=800){
-  c.fillStyle=color;c.font=weight+' '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
-  c.textAlign=align;c.textBaseline='middle';c.fillText(txt,x,y);
+  c.font=weight+' '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
+  c.textAlign=align;c.textBaseline='middle';
+  c.direction=/^[-0-9]/.test(txt)?'ltr':'rtl';
+  c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(6,13,31,.88)';
+  c.strokeText(txt,x,y);
+  c.fillStyle=color;c.fillText(txt,x,y);
 }
 function wave(c,x,y,len,amp,waves,color,w=2.6,phase=0){
   c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();
@@ -347,17 +418,17 @@ const EXPS=[
     label(c,'معدن',plateX+26,bot+16,GOLD,14);
     label(c,'φ='+trimNum(s.phi,1),plateX+26,(top+bot)/2,'#241a04',14,'center',900);
     /* incoming photons: count ∝ intensity */
-    const nPh=2+Math.round(s.inten*.8);
+    const nPh=1+Math.round(s.inten*.5);
     for(let i=0;i<nPh;i++){
       const lane=top+18+(bot-top-36)*(nPh===1?.5:i/(nPh-1));
       const ph=((t*.00035+i/nPh)%1+1)%1;
       const x=26+ph*(plateX-58);
       photon(c,x,lane-14*(1-ph),col,1,.9);
     }
-    label(c,'فوتونات  E = '+trimNum(E,2)+' eV',86,26,col,14);
+    label(c,'hf = '+trimNum(E,2)+' eV',86,26,col,14.5);
     /* ejected electrons: count ∝ intensity, speed ∝ KE */
     if(ke>0){
-      const nE=1+Math.round(s.inten*.7), sp=.00022+ke*.00016;
+      const nE=1+Math.round(s.inten*.4), sp=.00022+ke*.00016;
       for(let i=0;i<nE;i++){
         const ph=((t*sp+i/nE)%1+1)%1;
         const y0=top+24+(bot-top-48)*((i*37%10)/10);
@@ -380,7 +451,7 @@ const EXPS=[
     label(c,'f₀',X(f0),gy+13,MUT,12.5);
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=10;
     c.beginPath();c.arc(X(f),Y(ke),6,0,7);c.fill();c.shadowBlur=0;
-    label(c,'ميل الخط = h',gx+gw-6,gy-gh+4,GREEN,12.5,'right');
+    label(c,'ميل الخط = h',gx+88,gy-gh+2,GREEN,12.5);
   }},
 { id:'bohr', chip:'بور والهيدروجين',
   title:'مستويات الطاقة في ذرة الهيدروجين (بور)',
@@ -395,7 +466,7 @@ const EXPS=[
   subs:s=>{const Ei=CALC.levelEV(s.ni),Ef=CALC.levelEV(s.nf),d=CALC.bohrEV(s.ni,s.nf);
     if(s.ni===s.nf)return `E<sub>${s.ni}</sub> = <b>${trimNum(Ei,2)} eV</b> &nbsp;•&nbsp; مفيش انتقال`;
     return `E<sub>${s.ni}</sub> = <b>${trimNum(Ei,2)} eV</b> &nbsp;•&nbsp; E<sub>${s.nf}</sub> = <b>${trimNum(Ef,2)} eV</b>`+
-    `<br>λ = 1240.8 ÷ <b>${trimNum(d,2)}</b> = <b>${trimNum(HC_EV_NM/d,0)} nm</b> &nbsp;•&nbsp; سلسلة ${SERIES[Math.min(s.ni,s.nf)]}`;},
+    `<br>λ = 1240.8 ÷ <b>${trimNum(d,2)}</b> = <b>${trimNum(HC_EV_NM/d,1)} nm</b> &nbsp;•&nbsp; سلسلة ${SERIES[Math.min(s.ni,s.nf)]}`;},
   unit:'إلكترون فولت (eV) — طاقة الفوتون',
   friendly:s=>s.ni===s.nf?'اختار مستويين مختلفين':(s.ni>s.nf?'انبعاث: الإلكترون نزل وطلّع فوتون':'امتصاص: الإلكترون طلع وابتلع فوتون'),
   why:'المستوى الأرضي n=1 طاقته −13.6 eV، وكل ما n تكبر الطاقة تقرّب من الصفر (الإلكترون بيبقى أحرّ). النزول لـ<b>n=2</b> بيدّي سلسلة <b>بالمر</b> المرئية — وانتقال 3→2 هو الخط الأحمر المشهور عند 656 nm. النزول لـn=1 سلسلة ليمان فوق البنفسجية، ولـn=3 باشن تحت الحمراء.',
@@ -422,7 +493,7 @@ const EXPS=[
       const lam=HC_EV_NM/d,col=lamColor(lam);
       if(emit){ const px=ax+34+ph*(W-ax-70); photon(c,px,yf,col,1,1); }
       else{ const px=W-44-ph*(W-ax-78); photon(c,px,yi,col,-1,1); }
-      label(c,(emit?'انبعاث ':'امتصاص ')+trimNum(d,2)+' eV • '+trimNum(lam,0)+' nm',
+      label(c,(emit?'انبعاث ':'امتصاص ')+trimNum(d,2)+' eV • '+trimNum(lam,1)+' nm',
         W/2,254,col,15);
     }else{
       electron(c,(x0+x1)/2-30,yOf(s.ni),9);
@@ -436,7 +507,7 @@ const EXPS=[
     grad.addColorStop(.52,'#16a34a');grad.addColorStop(.555,'#eab308');grad.addColorStop(.585,'#dc2626');
     grad.addColorStop(.66,'#7f1d1d');grad.addColorStop(1,'#450a0a');
     c.fillStyle=grad;c.beginPath();c.roundRect(sx,sy,sw,13,6);c.fill();
-    label(c,'UV',sx,sy+24,VIOLET,11);label(c,'مرئي',sx+sw*.51,sy+24,MUT,11);label(c,'IR',sx+sw,sy+24,RED,11);
+    label(c,'UV',sx,sy+24,VIOLET,11,'left');label(c,'مرئي',sx+sw*.51,sy+24,MUT,11);label(c,'IR',sx+sw,sy+24,RED,11,'right');
     if(d>0){const lam=HC_EV_NM/d;
       const lx=sx+Math.max(0,Math.min(1,(Math.log10(lam)-Math.log10(90))/(Math.log10(3000)-Math.log10(90))))*sw;
       c.fillStyle='#fff';c.shadowColor='#fff';c.shadowBlur=10;
@@ -479,21 +550,21 @@ const EXPS=[
     label(c,'هدف +',ax+17,cy+56,IVORY,13.5);
     label(c,'V = '+s.V+' kV',W/2,cy+56,GOLD,14);
     /* electrons: count ∝ mA, speed ∝ V */
-    const nE=2+Math.round(s.mA*.6), sp=.00018+s.V*.000004;
+    const nE=2+Math.round(s.mA*.35), sp=.00018+s.V*.000004;
     for(let i=0;i<nE;i++){
       const ph=((t*sp+i/nE)%1+1)%1;
-      electron(c,102+ph*(ax-112),cy+((i*29%7)-3)*7,7);
+      electron(c,102+ph*(ax-112),cy+((i*29%7)-3)*7,6.5);
     }
     /* X-ray photons out */
     for(let i=0;i<4;i++){
       const ph=((t*.0004+i/4)%1+1)%1;
       photon(c,ax+20+ph*34,cy-46-ph*22,VIOLET,1,.85);
     }
-    label(c,'X: λmin='+trimNum(CALC.xrayLamMinNm(s.V),3)+' nm',ax-6,192,VIOLET,12.5);
+    label(c,'أشعة X: hfmax = '+s.V+' keV',W/2,192,VIOLET,13.5);
     /* spectrum */
     const gx=44,gy=H-32,gw=W-96,gh=72;
     axes(c,gx,gy,gw,gh,'λ','الشدة');
-    const lamMin=CALC.xrayLamMinNm(s.V), lamMax=.14;
+    const lamMin=CALC.xrayLamMinNm(s.V), lamMax=.20;
     const X=l=>gx+Math.min(1,l/lamMax)*gw;
     const amp=.45+s.mA/20*.5;
     c.strokeStyle=VIOLET;c.lineWidth=3;c.lineJoin='round';c.beginPath();
@@ -511,7 +582,7 @@ const EXPS=[
       label(c,'خط مميز',X(pk),gy-gh*.82-12,PINK,12);}
     c.setLineDash([4,5]);c.strokeStyle=GOLD;c.lineWidth=2;
     c.beginPath();c.moveTo(X(lamMin),gy);c.lineTo(X(lamMin),gy-gh);c.stroke();c.setLineDash([]);
-    label(c,'λmin',X(lamMin),gy+14,GOLD,12.5);
+    label(c,'λmin',Math.max(gx+26,Math.min(gx+gw-26,X(lamMin))),gy+14,GOLD,12.5);
   }},
 { id:'diode', chip:'الدايود',
   title:'الوصلة الثنائية (الدايود)',
@@ -564,7 +635,7 @@ const EXPS=[
       const x=W-44-ph*(mid-58), y=y0+34+((i*53)%72);
       electron(c,x,y,8);
     }
-    if(!flowing&&s.V<0)label(c,'الحاملات بتتبعد عن الوصلة',mid,y0+34,MUT,13);
+    if(!flowing&&s.V<0)label(c,'الحاملات بتتبعد عن الوصلة',mid,y1+38,MUT,13);
     /* I-V curve */
     const gx=W/2-8,gy=H-34,gw=W/2-52,gh=78,ox=gx+gw*.62;
     c.strokeStyle='rgba(167,182,212,.65)';c.lineWidth=2;c.lineCap='round';
@@ -575,7 +646,8 @@ const EXPS=[
     for(let v=-6;v<=1.5;v+=.1){const x=X(v),y=Y(CALC.diodeMA(v));v===-6?c.moveTo(x,y):c.lineTo(x,y);}
     c.stroke();
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=10;
-    c.beginPath();c.arc(X(s.V),Y(I),6,0,7);c.fill();c.shadowBlur=0;
+    c.beginPath();c.arc(Math.max(gx+8,Math.min(gx+gw-8,X(s.V))),Math.max(gy-gh+8,Math.min(gy-8,Y(I))),6,0,7);c.fill();c.shadowBlur=0;
+    label(c,'I = '+(Math.abs(I)<0.01?trimNum(I,3):trimNum(I,1))+' mA',64,gy-50,GOLD,13.5);
     label(c,'0.7',X(.7),gy+13,MUT,11.5);
     label(c,'منحنى I–V',64,gy-24,MUT,13.5);
   }},
@@ -623,7 +695,7 @@ const EXPS=[
       c.beginPath();c.arc(x,y,9,0,7);c.fill();c.shadowBlur=0;
       if(on&&i%3===0)arrow(c,x,yG-14,x,yE+16,'rgba(250,204,21,.75)',2.4);
     }
-    if(on)label(c,'ضخ',W-96,yG-8,'#facc15',13);
+    if(on)label(c,'ضخ ↑',W-96,yG+20,'#facc15',13);
     /* beam / spontaneous */
     if(on){
       const cy=(yG+yE)/2;
@@ -637,7 +709,7 @@ const EXPS=[
         photon(c,52+ph*(W-110),cy,col,1,.9);
       }
       arrow(c,W-34,cy,W-8,cy,col,3.6);
-      label(c,'شعاع ليزر متماسك λ = '+s.lam+' nm',W/2,34,col,15);
+      label(c,'شعاع متماسك λ = '+s.lam+' nm • hf = '+trimNum(CALC.photonEV(s.lam),2)+' eV',W/2,34,col,14.5);
     }else{
       for(let i=0;i<4;i++){
         const a=i*1.9+.6, ph=((t*.0003+i/4)%1+1)%1;
@@ -683,10 +755,10 @@ const EXPS=[
       c.stroke();c.globalAlpha=1;};
     curve(3000,'rgba(248,113,113,.55)',2.4,1);
     curve(s.T,lamColor(Math.max(380,Math.min(750,lamMax))),3.6,1);
-    label(c,'3000 K',xOf(966),gy-42,RED,12.5);
+    label(c,'3000 K',xOf(1300),gy-26,RED,12.5);
     c.setLineDash([4,5]);c.strokeStyle=GOLD;c.lineWidth=2;
     c.beginPath();c.moveTo(xOf(lamMax),gy);c.lineTo(xOf(lamMax),gy-gh*.94);c.stroke();c.setLineDash([]);
-    label(c,'λmax='+trimNum(lamMax,0)+' nm',Math.max(70,Math.min(W-76,xOf(lamMax))),gy-gh-14,GOLD,14);
+    label(c,'λmax = '+trimNum(lamMax,0)+' nm',42,38,GOLD,14,'left');
     /* visible band */
     const vx1=xOf(380),vx2=xOf(750);
     const grad=c.createLinearGradient(vx1,0,vx2,0);
@@ -701,7 +773,7 @@ const EXPS=[
     label(c,s.T+' K',W-52,90,GOLD,12.5);
     for(let i=0;i<4;i++){const ph=((t*.0004+i/4)%1+1)%1;
       photon(c,W-52-ph*120,54+ph*36,glow,-1,.7);}
-    label(c,'E = hf',W-150,66,glow,12.5);
+    label(c,'hf = '+trimNum(CALC.photonEV(s.lam),2)+' eV',W-150,38,glow,13);
     
     const px=xOf(s.lam);
     c.fillStyle='#fff';c.beginPath();c.arc(px,gy-4,4.5,0,7);c.fill();
@@ -726,7 +798,7 @@ const EXPS=[
   trap:'Δλ لا تعتمد على λ الأصلية ولا على شدة الأشعة — الزاوية هي كل الحكاية. ووحدة الإزاحة صغيرة جدًا (بيكومتر) عشان كده الظاهرة بتظهر مع أشعة X مش الضوء المرئي.',
   draw(c,W,H,t,s){
     const cx=W/2,cy=150,th=s.theta*Math.PI/180;
-    label(c,'λ = '+s.lam+' pm',78,cy-34,VIOLET,13.5);
+    label(c,'λ = '+s.lam+' pm • E = '+trimNum(1240.8/s.lam,1)+' keV',96,cy-40,VIOLET,13);
     const ph=((t*.00045)%1+1)%1;
     photon(c,44+ph*(cx-76),cy,VIOLET,1,1.05);
     arrow(c,40,cy,cx-26,cy,'rgba(196,181,253,.65)',2.6);
@@ -752,7 +824,7 @@ const EXPS=[
       arrow(c,cx+24,cy,W-42,cy,PINK,2.8);
       label(c,'نفس λ — لا إزاحة',W-86,cy-22,PINK,13.5);
     }
-    label(c,'Δλ = '+trimNum(2.426*(1-Math.cos(th)),2)+' pm',cx,H-34,GOLD,16);
+    label(c,'Δλ = '+trimNum(2.426*(1-Math.cos(th)),2)+' pm • KE الإلكترون = '+trimNum(1240.8/s.lam-1240.8/(s.lam+2.426*(1-Math.cos(th))),2)+' keV',cx,H-34,GOLD,14.5);
     label(c,'عند 90° الإزاحة = 2.43 pm مهما كانت λ',cx,H-12,MUT,12);
   }},
 { id:'debroglie', chip:'دي برولي',
@@ -783,7 +855,8 @@ const EXPS=[
     if(s.part>1){c.fillStyle=PINK;c.shadowColor=PINK;c.shadowBlur=12;
       c.beginPath();c.arc(px,py,11,0,7);c.fill();c.shadowBlur=0;label(c,'+',px,py-1,'#2a0a1a',15,'center',900);}
     else electron(c,px,py,10);
-    label(c,'λ = '+(lam<0.01?sciText(lam):trimNum(lam,3))+' nm',W/2,cy+62,GOLD,16);
+    label(c,'λ = '+(lam<0.01?sciText(lam):trimNum(lam,3))+' nm',W/2,cy+58,GOLD,16);
+    label(c,'p = h/λ = '+sciText(6.626e-34/(lam*1e-9))+' kg·m/s',W/2,cy+84,CYAN,12.5);
     /* resolution comparison bars (log-ish illustrative) */
     const by=H-88;
     label(c,'أصغر تفصيلة تُرى:',66,by-16,MUT,12.5,'left');
@@ -792,7 +865,7 @@ const EXPS=[
     const ew=Math.max(26,W*.52*Math.min(1,Math.log10(lam+1.2)/2.3));
     c.fillStyle='rgba(74,222,128,.85)';c.beginPath();c.roundRect(36,by+26,ew,15,7);c.fill();
     label(c,'مجهر إلكتروني',36+ew+8,by+34,GREEN,12,'left');
-    label(c,'الموجة مرسومة للتوضيح — عدد الموجات يزيد كل ما λ تقصر',W/2,H-14,MUT,11.5);
+    label(c,'الموجة للتوضيح — موجات أكتر كل ما λ تقصر',W/2,H-14,MUT,11.5);
   }},
 { id:'spectrometer', chip:'المطياف والأطياف',
   title:'المطياف — بصمة كل عنصر',
@@ -833,7 +906,7 @@ const EXPS=[
     const sx=W-46;
     c.fillStyle='rgba(15,23,42,.9)';c.strokeStyle='rgba(167,182,212,.6)';c.lineWidth=2;
     c.beginPath();c.roundRect(sx,52,22,H-104,8);c.fill();c.stroke();
-    const yOf=l=>52+(700-l)/300*(H-104);
+    const yOf=l=>192+(700-l)/300*86;
     if(s.elem===4){
       for(let l=400;l<=700;l+=12){
         c.strokeStyle=lamColor(l);c.globalAlpha=.55;c.lineWidth=3;
@@ -849,7 +922,7 @@ const EXPS=[
     /* selected lambda marker */
     c.setLineDash([4,5]);c.strokeStyle='#fff';c.lineWidth=1.8;
     c.beginPath();c.moveTo(px+18,py+6);c.lineTo(sx,yOf(s.lam));c.stroke();c.setLineDash([]);
-    label(c,s.lam+' nm',sx-34,yOf(s.lam)+(s.lam>640?16:-14),'#fff',12,'right');
+    label(c,s.lam+' nm • '+trimNum(CALC.photonEV(s.lam),2)+' eV',sx-16,yOf(s.lam)+(s.lam>640?18:-16),'#fff',12,'right');
     for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
       c.fillStyle='#fff';c.beginPath();
       c.arc(px+18+ph*(sx-px-24),py+6+ph*(yOf(s.lam)-py-6),4,0,7);c.fill();}
@@ -901,7 +974,7 @@ const EXPS=[
       for(let i=0;i<4;i++){const ph=((t*.0005+i/4)%1+1)%1;
         photon(c,60+ph*(W-120),cy,RED,1,.85);}
       arrow(c,W-38,cy,W-12,cy,RED,3.4);
-      label(c,'شعاع أحمر 633 nm',W/2,34,RED,15);
+      label(c,'شعاع 633 nm • hf = 1.96 eV',W/2,34,RED,15);
     }else{
       label(c,'انبعاث تلقائي عشوائي — لا شعاع',W/2,34,MUT,14.5);
       for(let i=0;i<4;i++){const a=i*1.7+.5,ph=((t*.0003+i/4)%1+1)%1;
@@ -944,7 +1017,7 @@ const EXPS=[
       label(c,isDop?(nType?'P':'B'):'Si',x,y-1,isDop?'#1a1205':IVORY,isDop?11:9.5,'center',900);
     }
     /* free carriers */
-    const nFree=Math.min(10,3+(s.exp-11));
+    const nFree=Math.min(7,3+(s.exp-11));
     for(let i=0;i<nFree;i++){
       const ph=((t*.00035+i/nFree)%1+1)%1;
       const x=44+ph*(W-88), y=92+((i*47)%150)+Math.sin(t*.004+i*2)*6;
@@ -953,7 +1026,7 @@ const EXPS=[
         label(c,'+',x,y-1,RED,12,'center',900);}
     }
     label(c,(nType?'إلكترونات حرة ':'فجوات ')+'≈ 10'+sup(s.exp)+' cm⁻³',W/2,H-38,nType?BLUE:RED,13.5);
-    label(c,'البلورة متعادلة كهربيًا — الأيونات الثابتة تعادل الحاملات',W/2,H-14,MUT,12);
+    label(c,'البلورة متعادلة — الأيونات تعادل الحاملات',W/2,H-14,MUT,12);
   }},
 { id:'transistor', chip:'الترانزستور',
   title:'الترانزستور — تيار صغير يتحكم في تيار كبير',
@@ -995,10 +1068,10 @@ const EXPS=[
       c.arc(cx+44-ph*52,cy-64+ph*42,4.5,0,7);c.fill();
       c.fillStyle=GREEN;c.beginPath();
       c.arc(cx-8+ph*52,cy+22+ph*42,4.5,0,7);c.fill();}
-    label(c,'I_B = '+s.IB+' µA',76,52,CYAN,14.5);
-    label(c,'I_C = '+trimNum(IC,2)+' mA',W-76,H-76,PINK,13.5);
-    label(c,'I_E = '+trimNum(IC+s.IB/1000,2)+' mA',W-76,H-52,GREEN,13.5);
-    label(c,s.IB===0?'OFF — قطع: I_C ≈ 0':'β = '+s.beta+'  •  α = '+trimNum(s.beta/(s.beta+1),3),
+    label(c,'Iʙ = '+s.IB+' µA',76,52,CYAN,14.5);
+    label(c,'Iᴄ = '+trimNum(IC,2)+' mA',W-76,H-76,PINK,13.5);
+    label(c,'Iᴇ = '+trimNum(IC+s.IB/1000,2)+' mA',W-76,H-52,GREEN,13.5);
+    label(c,s.IB===0?'OFF — قطع: Iᴄ ≈ 0':'β = '+s.beta+'  •  α = '+trimNum(s.beta/(s.beta+1),3),
       W/2,H-30,s.IB===0?RED:GOLD,15);
     label(c,'نقاط التيار للتوضيح: القاعدة قليلة والمجمّع كتير',W/2,H-10,MUT,11.5);
   }},
@@ -1052,7 +1125,7 @@ const EXPS=[
     label(c,'الخرج',W-56,oy+38,out?GREEN:MUT,12.5);
     /* truth table mini */
     const rows=[[0,0],[0,1],[1,0],[1,1]],tx=W/2-118,ty=H-64;
-    label(c,'جدول التحقق',tx-14,ty+18,MUT,12,'right');
+    label(c,'جدول التحقق',tx,ty-16,MUT,12,'left');
     rows.forEach(([a,b],i)=>{
       const o=[0,a&b,a|b,a?0:1,(a&b)?0:1,(a|b)?0:1][s.gate];
       const hot=(a===A&&b===B),x=tx+i*62;
@@ -1675,5 +1748,110 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
 </script>
 <!-- /ZLAB-RULES -->
+<!-- ZLAB-NAV -->
+<script>window.ZLAB_NAV_LAB="modern";</script>
+<script>
+/* Z LAB — sticky navigation menu (☰ القائمة) injected into hub + all labs.
+   Saleh's order: clear menu in every lab to jump anywhere / back home. */
+(function () {
+  if (window.__zlabNav) return; window.__zlabNav = true;
+  var cur = window.ZLAB_NAV_LAB || "";
+  var path = location.pathname;
+  var prefix = /\/labs\/[^\/]+\//.test(path) ? "../../" : "../";
+  var ITEMS = [
+    ["hub", "🏠", "الرئيسية", "كل المعامل", "بوابة Z LAB — كل المعامل في مكان واحد", "labs/"],
+    ["circuit", "⚡", "الدوائر الكهربية", "٣ث", "ابنِ أي دائرة وحلّها خطوة بخطوة", "circuit-solver/"],
+    ["magnetism", "🧲", "المغناطيسية", "٣ث", "المجال والقوة وأجهزة القياس والموتور", "labs/magnetism/"],
+    ["induction-ac", "🔁", "الحث والتيار المتردد", "٣ث", "فاراداي ولنز والمولد والمحول والرنين", "labs/induction-ac/"],
+    ["modern", "✨", "الفيزياء الحديثة", "٣ث", "فوتونات وبور وليزر ودايود", "labs/modern/"],
+    ["mechanics", "🚀", "الميكانيكا والموائع", "٢ث · ترم أول", "حركة وقوى وطاقة وضغط وطفو", "labs/mechanics/"],
+    ["waves-optics", "🌊", "الموجات والبصريات", "٢ث · ترم أول", "انعكاس وانكسار وعدسات وتداخل", "labs/waves-optics/"],
+    ["heat-gases", "🌡️", "الحرارة والغازات", "٢ث · ترم ثاني", "قوانين الغازات والتمدد والخلط", "labs/heat-gases/"]
+  ];
+  var curName = "Z LAB";
+  ITEMS.forEach(function (it) { if (it[0] === cur) curName = it[2]; });
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".zln-bar{position:sticky;top:0;z-index:99990;display:flex;align-items:center;gap:10px;" +
+    "padding:8px 12px;background:rgba(7,17,38,.96);backdrop-filter:blur(8px);" +
+    "border-bottom:1px solid rgba(212,175,55,.45);font-family:inherit;direction:rtl}" +
+    ".zln-btn{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f3d27a,#d4af37);" +
+    "color:#1a1405;border:0;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;" +
+    "cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(212,175,55,.35)}" +
+    ".zln-btn:active{transform:scale(.97)}" +
+    ".zln-cur{color:#f3d27a;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".zln-brand{margin-inline-start:auto;color:#9fb6dd;font-size:12px;font-weight:700;letter-spacing:1px;white-space:nowrap}" +
+    ".zln-back{position:fixed;inset:0;background:rgba(3,8,20,.62);z-index:99991;opacity:0;pointer-events:none;transition:opacity .22s}" +
+    ".zln-back.on{opacity:1;pointer-events:auto}" +
+    ".zln-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(86vw,340px);z-index:99992;" +
+    "background:linear-gradient(180deg,#0a1a3a,#071126);border-left:1px solid rgba(212,175,55,.5);" +
+    "transform:translateX(105%);transition:transform .25s ease;direction:rtl;overflow-y:auto;" +
+    "padding:16px 14px 28px;box-sizing:border-box;font-family:inherit}" +
+    ".zln-drawer.on{transform:translateX(0)}" +
+    ".zln-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}" +
+    ".zln-title{color:#f3d27a;font-size:19px;font-weight:900}" +
+    ".zln-sub{color:#9fb6dd;font-size:13px;margin:0 0 14px}" +
+    ".zln-x{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(212,175,55,.4);" +
+    "border-radius:999px;width:36px;height:36px;font-size:17px;cursor:pointer}" +
+    ".zln-item{display:flex;gap:11px;align-items:flex-start;text-decoration:none;padding:12px 12px;" +
+    "border:1px solid rgba(120,160,230,.22);border-radius:14px;margin-bottom:9px;background:rgba(255,255,255,.035)}" +
+    ".zln-item:active{background:rgba(212,175,55,.16)}" +
+    ".zln-item.cur{border-color:#d4af37;background:rgba(212,175,55,.14)}" +
+    ".zln-ico{font-size:23px;line-height:1.25;flex:0 0 auto}" +
+    ".zln-name{color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}" +
+    ".zln-chip{color:#1a1405;background:#f3d27a;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800}" +
+    ".zln-here{color:#7ee2a0;font-size:12px;font-weight:800}" +
+    ".zln-desc{color:#b9c9e8;font-size:13px;margin-top:3px;line-height:1.55}" +
+    ".zln-foot{color:#7d93bd;font-size:12px;text-align:center;margin-top:16px}";
+  document.head.appendChild(css);
+
+  var bar = document.createElement("div");
+  bar.className = "zln-bar";
+  bar.innerHTML =
+    '<button class="zln-btn" id="zlnOpen" aria-label="فتح قائمة المعامل">☰ القائمة</button>' +
+    '<span class="zln-cur">' + curName + "</span>" +
+    '<span class="zln-brand">Z LAB · MR. Z KEY</span>';
+
+  var back = document.createElement("div"); back.className = "zln-back"; back.id = "zlnBack";
+  var drawer = document.createElement("nav");
+  drawer.className = "zln-drawer"; drawer.id = "zlnDrawer";
+  drawer.setAttribute("aria-label", "قائمة معامل Z LAB");
+  var html =
+    '<div class="zln-head"><span class="zln-title">☰ معامل Z LAB</span>' +
+    '<button class="zln-x" id="zlnClose" aria-label="إغلاق القائمة">✕</button></div>' +
+    '<p class="zln-sub">اختار المعمل اللي عاوزه — أو ارجع للرئيسية.</p>';
+  ITEMS.forEach(function (it) {
+    var isCur = it[0] === cur;
+    html += '<a class="zln-item' + (isCur ? " cur" : "") + '" href="' + prefix + it[5] + '">' +
+      '<span class="zln-ico">' + it[1] + "</span><span>" +
+      '<span class="zln-name">' + it[2] + '<span class="zln-chip">' + it[3] + "</span>" +
+      (isCur ? '<span class="zln-here">● أنت هنا</span>' : "") + "</span>" +
+      '<span class="zln-desc">' + it[4] + "</span></span></a>";
+  });
+  html += '<div class="zln-foot">MR. Z KEY · Mr. Saleh El-Zoghby</div>';
+  drawer.innerHTML = html;
+
+  function mount() {
+    document.body.insertBefore(bar, document.body.firstChild);
+    document.body.appendChild(back);
+    document.body.appendChild(drawer);
+    function open(v) {
+      drawer.classList.toggle("on", v);
+      back.classList.toggle("on", v);
+      document.body.style.overflow = v ? "hidden" : "";
+    }
+    document.getElementById("zlnOpen").addEventListener("click", function () { open(true); });
+    document.getElementById("zlnClose").addEventListener("click", function () { open(false); });
+    back.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });
+    if (location.hash === "#menu") open(true);
+  }
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount);
+})();
+
+</script>
+<!-- /ZLAB-NAV -->
 </body>
 </html>
