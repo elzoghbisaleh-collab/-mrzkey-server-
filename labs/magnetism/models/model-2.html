@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060d1f">
+<title>نموذج ٢ — مختبر الهولوجرام | Z LAB مغناطيسية</title>
+<meta name="description" content="تجربة حية: المجال المغناطيسي حول سلك مستقيم يحمل تيارًا — نموذج ٢ مختبر الهولوجرام من Z LAB — MR. Z KEY">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>:root{--accent:#2dd4bf;--accent2:#7dd3fc;--ring:#2dd4bf;--wire:#a5f3fc;--dur:2.1s;--ringdur:3s}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;color:#eef4ff;min-height:100vh;padding:14px 12px 26px}
+.wrap{max-width:430px;margin:0 auto}
+header{text-align:center;padding:4px 0 10px}
+.brand{font-weight:900;letter-spacing:2px;font-size:15px;color:var(--accent2)}
+.brand b{color:#fff}
+h1{font-size:21px;font-weight:900;line-height:1.35;margin-top:4px}
+.sub{font-size:13px;color:#b9c8e4;margin-top:2px}
+.badge{display:inline-block;margin-top:7px;background:linear-gradient(90deg,#b8860b,#f5c542);color:#1a1200;font-weight:900;font-size:12.5px;padding:3px 14px;border-radius:99px}
+.badge.alt{background:rgba(255,255,255,.10);color:#cfe0ff;border:1px solid rgba(255,255,255,.25)}
+.stagewrap{margin-top:10px}
+.stage{position:relative;border-radius:20px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto;position:relative;z-index:1}
+.ring{fill:none;stroke:var(--ring);stroke-width:2.4;stroke-dasharray:7 9;animation:dash var(--ringdur) linear infinite;opacity:.9}
+.ring.r2{animation-duration:calc(var(--ringdur)*1.5)}
+.ring.r3{animation-duration:calc(var(--ringdur)*2.1);opacity:.65}
+@keyframes dash{to{stroke-dashoffset:-160}}
+.rev .ring{animation-direction:reverse}
+.wireline{stroke:var(--wire);stroke-width:7;stroke-linecap:round}
+.dot{fill:#fff;animation:flow var(--dur) linear infinite}
+@keyframes flow{from{transform:translateY(215px);opacity:0}12%{opacity:1}88%{opacity:1}to{transform:translateY(-15px);opacity:0}}
+.rev .dot{animation-direction:reverse}
+.chip{animation:chipmove var(--dur) linear infinite}
+@keyframes chipmove{from{transform:translateY(215px);opacity:0}10%{opacity:1}90%{opacity:1}to{transform:translateY(-15px);opacity:0}}
+.rev .chip{animation-direction:reverse}
+.lbl{font-family:'Cairo',sans-serif;font-weight:800;fill:#eef4ff}
+.needle{transition:transform .5s cubic-bezier(.34,1.4,.64,1)}
+.compassG{transition:transform .35s ease}
+body[data-step="0"] .hl-wire,body[data-step="1"] .hl-rings,body[data-step="2"] .hl-compass,body[data-step="3"] .hl-formula{filter:drop-shadow(0 0 10px var(--accent2))}
+.controls{margin-top:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:13px 15px}
+.ctl{margin-bottom:12px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin-bottom:5px}
+.ctl label output{color:var(--accent2);font-variant-numeric:tabular-nums;direction:ltr}
+#tI,#tR,#tB,#tAng{direction:ltr;text-align:right;display:inline-block}
+input[type=range]{width:100%;height:30px;accent-color:var(--accent);cursor:pointer}
+.rowbtns{display:flex;gap:9px;margin-top:4px}
+button{flex:1;font-family:inherit;font-weight:900;font-size:14px;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:linear-gradient(90deg,#b8860b,#f5c542);color:#1a1200;border:none}
+table{width:100%;border-collapse:collapse;margin-top:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:16px;overflow:hidden;font-size:14.5px}
+td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+tr:last-child td{border-bottom:none}
+td:first-child{color:#b9c8e4;font-weight:700;width:46%}
+td:last-child{font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+td .big{color:var(--accent2);font-size:17px}
+.formula{direction:ltr;text-align:center;margin-top:12px;font-size:16.5px;font-weight:900;background:rgba(245,197,66,.10);border:1px solid rgba(245,197,66,.4);border-radius:14px;padding:10px 8px;line-height:1.7}
+.formula small{display:block;font-size:13.5px;color:#ffe9a8;font-weight:700}
+.steps{margin-top:14px;display:grid;gap:8px}
+.step{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.65;color:#c9d7f2;cursor:pointer;transition:all .35s}
+.step .num{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-weight:900;font-size:13px;color:#fff}
+.step.on{background:rgba(245,197,66,.13);border-color:rgba(245,197,66,.65);color:#fff;box-shadow:0 0 18px rgba(245,197,66,.18)}
+.step.on .num{background:#f5c542;color:#1a1200}
+.step b{color:var(--accent2)}
+nav.models{display:flex;gap:7px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+nav.models a{color:#cfe0ff;text-decoration:none;font-weight:800;font-size:13.5px;border:1px solid rgba(255,255,255,.22);padding:6px 13px;border-radius:99px;background:rgba(255,255,255,.06)}
+nav.models a.cur{background:#f5c542;color:#1a1200;border-color:#f5c542}
+footer{text-align:center;margin-top:16px;color:#8fa5c8;font-size:12.5px;line-height:1.9}
+.sig{font-family:'Segoe Script','Brush Script MT',cursive;font-style:italic;font-size:19px;color:var(--accent2);direction:ltr}
+body{background:radial-gradient(120% 60% at 50% 0%,#04202b 0%,#02141c 60%,#010a0f 100%)}.stage{background:linear-gradient(rgba(45,212,191,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(45,212,191,.07) 1px,transparent 1px),radial-gradient(90% 70% at 50% 38%,rgba(45,212,191,.16),transparent 65%),#02141c;background-size:26px 26px,26px 26px,100% 100%,100% 100%;border:1px solid rgba(45,212,191,.5);box-shadow:0 0 34px rgba(45,212,191,.25)}.stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px)}.ring{filter:drop-shadow(0 0 5px var(--ring))}</style>
+</head>
+<body data-step="0">
+<div class="wrap">
+<header>
+  <div class="brand">Z LAB <b>•</b> MR. Z KEY</div>
+  <h1>المجال المغناطيسي حول سلك مستقيم</h1>
+  <div class="sub">نموذج ٢ — مختبر الهولوجرام • هولوجرام ثلاثي الأبعاد</div>
+  <span class="badge alt">بديل للاختيار</span>
+</header>
+<div class="stagewrap"><div class="stage" id="stage">
+<svg viewBox="0 0 360 362" role="img" aria-label="سلك مستقيم يحمل تيارًا وحوله خطوط مجال مغناطيسي دائرية وبوصلة تنحرف">
+  <g class="hl-rings">
+    <ellipse class="ring" cx="150" cy="140" rx="56" ry="19"/>
+    <ellipse class="ring r2" cx="150" cy="140" rx="97" ry="33"/>
+    <ellipse class="ring r3" cx="150" cy="140" rx="138" ry="47"/>
+    <g id="arrows" fill="var(--accent2)">
+      <path d="M138 158 L156 159 L140 166 Z"/>
+      <path d="M196 170 L215 172 L198 180 Z"/>
+      <path d="M52 168 L70 166 L56 176 Z"/>
+    </g>
+    <g>
+      <rect x="236" y="22" width="116" height="26" rx="13" fill="rgba(0,0,0,.55)" stroke="var(--accent)" stroke-width="1.2"/>
+      <text class="lbl" x="294" y="40" text-anchor="middle" font-size="13">اتجاه المجال ⟶</text>
+    </g>
+  </g>
+  <g class="hl-wire">
+    <line class="wireline" x1="150" y1="26" x2="150" y2="240"/>
+    <path id="curArrow" d="M150 12 L139 32 L161 32 Z" fill="var(--accent2)"/>
+    <circle class="dot" cx="150" cy="40" r="4.5"/>
+    <circle class="dot" cx="150" cy="40" r="4.5" style="animation-delay:calc(var(--dur)*-.25)"/>
+    <circle class="dot" cx="150" cy="40" r="4.5" style="animation-delay:calc(var(--dur)*-.5)"/>
+    <circle class="dot" cx="150" cy="40" r="4.5" style="animation-delay:calc(var(--dur)*-.75)"/>
+    <g class="chip">
+      <rect x="52" y="26" width="72" height="28" rx="14" fill="#f5c542"/>
+      <text id="chipTxt" x="88" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#1a1200" font-family="Cairo,sans-serif">I = 5 A</text>
+    </g>
+    <rect x="126" y="236" width="48" height="28" rx="8" fill="rgba(255,255,255,.10)" stroke="var(--accent2)" stroke-width="1.6"/>
+    <text class="lbl" x="150" y="256" text-anchor="middle" font-size="16" fill="var(--accent2)">⚡</text>
+  </g>
+  <g class="hl-compass">
+    <g class="compassG" id="compassG">
+      <circle cx="0" cy="0" r="34" fill="rgba(4,10,24,.92)" stroke="var(--accent2)" stroke-width="2.4"/>
+      <circle cx="0" cy="0" r="27" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+      <text class="lbl" x="0" y="-19" text-anchor="middle" font-size="12" fill="#ff7b7b">N</text>
+      <g class="needle" id="needle">
+        <path d="M0 -23 L6 0 L-6 0 Z" fill="#ff5252"/>
+        <path d="M0 23 L6 0 L-6 0 Z" fill="#dbe7ff"/>
+      </g>
+      <circle cx="0" cy="0" r="4" fill="#f5c542"/>
+    </g>
+    <text class="lbl" id="compassLbl" x="262" y="94" text-anchor="middle" font-size="14">البوصلة</text>
+  </g>
+  <g stroke="#9db8e8" stroke-width="1.4">
+    <line id="rLine" x1="150" y1="212" x2="262" y2="212" stroke-dasharray="4 4"/>
+    <line x1="150" y1="204" x2="150" y2="220"/>
+    <line id="rTick" x1="262" y1="204" x2="262" y2="220"/>
+  </g>
+  <text class="lbl" id="rLbl" x="206" y="234" text-anchor="middle" font-size="14" fill="#cfe0ff">r</text>
+  <g>
+    <rect x="14" y="268" width="172" height="82" rx="14" fill="rgba(0,0,0,.5)" stroke="rgba(245,197,66,.55)" stroke-width="1.3"/>
+    <text class="lbl" x="100" y="292" text-anchor="middle" font-size="15" fill="#f5c542">قبضة اليد اليمنى ✊</text>
+    <text class="lbl" x="100" y="315" text-anchor="middle" font-size="13.5">الإبهام ↑ = اتجاه التيار I</text>
+    <text class="lbl" x="100" y="337" text-anchor="middle" font-size="13.5">الأصابع ⟳ = اتجاه المجال B</text>
+  </g>
+  <g class="hl-formula">
+    <rect x="200" y="268" width="146" height="82" rx="14" fill="rgba(0,0,0,.5)" stroke="var(--accent)" stroke-width="1.3"/>
+    <text x="273" y="300" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Cairo,sans-serif" direction="ltr">B = μ₀I / 2πr</text>
+    <text class="lbl" id="bChip" x="273" y="330" text-anchor="middle" font-size="15" fill="#f5c542">B = 10.0 μT</text>
+  </g>
+</svg>
+</div></div>
+<div class="controls">
+  <div class="ctl">
+    <label>شدة التيار I <output id="oI">5 A</output></label>
+    <input type="range" id="sI" min="0" max="10" step="0.5" value="5" aria-label="شدة التيار">
+  </div>
+  <div class="ctl">
+    <label>المسافة عن السلك r <output id="oR">10 cm</output></label>
+    <input type="range" id="sR" min="2" max="20" step="1" value="10" aria-label="المسافة عن السلك">
+  </div>
+  <div class="rowbtns">
+    <button id="btnRev" type="button">⇅ اعكس اتجاه التيار</button>
+    <button id="btnPlay" type="button" class="primary">⏸ إيقاف الخطوات</button>
+  </div>
+</div>
+<table aria-label="جدول القيم">
+  <tr><td>شدة التيار I</td><td id="tI">5 A</td></tr>
+  <tr><td>المسافة r</td><td id="tR">10 cm = 0.10 m</td></tr>
+  <tr><td>شدة المجال B</td><td><span class="big" id="tB">10.0 μT</span></td></tr>
+  <tr><td>اتجاه B عند البوصلة</td><td id="tDir">عمودي على الصفحة للداخل ⊗</td></tr>
+  <tr><td>انحراف إبرة البوصلة</td><td id="tAng">22°</td></tr>
+</table>
+<div class="formula">B = μ₀I / (2πr)<small id="subst">B = (4π×10⁻⁷ × 5) / (2π × 0.10) = 1.00×10⁻⁵ T</small></div>
+<div class="steps" id="steps">
+  <div class="step"><span class="num">١</span><span><b>التيار يمر في السلك:</b> <span id="st1">I = 5 A</span> لأعلى، وقيمته تركب الحركة مع الشحنات.</span></div>
+  <div class="step"><span class="num">٢</span><span><b>المجال دوائر حول السلك:</b> خطوط B حلقات مغلقة، واتجاهها بقبضة اليد اليمنى — الإبهام مع I والأصابع مع B.</span></div>
+  <div class="step"><span class="num">٣</span><span><b>البوصلة تنحرف:</b> إبرتها تستجيب لمجال السلك عند مسافة <span id="st3">r = 10 cm</span>، وكلما اقتربت زاد الانحراف.</span></div>
+  <div class="step"><span class="num">٤</span><span><b>احسب الشدة:</b> <span dir="ltr">B = μ₀I/2πr</span> — تزيد مع I وتقل مع r، والناتج الآن <b id="st4" dir="ltr" style="display:inline-block">10.0 μT</b>.</span></div>
+</div>
+<nav class="models" aria-label="النماذج الخمسة">
+  <a href="index.html">كل النماذج</a>
+  <a href="model-1.html" class="">١ ⭐</a><a href="model-2.html" class="cur">٢</a><a href="model-3.html" class="">٣</a><a href="model-4.html" class="">٤</a><a href="model-5.html" class="">٥</a>
+</nav>
+<footer>
+  <div class="sig">Mr. Saleh El-Zoghby</div>
+  Z LAB — معمل المغناطيسية • MR. Z KEY
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let dir=1, playing=true, step=0, timer=null;
+const fmt=v=>Number(v).toFixed(1).replace(/\.0$/,'');
+function update(){
+  const I=parseFloat($('sI').value), r=parseFloat($('sR').value);
+  const B=20*I/r;
+  const ang=Math.round(Math.atan(B/25)*180/Math.PI);
+  $('oI').textContent=fmt(I)+' A'; $('oR').textContent=r+' cm';
+  $('chipTxt').textContent='I = '+fmt(I)+' A';
+  $('tI').textContent=fmt(I)+' A';
+  $('tR').textContent=r+' cm = '+(r/100).toFixed(2)+' m';
+  $('tB').textContent=B.toFixed(1)+' μT';
+  $('bChip').textContent='B = '+B.toFixed(1)+' μT';
+  $('tAng').textContent=ang+'°';
+  $('tDir').textContent=dir>0?'عمودي على الصفحة للداخل ⊗':'عمودي على الصفحة للخارج ⊙';
+  $('subst').textContent='B = (4π×10⁻⁷ × '+fmt(I)+') / (2π × '+(r/100).toFixed(2)+') = '+(B/10).toFixed(2)+'×10⁻⁵ T';
+  $('st1').textContent='I = '+fmt(I)+' A';
+  $('st3').textContent='r = '+r+' cm';
+  $('st4').textContent=B.toFixed(1)+' μT';
+  const cx=150+56+(r-2)/18*96;
+  $('compassG').style.transform='translate('+cx+'px,140px)';
+  $('compassLbl').setAttribute('x',cx);
+  $('rLine').setAttribute('x2',cx); $('rTick').setAttribute('x1',cx); $('rTick').setAttribute('x2',cx);
+  $('rLbl').setAttribute('x',(150+cx)/2);
+  $('rLbl').textContent='r = '+r+' cm';
+  $('needle').style.transform='rotate('+(dir*ang)+'deg)';
+  $('needle').style.transformOrigin='0 0';
+  const root=document.documentElement.style;
+  if(I===0){root.setProperty('--dur','999s');root.setProperty('--ringdur','999s');}
+  else{root.setProperty('--dur',(3.4-I*0.26)+'s');root.setProperty('--ringdur',(5.2-I*0.42)+'s');}
+  document.querySelectorAll('.ring').forEach(e=>e.style.opacity=I===0?0.15:'');
+}
+function setStep(s){step=s;document.body.dataset.step=s;document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('on',i===s));}
+function cycle(){clearInterval(timer); if(playing) timer=setInterval(()=>setStep((step+1)%4),2600);}
+$('sI').addEventListener('input',update);
+$('sR').addEventListener('input',update);
+$('btnRev').addEventListener('click',()=>{
+  dir*=-1;
+  document.getElementById('stage').classList.toggle('rev',dir<0);
+  $('curArrow').style.transform=dir<0?'rotate(180deg)':'';
+  $('curArrow').style.transformOrigin='150px 22px';
+  $('arrows').style.transform=dir<0?'scale(-1,1) translate(-300px,0)':'';
+  update();
+});
+$('btnPlay').addEventListener('click',e=>{playing=!playing;e.target.textContent=playing?'⏸ إيقاف الخطوات':'▶ تشغيل الخطوات';cycle();});
+document.querySelectorAll('.step').forEach((e,i)=>e.addEventListener('click',()=>{setStep(i);cycle();}));
+update(); setStep(0); cycle();
+</script>
+</body>
+</html>
