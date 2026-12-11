@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Z LAB — تقسيم التيار — نموذج ١ المسرح النيوني الأسود</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;color:#eef2ff;background:#05070f}
+.wrap{max-width:430px;margin:0 auto;padding:12px 12px 28px}
+header{text-align:center;padding:6px 0 10px}.brand{color:#ffd75e;font-weight:900;letter-spacing:2px;font-size:15px}
+h1{font-size:21px;margin:4px 0}.sub{color:#aebadd;font-size:13px}.badge{display:inline-block;background:#ffd75e;color:#111;border-radius:999px;padding:2px 12px;font-weight:800;font-size:13px;margin-top:6px}
+.stage{position:relative;border-radius:18px;padding:8px 4px;overflow:hidden}
+svg{width:100%;height:auto;display:block}
+.wire{fill:none;stroke-linecap:round}.seg{transition:opacity .4s}.dim{opacity:.28}
+.res{stroke-width:2.5}.resT{font-size:17px;font-weight:900;text-anchor:middle}
+.node{fill:#fff;stroke:#ffd75e;stroke-width:2}
+.pill rect{fill:#0a0f24ee;stroke:#ffd75e;stroke-width:1.4}.pill text{fill:#fff;font-size:12.5px;font-weight:800;text-anchor:middle}
+.blk{fill:#cdd8ff;font-size:12px;font-weight:700}.bat{fill:#ffd75e;font-size:13px;font-weight:900;text-anchor:middle}
+.controls{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+button{background:#16215c;color:#fff;border:1px solid #ffd75e;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
+button:active{transform:scale(.97)}
+.sliders{background:#0a0f24aa;border:1px solid #26336e;border-radius:14px;padding:10px 14px;margin:10px 0}
+.sliders label{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}.sliders label b{min-width:86px}
+.sliders input{flex:1;accent-color:#ffd75e}.sliders output{min-width:52px;text-align:left;font-weight:800;color:#ffd75e}
+h2{font-size:16px;color:#ffd75e;margin:16px 4px 8px}
+.card{border-radius:14px;padding:10px 14px;margin:8px 0;opacity:.55;transition:.35s;font-size:14px;line-height:1.9}
+.card.on{opacity:1;transform:scale(1.015)}.card b{color:#ffd75e}.f{direction:ltr;unicode-bidi:embed;font-weight:800;color:#8be0ff}
+table{width:100%;border-collapse:collapse;background:#0a0f24aa;border-radius:12px;overflow:hidden;font-size:13.5px}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid #26336e}th{color:#ffd75e;background:#111a44}
+footer{text-align:center;color:#aebadd;font-size:13px;margin-top:18px}.sig{color:#ffd75e;font-weight:800}
+a{color:#8be0ff}
+
+ body{background:#000}.stage{background:radial-gradient(600px 400px at 50% 30%,#101a3a,#000 70%);border:1px solid #2a3a7a;box-shadow:0 0 40px #1b2a6b inset,0 10px 40px #000}
+ .wire{stroke-width:5;filter:drop-shadow(0 0 6px currentColor)} .dot{filter:drop-shadow(0 0 5px currentColor)}
+ .res{fill:#0b1230;stroke:#ffd75e;filter:drop-shadow(0 0 8px #ffd75e88)} .resT{fill:#ffd75e}
+ .card{background:#0a0f24;border:1px solid #26336e}.card.on{border-color:#ffd75e;box-shadow:0 0 18px #ffd75e55}
+ 
+</style></head><body><div class="wrap">
+<header><div class="brand">Z LAB · MR. Z KEY</div>
+<h1>تقسيم التيار — نموذج ١</h1><div class="sub">المسرح النيوني الأسود · مسرح أسود سينمائي، أسلاك نيون ملوّنة متوهّجة — الاتجاه المعتمد</div>
+<div class="badge">المعتمد ⭐</div></header>
+
+<div class="stage" id="stage">
+<svg viewBox="0 0 360 330" role="img" aria-label="دائرة تقسيم التيار">
+<defs><path id="p-top" d="M38,44 H198"/><path id="p-tl" d="M140,44 V150"/><path id="p-tr" d="M256,44 V150"/>
+<path id="p-mid" d="M198,150 V176"/><path id="p-bl" d="M140,176 V282"/><path id="p-br" d="M256,176 V282"/>
+<path id="p-ret" d="M256,282 H38"/><path id="p-bat" d="M38,282 V44"/></defs>
+
+<!-- buses -->
+<path class="wire" stroke="#8be0ff" color="#8be0ff" d="M38,44 H256"/>
+<path class="wire" stroke="#cdd8ff" color="#cdd8ff" d="M140,150 H256 M198,150 V176 M140,176 H256"/>
+<path class="wire" stroke="#ffd75e" color="#ffd75e" d="M38,282 H256"/>
+<path class="wire" stroke="#ff8a5c" color="#ff8a5c" d="M38,282 V44"/>
+
+<path class="wire" stroke="#ff5ca8" color="#ff5ca8" d="M140,44 V150"/>
+<path class="wire" stroke="#5cffb1" color="#5cffb1" d="M256,44 V150"/>
+<path class="wire" stroke="#ffd75e" color="#ffd75e" d="M140,176 V282"/>
+<path class="wire" stroke="#b18cff" color="#b18cff" d="M256,176 V282"/>
+<!-- resistors: symbol only -->
+<g><rect class="res" x="123" y="70" width="34" height="54" rx="7"/><text class="resT" x="140" y="103">R₁</text></g>
+<g><rect class="res" x="239" y="70" width="34" height="54" rx="7"/><text class="resT" x="256" y="103">R₂</text></g>
+<g><rect class="res" x="123" y="202" width="34" height="54" rx="7"/><text class="resT" x="140" y="235">R₃</text></g>
+<g><rect class="res" x="239" y="202" width="34" height="54" rx="7"/><text class="resT" x="256" y="235">R₄</text></g>
+
+<!-- battery -->
+<g stroke="#ffd75e" stroke-width="4"><line x1="18" y1="150" x2="58" y2="150"/><line x1="27" y1="162" x2="49" y2="162" stroke-width="7"/></g>
+<text class="bat" x="66" y="146">+</text><text class="bat" x="66" y="176">−</text>
+<g class="pill" id="batPill"><rect x="8" y="178" width="60" height="22" rx="11"/><text x="38" y="193" id="batVal">12V</text></g>
+
+<circle class="node" cx="140" cy="44" r="5"/><circle class="node" cx="256" cy="44" r="5"/>
+<circle class="node" cx="198" cy="163" r="5"/>
+<circle class="node" cx="140" cy="282" r="5"/><circle class="node" cx="256" cy="282" r="5"/>
+<text class="blk" transform="rotate(-90 349 97)" x="349" y="97" text-anchor="middle">توازي علوي</text>
+<text class="blk" transform="rotate(-90 349 229)" x="349" y="229" text-anchor="middle">توازي سفلي</text>
+<g id="dots"></g><g id="pills"></g>
+</svg></div>
+
+<div class="controls">
+<button id="playBtn">⏸ إيقاف</button><button id="speedBtn">السرعة ×1</button><button id="stepBtn">الخطوة التالية ←</button>
+</div>
+
+<div class="sliders">
+<label><b>البطارية</b><input type="range" id="sV" min="6" max="24" step="1" value="12"><output id="oV">12V</output></label>
+<label><b>R₁ (علوي)</b><input type="range" id="s1" min="1" max="12" step="1" value="4"><output id="o1">4Ω</output></label>
+<label><b>R₂ (علوي)</b><input type="range" id="s2" min="1" max="12" step="1" value="4"><output id="o2">4Ω</output></label>
+<label><b>R₃ (سفلي)</b><input type="range" id="s3" min="1" max="18" step="1" value="6"><output id="o3">6Ω</output></label>
+<label><b>R₄ (سفلي)</b><input type="range" id="s4" min="1" max="18" step="1" value="12"><output id="o4">12Ω</output></label>
+</div>
+
+<h2>الحل خطوة بخطوة — متزامن مع الحركة</h2><div id="steps"></div>
+
+<h2>جدول القيم</h2>
+<table><thead><tr><th>المكوّن</th><th>R (Ω)</th><th>V (V)</th><th>I (A)</th></tr></thead><tbody id="tbody"></tbody></table>
+
+<footer><div class="sig">Mr. Saleh El-Zoghby</div><div>Z LAB · MR. Z KEY · <a href="index.html">كل النماذج الخمسة</a></div></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SEG=[
+ {id:'top',path:'p-top',col:'#8be0ff',off:[0,-17],phase:0},
+ {id:'tl',path:'p-tl',col:'#ff5ca8',off:[-49,0],phase:1},
+ {id:'tr',path:'p-tr',col:'#5cffb1',off:[49,0],phase:1},
+ {id:'mid',path:'p-mid',col:'#ffffff',off:[0,0],phase:2,short:1},
+ {id:'bl',path:'p-bl',col:'#ffd75e',off:[-49,0],phase:3},
+ {id:'br',path:'p-br',col:'#b18cff',off:[49,0],phase:3},
+ {id:'ret',path:'p-ret',col:'#ffd75e',off:[0,19],phase:4},
+];
+const NS='http://www.w3.org/2000/svg';
+SEG.forEach(s=>{s.el=$(s.path);s.len=s.el.getTotalLength();
+ const g=document.createElementNS(NS,'g');g.id='dots-'+s.id;$('dots').appendChild(g);s.dg=g;
+ const p=document.createElementNS(NS,'g');p.setAttribute('class','pill');
+ p.innerHTML='<rect x="-27" y="-11" width="54" height="22" rx="11"/><text y="4"></text>';
+ $('pills').appendChild(p);s.pill=p;s.pillT=p.querySelector('text');s.t=Math.random();});
+if(1===5){const st=document.createElement('div');st.className='stars';let h='';
+ for(let i=0;i<70;i++)h+='<span style="position:absolute;left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:2px;height:2px;border-radius:50%;background:#fff;opacity:'+(.3+Math.random()*.7)+'"></span>';
+ st.innerHTML=h;$('stage').appendChild(st);}
+let V=12,R=[4,4,6,12],I={},playing=true,speed=1,phase=0,phaseT=0,manual=0;
+const fmt=x=>(Math.round(x*100)/100).toString();
+function calc(){
+ const Rt=R[0]*R[1]/(R[0]+R[1]),Rb=R[2]*R[3]/(R[2]+R[3]),Req=Rt+Rb,It=V/Req;
+ const Vt=It*Rt,Vb=It*Rb;
+ I={top:It,tl:Vt/R[0],tr:Vt/R[1],mid:It,bl:Vb/R[2],br:Vb/R[3],ret:It,Rt,Rb,Req,Vt,Vb};
+ $('batVal').textContent=fmt(V)+'V';
+ SEG.forEach(s=>{s.pillT.textContent=fmt(I[s.id])+'A';
+  const n=Math.max(2,Math.round(I[s.id]*5));s.dg.innerHTML='';
+  for(let i=0;i<n;i++){const c=document.createElementNS(NS,'circle');
+   c.setAttribute('class','dot');c.setAttribute('r',1===3?6:4.6);
+   c.setAttribute('fill',s.col);c.setAttribute('stroke',s.col);c.style.color=s.col;s.dg.appendChild(c);}
+  s.n=n;});
+ const rows=[['R₁',R[0],Vt,I.tl],['R₂',R[1],Vt,I.tr],['R₃',R[2],Vb,I.bl],['R₄',R[3],Vb,I.br],
+  ['الكلي',Req,V,It]];
+ $('tbody').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+'</td><td>'+fmt(r[2])+'</td><td>'+fmt(r[3])+'</td></tr>').join('');
+ const st=[
+  ['١ · المقاومة الكلية','العلوي: <span class="f">'+R[0]+'∥'+R[1]+' = '+fmt(Rt)+'Ω</span> · السفلي: <span class="f">'+R[2]+'∥'+R[3]+' = '+fmt(Rb)+'Ω</span><br>الكلي توالي: <span class="f">R = '+fmt(Rt)+'+'+fmt(Rb)+' = '+fmt(Req)+'Ω</span> ← التيار الكلي <span class="f">I = '+fmt(V)+'/'+fmt(Req)+' = '+fmt(It)+'A</span> يخرج من البطارية'],
+  ['٢ · التقسيم العلوي','جهد الكتلة العلوية <span class="f">V = '+fmt(It)+'×'+fmt(Rt)+' = '+fmt(Vt)+'V</span> على الفرعين معًا<br><span class="f">I₁ = '+fmt(Vt)+'/'+R[0]+' = '+fmt(I.tl)+'A</span> · <span class="f">I₂ = '+fmt(Vt)+'/'+R[1]+' = '+fmt(I.tr)+'A</span>'],
+  ['٣ · إعادة التجميع','الفرعان يرجعان معًا: <span class="f">'+fmt(I.tl)+'+'+fmt(I.tr)+' = '+fmt(It)+'A</span> — التيار لا يضيع عند العقدة (كيرشوف)'],
+  ['٤ · التقسيم السفلي','جهد الكتلة السفلية <span class="f">V = '+fmt(It)+'×'+fmt(Rb)+' = '+fmt(Vb)+'V</span><br><span class="f">I₃ = '+fmt(Vb)+'/'+R[2]+' = '+fmt(I.bl)+'A</span> · <span class="f">I₄ = '+fmt(Vb)+'/'+R[3]+' = '+fmt(I.br)+'A</span> — المقاومة الأصغر تأخذ تيارًا أكبر'],
+  ['٥ · الرجوع والتحقق','يرجع للبطارية <span class="f">'+fmt(I.bl)+'+'+fmt(I.br)+' = '+fmt(It)+'A</span> · تحقق: <span class="f">'+fmt(Vt)+'+'+fmt(Vb)+' = '+fmt(V)+'V</span> = جهد البطارية ✓']];
+ $('steps').innerHTML=st.map((s,i)=>'<div class="card" id="card'+i+'"><b>'+s[0]+'</b><br>'+s[1]+'</div>').join('');
+ setPhase(phase);
+}
+function setPhase(p){phase=p;
+ for(let i=0;i<5;i++){const c=$('card'+i);if(c)c.classList.toggle('on',i===p);}
+ SEG.forEach(s=>{const on=s.phase===p;s.dg.style.opacity=on?1:.45;s.pill.style.opacity=on?1:.75;});
+}
+let last=performance.now();
+function tick(now){const dt=Math.min(.05,(now-last)/1000)*speed;last=now;
+ if(playing){phaseT+=dt;if(phaseT>2.6&&!manual){phaseT=0;setPhase((phase+1)%5);}
+  SEG.forEach(s=>{const v=26+34*I[s.id];s.t=(s.t+dt*v/s.len)%1;
+   [...s.dg.children].forEach((c,i)=>{const u=(s.t+i/s.n)%1,pt=s.el.getPointAtLength(u*s.len);
+    c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);});
+   const u=s.short?.5:.18+.64*((s.t*1.7)%1),pt=s.el.getPointAtLength(u*s.len);
+   s.pill.setAttribute('transform','translate('+(pt.x+s.off[0])+','+(pt.y+s.off[1])+')');});}
+ requestAnimationFrame(tick);}
+$('playBtn').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ إيقاف':'▶ تشغيل';};
+$('speedBtn').onclick=e=>{speed=speed>=2?.5:speed*2;e.target.textContent='السرعة ×'+speed;};
+$('stepBtn').onclick=()=>{manual=1;phaseT=0;setPhase((phase+1)%5);setTimeout(()=>manual=0,6000);};
+[['sV','oV','V'],['s1','o1','Ω'],['s2','o2','Ω'],['s3','o3','Ω'],['s4','o4','Ω']].forEach(([s,o,u],i)=>{
+ $(s).oninput=e=>{const v=+e.target.value;$(o).textContent=v+u;if(i===0)V=v;else R[i-1]=v;calc();};});
+calc();requestAnimationFrame(tick);
+</script></body></html>
