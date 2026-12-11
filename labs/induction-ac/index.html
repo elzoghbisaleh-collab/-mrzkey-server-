@@ -275,6 +275,79 @@ window.addEventListener('online',function(){showToast('النت رجع ✅');});
 })();
 </script>
 <!-- /ZLAB-UX1 -->
+<!-- ZLAB-HUD -->
+<style>
+/* نموذج ٤ — واجهة اللعبة HUD: عدادات وشارات وطاقة */
+:root{--bg:#050914!important;--ink:#d6f6ff!important;--muted:#8fd8ea!important;
+--faint:#5b93a8!important;--line:rgba(34,211,238,.35)!important;--hud:#22d3ee;--hudbg:#082f3a}
+body{background:#050914!important;color:#d6f6ff!important}
+h1,h2{color:#fff!important;text-shadow:0 0 18px rgba(34,211,238,.55)}
+.card,section.card,.zp-panel{background:#071426!important;border:1.5px solid rgba(34,211,238,.45)!important;
+border-radius:18px!important;box-shadow:0 0 22px rgba(34,211,238,.14),inset 0 0 34px rgba(34,211,238,.05)!important}
+.stage,.boardwrap{border:2px solid var(--hud)!important;border-radius:18px!important;background:#02040a!important;
+box-shadow:0 0 34px rgba(34,211,238,.28),inset 0 0 40px rgba(34,211,238,.10)!important}
+.chip,.badge,.zg-chip,.zp-tag{border:1px solid rgba(34,211,238,.55)!important;border-radius:999px!important;
+background:var(--hudbg)!important;color:#a5f3fc!important}
+.cta,button.cta{background:var(--hud)!important;color:#04202b!important;font-weight:900!important;
+border-radius:12px!important;box-shadow:0 0 18px rgba(34,211,238,.45)!important}
+input[type=range]{accent-color:var(--hud)}
+.zst li.on,.step.on{border-color:var(--hud)!important;box-shadow:0 0 20px rgba(34,211,238,.35)!important}
+.zst .n,.step .sn{background:#164e63!important;color:#a5f3fc!important}
+.zst li.on .n{background:var(--hud)!important;color:#04202b!important}
+.zst-bar i{background:linear-gradient(90deg,#22d3ee,#34d399)!important}
+/* compact: one step at a time */
+.zst li{display:none!important}.zst li.on{display:flex!important}
+ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
+#zhud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 2px;max-width:760px;margin:0 auto}
+#zhud .zh{border:1px solid rgba(34,211,238,.6);border-radius:999px;padding:5px 12px;font-size:13px;
+font-weight:700;color:#a5f3fc;background:var(--hudbg);white-space:nowrap}
+#zhud .zh b{color:#fff}
+#zhud .zenergy{flex:1 1 120px;min-width:110px;height:14px;border:1px solid rgba(34,211,238,.6);
+border-radius:999px;background:#04121c;overflow:hidden;position:relative}
+#zhud .zenergy i{display:block;height:100%;width:0;border-radius:999px;
+background:linear-gradient(90deg,#22d3ee,#34d399,#f3da8f);transition:width .6s}
+#zhud .zenergy span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;
+font-weight:900;color:#e0fbff;text-shadow:0 1px 3px #000}
+@media (prefers-reduced-motion:reduce){#zhud .zenergy i{transition:none}}
+</style>
+<script>
+(function(){function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
+ready(function(){try{
+ if(document.getElementById('zhud'))return;
+ var path=location.pathname, key='zlab-hud:'+path;
+ var isHub=/\/labs\/(index\.html)?$/.test(path);
+ var prog=[];try{prog=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+ function save(){try{localStorage.setItem(key,JSON.stringify(prog))}catch(e){}}
+ document.addEventListener('click',function(ev){
+  var t=ev.target.closest&&ev.target.closest('#chips button,#chips a,#presets button,#presets a,[data-exp]');
+  if(!t)return;var k=t.getAttribute('data-exp')||t.textContent.trim();
+  if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,50)}});
+ var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
+ var bar=document.createElement('div');bar.id='zhud';bar.setAttribute('aria-label','لوحة تقدم المعمل');
+ var anchor=document.querySelector('header,.zln-bar,nav')||document.body.firstChild;
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function paint(){
+  var seen={},total=0;
+  document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
+   .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
+    if(k&&!seen[k]){seen[k]=1;total++}});
+  if(isHub)total=document.querySelectorAll('.card .cta,.card a.cta').length||7;
+  var steps=document.querySelectorAll('.zst-dots button').length;
+  var done=Math.min(prog.length,total||prog.length);
+  var pct=total?Math.round(done/total*100):0;
+  var lvl=pct>=100?'🏆 بطل المعمل':pct>=50?'⭐ متقدم':pct>0?'🔥 بدأت':'🎮 جاهز للعب';
+  bar.innerHTML='<span class="zh">⚡ <b>Z LAB HUD</b></span>'
+   +(grade?'<span class="zh">🎓 '+grade+'</span>':'')
+   +(total?'<span class="zh">🧪 '+(isHub?'المعامل':'التجارب')+' <b>'+total+'</b></span>':'')
+   +(steps?'<span class="zh">🏆 خطوات <b>'+steps+'</b></span>':'')
+   +'<span class="zh">'+lvl+'</span>'
+   +(total?'<div class="zenergy" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i><span>الطاقة '+done+'/'+total+' · '+pct+'٪</span></div>':'');
+ }
+ paint();setTimeout(paint,700);setTimeout(paint,1800);
+}catch(e){}})})();
+</script>
+<!-- /ZLAB-HUD -->
 </head>
 <body>
 <div class="wrap">
@@ -709,159 +782,71 @@ const EXPS=[
   why:'المحول بيشتغل بـ<b>التيار المتردد بس</b>، لأن الفيض لازم يتغير باستمرار عشان يحث ق.د.ك في الثانوي. ولاحظ المقايضة: <b>رفع الجهد بيقابله خفض التيار</b> والعكس، لأن القدرة محفوظة تقريبًا. عشان كده الكهربا بتتنقل بجهد عالٍ وتيار صغير لتقليل الفقد في الأسلاك.',
   trap:'الكفاءة بتأثر في <b>القدرة والتيار</b>، لكن نسبة الجهد بتتحدد بـ<b>نسبة اللفات</b> في نموذج المدرسة. ولو وصّلت المحول بتيار مستمر DC، مفيش حث… والملف الابتدائي ممكن يتحرق.',
   draw(c,W,H,t,s){
-    /* CINE-TRANSFORMER — model 1: dark cinematic stage, copper coils,
-       glowing flux streams between coils, values riding the motion. */
-    if(c.canvas && c.canvas.dataset.cineT!=='1'){
-      c.canvas.dataset.cineT='1';
-      c.canvas.style.setProperty('height','262px','important');
-      if(typeof sizeCanvas==='function') setTimeout(sizeCanvas,0);
+    const cx=W/2, cy=142, Vs=CALC.transVs(s.Np,s.Ns,s.Vp), Is=CALC.transIs(s.Np,s.Ns,s.Ip,s.eta/100);
+    /* iron core */
+    c.strokeStyle='#8fa3c8';c.lineWidth=26;c.lineJoin='round';
+    rr(c,cx-78,cy-82,156,164,18);c.stroke();
+    c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=3;
+    rr(c,cx-78,cy-82,156,164,18);c.stroke();
+    label(c,'قلب حديدي',cx,cy-50,MUT,13.5);
+    /* flux arrows around core */
+    c.strokeStyle='rgba(125,211,252,.8)';c.lineWidth=2.6;c.setLineDash([7,9]);
+    c.lineDashOffset=14*Math.sin(t*.008);
+    rr(c,cx-78,cy-82,156,164,18);c.stroke();c.setLineDash([]);
+    const _fd=Math.cos(t*.008)>=0?1:-1;
+    arrow(c,cx-16*_fd,cy-82,cx+16*_fd,cy-82,'rgba(125,211,252,.95)',3);
+    arrow(c,cx+16*_fd,cy+82,cx-16*_fd,cy+82,'rgba(125,211,252,.95)',3);
+    label(c,'Φ متغير',cx,cy+4,CYAN,15,'center',900);
+    /* windings */
+    function winding(x,N,color){
+      const loops=Math.max(4,Math.min(14,Math.round(4+Math.log10(N/50)*7)));
+      c.strokeStyle=color;c.lineWidth=3.6;
+      for(let i=0;i<loops;i++){
+        const y=cy-58+i*(116/Math.max(1,loops-1));
+        c.beginPath();c.ellipse(x,y,22,9,0,0,7);c.stroke();
+      }
+      return loops;
     }
-    const cx=W/2, Vs=CALC.transVs(s.Np,s.Ns,s.Vp), Is=CALC.transIs(s.Np,s.Ns,s.Ip,s.eta/100);
-    const stepEl=document.querySelector('.zst li.on');
-    const step=stepEl?+stepEl.dataset.j:0;
-    const ph=t*.008;
-    /* --- cinematic backdrop: near-black, violet beams, floor glow --- */
-    const bg=c.createLinearGradient(0,0,0,H);
-    bg.addColorStop(0,'#02030c'); bg.addColorStop(.55,'#070418'); bg.addColorStop(1,'#0d0620');
-    c.fillStyle=bg; c.fillRect(0,0,W,H);
-    const halo=c.createRadialGradient(cx,132,10,cx,132,190);
-    halo.addColorStop(0,'rgba(34,211,238,.20)'); halo.addColorStop(.55,'rgba(124,58,237,.10)'); halo.addColorStop(1,'rgba(0,0,0,0)');
-    c.fillStyle=halo; c.fillRect(0,0,W,H);
-    c.strokeStyle='rgba(192,132,252,.55)'; c.lineWidth=2; c.shadowColor='#a855f7'; c.shadowBlur=10;
-    c.beginPath(); c.moveTo(14,8); c.lineTo(14,H-34); c.moveTo(W-14,8); c.lineTo(W-14,H-34); c.stroke();
-    c.shadowBlur=0;
-    c.fillStyle='rgba(56,189,248,.10)';
-    c.beginPath(); c.ellipse(cx,H-22,150,13,0,0,7); c.fill();
-    /* deterministic dust particles */
-    for(let i=0;i<42;i++){
-      const px=(i*83.7)%W, py=18+((i*47.3)%(H-52));
-      c.fillStyle='rgba(165,243,252,'+(0.12+0.3*Math.abs(Math.sin(ph+i)))+')';
-      c.beginPath(); c.arc(px,py,i%5===0?1.7:1,0,7); c.fill();
-    }
-    /* --- glowing AC sine across the top (reference wave) --- */
-    c.strokeStyle='rgba(103,232,249,.95)'; c.lineWidth=2.4; c.shadowColor='#22d3ee'; c.shadowBlur=12;
-    c.beginPath();
-    for(let i=0;i<=90;i++){
-      const x=20+(W-40)*i/90, y=27-9*Math.sin(ph*1.6+i/90*Math.PI*6);
-      i===0?c.moveTo(x,y):c.lineTo(x,y);
-    }
-    c.stroke(); c.shadowBlur=0;
-    /* --- laminated iron core --- */
-    const x0=cx-82, x1=cx+82, y0=62, y1=202;
-    const steel=c.createLinearGradient(x0,y0,x1,y1);
-    steel.addColorStop(0,'#3b4a63'); steel.addColorStop(.5,'#141d30'); steel.addColorStop(1,'#46587a');
-    c.beginPath();
-    rr(c,x0,y0,x1-x0,y1-y0,16); rr(c,cx-50,y0+26,100,y1-y0-52,10);
-    c.fillStyle=steel; c.fill('evenodd');
-    c.strokeStyle='rgba(165,243,252,.35)'; c.lineWidth=1.4;
-    rr(c,x0,y0,x1-x0,y1-y0,16); c.stroke();
-    rr(c,cx-50,y0+26,100,y1-y0-52,10); c.stroke();
-    /* lamination lines */
-    c.strokeStyle='rgba(255,255,255,.13)'; c.lineWidth=1;
-    for(let i=1;i<6;i++){
-      c.beginPath(); c.moveTo(x0+i*5,y0+8); c.lineTo(x0+i*5,y1-8); c.stroke();
-      c.beginPath(); c.moveTo(x1-i*5,y0+8); c.lineTo(x1-i*5,y1-8); c.stroke();
-      c.beginPath(); c.moveTo(x0+34,y0+i*4); c.lineTo(x1-34,y0+i*4); c.stroke();
-      c.beginPath(); c.moveTo(x0+34,y1-i*4); c.lineTo(x1-34,y1-i*4); c.stroke();
-    }
-    /* window darkness */
-    const win=c.createRadialGradient(cx,132,6,cx,132,86);
-    win.addColorStop(0,'rgba(8,47,73,.88)'); win.addColorStop(1,'rgba(2,6,23,.96)');
-    c.fillStyle=win; rr(c,cx-50,y0+26,100,y1-y0-52,10); c.fill();
-    /* --- glowing flux streams crossing between the coils --- */
-    const fluxBoost=(step===0||step===5)?1:.72;
-    for(let k=-2;k<=2;k++){
-      c.strokeStyle='rgba(103,232,249,'+(0.52*fluxBoost)+')'; c.lineWidth=k===0?2.6:1.6;
-      c.shadowColor='#22d3ee'; c.shadowBlur=k===0?12:6;
-      c.beginPath();
-      for(let i=0;i<=48;i++){
-        const u=i/48, x=x0+(x1-x0)*u;
-        const y=132+k*13+Math.sin(u*Math.PI*2+ph*2+k)*7*(1-Math.abs(u-.5));
+    winding(cx-78,s.Np,GOLD);
+    winding(cx+78,s.Ns,GREEN);
+    label(c,'الابتدائي',cx-78,cy+112,GOLD,14.5,'center',900);
+    label(c,'Np = '+s.Np,cx-78,cy+134,MUT,13.5);
+    label(c,'الثانوي',cx+78,cy+112,GREEN,14.5,'center',900);
+    label(c,'Ns = '+s.Ns,cx+78,cy+134,MUT,13.5);
+    /* AC sine in/out, amplitude ∝ voltage (capped) */
+    function sine(x0,y0,amp,color,ph){
+      c.strokeStyle=color;c.lineWidth=2.8;c.beginPath();
+      for(let i=0;i<=40;i++){
+        const x=x0+i*1.3, y=y0-amp*Math.sin(ph+i/40*Math.PI*2);
         i===0?c.moveTo(x,y):c.lineTo(x,y);
       }
       c.stroke();
     }
-    c.shadowBlur=0;
-    /* flux dots riding the streams */
-    for(let i=0;i<9;i++){
-      const u=((t*.00022)+(i/9))%1, x=x0+(x1-x0)*u;
-      const y=132+Math.sin(u*Math.PI*2+ph*2)*7*(1-Math.abs(u-.5));
-      c.fillStyle='#a5f3fc'; c.shadowColor='#22d3ee'; c.shadowBlur=13;
-      c.beginPath(); c.arc(x,y,3.1,0,7); c.fill();
-    }
-    c.shadowBlur=0;
-    /* flux loop arrows on core top/bottom */
-    const fd=Math.cos(ph)>=0?1:-1;
-    arrow(c,cx-15*fd,y0+12,cx+15*fd,y0+12,'rgba(125,211,252,.95)',2.6);
-    arrow(c,cx+15*fd,y1-12,cx-15*fd,y1-12,'rgba(125,211,252,.95)',2.6);
-    /* --- copper coils --- */
-    function coil(x,N,hot){
-      const loops=Math.max(5,Math.min(13,Math.round(5+Math.log10(N/50)*6)));
-      for(let i=0;i<loops;i++){
-        const y=84+i*(96/Math.max(1,loops-1));
-        const g=c.createLinearGradient(x-24,y,x+24,y);
-        g.addColorStop(0,'#7c2d12'); g.addColorStop(.35,'#f59e0b');
-        g.addColorStop(.58,'#fde68a'); g.addColorStop(1,'#9a3412');
-        c.strokeStyle=g; c.lineWidth=hot?4.4:3.8;
-        c.shadowColor=hot?'#f59e0b':'rgba(245,158,11,.5)'; c.shadowBlur=hot?13:6;
-        c.beginPath(); c.ellipse(x,y,24,7.5,0,0,7); c.stroke();
-      }
-      c.shadowBlur=0;
-    }
-    coil(x0,s.Np,step===1||step===2);
-    coil(x1,s.Ns,step===2||step===3||step===4);
-    /* --- primary leads + AC source, current dots riding --- */
-    c.strokeStyle=GOLD; c.lineWidth=2.8; c.shadowColor=GOLD2; c.shadowBlur=7;
-    c.beginPath(); c.moveTo(36,84); c.lineTo(x0-22,84); c.moveTo(36,180); c.lineTo(x0-22,180); c.stroke();
-    c.shadowBlur=0;
-    c.fillStyle='rgba(6,13,31,.92)'; c.strokeStyle=GOLD; c.lineWidth=2.4;
-    c.beginPath(); c.arc(36,132,19,0,7); c.fill(); c.stroke();
-    c.strokeStyle=GOLD; c.lineWidth=2.4; c.beginPath();
-    for(let i=0;i<=24;i++){ const x=24+i, y=132-8*Math.sin(ph*2+i/24*Math.PI*2); i===0?c.moveTo(x,y):c.lineTo(x,y); }
-    c.stroke();
-    for(let i=0;i<4;i++){
-      const u=((t*.00035)+(i/4))%1;
-      c.fillStyle='#fde68a'; c.shadowColor='#f59e0b'; c.shadowBlur=11;
-      c.beginPath(); c.arc(38+(x0-62)*u,84,3.2,0,7); c.fill();
-      c.beginPath(); c.arc(x0-24-(x0-62)*u,180,3.2,0,7); c.fill();
-    }
-    c.shadowBlur=0;
-    /* --- secondary leads + glowing load --- */
-    const lx=W-30;
-    c.strokeStyle=GREEN; c.lineWidth=2.8; c.shadowColor=GREEN; c.shadowBlur=7;
-    c.beginPath();
-    c.moveTo(x1+22,92); c.lineTo(lx,92); c.lineTo(lx,114);
-    c.moveTo(x1+22,172); c.lineTo(lx,172); c.lineTo(lx,150);
-    c.stroke(); c.shadowBlur=0;
-    for(let i=0;i<3;i++){
-      const u=((t*.00035)+(i/3))%1;
-      c.fillStyle='#bbf7d0'; c.shadowColor=GREEN; c.shadowBlur=11;
-      c.beginPath(); c.arc(x1+24+(lx-x1-24)*u,92,3.2,0,7); c.fill();
-      c.beginPath(); c.arc(lx-(lx-x1-24)*u,172,3.2,0,7); c.fill();
-    }
-    c.shadowBlur=0;
-    const glow=Math.min(1,Is/3);
-    c.fillStyle='rgba(250,204,21,'+(0.18+0.6*glow)+')';
-    c.shadowColor='#facc15'; c.shadowBlur=(step===4?34:22)*glow+4;
-    c.beginPath(); c.arc(lx,132,17,0,7); c.fill(); c.shadowBlur=0;
-    c.strokeStyle=GREEN; c.lineWidth=2.4; c.beginPath(); c.arc(lx,132,17,0,7); c.stroke();
-    c.strokeStyle='#854d0e'; c.lineWidth=2; c.beginPath();
-    c.moveTo(lx-7,140); c.lineTo(lx-3,126); c.lineTo(lx+3,138); c.lineTo(lx+7,124); c.stroke();
-    /* --- values: pills in clear side columns, Φ riding the flux --- */
-    labelBG(c,'Vp = '+s.Vp+' V',49,54,GOLD,11.5);
-    labelBG(c,'Ip = '+n1(s.Ip)+' A',44,208,GOLD,11.5);
-    labelBG(c,'Vs = '+trimNum(Vs,Vs<10?1:0)+' V',W-49,54,GREEN,11.5);
-    labelBG(c,'Is = '+trimNum(Is,Is<10?2:0)+' A',W-44,208,GREEN,11.5);
-    const fu=(t*.00022)%1, fx=x0+(x1-x0)*fu;
-    labelBG(c,'Φ متغير',Math.max(cx-18,Math.min(cx+18,fx)),104,CYAN,12.5);
-    label(c,'قلب حديدي',cx,160,MUT,11.5,'center',800);
-    /* --- names / turns / kind in three separated columns --- */
-    label(c,'الابتدائي',x0,228,GOLD,13,'center',900);
-    label(c,'Np = '+s.Np,x0,248,MUT,12);
-    label(c,'الثانوي',x1,228,GREEN,13,'center',900);
-    label(c,'Ns = '+s.Ns,x1,248,MUT,12);
+    const ph=t*.008;
+    sine(8,cy,Math.min(32,8+s.Vp*.07),GOLD,ph);
+    label(c,'مصدر AC',34,cy+96,GOLD,11.5,'center',900);
+    /* load on secondary: wires from winding to a lamp */
+    const _lx=W-34;
+    c.strokeStyle=GREEN;c.lineWidth=2.8;c.beginPath();
+    c.moveTo(cx+98,cy-44);c.lineTo(_lx,cy-44);c.lineTo(_lx,cy-18);
+    c.moveTo(cx+98,cy+44);c.lineTo(_lx,cy+44);c.lineTo(_lx,cy+18);c.stroke();
+    const _glow=Math.min(1,Is/3);
+    c.fillStyle='rgba(250,204,21,'+(0.15+0.55*_glow)+')';c.shadowColor='#facc15';c.shadowBlur=22*_glow;
+    c.beginPath();c.arc(_lx,cy,17,0,7);c.fill();c.shadowBlur=0;
+    c.strokeStyle=GREEN;c.lineWidth=2.4;c.beginPath();c.arc(_lx,cy,17,0,7);c.stroke();
+    c.strokeStyle='#854d0e';c.lineWidth=2;c.beginPath();
+    c.moveTo(_lx-7,cy+8);c.lineTo(_lx-3,cy-6);c.lineTo(_lx+3,cy+6);c.lineTo(_lx+7,cy-8);c.stroke();
+    label(c,'حمل',_lx,cy+34,GREEN,12,'center',900);
+    label(c,'Vp',34,cy-78,GOLD,13,'center',900);
+    label(c,s.Vp+' V',34,cy-58,GOLD,12.5,'center',900);
+    label(c,'Vs',W-34,cy-78,GREEN,13,'center',900);
+    label(c,trimNum(Vs,Vs<10?1:0)+' V',W-34,cy-58,GREEN,12.5,'center',900);
+    label(c,'Ip',34,cy+56,GOLD,13,'center',900);
+    label(c,n1(s.Ip)+' A',34,cy+76,GOLD,12.5,'center',900);
+    label(c,'Is',W-34,cy+56,GREEN,13,'center',900);
+    label(c,trimNum(Is,Is<10?2:0)+' A',W-34,cy+76,GREEN,12.5,'center',900);
     const kind=s.Ns>s.Np?'محول رافع ↑':(s.Ns<s.Np?'محول خافض ↓':'محول عازل');
-    labelBG(c,kind,cx,246,s.Ns>s.Np?GREEN:GOLD,13.5);
+    label(c,kind,cx,H-20,s.Ns>s.Np?GREEN:GOLD,17,'center',900);
   }},
 
 { id:'rlc', grade:'٣ث · التيار المتردد', chip:'رنين RLC', h:370,
