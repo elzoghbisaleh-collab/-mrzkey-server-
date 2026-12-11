@@ -1228,7 +1228,23 @@ img{max-width:100%;height:auto}
   }
   function init() {
     watch(document);
-    /* late-injected sections/cards: re-watch twice, cheaply, then stop */
+    /* QA 2026-12-11 (19:40 sweep): switching experiment REPLACES .stage.
+       A stage created after the old 1.6s/4.2s re-watch was never observed,
+       stageOff stuck true, held rAF callbacks never flushed -> blank stage
+       forever in all 6 labs. Keep watching for replacement stages. */
+    var queued = false;
+    function rewatch() {
+      if (queued) return; queued = true;
+      setTimeout(function () {
+        queued = false;
+        var fresh = document.querySelectorAll('.stage,.boardwrap');
+        for (var i = 0; i < fresh.length; i++)
+          if (!fresh[i].__zperf) { watch(document); return; }
+      }, 30);
+    }
+    if (window.MutationObserver && document.body)
+      new MutationObserver(rewatch).observe(document.body,
+        { childList: true, subtree: true });
     setTimeout(function () { watch(document); }, 1600);
     setTimeout(function () { watch(document); }, 4200);
     document.querySelectorAll('img').forEach(function (img, i) {
