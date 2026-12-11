@@ -323,5 +323,11 @@ html body .panel .zmd-row>.zst{flex:1 1 100%!important;order:3}
 <!-- ZL-ADSENSE -->
 <nav class="zl-privacy-link" style="text-align:center;margin:14px auto 26px;font-size:14px"><a href="../privacy/" style="color:inherit;opacity:.75">سياسة الخصوصية</a></nav>
 <!-- /ZL-ADSENSE -->
+<!-- ZLAB-COUNTER: عدّ زيارات مجهول مجمّع فقط — بلا كوكيز وبلا بيانات شخصية -->
+<script>(function(){try{var k='site:for-schools',s='zlab-counted:'+k;
+if(sessionStorage.getItem(s))return;sessionStorage.setItem(s,'1');
+fetch('https://mrzkey-circuit-ai.mrzkey.workers.dev/counter',{method:'POST',
+headers:{'Content-Type':'application/json'},body:JSON.stringify({k:k}),
+keepalive:true}).catch(function(){});}catch(e){}})();</script>
 </body>
 </html>
