@@ -3,29 +3,412 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ZLAB-PLAYBACK -->
+<script>
+/* Z LAB — التحكم في التشغيل (كل المعامل)
+   ⏸ وقّف / ▶ كمّل / سرعة التشغيل ⚙ زي يوتيوب (0.25–2×) / خطوة قدام وورا / ↺ من الأول /
+   ⛶ ملء الشاشة / 📸 لقطة PNG للمسرح.
+   Mechanism: a virtual clock injected in <head> BEFORE any lab script.
+   requestAnimationFrame + performance.now read virtual time, so every
+   canvas/SVG animation (absolute-timestamp and dt-integrator alike)
+   pauses, speeds up, steps and restarts together. CSS animations and
+   SMIL are synced via getAnimations()/pauseAnimations(). */
+(function () {
+  'use strict';
+  if (window.__zlabPlayback) return; window.__zlabPlayback = true;
+
+  var nativeRAF = window.requestAnimationFrame.bind(window);
+  var nativeCancel = window.cancelAnimationFrame.bind(window);
+  var nativeNow = performance.now.bind(performance);
+
+  var epoch = nativeNow();
+  var vnow = epoch;
+  var playing = true;
+  var speed = 1;
+  try {
+    var saved = parseFloat(localStorage.getItem('zlab-speed'));
+    if ([0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].indexOf(saved) >= 0) speed = saved;
+  } catch (e) {}
+  var queue = new Map(), nextId = 1, lastReal = nativeNow();
+
+  function flush() {
+    if (!queue.size) return;
+    var cbs = Array.from(queue.values());
+    queue.clear();
+    for (var i = 0; i < cbs.length; i++) {
+      try { cbs[i](vnow); } catch (err) { console.error(err); }
+    }
+  }
+  window.requestAnimationFrame = function (cb) {
+    var id = nextId++; queue.set(id, cb); return id;
+  };
+  window.cancelAnimationFrame = function (id) { queue.delete(id); };
+  try { performance.now = function () { return vnow; }; } catch (e) {}
+
+  (function loop() {
+    nativeRAF(loop);
+    var now = nativeNow();
+    var dt = Math.min(100, now - lastReal);
+    lastReal = now;
+    if (playing) { vnow += dt * speed; flush(); }
+  })();
+
+  /* ---------- CSS / SMIL / steps-card sync ---------- */
+  var stepsPausedByUs = false;
+  function syncCss() {
+    try {
+      document.getAnimations().forEach(function (a) {
+        try {
+          if (a.playbackRate !== speed) a.playbackRate = speed;
+          if (playing && a.playState === 'paused' && a.__zpb) { a.play(); a.__zpb = false; }
+          if (!playing && a.playState === 'running') { a.pause(); a.__zpb = true; }
+        } catch (e) {}
+      });
+    } catch (e) {}
+    document.querySelectorAll('svg').forEach(function (s) {
+      try { playing ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {}
+    });
+  }
+  function syncStepsCard() {
+    var btn = document.querySelector('.zst-play');
+    if (!btn) return;
+    var stepsPlaying = btn.textContent.indexOf('وقّف') >= 0;
+    if (!playing && stepsPlaying) { btn.click(); stepsPausedByUs = true; }
+    else if (playing && stepsPausedByUs && !stepsPlaying) { btn.click(); stepsPausedByUs = false; }
+  }
+  setInterval(syncCss, 1000);
+
+  /* ---------- controls ---------- */
+  var bar = null, statusEl = null, playBtn = null, sheet = null, inFs = false, fakeFs = false;
+
+  function stageEl() {
+    return document.querySelector('.stage') || document.querySelector('.boardwrap');
+  }
+  function setStatus(msg) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    clearTimeout(setStatus._t);
+    setStatus._t = setTimeout(function () { statusEl.textContent = ''; }, 2600);
+  }
+  function refresh() {
+    if (playBtn) {
+      playBtn.innerHTML = playing ? '⏸<span>وقّف</span>' : '▶<span>كمّل</span>';
+      playBtn.setAttribute('aria-label', playing ? 'إيقاف الحركة' : 'تشغيل الحركة');
+      playBtn.classList.toggle('zpb-on', !playing);
+    }
+    if (bar) {
+      var lab = bar.querySelector('.zpb-speedlab');
+      if (lab) lab.textContent = 'السرعة ' + speedLabel(speed);
+    }
+    if (sheet) sheet.querySelectorAll('[data-speed]').forEach(function (b) {
+      var on = parseFloat(b.getAttribute('data-speed')) === speed;
+      b.classList.toggle('zpb-on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.querySelector('.zpb-tick').textContent = on ? '✓' : '';
+    });
+  }
+  var SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+  function speedLabel(s) { return s === 1 ? 'عادية' : s + '×'; }
+  function setPlaying(p) {
+    playing = !!p;
+    if (playing) lastReal = nativeNow();
+    syncCss(); syncStepsCard(); refresh();
+  }
+  function setSpeed(s) {
+    speed = s;
+    try { localStorage.setItem('zlab-speed', String(s)); } catch (e) {}
+    syncCss(); refresh();
+    setStatus('سرعة التشغيل: ' + speedLabel(s)); closeSheet();
+  }
+  function step(dir) {
+    setPlaying(false);
+    /* flush in 50ms slices so dt-integrators move the full 250ms too */
+    for (var i = 0; i < 5; i++) { vnow += dir * 50; flush(); }
+    document.querySelectorAll('svg').forEach(function (s) {
+      try { s.setCurrentTime(Math.max(0, s.getCurrentTime() + dir * 0.25)); } catch (e) {}
+    });
+    setStatus(dir > 0 ? 'خطوة قدام ⏩' : 'خطوة ورا ⏪');
+  }
+  function restart() {
+    var flowBtn = document.getElementById('flowBtn');
+    var flowRunning = flowBtn && flowBtn.textContent.indexOf('وقّف التيار') >= 0;
+    if (flowRunning) flowBtn.click(); /* stop flow so its t0 rebuilds clean */
+    vnow = epoch; flush();
+    document.querySelectorAll('svg').forEach(function (s) {
+      try { s.setCurrentTime(0); } catch (e) {}
+    });
+    try {
+      document.getAnimations().forEach(function (a) {
+        try { if (a.currentTime !== null) a.currentTime = 0; } catch (e) {}
+      });
+    } catch (e) {}
+    if (flowRunning) {
+      var prev = document.getElementById('flowPrev');
+      for (var i = 0; i < 40 && prev && !prev.disabled; i++) prev.click();
+      flowBtn.click();
+    }
+    setPlaying(true);
+    setStatus('من الأول ↺');
+  }
+  function toggleFs() {
+    var st = stageEl(); if (!st) return;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (fakeFs) { exitFakeFs(st); return; }
+    var p = st.requestFullscreen ? st.requestFullscreen() : null;
+    if (p && p.catch) p.catch(function () { enterFakeFs(st); });
+    else if (!st.requestFullscreen) enterFakeFs(st);
+  }
+  function enterFakeFs(st) {
+    fakeFs = true; inFs = true;
+    st.classList.add('zpb-fakefs');
+    st.appendChild(bar); bar.classList.add('zpb-infs');
+    window.dispatchEvent(new Event('resize'));
+  }
+  function exitFakeFs(st) {
+    fakeFs = false; inFs = false;
+    st.classList.remove('zpb-fakefs');
+    bar.classList.remove('zpb-infs');
+    placeBar();
+    window.dispatchEvent(new Event('resize'));
+  }
+  document.addEventListener('fullscreenchange', function () {
+    var st = stageEl();
+    if (document.fullscreenElement && st) {
+      inFs = true; st.appendChild(bar); bar.classList.add('zpb-infs');
+    } else if (!fakeFs) {
+      inFs = false; if (bar) bar.classList.remove('zpb-infs'); placeBar();
+    }
+    window.dispatchEvent(new Event('resize'));
+  });
+
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    setStatus('اتحفظت اللقطة 📸');
+  }
+  function compose(draw, w, h) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h + 56;
+    var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, c.height);
+    g.addColorStop(0, '#0a1730'); g.addColorStop(1, '#06122b');
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    draw(x);
+    x.fillStyle = '#e9c25e'; x.textAlign = 'center';
+    x.font = 'bold ' + Math.max(20, Math.round(w / 26)) + 'px sans-serif';
+    x.fillText('Z LAB · MR. Z KEY — Mr. Saleh El-Zoghby', w / 2, h + 38);
+    c.toBlob(function (b) {
+      if (b) download(b, 'zlab-' + Date.now() + '.png');
+      else setStatus('اللقطة ما اتعملتش، جرّب تاني');
+    }, 'image/png');
+  }
+  function screenshot() {
+    var st = stageEl(); if (!st) return;
+    var cv = st.querySelector('canvas');
+    if (cv) {
+      var scale = Math.min(2, 1400 / Math.max(1, cv.width));
+      var w = Math.round(cv.width * scale), h = Math.round(cv.height * scale);
+      compose(function (x) { x.drawImage(cv, 0, 0, w, h); }, w, h);
+      return;
+    }
+    var svg = st.querySelector('svg'); if (!svg) return;
+    var clone = svg.cloneNode(true);
+    var orig = svg.querySelectorAll('*'), copy = clone.querySelectorAll('*');
+    var props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity',
+      'font-size', 'font-family', 'font-weight', 'text-anchor', 'stroke-linecap',
+      'stroke-linejoin', 'fill-opacity', 'stroke-opacity'];
+    orig.forEach(function (el, i) {
+      var cs = getComputedStyle(el), style = '';
+      props.forEach(function (p) { style += p + ':' + cs.getPropertyValue(p) + ';'; });
+      copy[i].setAttribute('style', style);
+    });
+    var vb = (svg.getAttribute('viewBox') || '0 0 420 300').split(/\s+/).map(Number);
+    var W = 1260, H = Math.round(W * vb[3] / vb[2]);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', W); clone.setAttribute('height', H);
+    var url = URL.createObjectURL(new Blob(
+      [new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+    var img = new Image();
+    img.onload = function () {
+      compose(function (x) { x.drawImage(img, 0, 0, W, H); }, W, H);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () { setStatus('اللقطة ما اتعملتش، جرّب تاني'); };
+    img.src = url;
+  }
+
+  /* ---------- bar UI ---------- */
+  var css = document.createElement('style');
+  css.textContent = [
+    '.zpb{margin:10px 0;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);',
+    'border:1.5px solid rgba(233,194,94,.4);font-family:inherit}',
+    '.zpb-row{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}',
+    '.zpb button{flex:1 1 0;min-width:0;min-height:52px;border-radius:12px;cursor:pointer;',
+    'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
+    'font-size:19px;font-weight:800;font-family:inherit;padding:4px 2px;line-height:1.15}',
+    '.zpb button span{display:block;font-size:11px;font-weight:700;color:#a7c4e4;margin-top:2px}',
+    '.zpb button:active{transform:scale(.96)}',
+    '.zpb button.zpb-on{background:linear-gradient(180deg,#f3da8f,#e9c25e);color:#231a04;border-color:#e9c25e}',
+    '.zpb button.zpb-on span{color:#5a4308}',
+    '.zpb-sheetwrap{position:fixed;inset:0;z-index:10000;background:rgba(2,8,20,.62);',
+    'display:flex;align-items:flex-end;justify-content:center}',
+    '.zpb-sheet{width:100%;max-width:430px;background:#0b1c3a;color:#e8f2ff;',
+    'border:1.5px solid rgba(233,194,94,.5);border-bottom:none;border-radius:22px 22px 0 0;',
+    'padding:14px 14px calc(14px + env(safe-area-inset-bottom));font-family:inherit;',
+    'animation:zpbslide .22s ease-out;box-shadow:0 -18px 50px rgba(0,0,0,.55)}',
+    '@keyframes zpbslide{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}',
+    '.zpb-sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
+    '.zpb-sheet-head b{font-size:17px;flex:1}',
+    '.zpb-sheet-head button{width:44px;height:44px;border-radius:12px;cursor:pointer;',
+    'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
+    'font-size:17px;font-family:inherit}',
+    '.zpb-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;cursor:pointer;',
+    'border:none;border-top:1px solid rgba(125,211,252,.16);background:none;color:#e8f2ff;',
+    'font-size:16.5px;font-weight:700;font-family:inherit;text-align:start;padding:6px 8px}',
+    '.zpb-opt:active{background:rgba(125,211,252,.14)}',
+    '.zpb-opt .zpb-tick{width:26px;flex:0 0 26px;text-align:center;color:#e9c25e;font-size:19px;font-weight:900}',
+    '.zpb-opt.zpb-on{color:#f3da8f}',
+    '.zpb-status{min-height:18px;text-align:center;font-size:12.5px;font-weight:700;color:#7dd3fc;margin-top:6px}',
+    '.zpb-infs{position:absolute;bottom:8px;inset-inline:8px;z-index:30;margin:0;',
+    'background:rgba(6,18,43,.88);backdrop-filter:blur(6px)}',
+    '.stage:fullscreen,.boardwrap:fullscreen{background:#06122b;display:flex;',
+    'align-items:center;justify-content:center;position:relative}',
+    '.stage:fullscreen canvas{width:100%;height:auto;max-height:100%}',
+    '.boardwrap:fullscreen svg{width:100%;height:auto;max-height:100%}',
+    '.zpb-fakefs{position:fixed!important;inset:0;z-index:9998;background:#06122b;',
+    'display:flex;align-items:center;justify-content:center;margin:0!important;border-radius:0!important}',
+    '.zpb-fakefs canvas{width:100%;height:auto;max-height:100%}',
+    '.zpb-fakefs svg{width:100%;height:auto;max-height:100%}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(css);
+
+  function buildBar() {
+    bar = document.createElement('div');
+    bar.className = 'zpb'; bar.id = 'zlab-playback';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'التحكم في حركة التجربة');
+    bar.innerHTML =
+      '<div class="zpb-row">' +
+      '<button type="button" data-act="play" title="وقّف / كمّل (مسافة)"></button>' +
+      '<button type="button" data-act="back" aria-label="خطوة ورا" title="خطوة ورا">⏪<span>خطوة ورا</span></button>' +
+      '<button type="button" data-act="fwd" aria-label="خطوة قدام" title="خطوة قدام">⏩<span>خطوة قدام</span></button>' +
+      '<button type="button" data-act="restart" aria-label="من الأول" title="من الأول (R)">↺<span>من الأول</span></button>' +
+      '<button type="button" data-act="speed" aria-label="سرعة التشغيل" aria-haspopup="true" title="سرعة التشغيل">⚙<span class="zpb-speedlab">السرعة عادية</span></button>' +
+      '<button type="button" data-act="fs" aria-label="ملء الشاشة" title="ملء الشاشة (F)">⛶<span>ملء الشاشة</span></button>' +
+      '<button type="button" data-act="shot" aria-label="لقطة PNG" title="لقطة PNG">📸<span>لقطة</span></button>' +
+      '</div>' +
+      '</div><div class="zpb-status" aria-live="polite"></div>';
+    playBtn = bar.querySelector('[data-act="play"]');
+    statusEl = bar.querySelector('.zpb-status');
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var act = b.getAttribute('data-act'), sp = b.getAttribute('data-speed');
+      if (act === 'speed') openSheet();
+      else if (act === 'play') setPlaying(!playing);
+      else if (act === 'back') step(-1);
+      else if (act === 'fwd') step(1);
+      else if (act === 'restart') restart();
+      else if (act === 'fs') toggleFs();
+      else if (act === 'shot') screenshot();
+    });
+    refresh();
+  }
+
+  function buildSheet() {
+    sheet = document.createElement('div');
+    sheet.className = 'zpb-sheetwrap'; sheet.id = 'zlab-speed-sheet';
+    sheet.innerHTML =
+      '<div class="zpb-sheet" role="dialog" aria-modal="true" aria-label="سرعة التشغيل">' +
+      '<div class="zpb-sheet-head"><b>⚙ سرعة التشغيل</b>' +
+      '<button type="button" data-close aria-label="إغلاق">✕</button></div>' +
+      '<div role="radiogroup" aria-label="اختيار السرعة">' +
+      SPEEDS.map(function (sp) {
+        return '<button type="button" class="zpb-opt" role="radio" data-speed="' + sp + '">' +
+          '<span class="zpb-tick"></span><span>' + speedLabel(sp) + '</span></button>';
+      }).join('') +
+      '</div></div>';
+    sheet.addEventListener('click', function (e) {
+      if (e.target === sheet || e.target.closest('[data-close]')) { closeSheet(); return; }
+      var b = e.target.closest('[data-speed]');
+      if (b) setSpeed(parseFloat(b.getAttribute('data-speed')));
+    });
+  }
+  function openSheet() {
+    if (!sheet) buildSheet();
+    (document.fullscreenElement || document.querySelector('.zpb-fakefs') || document.body)
+      .appendChild(sheet);
+    refresh();
+    var cur = sheet.querySelector('.zpb-opt.zpb-on');
+    if (cur) cur.focus();
+  }
+  function closeSheet() { if (sheet && sheet.parentNode) sheet.remove(); }
+  function placeBar() {
+    if (inFs) return;
+    var st = stageEl(); if (!st || !st.parentNode) return;
+    if (!bar) buildBar();
+    if (bar.previousElementSibling !== st) {
+      st.parentNode.insertBefore(bar, st.nextSibling);
+    }
+  }
+  function watch() {
+    placeBar();
+    new MutationObserver(function () { placeBar(); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watch);
+  } else watch();
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.code === 'Space' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'Escape') closeSheet();
+    else if (e.key === '>') { var i = SPEEDS.indexOf(speed); if (i < SPEEDS.length - 1) setSpeed(SPEEDS[i + 1]); }
+    else if (e.key === '<') { var j = SPEEDS.indexOf(speed); if (j > 0) setSpeed(SPEEDS[j - 1]); }
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+    else if (e.key === 'r' || e.key === 'R') restart();
+  });
+
+  window.ZLAB_PLAYBACK = {
+    play: function () { setPlaying(true); },
+    pause: function () { setPlaying(false); },
+    toggle: function () { setPlaying(!playing); },
+    setSpeed: setSpeed, step: step, restart: restart,
+    state: function () { return { playing: playing, speed: speed, vnow: vnow }; }
+  };
+})();
+
+</script>
+<!-- /ZLAB-PLAYBACK -->
 <meta name="theme-color" content="#060d1f">
-<title>معمل الحرارة والغازات — ٢ث ترم ثاني | MR. Z KEY</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230a1730%27 stroke=%27%23d9b45b%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-size=%2732%27 font-weight=%27900%27 fill=%27%23f3da8f%27 text-anchor=%27middle%27 font-family=%27Arial%27%3EZ%3C/text%3E%3C/svg%3E">
+<title>معمل الحرارة والغازات ٢ث ترم ثاني — Z LAB | MR. Z KEY</title>
 <!-- SEO:ZLAB -->
-<meta name="description" content="معمل حرارة وغازات وموائع تفاعلي للصف الثاني الثانوي: قوانين الغازات والطاقة الداخلية والقانون الأول والتمدد وانتقال الحرارة والضغط وأرخميدس وبرنولي، ٢٢ تجربة حية و٦٦ فكرة مسائل مع مستر صالح الزغبي MR. Z KEY.">
+<meta name="description" content="معمل حرارة وغازات تفاعلي للصف الثاني الثانوي — ٢٢ تجربة حية: قوانين الغازات والتمدد الحراري وخلط المسعرات، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي MR. Z KEY.">
 <meta name="keywords" content="قوانين الغازات, حرارة ٢ث, تمدد حراري, قانون بويل, معمل حرارة تفاعلي, Z LAB">
 <meta name="author" content="Mr. Saleh El-Zoghby — MR. Z KEY">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Z LAB — MR. Z KEY">
-<meta property="og:title" content="معمل الحرارة والغازات — ٢ث ترم ثاني | Z LAB">
-<meta property="og:description" content="معمل حرارة وغازات وموائع تفاعلي للصف الثاني الثانوي: قوانين الغازات والطاقة الداخلية والقانون الأول والتمدد وانتقال الحرارة والضغط وأرخميدس وبرنولي، ٢٢ تجربة حية و٦٦ فكرة مسائل مع مستر صالح الزغبي MR. Z KEY.">
+<meta property="og:title" content="معمل الحرارة والغازات ٢ث ترم ثاني — Z LAB | MR. Z KEY">
+<meta property="og:description" content="معمل حرارة وغازات تفاعلي للصف الثاني الثانوي — ٢٢ تجربة حية: قوانين الغازات والتمدد الحراري وخلط المسعرات، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي MR. Z KEY.">
 <meta property="og:url" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
+<meta property="og:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Z LAB — معامل الفيزياء التفاعلية | MR. Z KEY">
-<meta name="twitter:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
+<meta property="og:image:alt" content="معمل الحرارة والغازات ٢ث ترم ثاني — Z LAB | MR. Z KEY">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="معمل الحرارة والغازات — ٢ث ترم ثاني | Z LAB">
-<meta name="twitter:description" content="معمل حرارة وغازات وموائع تفاعلي للصف الثاني الثانوي: قوانين الغازات والطاقة الداخلية والقانون الأول والتمدد وانتقال الحرارة والضغط وأرخميدس وبرنولي، ٢٢ تجربة حية و٦٦ فكرة مسائل مع مستر صالح الزغبي MR. Z KEY.">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "معمل الحرارة والغازات — ٢ث ترم ثاني | Z LAB", "description": "معمل حرارة وغازات وموائع تفاعلي للصف الثاني الثانوي: قوانين الغازات والطاقة الداخلية والقانون الأول والتمدد وانتقال الحرارة والضغط وأرخميدس وبرنولي، ٢٢ تجربة حية و٦٦ فكرة مسائل مع مستر صالح الزغبي MR. Z KEY.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
+<meta name="twitter:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.png">
+<meta name="twitter:title" content="معمل الحرارة والغازات ٢ث ترم ثاني — Z LAB | MR. Z KEY">
+<meta name="twitter:description" content="معمل حرارة وغازات تفاعلي للصف الثاني الثانوي — ٢٢ تجربة حية: قوانين الغازات والتمدد الحراري وخلط المسعرات، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي MR. Z KEY.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "معمل الحرارة والغازات ٢ث ترم ثاني — Z LAB | MR. Z KEY", "description": "معمل حرارة وغازات تفاعلي للصف الثاني الثانوي — ٢٢ تجربة حية: قوانين الغازات والتمدد الحراري وخلط المسعرات، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي MR. Z KEY.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
 <!-- /SEO:ZLAB -->
 <style>
 :root{
@@ -203,6 +586,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 .idea-box .trap{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28);color:#fecaca;font-size:14.5px;line-height:1.9}
 .seg{flex-wrap:wrap}.seg button{flex:1 1 40%}
 </style>
+<style id="zlab-fixe">/* FIXE1 */.chips{top:62px!important}#panel .stage{top:124px!important}.seg{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.subs bdi,.formula bdi{unicode-bidi:isolate}</style>
 <!-- ZLAB-UX1 speed/mobile/a11y (additive; safe to remove) -->
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -356,7 +740,7 @@ function trimNum(x,d=3){return String(parseFloat(x.toFixed(d)))}
 function sciHTML(x,digits=2){
   if(x===0)return '0';
   const e=Math.floor(Math.log10(Math.abs(x))),m=x/Math.pow(10,e);
-  if(e>=-2&&e<=3)return trimNum(x,4);
+  if(e>=-2&&e<=3)return String(parseFloat(x.toPrecision(3)));
   return m.toFixed(digits).replace(/\.?0+$/,'')+' × 10<sup>'+e+'</sup>';
 }
 const GOLD='#f3da8f',GOLD2='#d9b45b',CYAN='#7dd3fc',RED='#f87171',BLUE='#93c5fd',
@@ -486,7 +870,7 @@ const EXPS=[
   tag:'الضغط ثابت — الحرارة بالكلفن',
   formula:'<span class="fr"><span class="t">V₁</span><span class="b">T₁</span></span> = <span class="fr"><span class="t">V₂</span><span class="b">T₂</span></span>',
   sliders:[
-    {k:'V1',lab:'الحجم الابتدائي',sym:'V₁',unit:'L',min:.5,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
+    {k:'V1',lab:'الحجم الابتدائي',sym:'V₁',unit:'L',min:.1,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)},
     {k:'t1',lab:'الحرارة الابتدائية',sym:'t₁',unit:'°C',min:0,max:100,step:1,val:27,fmt:v=>v},
     {k:'t2',lab:'الحرارة النهائية',sym:'t₂',unit:'°C',min:0,max:327,step:1,val:127,fmt:v=>v}],
   compute:s=>CALC.charles(s.V1,s.t1,s.t2),
@@ -500,7 +884,7 @@ const EXPS=[
     const gasH=38+V2/(V2+1.2)*104;
     const topYC=piston(c,34,104,238,gasH,t,.5+K(s.t2)/300,'rgba(251,146,60,.14)');
     labelPill(c,'V₂ = '+trimNum(V2,2)+' L',86,topYC-36,GREEN,13);
-    if(s.t2>=10)flame(c,86,272,t,.5+s.t2/227*.7);
+    if(s.t2>s.t1)flame(c,86,272,t,.45+Math.min(1,(s.t2-s.t1)/150)*.75);
     label(c,s.t2+' °C = '+K(s.t2)+' K',86,288,ORANGE,14);
     const ox=196,oy=252,x2=W-22,y2=84;
     axes(c,ox,oy,x2,y2,'T (K)','V');
@@ -541,7 +925,7 @@ const EXPS=[
     c.strokeStyle='rgba(246,240,221,.8)';c.lineWidth=4;c.stroke();
     particles(c,44,94,88,136,t,.4+K(s.t2)/220,18,ORANGE);
     label(c,'V ثابت',88,70,MUT,14);
-    if(s.t2>=10)flame(c,88,272,t,.5+s.t2/227*.7);
+    if(s.t2>s.t1)flame(c,88,272,t,.45+Math.min(1,(s.t2-s.t1)/150)*.75);
     label(c,s.t2+' °C = '+K(s.t2)+' K',88,288,ORANGE,14);
     /* gauge */
     const gx=W-58,gy=104,gr=34;
@@ -611,7 +995,7 @@ const EXPS=[
     {k:'L0',lab:'الطول الأصلي',sym:'L₀',unit:'m',min:.5,max:5,step:.1,val:2,fmt:v=>trimNum(v,1)},
     {k:'dT',lab:'فرق درجة الحرارة',sym:'ΔT',unit:'°C',min:10,max:200,step:5,val:100,fmt:v=>v}],
   compute:s=>CALC.expansion(s.alpha,s.L0,s.dT),
-  subs:s=>`ΔL = <b>${s.alpha}×10⁻⁶</b> × <b>${trimNum(s.L0,1)}</b> × <b>${s.dT}</b> = <b>${trimNum(CALC.expansion(s.alpha,s.L0,s.dT)/1000,5)}</b> m`,
+  subs:s=>`ΔL = <b>${s.alpha}×10⁻⁶</b> × <b>${trimNum(s.L0,1)}</b> × <b>${s.dT}</b> = <b>${(CALC.expansion(s.alpha,s.L0,s.dT)/1000).toExponential(2).replace('e-','\u00d710\u207b')}</b> m`,
   unit:'مقدار الزيادة في الطول ΔL بالمليمتر (mm)',
   friendly:s=>'الطول الجديد L = '+trimNum(s.L0+CALC.expansion(s.alpha,s.L0,s.dT)/1000,4)+' m',
   why:'قيم α مشهورة: <b>الصلب ١٢</b> والنحاس ١٧ والألومنيوم ٢٣ (×10⁻⁶ /°C) — الألومنيوم بيتمدّد ضعف الصلب تقريبًا. عشان كده الكباري وقضبان السكة الحديد فيها <b>فواصل تمدد</b> تسمح بالحركة من غير ما تتقوّس أو تتكسر.',
@@ -634,10 +1018,10 @@ const EXPS=[
     c.beginPath();c.moveTo(x0+rodLen,y-24);c.lineTo(x0+rodLen,y+34);c.stroke();c.setLineDash([]);
     label(c,'L₀ = '+trimNum(s.L0,1)+' m',Math.max(88,Math.min(x0+rodLen/2,x0+rodLen-34)),y-42,GOLD,14);
     arrow(c,x0+rodLen+extra+8,y,x0+rodLen+extra+34,y,GREEN,3.4);
-    const pillX=Math.max(258,Math.min(x0+rodLen+extra/2,W-58));
+    const pillX=Math.max(266,Math.min(x0+rodLen+extra/2,W-58));
     c.strokeStyle='rgba(74,222,128,.55)';c.lineWidth=1.6;c.setLineDash([3,4]);
     c.beginPath();c.moveTo(x0+rodLen+extra,y+16);c.lineTo(pillX,y+48);c.stroke();c.setLineDash([]);
-    labelPill(c,'ΔL = '+trimNum(dLmm,2)+' mm',pillX,y+62,GREEN,13);
+    labelPill(c,'ΔL = '+trimNum(dLmm,3)+' mm',pillX,y+62,GREEN,13);
     flame(c,x0+rodLen*.35,y+64,t,.6+s.dT/200*.7);
     flame(c,x0+rodLen*.75,y+64,t+400,.6+s.dT/200*.7);
     label(c,'ΔT = '+s.dT+' °C',W/2,y+96,ORANGE,15);
@@ -653,20 +1037,20 @@ const EXPS=[
   title:'الاتزان الحراري — خلط سائلين',
   idea:'سائل سخن وسائل بارد بيتخلطوا: السخن <b>بيفقد</b> حرارة والبارد <b>بيكسبها</b> لحد ما يوصلوا لدرجة حرارة واحدة هي <b>درجة الاتزان</b>.',
   tag:'الحرارة المفقودة = الحرارة المكتسبة',
-  formula:'m₁c₁(T₁−T) = m₂c₂(T−T₂)',
+  formula:'m₁c₁(t₁−t) = m₂c₂(t−t₂)',
   sliders:[
     {k:'m1',lab:'كتلة السائل السخن',sym:'m₁',unit:'kg',min:.1,max:1,step:.05,val:.5,fmt:v=>trimNum(v,2)},
     {k:'c1',lab:'الحرارة النوعية ١',sym:'c₁',unit:'J/kg°C',min:100,max:4200,step:100,val:4200,fmt:v=>v},
-    {k:'T1',lab:'حرارة السخن',sym:'T₁',unit:'°C',min:60,max:100,step:1,val:80,fmt:v=>v},
+    {k:'T1',lab:'حرارة السخن',sym:'t₁',unit:'°C',min:60,max:100,step:1,val:80,fmt:v=>v},
     {k:'m2',lab:'كتلة السائل البارد',sym:'m₂',unit:'kg',min:.1,max:1,step:.05,val:.5,fmt:v=>trimNum(v,2)},
     {k:'c2',lab:'الحرارة النوعية ٢',sym:'c₂',unit:'J/kg°C',min:100,max:4200,step:100,val:4200,fmt:v=>v},
-    {k:'T2',lab:'حرارة البارد',sym:'T₂',unit:'°C',min:0,max:60,step:1,val:20,fmt:v=>v}],
+    {k:'T2',lab:'حرارة البارد',sym:'t₂',unit:'°C',min:0,max:60,step:1,val:20,fmt:v=>v}],
   compute:s=>CALC.mixing(s.m1,s.c1,s.T1,s.m2,s.c2,s.T2),
-  subs:s=>`T = (m₁c₁T₁ + m₂c₂T₂) ÷ (m₁c₁ + m₂c₂)<br>= (<b>${trimNum(s.m1,2)}</b>×<b>${s.c1}</b>×<b>${s.T1}</b> + <b>${trimNum(s.m2,2)}</b>×<b>${s.c2}</b>×<b>${s.T2}</b>) ÷ (<b>${trimNum(s.m1,2)}</b>×<b>${s.c1}</b> + <b>${trimNum(s.m2,2)}</b>×<b>${s.c2}</b>)`,
-  unit:'درجة حرارة الاتزان T بوحدة °C',
+  subs:s=>`t = (m₁c₁t₁ + m₂c₂t₂) ÷ (m₁c₁ + m₂c₂)<br>= (<b>${trimNum(s.m1,2)}</b>×<b>${s.c1}</b>×<b>${s.T1}</b> + <b>${trimNum(s.m2,2)}</b>×<b>${s.c2}</b>×<b>${s.T2}</b>) ÷ (<b>${trimNum(s.m1,2)}</b>×<b>${s.c1}</b> + <b>${trimNum(s.m2,2)}</b>×<b>${s.c2}</b>)`,
+  unit:'درجة حرارة الاتزان t بوحدة °C',
   friendly:s=>(s.m1*s.c1===s.m2*s.c2)?'السعتان الحراريتان m₁c₁ وm₂c₂ متساويتان… الاتزان في النص بالظبط':'الاتزان أقرب لحرارة صاحب السعة الحرارية الأكبر',
   why:'درجة الاتزان مش دايمًا المتوسط الحسابي — هي <b>متوسط مرجّح بالسعة الحرارية mc</b>. المادة اللي سعتها الحرارية أكبر «بتشدّ» درجة الاتزان ناحيتها. المية حرارتها النوعية ٤٢٠٠، وهي من أكبر القيم، عشان كده بتستخدم في التبريد.',
-  trap:'المتوسط البسيط (T₁+T₂)/2 بيصح بس لو <b>m₁c₁ = m₂c₂</b>. ولو فيه وعاء (مسعر) بيشارك في التبادل، لازم تضيف سعته الحرارية للمعادلة.',
+  trap:'المتوسط البسيط (t₁+t₂)/2 بيصح بس لو <b>m₁c₁ = m₂c₂</b>. ولو فيه وعاء (مسعر) بيشارك في التبادل، لازم تضيف سعته الحرارية للمعادلة.',
   draw(c,W,H,t,s){
     const Teq=CALC.mixing(s.m1,s.c1,s.T1,s.m2,s.c2,s.T2);
     const bx=W/2-93,bw=124,baseY=252,liqH=44+(s.m1+s.m2)/2*86;
@@ -680,8 +1064,8 @@ const EXPS=[
       c.fillStyle=col;c.globalAlpha=.55;
       c.fillRect(x-22,72,44,20);c.globalAlpha=1;
     });
-    label(c,s.T1+' °C',bx+18,80,'#fff',13.5);
-    label(c,s.T2+' °C',bx+bw-18,80,'#fff',13.5);
+    label(c,'t₁ = '+s.T1+' °C',bx+18,80,'#fff',12);
+    label(c,'t₂ = '+s.T2+' °C',bx+bw-18,80,'#fff',12);
     /* beaker */
     const mix=Math.max(0,Math.min(1,Teq/100));
     const col='rgb('+Math.round(80+175*mix)+','+Math.round(150-60*mix)+','+Math.round(250-190*mix)+')';
@@ -691,7 +1075,7 @@ const EXPS=[
     c.strokeStyle='rgba(246,240,221,.8)';c.lineWidth=3.4;c.lineCap='round';
     c.beginPath();c.moveTo(bx,baseY-150);c.lineTo(bx,baseY);c.lineTo(bx+bw,baseY);c.lineTo(bx+bw,baseY-150);c.stroke();
     if(Teq>55)for(let i=0;i<2;i++){
-      const x=bx+44+i*36,ph=((t*.00035+i/2)%1);
+      const x=bx+52+i*24,ph=((t*.00035+i/2)%1);
       c.strokeStyle='rgba(246,240,221,'+(0.55*(1-ph))+')';c.lineWidth=2.6;
       c.beginPath();c.moveTo(x,baseY-liqH-6-ph*34);
       c.quadraticCurveTo(x+8,baseY-liqH-16-ph*34,x,baseY-liqH-26-ph*34);c.stroke();}
@@ -700,7 +1084,7 @@ const EXPS=[
     label(c,'m₂ = '+trimNum(s.m2,2)+' kg',W-102,148,BLUE,12);
     label(c,'c₂ = '+s.c2,W-102,172,BLUE,12);
     const Qmix=Math.abs(s.m1*s.c1*(s.T1-Teq));
-    label(c,'T = '+trimNum(Teq,1)+' °C',bx+bw/2,baseY+18,GOLD,15.5);
+    label(c,'t = '+trimNum(Teq,1)+' °C',bx+bw/2,baseY+18,GOLD,15.5);
     label(c,'Q = '+(Qmix>=1000?trimNum(Qmix/1000,1)+' kJ':trimNum(Qmix,0)+' J'),bx+bw/2,baseY+38,ORANGE,12.5);
     /* thermometer */
     const tx=W-54,tTop=76,tBot=238;
@@ -834,7 +1218,7 @@ const EXPS=[
   c.strokeStyle=GOLD;c.lineWidth=3.4;c.beginPath();
   pts.forEach(([u,v],i)=>{const x=ox+u*(x2-ox),y=oy-v*(oy-y2);i?c.lineTo(x,y):c.moveTo(x,y);});
   c.stroke();
-  const u=((t*.00008)%1), seg=u<pts[1][0]?0:1;
+  const u=((t*.00008)%1)*pts[2][0], seg=u<pts[1][0]?0:1;
   const a=pts[seg],b=pts[seg+1],r=(u-a[0])/(b[0]-a[0]||1);
   const px=ox+(a[0]+(b[0]-a[0])*r)*(x2-ox), py=oy-(a[1]+(b[1]-a[1])*r)*(oy-y2);
   c.fillStyle=GREEN;c.shadowColor=GREEN;c.shadowBlur=12;
@@ -868,7 +1252,7 @@ const EXPS=[
   label(c,'n = '+trimNum(s.n,1)+' mol',W-78,110,GREEN,14);
   label(c,'T = '+s.tc+' °C = '+K(s.tc)+' K',W-78,146,ORANGE,13.5);
   label(c,'V = '+s.V+' L',W-78,182,CYAN,14);
-  if(s.tc>=10)flame(c,114,286,t,.5+s.tc/227*.6);
+  /* no flame: ideal-gas panel shows a state, not a heating process */
  }},
 
 {id:'kinetic',chip:'نظرية حركية',grade:'الصف الثاني الثانوي — الترم الثاني · الدرس ٣-٣',
@@ -1213,13 +1597,13 @@ boyle:[
  {t:'وحدة cmHg',stem:'غاز حجمه 2 L عند ضغط 76 cmHg ضُغط عند ثبوت الحرارة حتى أصبح حجمه 1.6 L. احسب ضغطه الجديد بوحدة cmHg.',set:{P1:1,V1:2,V2:1.6},steps:['P₂ = P₁V₁/V₂ = 76×2/1.6 = 95 cmHg.','وفي المعمل: 76 cmHg = 1 atm فالنتيجة المعروضة 1.25 atm = 95 cmHg.'],trap:'وحّد وحدات الضغط قبل التعويض؛ النسبة هنا تكفي لأن الوحدة واحدة.'},
  {t:'حجم من ضغط',stem:'كمية غاز عند 1 atm وحجم 4 L. ما حجمها إذا زيد الضغط إلى 2 atm عند ثبوت الحرارة؟',set:{P1:1,V1:4,V2:2},steps:['V₂ = 1×4/2 = 2 L.'],trap:'العلاقة عكسية؛ الضغط زاد فالحجم قل.'}],
 charles:[
- {t:'تسخين عند ضغط ثابت',stem:'غاز حجمه 300 cm³ عند 27 °C سُخّن عند ثبوت الضغط حتى 127 °C. احسب حجمه الجديد.',set:{V1:1.5,t1:27,t2:127},steps:['T₁=300 K وT₂=400 K.','V₂ = 300×400/300 = 400 cm³.'],trap:'ممنوع التعويض بالسيلزيوس؛ 127/27 نسبة غلط تمامًا.'},
+ {t:'تسخين عند ضغط ثابت',stem:'غاز حجمه 300 cm³ عند 27 °C سُخّن عند ثبوت الضغط حتى 127 °C. احسب حجمه الجديد.',set:{V1:.3,t1:27,t2:127},steps:['T₁=300 K وT₂=400 K.','V₂ = 300×400/300 = 400 cm³ = 0.4 L — وهو المعروض في المعمل.'],trap:'ممنوع التعويض بالسيلزيوس؛ 127/27 نسبة غلط تمامًا.'},
  {t:'حجم يتضاعف',stem:'عند ثبوت الضغط تضاعف حجم غاز كان عند 27 °C. احسب حرارته النهائية بالمئوية.',set:{V1:1,t1:27,t2:327},steps:['T₂ = 2×300 = 600 K.','بالمئوية: 600−273 = 327 °C.'],trap:'التضاعف في الكلفن مش في السيلزيوس.'},
  {t:'من صفر مئوي',stem:'غاز حجمه 2 L عند 0 °C. ما حجمه عند 91 °C إذا ظل الضغط ثابتًا؟',set:{V1:2,t1:0,t2:91},steps:['T₁=273 وT₂=364 K.','V₂ = 2×364/273 ≈ 2.67 L.'],trap:'الصفر المئوي مش صفر مطلق؛ T₁=273 K.'}],
 pressure:[
  {t:'غاز محبوس',stem:'غاز محبوس عند 27 °C وضغطه 1 atm سُخّن عند ثبوت الحجم حتى 127 °C. احسب ضغطه الجديد.',set:{P1:1,t1:27,t2:127},steps:['P₂ = 1×400/300 ≈ 1.33 atm.'],trap:'الحجم ثابت فالضغط بيتناسب مع T المطلقة.'},
  {t:'إطار سيارة',stem:'إطار سيارة ضغطه 2 atm عند 0 °C. ما ضغطه عند 50 °C بفرض ثبوت الحجم؟',set:{P1:2,t1:0,t2:50},steps:['P₂ = 2×323/273 ≈ 2.37 atm.','عشان كده ضغط الإطارات بيتقاس وهي باردة.'],trap:'50/0 نسبة مستحيلة؛ ده دليل إن الكلفن إجباري.'},
- {t:'صفر مطلق',stem:'ما الدرجة المئوية المقابلة لـ 200 K؟',set:{P1:1,t1:27,t2:127},steps:['t = T−273 = 200−273 = −73 °C.'],trap:'الصفر المطلق 0 K = −273 °C.'}],
+ {t:'صفر مطلق',stem:'ما الدرجة المئوية المقابلة لـ 400 K؟ وما الصفر المطلق بالمئوية؟',set:{P1:1,t1:27,t2:127},steps:['t = T−273 = 400−273 = 127 °C — وهي الحرارة النهائية المعروضة (127 °C = 400 K).','الصفر المطلق 0 K = −273 °C.'],trap:'الصفر المطلق 0 K = −273 °C؛ مفيش حرارة أقل منه.'}],
 general:[
  {t:'حالة جديدة',stem:'غاز عند 1 atm وحجمه 2 L وحرارته 300 K نُقل إلى ضغط 2 atm وحرارة 600 K. احسب حجمه الجديد.',set:{P1:1,V1:2,t1:27,P2:2,t2:227},steps:['V₂ = P₁V₁T₂/(T₁P₂) = 1×2×600/(300×2).','V₂ = 2 L — الحجم ثابت لأن أثر الضغط والحرارة لغوا بعض.'],trap:'رتب القانون العام ومتساش أي عامل.'},
  {t:'ضغط وحرارة',stem:'غاز ضغطه 1 atm وحجمه 3 L عند 27 °C. احسب حجمه عند ضغط 2 atm وحرارة 127 °C.',set:{P1:1,V1:3,t1:27,P2:2,t2:127},steps:['V₂ = 1×3×400/(300×2) = 2 L.'],trap:'الحرارة بالكلفن في البسط والمقام.'},
@@ -1240,9 +1624,10 @@ EXPS.forEach(e=>{if(!e.grade)e.grade=GRADES[e.id]||'الصف الثاني الث
 const state={};EXPS.forEach(e=>{state[e.id]={};e.sliders.forEach(sl=>state[e.id][sl.k]=sl.val);if(e.toggle)state[e.id][e.toggle.k]=e.toggle.val});
 const _q=new URLSearchParams(location.search).get('exp')||location.hash.slice(1);
 let active=Math.max(0,EXPS.findIndex(e=>e.id===_q)),guess=false,curIdea=-1;
+function bidiWrap(html){return String(html).replace(/([\u0600-\u06FF][\u0600-\u06FF ]*[\u0600-\u06FF]|[\u0600-\u06FF]+)/g,'<bdi dir="rtl">$1</bdi>')}
 const chipsEl=document.getElementById('chips'),panel=document.getElementById('panel');
 EXPS.forEach((e,i)=>{
-  const b=document.createElement('button');b.className='chip'+(i===0?' on':'');
+  const b=document.createElement('button');b.className='chip'+(i===active?' on':'');
   b.innerHTML='<span class="num">'+(i===active?'✓':i+1)+'</span>'+e.chip;
   b.onclick=()=>{if(active!==i){active=i;guess=false;curIdea=-1;history.replaceState(null,'','?exp='+EXPS[i].id);render();
     b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}};
@@ -1250,7 +1635,7 @@ EXPS.forEach((e,i)=>{
 });
 let canvas,ctx,cw=0,ch=300;
 function render(){
-  [...chipsEl.children].forEach((b,i)=>b.classList.toggle('on',i===active));
+  [...chipsEl.children].forEach((b,i)=>{b.classList.toggle('on',i===active);const _n=b.querySelector('.num');if(_n)_n.textContent=i===active?'\u2713':i+1;b.setAttribute('aria-current',i===active?'true':'false');});const _ac=chipsEl.children[active];if(_ac){const _cr=chipsEl.getBoundingClientRect(),_br=_ac.getBoundingClientRect();chipsEl.scrollBy({left:(_br.left+_br.width/2)-(_cr.left+_cr.width/2),behavior:'smooth'});}
   const e=EXPS[active],s=state[e.id];
   let controls='';
   if(e.presets)controls+='<div class="seg">'+e.presets.map((pr,i)=>'<button data-preset="'+i+'">'+pr.t+'</button>').join('')+'</div>';
@@ -1299,8 +1684,9 @@ function render(){
 }
 function updateTexts(){
   const e=EXPS[active],s=state[e.id];
+  if(e.id==='mixing'&&s.T1<s.T2){s.T2=s.T1;const _mi=document.getElementById('sl-T2');if(_mi)_mi.value=s.T2;}
   e.sliders.forEach(sl=>{document.getElementById('val-'+sl.k).textContent=sl.fmt(s[sl.k])+' '+sl.unit;});
-  document.getElementById('subs').innerHTML=e.subs(s);
+  document.getElementById('subs').innerHTML=bidiWrap(e.subs(s));const _fm=document.querySelector('.formula');if(_fm&&!_fm.dataset.bidi){_fm.dataset.bidi='1';_fm.innerHTML=bidiWrap(_fm.innerHTML);}
   document.getElementById('result').innerHTML=sciHTML(e.compute(s));
   document.getElementById('runit').textContent=e.unit;
   const fr=document.getElementById('friendly');
@@ -1817,27 +2203,28 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
   var css = document.createElement("style");
   css.textContent =
+    "html,body{overflow-x:clip!important}" +
     ".zln-bar{position:sticky;top:0;z-index:99990;display:flex;align-items:center;gap:10px;" +
     "padding:8px 12px;background:rgba(7,17,38,.96);backdrop-filter:blur(8px);" +
     "border-bottom:1px solid rgba(212,175,55,.45);font-family:inherit;direction:rtl}" +
     ".zln-btn{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f3d27a,#d4af37);" +
-    "color:#1a1405;border:0;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;" +
+    "color:#1a1405;border:0;border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px;font-weight:800;" +
     "cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(212,175,55,.35)}" +
     ".zln-btn:active{transform:scale(.97)}" +
     ".zln-cur{color:#f3d27a;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".zln-brand{margin-inline-start:auto;color:#9fb6dd;font-size:12px;font-weight:700;letter-spacing:1px;white-space:nowrap}" +
-    ".zln-back{position:fixed;inset:0;background:rgba(3,8,20,.62);z-index:99991;opacity:0;pointer-events:none;transition:opacity .22s}" +
-    ".zln-back.on{opacity:1;pointer-events:auto}" +
+    ".zln-back{position:fixed;inset:0;background:rgba(3,8,20,.62);z-index:99991;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s linear .22s}" +
+    ".zln-back.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}" +
     ".zln-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(86vw,340px);z-index:99992;" +
     "background:linear-gradient(180deg,#0a1a3a,#071126);border-left:1px solid rgba(212,175,55,.5);" +
-    "transform:translateX(105%);transition:transform .25s ease;direction:rtl;overflow-y:auto;" +
+    "transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;direction:rtl;overflow-y:auto;" +
     "padding:16px 14px 28px;box-sizing:border-box;font-family:inherit}" +
-    ".zln-drawer.on{transform:translateX(0)}" +
+    ".zln-drawer.on{transform:translateX(0);visibility:visible;transition:transform .25s ease}" +
     ".zln-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}" +
     ".zln-title{color:#f3d27a;font-size:19px;font-weight:900}" +
     ".zln-sub{color:#9fb6dd;font-size:13px;margin:0 0 14px}" +
     ".zln-x{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(212,175,55,.4);" +
-    "border-radius:999px;width:36px;height:36px;font-size:17px;cursor:pointer}" +
+    "border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;font-size:17px;cursor:pointer}" +
     ".zln-item{display:flex;gap:11px;align-items:flex-start;text-decoration:none;padding:12px 12px;" +
     "border:1px solid rgba(120,160,230,.22);border-radius:14px;margin-bottom:9px;background:rgba(255,255,255,.035)}" +
     ".zln-item:active{background:rgba(212,175,55,.16)}" +
@@ -1853,7 +2240,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   var bar = document.createElement("div");
   bar.className = "zln-bar";
   bar.innerHTML =
-    '<button class="zln-btn" id="zlnOpen" aria-label="فتح قائمة المعامل">☰ القائمة</button>' +
+    '<button class="zln-btn" id="zlnOpen" aria-label="فتح قائمة المعامل" aria-expanded="false" aria-controls="zlnDrawer">☰ القائمة</button>' +
     '<span class="zln-cur">' + curName + "</span>" +
     '<span class="zln-brand">Z LAB · MR. Z KEY</span>';
 
@@ -1861,6 +2248,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   var drawer = document.createElement("nav");
   drawer.className = "zln-drawer"; drawer.id = "zlnDrawer";
   drawer.setAttribute("aria-label", "قائمة معامل Z LAB");
+  drawer.inert = true;
   var html =
     '<div class="zln-head"><span class="zln-title">☰ معامل Z LAB</span>' +
     '<button class="zln-x" id="zlnClose" aria-label="إغلاق القائمة">✕</button></div>' +
@@ -1880,10 +2268,15 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.appendChild(back);
     document.body.appendChild(drawer);
+    var btn = document.getElementById("zlnOpen");
     function open(v) {
       drawer.classList.toggle("on", v);
       back.classList.toggle("on", v);
+      drawer.inert = !v;
+      btn.setAttribute("aria-expanded", v ? "true" : "false");
       document.body.style.overflow = v ? "hidden" : "";
+      if (v) document.getElementById("zlnClose").focus();
+      else if (drawer.contains(document.activeElement)) btn.focus();
     }
     document.getElementById("zlnOpen").addEventListener("click", function () { open(true); });
     document.getElementById("zlnClose").addEventListener("click", function () { open(false); });
@@ -1899,10 +2292,9 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 <!-- /ZLAB-NAV -->
 <!-- ZLAB-STEPS -->
 <script>
-/* Z LAB — الخطوات تحت بتحصل مع الحركة (كل المعامل)
-   Steps below the drawing advance in sync with the experiment animation:
-   play auto-advances, prev/next + click-a-step sync both ways, the matching
-   part of the page (stage/controls/law/subs/result/why/trap) lights up. */
+/* Z LAB — compact premium layout + steps carousel (all labs)
+   Saleh «التنسيق 0»: ONE step visible at a time, sticky stage, compact
+   sliders, duplicated law/why blocks removed (steps contain them). */
 (function () {
   'use strict';
   if (window.__zlabSteps) return; window.__zlabSteps = true;
@@ -1913,28 +2305,58 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
   var css = document.createElement('style');
   css.textContent = [
-    '.zst{margin:14px 0;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1.5px solid rgba(56,189,248,.35)}',
-    '.zst-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-    '.zst-head b{font-size:16px}',
-    '.zst-prog{margin-inline-start:auto;font-weight:900;color:#7dd3fc;font-size:13.5px}',
-    '.zst-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin:10px 0;overflow:hidden}',
+    /* ---- compact page: kill duplicated blocks, shrink everything ---- */
+    '#panel .law,#panel .why{display:none!important}',
+    '#panel .exp-idea{display:none}',
+    '#panel .exp-title{font-size:20px;line-height:1.35;margin-top:2px}',
+    '#panel .grade-badge,#panel .exp-grade{margin-bottom:4px;padding:2px 10px;font-size:11.5px}',
+    '#panel .stage{position:sticky;top:52px;z-index:15;margin-top:10px;border-radius:20px}',
+    '#panel .stage canvas{height:216px!important}',
+    '#panel .controls{margin-top:10px;border-radius:20px;padding:2px 14px 8px}',
+    '#panel .ctl{padding:7px 0 5px}',
+    '#panel .ctl-head{margin-bottom:0}',
+    '#panel .ctl-head label{font-size:14px}',
+    '#panel .val{min-width:74px;padding:3px 9px;font-size:14px;border-radius:10px}',
+    '#panel input[type=range]{height:34px;min-height:34px!important}',
+    '#panel .ends{display:none}',
+    '#panel .seg{padding:8px 0 6px;gap:6px}',
+    '#panel .seg button{min-height:42px;font-size:14px;border-radius:12px}',
+    '#panel .ideas{margin-top:10px;border-radius:20px;padding:12px 14px}',
+    '#panel .ideas h3{font-size:15px}',
+    '#panel .ideas .src{display:none}',
+    '#panel .idea-btns{margin-top:9px;gap:7px}',
+    '#panel .idea-btn{min-height:40px;padding:7px 12px;font-size:13.5px;border-radius:11px}',
+    '#panel .idea-box{margin-top:10px;padding:12px 14px;line-height:1.85;font-size:14.5px}',
+    '.chips{padding:10px 2px 8px!important}.chip{min-height:42px!important;padding:0 14px!important;font-size:14px!important}',
+    /* ---- steps carousel: one step at a time ---- */
+    '.zst{margin:10px 0 0;padding:12px 14px;border-radius:20px;background:linear-gradient(165deg,rgba(56,189,248,.10),rgba(255,255,255,.03));border:1.5px solid rgba(56,189,248,.4);box-shadow:0 16px 36px rgba(0,0,0,.35)}',
+    '.zst-head{display:flex;align-items:center;gap:8px}',
+    '.zst-head b{font-size:15px}',
+    '.zst-prog{margin-inline-start:auto;font-weight:900;color:#7dd3fc;font-size:12.5px;white-space:nowrap}',
+    '.zst-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin:8px 0 10px;overflow:hidden}',
     '.zst-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#e9c25e)}',
     '.zst-bar.run i{animation:zstfill linear forwards}',
     '@keyframes zstfill{from{width:0}to{width:100%}}',
-    '.zst-ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}',
-    '.zst-ctl button{min-height:48px;flex:1;border-radius:14px;border:1.5px solid rgba(233,194,94,.5);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;padding:8px}',
-    '.zst-ctl button.zst-play{background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;border:none}',
-    '.zst ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}',
-    '.zst li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1.5px solid transparent;cursor:pointer;opacity:.55;transition:opacity .3s,border-color .3s,background .3s;line-height:1.85}',
-    '.zst li .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:rgba(255,255,255,.12);font-size:14px;margin-top:2px}',
-    '.zst li.on{opacity:1;background:rgba(56,189,248,.10)}',
-    '.zst li .t{font-weight:900;display:block}',
+    '.zst ol{list-style:none;margin:0;padding:0}',
+    '.zst li{display:none;gap:10px;align-items:flex-start;min-height:104px;padding:12px;border-radius:16px;background:rgba(6,13,31,.45);border:1.5px solid transparent;line-height:1.8}',
+    '.zst li.on{display:flex;animation:zstin .32s cubic-bezier(.22,.9,.3,1)}',
+    '@keyframes zstin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
+    '.zst li .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;margin-top:2px}',
+    '.zst li .t{font-weight:900;display:block;font-size:15.5px}',
     '.zst li .b{font-size:15px;overflow-wrap:anywhere}',
     '.zst li .b .fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px}',
-    '.zst li .b .fr .t{border-bottom:2px solid currentColor;padding:0 6px;font-weight:800}',
+    '.zst li .b .fr .t{border-bottom:2px solid currentColor;padding:0 6px;font-weight:800;font-size:15px}',
     '.zst li .b .fr .b{padding:0 6px;font-size:14px}',
-    '.zst-hl{outline:2.5px solid var(--zst-c,#38bdf8)!important;outline-offset:3px;box-shadow:0 0 26px -4px var(--zst-c,#38bdf8);border-radius:14px;transition:box-shadow .3s}',
-    '@media (prefers-reduced-motion:reduce){.zst-bar.run i{animation:none;width:100%}}'
+    '.zst-dots{display:flex;justify-content:center;gap:7px;margin:11px 0 9px}',
+    '.zst-dots button{width:26px;height:26px;min-height:26px!important;border-radius:50%;border:none;padding:0;cursor:pointer;background:rgba(255,255,255,.16);color:#dbe7ff;font-family:inherit;font-size:11.5px;font-weight:900;transition:all .2s}',
+    '.zst-dots button.on{transform:scale(1.22);color:#101a30}',
+    '.zst-ctl{display:flex;gap:8px}',
+    '.zst-ctl button{min-height:44px;border-radius:13px;border:1.5px solid rgba(233,194,94,.5);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;padding:7px 10px}',
+    '.zst-ctl .zst-prev,.zst-ctl .zst-next{flex:0 0 64px;font-size:18px}',
+    '.zst-ctl button.zst-play{flex:1;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;border:none}',
+    '.zst .guess-btn{width:100%;margin-top:10px;min-height:44px}',
+    '.zst-hl{outline:2.5px solid var(--zst-c,#38bdf8)!important;outline-offset:3px;box-shadow:0 0 26px -4px var(--zst-c,#38bdf8);border-radius:16px;transition:box-shadow .3s}',
+    '@media (prefers-reduced-motion:reduce){.zst-bar.run i{animation:none;width:100%}.zst li.on{animation:none}}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -1947,7 +2369,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     var law = q('#law', panel), hidden = law && law.classList.contains('hidden-ans');
     var idea = q('.exp-idea', panel), formula = q('.formula', panel), subs = q('#subs', panel),
         result = q('#result', panel), runit = q('#runit', panel), friendly = q('#friendly', panel),
-        why = q('.why p', panel), trap = q('.trap', panel), controls = q('.controls', panel);
+        why = q('.why p', panel), trap = q('.trap', panel);
     var givens = qa('.ctl', panel).map(function (c) {
       var lab = txt(q('label', c)), val = txt(q('.val', c));
       return lab && val ? '<b>' + esc(lab) + '</b> = ' + esc(val) : '';
@@ -1955,35 +2377,38 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     var mask = 'خمّن الأول… وبعدين دوس «أظهر النتيجة» عشان الخطوة دي تظهر.';
     var out = [];
     out.push({ t: '👀 بص على الحركة', b: idea ? idea.innerHTML : '', target: '.stage' });
-    if (givens) out.push({ t: '🎚️ المعطيات اللي في إيدك', b: givens + '<br>حرّك السلايدرات وشوف الحركة والقيم بتتغير معاك لحظة بلحظة.', target: '.controls' });
-    out.push({ t: '📐 القانون', b: hidden ? mask : (formula ? formula.innerHTML : ''), target: '.formula' });
-    out.push({ t: '✍️ التعويض خطوة بخطوة', b: hidden ? mask : (subs ? subs.innerHTML : ''), target: '#subs' });
-    out.push({ t: '✅ النتيجة', b: hidden ? mask : ('<b>' + (result ? result.innerHTML : '') + '</b> ' + esc(txt(runit)) + (txt(friendly) ? '<br>' + esc(txt(friendly)) : '')), target: '#result' });
-    if (why) out.push({ t: '💡 ليه بيحصل كده؟', b: why.innerHTML, target: '.why' });
-    if (trap) out.push({ t: '⚠️ فخ الامتحان', b: trap.innerHTML.replace(/^\s*<b>فخ الامتحان:<\/b>\s*/, ''), target: '.trap' });
+    if (givens) out.push({ t: '🎚️ المعطيات اللي في إيدك', b: givens + '<br>حرّك السلايدرات تحت وشوف الحركة والقيم بتتغير معاك لحظة بلحظة.', target: '.controls' });
+    out.push({ t: '📐 القانون', b: hidden ? mask : (formula ? formula.innerHTML : ''), target: '.stage' });
+    out.push({ t: '✍️ التعويض خطوة بخطوة', b: hidden ? mask : (subs ? subs.innerHTML : ''), target: '.stage' });
+    out.push({ t: '✅ النتيجة', b: hidden ? mask : ('<b style="font-size:19px">' + (result ? result.innerHTML : '') + '</b> ' + esc(txt(runit)) + (txt(friendly) ? '<br>' + esc(txt(friendly)) : '')), target: '.stage' });
+    if (why) out.push({ t: '💡 ليه بيحصل كده؟', b: why.innerHTML, target: '.stage' });
+    if (trap) out.push({ t: '⚠️ فخ الامتحان', b: trap.innerHTML.replace(/^\s*<b>فخ الامتحان:<\/b>\s*/, ''), target: '.stage' });
     return out;
   }
 
   function clearHl(panel) { qa('.zst-hl', panel).forEach(function (el) { el.classList.remove('zst-hl'); }); }
 
-  function show(i, scroll) {
+  function show(i) {
     var panel = q('#panel'); if (!panel || !card || !steps.length) return;
     idx = Math.max(0, Math.min(steps.length - 1, i));
     qa('li', card).forEach(function (li, j) {
       li.classList.toggle('on', j === idx);
       li.style.borderColor = j === idx ? COLORS[j % COLORS.length] : 'transparent';
-      var n = q('.n', li); if (n) { n.style.background = j === idx ? COLORS[j % COLORS.length] : 'rgba(255,255,255,.12)'; n.style.color = j === idx ? '#101a30' : ''; }
+      var n = q('.n', li); if (n) { n.style.background = COLORS[j % COLORS.length]; n.style.color = '#101a30'; }
+    });
+    qa('.zst-dots button', card).forEach(function (d, j) {
+      d.classList.toggle('on', j === idx);
+      d.style.background = j === idx ? COLORS[j % COLORS.length] : 'rgba(255,255,255,.16)';
     });
     q('.zst-prog', card).textContent = 'خطوة ' + (idx + 1) + ' من ' + steps.length;
+    q('.zst-prev', card).style.opacity = idx === 0 ? .35 : 1;
+    q('.zst-next', card).style.opacity = idx === steps.length - 1 ? .35 : 1;
     clearHl(panel);
     var target = q(steps[idx].target, panel);
     if (target) { target.style.setProperty('--zst-c', COLORS[idx % COLORS.length]); target.classList.add('zst-hl'); }
-    var stage = q('.stage', panel);
-    if (stage && steps[idx].target !== '.stage') { stage.style.setProperty('--zst-c', COLORS[idx % COLORS.length]); stage.classList.add('zst-hl'); }
     var bar = q('.zst-bar', card);
     bar.classList.remove('run'); void bar.offsetWidth;
     if (playing) { bar.querySelector('i').style.animationDuration = DUR + 'ms'; bar.classList.add('run'); }
-    if (scroll) { var li = qa('li', card)[idx]; if (li) li.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }
 
   function stop() {
@@ -1993,7 +2418,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   function tick() {
     if (!playing) return;
     if (idx >= steps.length - 1) { stop(); return; }
-    show(idx + 1, true);
+    show(idx + 1);
     timer = setTimeout(tick, DUR);
   }
   function play() {
@@ -2001,11 +2426,11 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     if (idx >= steps.length - 1) idx = 0;
     playing = true;
     q('.zst-play', card).textContent = '⏸ وقّف';
-    show(idx, true);
+    show(idx);
     timer = setTimeout(tick, DUR);
   }
 
-  function render(keepIdx) {
+  function render() {
     var panel = q('#panel'); if (!panel) return;
     var stage = q('.stage', panel); if (!stage) return;
     var title = txt(q('.exp-title', panel));
@@ -2014,35 +2439,50 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     if (!card || !document.contains(card)) {
       card = document.createElement('section');
       card.className = 'zst'; card.setAttribute('aria-label', 'خطوات الحل مع الحركة');
-      card.innerHTML = '<div class="zst-head"><b>🎬 الخطوات تحت… مع الحركة</b><span class="zst-prog"></span></div>' +
-        '<div class="zst-bar"><i></i></div>' +
-        '<div class="zst-ctl"><button type="button" class="zst-prev">⏮ اللي فاتت</button>' +
+      card.innerHTML = '<div class="zst-head"><b>🎬 الخطوات مع الحركة</b><span class="zst-prog"></span></div>' +
+        '<div class="zst-bar"><i></i></div><ol></ol><div class="zst-dots"></div>' +
+        '<div class="zst-ctl"><button type="button" class="zst-prev" aria-label="الخطوة اللي فاتت">⏮</button>' +
         '<button type="button" class="zst-play">▶ شغّل الخطوات مع الحركة</button>' +
-        '<button type="button" class="zst-next">الجاية ⏭</button></div><ol></ol>';
-      q('.zst-prev', card).onclick = function () { stop(); show(idx - 1, true); };
-      q('.zst-next', card).onclick = function () { stop(); show(idx + 1, true); };
+        '<button type="button" class="zst-next" aria-label="الخطوة الجاية">⏭</button></div>' +
+        '<div class="zst-guess"></div>';
+      q('.zst-prev', card).onclick = function () { stop(); show(idx - 1); };
+      q('.zst-next', card).onclick = function () { stop(); show(idx + 1); };
       q('.zst-play', card).onclick = play;
+      var tx = null;
+      card.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+      card.addEventListener('touchend', function (e) {
+        if (tx == null) return;
+        var dx = e.changedTouches[0].clientX - tx; tx = null;
+        if (Math.abs(dx) < 42) return;
+        stop(); show(idx + (dx > 0 ? 1 : -1)); /* RTL: swipe right = next */
+      }, { passive: true });
     }
     if (card.previousElementSibling !== stage) stage.insertAdjacentElement('afterend', card);
+    /* guess button lives in the hidden .law block — rescue it into the card */
+    var gb = q('#guessBtn', panel), slot = q('.zst-guess', card);
+    if (gb && gb.parentNode !== slot) slot.appendChild(gb);
     var ol = q('ol', card);
     ol.innerHTML = steps.map(function (s, j) {
       return '<li data-j="' + j + '"><span class="n">' + (j + 1) + '</span><span><span class="t">' + s.t + '</span><span class="b">' + s.b + '</span></span></li>';
     }).join('');
-    qa('li', card).forEach(function (li) {
-      li.onclick = function () { stop(); show(+li.dataset.j, false); };
+    q('.zst-dots', card).innerHTML = steps.map(function (s, j) {
+      return '<button type="button" data-j="' + j + '" aria-label="خطوة ' + (j + 1) + '">' + (j + 1) + '</button>';
+    }).join('');
+    qa('.zst-dots button', card).forEach(function (d) {
+      d.onclick = function () { stop(); show(+d.dataset.j); };
     });
-    show(keepIdx ? idx : idx, false);
+    show(idx);
   }
 
   var debounce = null, rendering = false;
   function schedule() {
     if (rendering) return;
     clearTimeout(debounce);
-    debounce = setTimeout(function () { rendering = true; try { render(true); } finally { rendering = false; } }, 120);
+    debounce = setTimeout(function () { rendering = true; try { render(); } finally { rendering = false; } }, 120);
   }
   function init() {
     var panel = q('#panel'); if (!panel) { setTimeout(init, 300); return; }
-    render(false);
+    render();
     new MutationObserver(function (muts) {
       var relevant = muts.some(function (m) {
         if (card && (m.target === card || card.contains(m.target))) return false;
