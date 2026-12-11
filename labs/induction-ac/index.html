@@ -1235,7 +1235,7 @@ const EXPS=[
     }
     label(c,s.th===0?'τ = 0 — اتزان':'τ = '+trimNum(tau,3)+' N·m',138,H-76,tau>0.0005?GREEN:RED,15,'center',900);
     /* galvanometer inset: deflection ∝ I (radial field) */
-    galvanometer(c,W-60,H-56,38,Math.min(52,s.I*30));
+    galvanometer(c,W-122,H-56,38,Math.min(52,s.I*30)); /* QA2140 */
     label(c,'المجال الشعاعي: θ = 90° دايمًا',16,H-38,GREEN,13.5,'left',900);
     label(c,'انحراف المؤشر ∝ I — تدريج منتظم',16,H-14,MUT,13,'left');
   }},
@@ -1578,7 +1578,7 @@ const EXPS=[
     const rx0=cx+ux*slide, ry0=cy+uy*slide;
     c.strokeStyle=GOLD;c.lineWidth=7;c.lineCap='round';
     c.beginPath();c.moveTo(rx0,ry0-92);c.lineTo(rx0,ry0+92);c.stroke();
-    label(c,'L = '+s.L+' cm',rx0-14,ry0+40,GOLD,14,'right',900);
+    label(c,'L = '+s.L+' cm',rx0-14,ry0+74,GOLD,14,'right',900); /* QA2140 */
     if(sn>0.05){
       label(c,'+',rx0,ry0-112,RED,20,'center',900);
       label(c,'\u2212',rx0,ry0+114,BLUE,20,'center',900);

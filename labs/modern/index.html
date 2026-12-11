@@ -1478,7 +1478,7 @@ const EXPS=[
     label(c,s.T+' K',W-52,90,GOLD,12.5);
     for(let i=0;i<4;i++){const ph=((t*.0004+i/4)%1+1)%1;
       photon(c,W-52-ph*120,54+ph*36,glow,-1,.7);}
-    label(c,'hf = '+trimNum(CALC.photonEV(s.lam),2)+' eV',W-150,38,glow,13);
+    label(c,'hf = '+trimNum(CALC.photonEV(s.lam),2)+' eV',W-52,114,glow,13); /* QA2140 */
     
     const px=xOf(s.lam);
     c.fillStyle='#fff';c.beginPath();c.arc(px,gy-4,4.5,0,7);c.fill();

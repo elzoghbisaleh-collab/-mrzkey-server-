@@ -1006,7 +1006,7 @@ function arrow(c,x1,y1,x2,y2,color,w=3){
 }
 function line(c,x1,y1,x2,y2,color,w=2.4,dash){
   const W=c.canvas.clientWidth||354,cl=(v,hi)=>Math.max(6,Math.min(hi-6,v));
-  x1=cl(x1,W);x2=cl(x2,W);y1=cl(y1,300);y2=cl(y2,300);
+  x1=cl(x1,W);x2=cl(x2,W);y1=cl(y1,c.canvas.clientHeight||300);y2=cl(y2,c.canvas.clientHeight||300); /* QA2140 */
   c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';
   c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);
 }
@@ -1017,19 +1017,19 @@ function label(c,txt,x,y,color=IVORY,size=15,align='center',weight=800){
   if(align==='center')x=Math.max(tw/2+4,Math.min(W-tw/2-4,x));
   else if(align==='left')x=Math.max(4,Math.min(W-tw-4,x));
   else x=Math.max(tw+4,Math.min(W-4,x));
-  y=Math.max(size*.62,Math.min(300-size*.62,y));
+  y=Math.max(size*.62,Math.min((c.canvas.clientHeight||300)-size*.62,y)); /* QA2140 */
   c.textAlign=align;c.textBaseline='middle';c.fillText(txt,x,y);
 }
 const _pillQ=[];
 function pill(c,txt,x,y,color=IVORY,size=13){ _pillQ.push([c,txt,x,y,color,size]); }
 function flushPills(){ while(_pillQ.length){ const a=_pillQ.shift(); pillNow(...a); } }
-function pillNow(c,txt,x,y,color=IVORY,size=13){
+function pillNow(c,txt,x,y,color=IVORY,size=13){ if(/[\u0600-\u06FF]/.test(txt)&&!/[A-Za-z0-9\u0370-\u03FF\u2100-\u214F\u2299\u2297+\-\u00b1\u00d7\u00f7=<>\u2264\u2265\u221a\u03c0\u03bc\u03a6\u03bb\u03b8\u03a9\u0394\u221e\u00b0%]/.test(txt)) return; /* QA2140: no empty pill */
   c.font='800 '+size+'px IBM Plex Sans Arabic,"Segoe UI",Tahoma,sans-serif';
   const w=c.measureText(txt).width+20, h=size+11, W=c.canvas.clientWidth||354;
   if(y<54&&x+w/2>W-196) y=66; /* avoid stage tag zone (top-right) */
   x=Math.max(w/2+4,Math.min(W-w/2-4,x)); y=Math.max(h/2+4,Math.min((c.canvas.clientHeight||300)-h/2-4,y));
   c.fillStyle='rgba(6,13,31,.85)';c.strokeStyle=color;c.globalAlpha=.92;
-  c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,9);c.fill();
+  c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill(); /* QA2140 */
   c.globalAlpha=.45;c.lineWidth=1.2;c.stroke();c.globalAlpha=1;
   label(c,txt,x,y,color,size);
 }

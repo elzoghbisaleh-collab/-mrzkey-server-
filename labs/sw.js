@@ -5,7 +5,7 @@
    revalidation below also refreshes navigations on next visit). */
 'use strict';
 
-var VERSION = 'zlab-v8-adsense-prep';
+var VERSION = 'zlab-v9-qa2140';
 var CACHE = VERSION;
 
 var PRECACHE = [

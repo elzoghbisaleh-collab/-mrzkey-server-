@@ -1609,7 +1609,7 @@ const EXPS=[
   piston(c,W/2-58,116,248,gasH,t,.7,'rgba(125,211,252,.14)');
   flame(c,W/2,282,t,1);
   label(c,s.mode==='p'?'ضغط ثابت: المكبس بيتحرك':'حجم ثابت: المكبس مقفول',104,40,GOLD,13.5);
-  labelPill(c,'Q = '+trimNum(s.n*(s.mode==='v'?1.5:2.5)*8.31*s.dT,0)+' J',W-66,H-52,ORANGE,13);
+  labelPill(c,'Q = '+trimNum(s.n*(s.mode==='v'?1.5:2.5)*8.31*s.dT,0)+' J',74,H-52,ORANGE,13); /* QA2140 */
  }},
 
 {id:'hydrostatic',chip:'ضغط سائل',grade:'٢ث — كتاب الحرارة والموائع · الموائع',
