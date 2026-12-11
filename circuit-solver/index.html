@@ -2539,9 +2539,7 @@ function flowShow(idx,auto,scroll){
 function flowReady(){
   if(!lastSolve||lastSolve.error||!revealed){
     showStatus('اكشف الحل الأول عشان التيار يمشي قدامك ▶','err');return false;}
-  if(lastSolve.openCircuit||Math.abs(lastSolve.batteryI)<1e-9){
-    showStatus('مفيش تيار يمشي — الدائرة مفتوحة والتيار = صفر 🔓','info');return false;}
-  return true;
+  return true; /* zero-current presets still step through the solution */
 }
 function flowPlay(){
   if(flow.on&&flow.auto){flowStop();return;}
