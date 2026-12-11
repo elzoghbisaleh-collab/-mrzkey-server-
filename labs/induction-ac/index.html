@@ -903,9 +903,20 @@ img{max-width:100%;height:auto}
   }
   function init() {
     watch(document);
-    /* late-injected sections/cards: re-watch twice, cheaply, then stop */
-    setTimeout(function () { watch(document); }, 1600);
-    setTimeout(function () { watch(document); }, 4200);
+    /* QA1540: stage node is recreated on every experiment switch; the old
+       observer then reports the detached node offscreen and stageOff sticks
+       true -> blank stage. Re-watch periodically and clear stageOff when
+       the CURRENT stage is on screen. */
+    setInterval(function () {
+      watch(document);
+      if (!stageOff) return;
+      var st = document.querySelector('.stage,.boardwrap');
+      if (!st) return;
+      var r = st.getBoundingClientRect();
+      if (r.bottom > -160 && r.top < window.innerHeight + 160 && r.width > 10) {
+        stageOff = false; window.__zperfStageOff = false; flushHeld();
+      }
+    }, 700);
     document.querySelectorAll('img').forEach(function (img, i) {
       img.decoding = 'async';
       if (i > 0 && !img.loading) img.loading = 'lazy';
@@ -926,7 +937,7 @@ img{max-width:100%;height:auto}
 
 </script>
 <!-- /ZLAB-PERF -->
-</head>
+<style>/*QA1540*/.zmd-row{flex-wrap:wrap!important}.zmd-row>.zshape-bar{flex:1 1 100%!important;order:9!important}</style></head>
 <body>
 <div class="wrap">
 
