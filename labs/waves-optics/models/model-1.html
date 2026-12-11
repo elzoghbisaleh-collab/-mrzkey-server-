@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02040a">
+<title>يونج — الشق المزدوج | نموذج ١ المسرح الأسود النيوني | Z LAB</title>
+<meta name="description" content="تجربة يونج للتداخل بالشق المزدوج حية ومتحركة — Z LAB مع مستر صالح الزغبي، MR. Z KEY.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#02040a;color:#f5f7ff;min-height:100vh}
+.wrap{max-width:430px;margin:0 auto;padding:14px 12px 22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.brand{font-weight:900;letter-spacing:.5px;font-size:15px}.brand b{color:#ffd54a}
+.badge{background:#ffd54a;color:#111;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.num{background:#050914;border:1px solid #26335c;color:#aeb9d6;font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+h1{font-size:21px;line-height:1.35;margin:2px 0 4px}
+.sub{color:#aeb9d6;font-size:13px;line-height:1.7;margin-bottom:10px}
+.stage{background:#000208;border:1px solid #26335c;border-radius:18px;padding:8px 4px 2px;overflow:hidden;position:relative}
+svg{display:block;width:100%;height:auto}
+.caption{min-height:30px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:14px;color:#ffd54a;padding:4px 8px 8px}
+table{width:100%;border-collapse:collapse;background:#050914;border:1px solid #26335c;border-radius:14px;overflow:hidden;margin-top:12px;font-size:14px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid #26335c}
+th{color:#aeb9d6;font-weight:700;width:46%}td{font-weight:800;direction:ltr;text-align:left}
+tr:last-child th,tr:last-child td{border-bottom:none}
+tr.hot td,tr.hot th{color:#ffd54a}
+.formula{margin-top:12px;background:#050914;border:1px solid #26335c;border-radius:14px;padding:12px;text-align:center}
+.formula .f{font-size:20px;font-weight:900;direction:ltr;color:#ffd54a}
+.formula .c{font-size:13.5px;color:#aeb9d6;margin-top:6px;direction:ltr;line-height:1.8}
+.steps{margin-top:12px;display:grid;gap:8px}
+.step{display:flex;gap:10px;align-items:flex-start;background:#050914;border:1px solid #26335c;border-radius:14px;padding:10px 12px;opacity:.55;transition:all .45s}
+.step.on{opacity:1;border-color:#ffd54a;box-shadow:0 0 0 1px #ffd54a,0 6px 22px rgba(0,0,0,.35)}
+.step .k{flex:0 0 28px;height:28px;border-radius:50%;background:#ffd54a;color:#111;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.step p{font-size:14px;line-height:1.75}
+.controls{display:flex;gap:8px;margin-top:12px}
+button{flex:1;background:#ffd54a;color:#111;border:none;border-radius:12px;padding:12px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit}
+button.ghost{background:#050914;color:#f5f7ff;border:1px solid #26335c}
+.sliders{margin-top:12px;background:#050914;border:1px solid #26335c;border-radius:14px;padding:12px;display:grid;gap:10px}
+.sliders label{font-size:13px;color:#aeb9d6;display:flex;justify-content:space-between}
+.sliders output{color:#ffd54a;font-weight:900;direction:ltr}
+input[type=range]{width:100%;accent-color:#ffd54a}
+footer{margin-top:16px;text-align:center;color:#aeb9d6;font-size:12.5px;line-height:1.9}
+.sig{font-family:'Comic Sans MS','Segoe Script',cursive;font-size:17px;color:#ffd54a;direction:ltr}
+a{color:#ffd54a}
+/* theme extras */
+.t2 .stage{background-image:linear-gradient(rgba(55,230,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(55,230,255,.07) 1px,transparent 1px);background-size:22px 22px}
+.t2 .stage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(55,230,255,.045) 3px 4px);pointer-events:none}
+.t3 .stage{background-image:radial-gradient(ellipse 90% 55% at 50% 55%,rgba(255,213,74,.14),transparent 65%)}
+.t4 .stage{transform:perspective(900px) rotateX(7deg) rotateY(-5deg);box-shadow:18px 24px 40px rgba(0,0,0,.55);border-radius:10px;margin:6px 4px 14px}
+.t5 .stage{background-image:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff,transparent),radial-gradient(2px 2px at 55% 85%,#ffe9a8,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fff,transparent),radial-gradient(ellipse 80% 50% at 70% 30%,rgba(147,90,255,.28),transparent 65%),radial-gradient(ellipse 60% 45% at 20% 80%,rgba(255,90,165,.16),transparent 65%)}
+.chip{fill:#050914;stroke:#ffd54a;stroke-width:1.2}
+.chipt{fill:#f5f7ff;font-size:12.5px;font-weight:800;text-anchor:middle;direction:ltr}
+.lab{fill:#aeb9d6;font-size:12px;font-weight:700;text-anchor:middle}
+</style></head>
+<body class="t1"><div class="wrap">
+<header><div class="brand">Z LAB · <b>MR. Z KEY</b></div><span class="badge">المعتمد ⭐</span></header>
+<h1>تجربة يونج — الشق المزدوج</h1>
+<p class="sub">نموذج ١: المسرح الأسود النيوني · الصف الثاني الثانوي — ترم أول · موجات وبصريات. جرّب بنفسك: حرّك المنزلقات وشاهد الهدب تتغيّر فورًا.</p>
+<div class="stage">
+<svg viewBox="0 0 360 320" role="img" aria-label="تجربة يونج للشق المزدوج">
+<defs><clipPath id="clipR"><rect x="105" y="42" width="203" height="236"/></clipPath></defs>
+<g><line x1="105" y1="150" x2="311" y2="64" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="64" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="86" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="86" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="108" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="108" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="130" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="130" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="152" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="152" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="174" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="174" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="196" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="196" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="218" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="218" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="240" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="240" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="150" x2="311" y2="262" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/><line x1="105" y1="180" x2="311" y2="262" stroke="#ffd54a" stroke-width="0.7" opacity="0.15"/></g>
+<g id="waves" clip-path="url(#clipR)"></g>
+<g id="particles"></g>
+<g id="gLaser">
+<rect x="12" y="146" width="54" height="36" rx="8" fill="#050914" stroke="#ffd54a" stroke-width="1.8"/>
+<circle cx="58" cy="164" r="11" fill="#ff4d4d" opacity="0.25"/><circle cx="58" cy="164" r="6" fill="#ff4d4d"/>
+<text x="39" y="202" fill="#aeb9d6" font-size="12" font-weight="700" text-anchor="middle">ليزر</text>
+</g>
+<line x1="66" y1="164" x2="92" y2="164" stroke="#ff4d4d" stroke-width="9" stroke-linecap="round" opacity="0.28"/>
+<line id="beamLine" x1="66" y1="164" x2="92" y2="164" stroke="#ff4d4d" stroke-width="4" stroke-linecap="round"/>
+<g id="gSlits">
+<rect x="92" y="48" width="13" height="94" rx="4" fill="#050914" stroke="#ffd54a" stroke-width="1.6"/>
+<rect x="92" y="158" width="13" height="14" fill="#050914" stroke="#ffd54a" stroke-width="1.6"/>
+<rect x="92" y="188" width="13" height="84" rx="4" fill="#050914" stroke="#ffd54a" stroke-width="1.6"/>
+<circle cx="98" cy="150" r="4" fill="#ffd54a"/><circle cx="98" cy="180" r="4" fill="#ffd54a"/>
+<text x="98" y="290" fill="#aeb9d6" font-size="12" font-weight="700" text-anchor="middle">شقّان</text>
+</g>
+<g id="gScreen">
+<rect x="308" y="48" width="30" height="224" rx="6" fill="#0a0f22" stroke="#ffd54a" stroke-width="1.6"/>
+<rect class="fringe" x="311" y="58" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="80" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="102" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="124" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="146" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="168" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="190" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="212" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="234" width="24" height="12" rx="3" fill="#ff4d4d"/><rect class="fringe" x="311" y="256" width="24" height="12" rx="3" fill="#ff4d4d"/>
+<text x="323" y="290" fill="#aeb9d6" font-size="12" font-weight="700" text-anchor="middle">شاشة</text>
+</g>
+<g stroke="#ffd54a" stroke-width="1.8">
+<line x1="347" y1="152" x2="347" y2="174"/><line x1="342" y1="152" x2="352" y2="152"/><line x1="342" y1="174" x2="352" y2="174"/>
+</g>
+<g><rect x="6" y="8" width="106" height="24" rx="12" fill="#050914" stroke="#ffd54a" stroke-width="1.2"/><text id="chipLam" x="59.0" y="24" fill="#f5f7ff" font-size="12.5" font-weight="800" text-anchor="middle">λ = 600 nm</text></g>
+<g><rect x="120" y="8" width="110" height="24" rx="12" fill="#050914" stroke="#ffd54a" stroke-width="1.2"/><text id="chipD" x="175.0" y="24" fill="#f5f7ff" font-size="12.5" font-weight="800" text-anchor="middle">d = 0.25 mm</text></g>
+<g><rect x="238" y="8" width="116" height="24" rx="12" fill="#050914" stroke="#ffd54a" stroke-width="1.2"/><text id="chipDy" x="296.0" y="24" fill="#f5f7ff" font-size="12.5" font-weight="800" text-anchor="middle">Δy = 2.40 mm</text></g>
+<g stroke="#aeb9d6" stroke-width="1.2">
+<line x1="105" y1="308" x2="308" y2="308"/><line x1="105" y1="303" x2="105" y2="313"/><line x1="308" y1="303" x2="308" y2="313"/>
+</g>
+<text id="chipL" x="206" y="304" fill="#aeb9d6" font-size="12.5" font-weight="800" text-anchor="middle">L = 1.0 m</text>
+</svg><div class="caption" id="cap"></div></div>
+<table>
+<tr><th>الطول الموجي λ</th><td id="lamV">600 nm</td></tr>
+<tr><th>المسافة بين الشقّين d</th><td id="dV">0.25 mm</td></tr>
+<tr><th>بعد الشاشة L</th><td id="lV">1.0 m</td></tr>
+<tr class="hot"><th>المسافة بين هدبتين Δy</th><td id="dyV">2.40 mm</td></tr>
+</table>
+<div class="formula"><div class="f">Δy = λL / d</div><div class="c" id="calc"></div></div>
+<div class="sliders">
+<label>الطول الموجي λ <output id="lamO">600 nm</output></label>
+<input type="range" id="lam" min="400" max="700" step="10" value="600">
+<label>المسافة بين الشقّين d <output id="ddO">0.25 mm</output></label>
+<input type="range" id="dd" min="0.10" max="0.50" step="0.01" value="0.25">
+<label>بعد الشاشة L <output id="llO">1.0 m</output></label>
+<input type="range" id="ll" min="0.5" max="2" step="0.1" value="1">
+</div>
+<div class="steps">
+<div class="step"><span class="k">١</span><p>شعاع الليزر أحادي اللون يصل إلى الشقّين، فتكون الموجتان متماسكتين ولهما نفس الطول الموجي λ.</p></div>
+<div class="step"><span class="k">٢</span><p>كل شق يتصرّف كمصدر جديد تنبعث منه موجات كروية تنتشر نحو الشاشة.</p></div>
+<div class="step"><span class="k">٣</span><p>عند التقاء الموجتين: قمة مع قمة = تداخل بنّاء (هدبة مضيئة)، وقمة مع قاع = تداخل هدّام (هدبة مظلمة).</p></div>
+<div class="step"><span class="k">٤</span><p>المسافة بين هدبتين مضيئتين متتاليتين Δy = λL/d — تزيد بزيادة λ أو L، وتقلّ بزيادة d.</p></div>
+</div>
+<div class="controls"><button id="play">⏸ إيقاف</button><button class="ghost" onclick="location.href='index.html'">كل النماذج الخمسة</button></div>
+<footer><div class="sig">Mr. Saleh El-Zoghby</div>MR. Z KEY — Z LAB · معمل الموجات والبصريات</footer>
+</div><script>
+const waves=document.getElementById('waves'),parts=document.getElementById('particles');
+const NS='http://www.w3.org/2000/svg';let t0=performance.now(),running=true,phase=0;
+const fringes=[...document.querySelectorAll('.fringe')];
+const steps=[...document.querySelectorAll('.step')],cap=document.getElementById('cap');
+const caps=['١ · شعاع الليزر يصل إلى الشقّين','٢ · كل شق يصبح مصدرًا لموجات متماسكة','٣ · الموجات تتداخل: بناء وهدم','٤ · هدب مضيئة ومظلمة على الشاشة'];
+function setPhase(p){phase=p;steps.forEach((s,i)=>s.classList.toggle('on',i===p));cap.textContent=caps[p];
+ document.getElementById('gLaser').style.opacity=p===0?1:.75;
+ document.getElementById('gSlits').style.opacity=p===1?1:.85;
+ waves.style.opacity=p>=1?1:.25;
+ document.getElementById('gScreen').style.opacity=p===3?1:.9;}
+setPhase(0);setInterval(()=>{if(running)setPhase((phase+1)%4)},2400);
+function frame(now){const t=(now-t0)/1000;
+ if(running){waves.innerHTML='';parts.innerHTML='';
+  for(const cy of[150,180])for(let i=0;i<7;i++){const r=((t*55+i*34)%238)+4;
+   const c=document.createElementNS(NS,'circle');c.setAttribute('cx',105);c.setAttribute('cy',cy);
+   c.setAttribute('r',r);c.setAttribute('fill','none');c.setAttribute('stroke','#ff4d4d');
+   c.setAttribute('stroke-width',2);c.setAttribute('opacity',Math.max(0,.85-r/280));waves.appendChild(c);}
+  for(let i=0;i<26;i++){const p=((t*.16+i/26)%1);const x=105+p*203;
+   const spread=(i%9-4)*22*p;const y=165+spread+Math.sin(t*3+i)*3;
+   const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);
+   c.setAttribute('r',2.1);c.setAttribute('fill','#ffd54a');c.setAttribute('opacity',.25+p*.65);parts.appendChild(c);}
+  fringes.forEach((f,i)=>{const build=Math.min(1,Math.max(.12,(t%9.6)/3-i*.03));
+   f.setAttribute('opacity',(.35+.65*build*(0.82+0.18*Math.sin(t*2.4+i))));});
+ }
+ requestAnimationFrame(frame);}requestAnimationFrame(frame);
+const btn=document.getElementById('play');
+btn.onclick=()=>{running=!running;btn.textContent=running?'⏸ إيقاف':'▶ تشغيل';if(running)t0=performance.now();};
+// live sliders: λ, d, L -> Δy
+const lam=document.getElementById('lam'),dd=document.getElementById('dd'),ll=document.getElementById('ll');
+function calc(){const L=+ll.value,d=+dd.value,la=+lam.value;
+ const dy=(la*1e-9*L)/(d*1e-3)*1000;
+ document.getElementById('lamO').textContent=la+' nm';
+ document.getElementById('ddO').textContent=d.toFixed(2)+' mm';
+ document.getElementById('llO').textContent=L.toFixed(1)+' m';
+ document.getElementById('dyV').textContent=dy.toFixed(2)+' mm';
+ document.getElementById('lamV').textContent=la+' nm';
+ document.getElementById('dV').textContent=d.toFixed(2)+' mm';
+ document.getElementById('lV').textContent=L.toFixed(1)+' m';
+ document.getElementById('chipLam').textContent='λ = '+la+' nm';
+ document.getElementById('chipD').textContent='d = '+d.toFixed(2)+' mm';
+ document.getElementById('chipDy').textContent='Δy = '+dy.toFixed(2)+' mm';
+ document.getElementById('chipL').textContent='L = '+L.toFixed(1)+' m';
+ document.getElementById('calc').textContent='Δy = ('+la+'×10⁻⁹ × '+L.toFixed(1)+') ÷ ('+d.toFixed(2)+'×10⁻³) = '+dy.toFixed(2)+' mm';
+ const gap=Math.max(10,Math.min(34,dy*10));let y=164-gap*4.5;
+ fringes.forEach(f=>{f.setAttribute('y',Math.max(52,Math.min(258,y)));y+=gap;});}
+[lam,dd,ll].forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
