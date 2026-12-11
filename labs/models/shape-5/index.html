@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Z LAB — نموذج شكل المعمل ٥ — الكتاب الفاخر | MR. Z KEY</title>
+<meta name="description" content="نموذج حي لشكل معمل Z LAB: ورق وكحلي وذهبي، زي صفحات كتب MR. Z KEY — تجربة تقسيم التيار بخطوات متزامنة مع الحركة.">
+<meta name="author" content="Mr. Saleh El-Zoghby — MR. Z KEY">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}
+button{font:inherit;cursor:pointer}header{white-space:nowrap;font-size:14px}
+#drawer{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);transform:translateX(-105%);transition:.3s;z-index:50;padding:18px;overflow:auto}
+#drawer.open{transform:none}
+#drawer a{display:block;padding:11px 12px;margin:6px 0;border-radius:12px;text-decoration:none}
+#drawer small{opacity:.7}#drawer .x{float:left;background:none;border:0;font-size:20px;color:inherit}
+.sheet{display:none}.sheet.open{display:block}
+.sheet button{display:block;width:100%;text-align:right;background:none;border:0;padding:10px;color:inherit}
+.step{display:flex;gap:10px;padding:12px;border-radius:14px;cursor:pointer;opacity:.55;transition:.3s}
+.step.on{opacity:1}
+.step p{margin:4px 0 0;line-height:1.7}
+.sn{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+[data-grp]{transition:opacity .4s}.dim{opacity:.18}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.controls button{border-radius:999px;padding:9px 14px;font-weight:700}
+
+ body{background:#f3ead8;color:#1b2440;font-family:Georgia,'Times New Roman',serif}
+ header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:3px double #b8860b}
+ header b{letter-spacing:3px;color:#8a6508}
+ .menuBtn{background:#1b2440;color:#f3da8f;border:0;border-radius:6px;padding:9px 16px;font-weight:700}
+ .hero{text-align:center;padding:16px}.hero h1{margin:6px 0;font-size:30px}
+ .hero p{color:#5c5340}.sig{color:#8a6508;font-style:italic;font-size:19px}
+ .rule{height:2px;background:linear-gradient(90deg,transparent,#b8860b,transparent);margin:0 40px}
+ .stageWrap{background:#0a1226;margin:16px 18px;border:3px double #b8860b;border-radius:8px;padding:12px}
+ #stage{width:100%;height:auto}
+ .controls button{background:#fffdf4;color:#1b2440;border:1px solid #b8860b;border-radius:6px}
+ .sheet{background:#fffdf4;margin:10px 18px;border:1px solid #b8860b;border-radius:8px;padding:12px}
+ #steps{padding:10px 18px 36px;display:grid;gap:0}
+ .step{border-bottom:1px solid #d8c9a3;border-radius:0}.step.on{background:#fff8e6;box-shadow:inset 4px 0 #b8860b}
+ .sn{background:transparent;border:2px solid #b8860b;color:#8a6508}.step.on .sn{background:#b8860b;color:#fff}
+ #drawer{background:#f3ead8;color:#1b2440}#drawer a{background:#fffdf4;color:#1b2440;border:1px solid #d8c9a3}
+ </style></head><body>
+<header><b>Z LAB</b><span>نموذج ٥</span>
+<button class="menuBtn" onclick="menu()">☰ القائمة</button></header>
+<section class="hero"><div class="sig">Mr. Saleh El-Zoghby</div>
+<h1>⭐ تقسيم التيار</h1><p>ورق وكحلي وذهبي، زي صفحات كتب MR. Z KEY · ٣ث كهربية — توصيل المقاومات</p></section><div class="stageWrap">
+<svg id="stage" viewBox="0 0 360 300" role="img" aria-label="تقسيم التيار">
+ <defs><filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <g fill="none" stroke-width="3" filter="url(#glow)" stroke-linecap="round">
+  <path id="pMain" data-grp="main" d="M40 250 L40 60 L90 60" stroke="#f3da8f"/>
+  <path id="pT1" data-grp="top" d="M90 60 L150 60 L150 95 L210 95 L210 60 L250 60" stroke="#22d3ee"/>
+  <path id="pT2" data-grp="top" d="M90 60 L90 130 L210 130 L210 60" stroke="#34d399"/>
+  <path id="pB1" data-grp="bot" d="M250 60 L300 60 L300 150 L250 150 L250 205 L300 205" stroke="#f472b6"/>
+  <path id="pB2" data-grp="bot" d="M250 150 L250 240 L300 240 L300 205" stroke="#a78bfa"/>
+  <path id="pRet" data-grp="main" d="M300 205 L320 205 L320 250 L40 250" stroke="#f3da8f"/>
+ </g>
+ <g font-family="Arial" font-weight="700">
+  <rect x="24" y="140" width="32" height="44" rx="6" fill="#0a1730" stroke="#f3da8f"/>
+  <text x="40" y="160" fill="#f3da8f" font-size="13" text-anchor="middle">12V</text>
+  <text x="40" y="176" fill="#f3da8f" font-size="10" text-anchor="middle">🔋</text>
+  <g fill="#0a1730" stroke-width="1.6">
+   <rect x="132" y="82" width="36" height="26" rx="6" stroke="#22d3ee"/>
+   <rect x="132" y="117" width="36" height="26" rx="6" stroke="#34d399"/>
+   <rect x="232" y="137" width="36" height="26" rx="6" stroke="#f472b6"/>
+   <rect x="232" y="227" width="36" height="26" rx="6" stroke="#a78bfa"/>
+  </g>
+  <text x="150" y="99" fill="#22d3ee" font-size="12" text-anchor="middle">4Ω</text>
+  <text x="150" y="134" fill="#34d399" font-size="12" text-anchor="middle">4Ω</text>
+  <text x="250" y="154" fill="#f472b6" font-size="12" text-anchor="middle">6Ω</text>
+  <text x="250" y="244" fill="#a78bfa" font-size="12" text-anchor="middle">12Ω</text>
+  <text x="62" y="48" fill="#f3da8f" font-size="13">2A</text>
+  <text x="160" y="52" fill="#22d3ee" font-size="12">1A</text>
+  <text x="104" y="110" fill="#34d399" font-size="12">1A</text>
+  <text x="306" y="112" fill="#f472b6" font-size="12">1.33A</text>
+  <text x="196" y="200" fill="#a78bfa" font-size="12">0.67A</text>
+  <text x="168" y="272" fill="#f3da8f" font-size="13">2A راجع للبطارية</text>
+ </g>
+ <g id="dots"></g>
+</svg></div>
+<div class="controls">
+ <button id="playBtn" onclick="togglePlay()">⏸ وقّف</button>
+ <button onclick="goStep(step-1)">⏮ اللي فاتت</button>
+ <span id="stepCount">خطوة 1 من 5</span>
+ <button onclick="goStep(step+1)">الجاية ⏭</button>
+ <button id="speedBtn" onclick="speedMenu()">⚙ عادية</button>
+</div>
+<div id="speedSheet" class="sheet"></div><div id="steps"></div>
+
+<div id="drawer">
+ <button class="x" onclick="menu()">✕</button>
+ <h3>☰ القائمة — Z LAB</h3>
+ <a href="../../">🏠 الرئيسية <small>كل المعامل</small></a>
+ <a href="../../../circuit-solver/">⚡ الدوائر الكهربية <small>٣ث</small></a>
+ <a href="../../magnetism/">🧲 المغناطيسية <small>٣ث</small></a>
+ <a href="../../induction-ac/">🔁 الحث والمتردد <small>٣ث</small></a>
+ <a href="../../modern/">✨ الحديثة <small>٣ث</small></a>
+ <a href="../../mechanics/">🚀 الميكانيكا والموائع <small>٢ث ترم أول</small></a>
+ <a href="../../waves-optics/">🌊 الموجات والبصريات <small>٢ث ترم أول</small></a>
+ <a href="../../heat-gases/">🌡️ الحرارة والغازات <small>٢ث ترم ثاني</small></a>
+ <h4>نماذج شكل المعمل</h4>
+ <a href="../shape-1/">١ — المسرح السينمائي</a>
+<a href="../shape-2/">٢ — تقسيم المسرح والخطوات</a>
+<a href="../shape-3/">٣ — النظيف البسيط</a>
+<a href="../shape-4/">٤ — واجهة اللعبة HUD</a>
+<a href="../shape-5/">● ٥ — الكتاب الفاخر</a>
+</div>
+<script>
+const STEPS=[
+ {t:'مكافئة المجموعة الأولى',b:'4Ω ∥ 4Ω ← R = (4×4)/(4+4) = <b>2Ω</b>',hl:['top']},
+ {t:'مكافئة المجموعة الثانية',b:'6Ω ∥ 12Ω ← R = (6×12)/(6+12) = <b>4Ω</b>',hl:['bot']},
+ {t:'التوالي والتيار الكلي',b:'Req = 2+4 = 6Ω ← I = V/R = 12/6 = <b>2A</b>',hl:['main']},
+ {t:'جهد كل مجموعة',b:'الأولى: 2×2 = <b>4V</b> · الثانية: 2×4 = <b>8V</b> · المجموع 12V ✓',hl:['top','bot']},
+ {t:'تقسيم الفروع والتحقق',b:'فوق: 1A+1A=2A ✓ · تحت: 1.33A+0.67A=2A ✓ التيار رجع زي ما طلع',hl:['main','top','bot']}];
+let speed=1,playing=true,step=0,t0=performance.now(),stepT=performance.now();
+const $=s=>document.querySelector(s);
+function buildSteps(){const c=$('#steps');c.innerHTML=STEPS.map((s,i)=>
+ `<div class="step" data-i="${i}" onclick="goStep(${i})"><span class="sn">${i+1}</span><div><b>${s.t}</b><p>${s.b}</p></div></div>`).join('');}
+function goStep(i){step=Math.max(0,Math.min(4,i));stepT=performance.now();render();}
+function render(){document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('on',i===step));
+ $('#stepCount').textContent='خطوة '+(step+1)+' من 5';
+ const hl=STEPS[step].hl;
+ document.querySelectorAll('[data-grp]').forEach(e=>e.classList.toggle('dim',!hl.includes(e.dataset.grp)));}
+const PATHS=[ // [pathId, current, color]
+ ['pMain',2,'#f3da8f'],['pT1',1,'#22d3ee'],['pT2',1,'#34d399'],
+ ['pB1',1.33,'#f472b6'],['pB2',0.67,'#a78bfa'],['pRet',2,'#f3da8f']];
+let dots=[];
+function initDots(){const g=$('#dots');PATHS.forEach(([id,I,col])=>{
+ const p=document.getElementById(id),L=p.getTotalLength(),n=Math.max(2,Math.round(I*4));
+ for(let k=0;k<n;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('r',3.4);c.setAttribute('fill',col);c.setAttribute('class','dot');
+  g.appendChild(c);dots.push({p,L,c,off:k/n,I});}});}
+function tick(now){const dt=Math.min(50,now-t0);t0=now;
+ if(playing){dots.forEach(d=>{d.off=(d.off+dt*0.00006*speed*(0.5+d.I))%1;
+  const pt=d.p.getPointAtLength(d.off*d.L);d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y);});
+  if(now-stepT>3400/speed){stepT=now;step=(step+1)%5;render();}}
+ requestAnimationFrame(tick);}
+function togglePlay(){playing=!playing;$('#playBtn').textContent=playing?'⏸ وقّف':'▶ شغّل';stepT=performance.now();}
+const SPEEDS=[0.25,0.5,0.75,1,1.25,1.5,2];
+function speedMenu(){const m=$('#speedSheet');m.classList.toggle('open');
+ m.innerHTML='<b>سرعة التشغيل</b>'+SPEEDS.map(s=>
+ `<button class="${s===speed?'on':''}" onclick="setSpeed(${s})">${s===1?'عادية':s+'×'} ${s===speed?'✓':''}</button>`).join('');}
+function setSpeed(s){speed=s;$('#speedBtn').textContent='⚙ '+(s===1?'عادية':s+'×');$('#speedSheet').classList.remove('open');stepT=performance.now();}
+function menu(){ $('#drawer').classList.toggle('open'); }
+buildSteps();initDots();render();requestAnimationFrame(tick);
+</script></body></html>
