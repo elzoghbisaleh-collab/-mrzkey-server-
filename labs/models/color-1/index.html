@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نموذج ألوان 1 — ألوان PhET المرحة | Z LAB</title>
+<meta name="description" content="نموذج ألوان 1 (ألوان PhET المرحة) لمعمل المغناطيسية Z LAB — MR. Z KEY">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+a{text-decoration:none}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.menuBtn{padding:9px 16px;border-radius:999px;font-weight:800}
+.brand{display:flex;flex-direction:column;line-height:1.05}
+.gradeChip{margin-inline-start:auto;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.drawer{display:none;flex-direction:column;gap:4px;padding:10px 14px}
+.drawer.open{display:flex}
+.drawer a{padding:10px 12px;border-radius:12px}
+.titleBlock{padding:14px 16px 4px;text-align:center}
+h1{font-size:26px}
+.sig{font-style:italic;margin-top:2px}
+.sub{margin-top:8px;line-height:1.7;font-size:15px}
+main{max-width:520px;margin:0 auto;padding:10px 12px 20px;display:flex;flex-direction:column;gap:12px}
+.stage{position:relative;border-radius:22px;overflow:hidden}
+.stageTag{position:absolute;top:10px;inset-inline-start:12px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;z-index:2}
+.stageSvg{width:100%;display:block}
+.ring{fill:none;stroke-dasharray:4 7;opacity:.5}
+.loop{fill:none;stroke-width:5}
+.cdot{fill:#f3da8f}
+.barr{stroke-width:4}.bhead{}.blbl{font-size:20px;font-weight:900}
+.rlbl{font-size:15px;font-weight:800}.center{}
+.stageFoot{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 12px;gap:8px;flex-wrap:wrap}
+.bval{font-weight:900;padding:5px 12px;border-radius:999px}
+.pole{font-size:13px;font-weight:700}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hudItem{border-radius:14px;padding:8px 4px;text-align:center}
+.hudItem small{display:block;font-size:11px;opacity:.75}
+.hudItem b{font-size:14px}
+.energy{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.ebar{flex:1;height:10px;border-radius:999px;overflow:hidden}
+#energyFill{height:100%;width:18%;border-radius:999px;transition:width .3s}
+.card{border-radius:20px;padding:14px}
+.cardHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.stepCard{display:flex;gap:12px;align-items:flex-start;min-height:86px;border-radius:16px;padding:14px}
+.stepCard .sn{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.stepCard p{line-height:1.8;margin-top:4px}
+.law{font-size:22px;font-weight:900;letter-spacing:.5px}
+.big{font-size:22px}
+.stepCtl{display:grid;grid-template-columns:1fr 1.2fr 1fr .9fr;gap:8px;margin-top:10px}
+.stepCtl button{padding:11px 4px;border-radius:14px;font-weight:800;font-size:14px}
+.speedSheet{display:none;flex-direction:column;gap:4px;margin-top:10px;border-radius:14px;padding:10px}
+.speedSheet.open{display:flex}
+.speedSheet button{padding:9px;border-radius:10px;text-align:start;background:transparent}
+.dotsNav{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.pdot{width:30px;height:30px;border-radius:50%;font-weight:800;font-size:13px}
+.srow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:7px 0}
+.srow input{grid-column:1/-1;width:100%;height:28px;accent-color:#e8b93e}
+.sval{font-weight:900;padding:3px 12px;border-radius:999px;font-size:14px}
+.dirBtn{width:100%;padding:11px;border-radius:14px;font-weight:800;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:9px 14px;border-radius:999px;font-weight:700}
+.rules p{line-height:1.8;padding:5px 0}
+.growth{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 0 8px}
+.growth a,.growth button{padding:9px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabbtn{padding:11px 2px;border-radius:14px;font-weight:800;font-size:14px}
+
+body{background:#eaf4ff;color:#17365d}
+.topbar{background:#ffffff;border-bottom:1px solid #bcd9f5}
+.menuBtn{background:#f59e0b;color:#3a2400}
+.brand b{color:#17365d;letter-spacing:2px}.brand small{color:#4a6a94;font-size:10px;letter-spacing:2px}
+.gradeChip{background:#e0f2fe;color:#17365d;border:1px solid #bcd9f5}
+.drawer{background:#ffffff}.drawer a{color:#17365d;background:#dceeff}.drawer a.here{outline:2px solid #f59e0b}
+.sig{color:#0284c7}.sub{color:#4a6a94}
+.palette{display:flex;gap:6px;justify-content:center;padding:8px 0 0}
+.palette i{width:34px;height:14px;border-radius:999px;border:1px solid #bcd9f5}
+.stage{background:#ffffff;border:2px solid #bcd9f5}
+.stageTag{background:#e0f2fe;color:#17365d}
+.ring{stroke:#38bdf8}.loop{stroke:#f59e0b}.cdot{fill:#f59e0b}
+.barr{stroke:#16a34a}.bhead{fill:#16a34a}.blbl{fill:#16a34a}.rlbl{fill:#0284c7}.center{fill:#16a34a}
+.bval{background:#e0f2fe;color:#17365d;border:1px solid #bcd9f5}.pole{color:#0284c7}
+.hudItem{background:#ffffff;border:1px solid #bcd9f5}.hudItem b{color:#0284c7}
+.ebar{background:#dceeff}#energyFill{background:#f59e0b;transition:none}
+.card{background:#ffffff;border:1px solid #bcd9f5}
+.stepCard{background:#dceeff}.stepCard .sn{background:#f59e0b;color:#3a2400}
+.stepCtl button{background:#dceeff;color:#17365d}.stepCtl .gold{background:#f59e0b;color:#3a2400}
+.speedSheet{background:#dceeff}.speedSheet button{color:#17365d}.speedSheet button.on{color:#0284c7;font-weight:900}
+.pdot{background:#dceeff;color:#4a6a94}.pdot.on{background:#f59e0b;color:#3a2400}
+.srow input{accent-color:#f59e0b}
+.sval{background:#e0f2fe;color:#17365d}.dirBtn{background:#0284c7;color:#fff}
+.chips button{background:#e0f2fe;color:#17365d;border:1px solid #bcd9f5}
+.growth a,.growth button{background:#ffffff;color:#17365d;border:1px solid #bcd9f5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body data-color="1">
+<header class="topbar">
+ <button class="menuBtn" onclick="menu()">☰ القائمة</button>
+ <div class="brand"><b>Z LAB</b><small>MR. Z KEY</small></div>
+ <span class="gradeChip">٣ث · المجال المغناطيسي</span>
+</header>
+<nav id="drawer" class="drawer">
+ <a href="../../">🏠 الرئيسية — كل المعامل</a>
+ <a href="../../../circuit-solver/">⚡ الدوائر الكهربية ٣ث</a>
+ <a href="../../magnetism/" class="here">🧲 المغناطيسية ٣ث ● أنت هنا</a>
+ <a href="../../induction-ac/">🔁 الحث والمتردد ٣ث</a>
+ <a href="../../modern/">✨ الحديثة ٣ث</a>
+ <a href="../../mechanics/">🚀 الميكانيكا ٢ث</a>
+ <a href="../../waves-optics/">🌊 الموجات والبصريات ٢ث</a>
+ <a href="../../heat-gases/">🌡️ الحرارة والغازات ٢ث</a>
+</nav>
+<div class="titleBlock">
+ <h1>المجال عند مركز ملف دائري</h1>
+ <p class="sig">Mr. Saleh El-Zoghby</p>
+ <div class="palette"><i style="background:#f59e0b"></i><i style="background:#0284c7"></i><i style="background:#ffffff"></i><i style="background:#dceeff"></i><i style="background:#f59e0b"></i></div><p class="sub"><b>نموذج ألوان 1: ألوان PhET المرحة</b> — مستوحى من PhET. لو لفينا السلك على شكل حلقة، خطوط المجال كلها بتتجمع عند المركز وتبقى أقوى ما يمكن.</p>
+</div><main>
+<div class="hud" id="zhud">
+ <div class="hudItem"><small>المجال B</small><b id="hudB">1.06 mT</b></div>
+ <div class="hudItem"><small>اللفات N</small><b id="hudN">42</b></div>
+ <div class="hudItem"><small>التيار I</small><b id="hudI">2 A</b></div>
+ <div class="hudItem"><small>نصف القطر r</small><b id="hudR">5 cm</b></div>
+ <div class="energy"><span>طاقة المجال</span><div class="ebar"><div id="energyFill"></div></div></div>
+</div>
+<section class="stage" aria-label="مسرح التجربة">
+ <div class="stageTag">المجال عند المركز عمودي على الملف</div>
+ <svg viewBox="0 0 320 210" class="stageSvg">
+  <defs><radialGradient id="glow"><stop offset="0%" stop-color="#22d3ee" stop-opacity=".35"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="160" cy="105" r="95" fill="url(#glow)"/>
+  <circle cx="160" cy="105" r="78" class="ring r3"/><circle cx="160" cy="105" r="70" class="ring r2"/>
+  <circle cx="160" cy="105" r="62" class="loop"/>
+  <circle class="cdot" r="4"/><circle class="cdot" r="4"/><circle class="cdot" r="4"/><circle class="cdot" r="4"/>
+  <circle class="cdot" r="4"/><circle class="cdot" r="4"/><circle class="cdot" r="4"/><circle class="cdot" r="4"/>
+  <g id="bArrow"><line x1="160" y1="140" x2="160" y2="78" class="barr"/><path d="M150 92 L160 74 L170 92 Z" class="bhead"/></g>
+  <text x="176" y="82" class="blbl">B</text>
+  <circle cx="160" cy="105" r="5" class="center"/>
+  <text x="232" y="62" class="rlbl">r</text>
+ </svg>
+ <div class="stageFoot"><span id="bVal" class="bval">B = 1.06 mT</span><span id="poleLbl" class="pole">قطب شمالي N</span></div>
+</section>
+<section class="card stepsCard">
+ <div class="cardHead"><b>🎬 الخطوات تحت… مع الحركة</b><span id="stepCount">خطوة 1 من 7</span></div>
+ <div id="stepCard" class="stepCard"></div>
+ <div class="stepCtl">
+  <button onclick="goStep(step-1)">⏮ اللي فاتت</button>
+  <button id="playBtn" class="gold" onclick="togglePlay()">⏸ وقّف</button>
+  <button onclick="goStep(step+1)">الجاية ⏭</button>
+  <button id="speedBtn" onclick="speedMenu()">⚙ عادية</button>
+ </div>
+ <div id="speedSheet" class="speedSheet"></div>
+ <div id="dotsNav" class="dotsNav"></div>
+</section>
+<section class="card sliders">
+ <div class="srow"><label>عدد اللفات <i>N</i></label><span id="nVal" class="sval">42 لفة</span>
+  <input id="nS" type="range" min="1" max="50" value="42" oninput="setN(this.value)"></div>
+ <div class="srow"><label>شدة التيار <i>I</i></label><span id="iVal" class="sval">2 A</span>
+  <input id="iS" type="range" min="0.5" max="10" step="0.5" value="2" oninput="setI(this.value)"></div>
+ <div class="srow"><label>نصف قطر الملف <i>r</i></label><span id="rVal" class="sval">5 cm</span>
+  <input id="rS" type="range" min="2" max="15" value="5" oninput="setR(this.value)"></div>
+ <button id="dirBtn" class="dirBtn" onclick="flipDir()">التيار عكس عقارب الساعة</button>
+</section>
+<section class="card ideas">
+ <div class="cardHead"><b>💡 أفكار مسائل من كتاب الأسئلة</b></div>
+ <div class="chips">
+  <button onclick="idea(1)">حساب مباشر</button>
+  <button onclick="idea(2)">نسبة: لفات وتيار ونصف قطر</button>
+  <button onclick="idea(3)">اتجاه المركز</button>
+ </div>
+</section>
+<section class="card rules">
+ <div class="cardHead"><b>🧰 القواعد</b></div>
+ <p><b>قبضة اليد اليمنى:</b> لف صوابعك مع التيار، صباعك الكبير يشاور على اتجاه المجال عند المركز.</p>
+ <p><b>قاعدة القطب:</b> وش التيار عكس عقارب الساعة = قطب شمالي، ومع عقارب الساعة = قطب جنوبي.</p>
+</section>
+<footer class="growth">
+ <a href="../../">🏠 كل المعامل</a><a href="../../../circuit-solver/">⚡ الدوائر</a>
+ <a href="https://www.youtube.com/@Mrzkey-t6r" target="_blank" rel="noopener">▶ ريل اليوم</a>
+ <a href="../../">🎁 مجاني بالكامل</a>
+ <button onclick="navigator.share?navigator.share({title:'Z LAB',url:location.href}):alert(location.href)">🔗 شارك المعمل</button>
+</footer></main>
+<script>
+let N=42,I=2,r=5,dir=1,speed=1,playing=true,step=0,stepT=performance.now(),t0=performance.now(),ang=0;
+const $=s=>document.querySelector(s);
+const B=()=>4*Math.PI*1e-7*N*I/(2*r/100);
+const fmtB=()=>{const b=B();return b>=0.001?(b*1000).toFixed(2)+' mT':b.toExponential(2)+' T';};
+function steps(){const b=B();return [
+ {t:'بص على الحركة',b:'التيار بيلف في الملف، وخطوط المجال كلها بتتجمع عند المركز وتبقى أقوى ما يمكن.'},
+ {t:'المعطيات في إيدك',b:`عدد اللفات <b>N = ${N}</b> · شدة التيار <b>I = ${I} A</b> · نصف قطر الملف <b>r = ${r} cm</b>`},
+ {t:'القانون',b:'<span class="law">B = μ₀ N I / 2r</span>'},
+ {t:'التعويض خطوة بخطوة',b:`B = (4π×10⁻⁷ × ${N} × ${I}) ÷ (2 × ${(r/100).toFixed(2)})`},
+ {t:'النتيجة',b:`<b class="big">${fmtB()}</b> عند مركز الملف`},
+ {t:'ليه بيحصل كده؟',b:'الوش اللي التيار بيلف فيه عكس عقارب الساعة بيبقى قطب شمالي والمجال خارج منه ⊙، والوش التاني قطب جنوبي.'},
+ {t:'فخ الامتحان',b:'في الملف الدائري المقام <b>2r</b> بس، من غير π — الـπ اللي في μ₀ بتفضل موجودة في الناتج.'}];}
+function renderSteps(){const S=steps();
+ $('#stepCard').innerHTML=`<span class="sn">${step+1}</span><div><b>${S[step].t}</b><p>${S[step].b}</p></div>`;
+ $('#dotsNav').innerHTML=S.map((_,i)=>`<button class="pdot ${i===step?'on':''}" onclick="goStep(${i})">${i+1}</button>`).join('');
+ $('#stepCount').textContent='خطوة '+(step+1)+' من 7';}
+function goStep(i){step=(i+7)%7;stepT=performance.now();renderSteps();}
+function render(){const b=B();
+ $('#bVal').textContent='B = '+fmtB();
+ $('#hudB').textContent=fmtB();$('#hudN').textContent=N;$('#hudI').textContent=I+' A';$('#hudR').textContent=r+' cm';
+ $('#energyFill').style.width=Math.min(100,b/0.006*100)+'%';
+ $('#poleLbl').textContent=dir>0?'قطب شمالي N · المجال خارج ⊙':'قطب جنوبي S · المجال داخل ⊗';
+ $('#bArrow').setAttribute('transform',dir>0?'':'rotate(180 160 105)');
+ $('#dirBtn').textContent=dir>0?'التيار عكس عقارب الساعة':'التيار مع عقارب الساعة';
+ renderSteps();}
+function setN(v){N=+v;$('#nVal').textContent=N+' لفة';render();}
+function setI(v){I=+v;$('#iVal').textContent=I+' A';render();}
+function setR(v){r=+v;$('#rVal').textContent=r+' cm';render();}
+function flipDir(){dir*=-1;render();}
+function idea(k){if(k===1){N=20;I=3;r=10;}if(k===2){N=50;I=5;r=5;}if(k===3){N=10;I=1;r=15;}
+ $('#nS').value=N;$('#iS').value=I;$('#rS').value=r;render();goStep(3);}
+function tick(now){const dt=Math.min(50,now-t0);t0=now;
+ if(playing){ang=(ang+dt*0.0012*speed*dir*(0.4+I/4))%(Math.PI*2);
+  document.querySelectorAll('.cdot').forEach((c,k)=>{const a=ang+k*Math.PI/4;
+   c.setAttribute('cx',160+62*Math.cos(a));c.setAttribute('cy',105+62*Math.sin(a));});
+  if(now-stepT>3400/speed){stepT=now;goStep(step+1);}}
+ requestAnimationFrame(tick);}
+function togglePlay(){playing=!playing;$('#playBtn').textContent=playing?'⏸ وقّف':'▶ شغّل';stepT=performance.now();}
+const SPEEDS=[0.25,0.5,0.75,1,1.25,1.5,2];
+function speedMenu(){const m=$('#speedSheet');m.classList.toggle('open');
+ m.innerHTML='<b>سرعة التشغيل</b>'+SPEEDS.map(s=>
+ `<button class="${s===speed?'on':''}" onclick="setSpeed(${s})">${s===1?'عادية':s+'×'} ${s===speed?'✓':''}</button>`).join('');}
+function setSpeed(s){speed=s;$('#speedBtn').textContent='⚙ '+(s===1?'عادية':s+'×');$('#speedSheet').classList.remove('open');}
+function menu(){const m=$('#drawer');m.classList.toggle('open');}
+function tab(k,btn){document.querySelectorAll('.tabpane').forEach(p=>p.style.display='none');
+ document.getElementById('pane-'+k).style.display='block';
+ document.querySelectorAll('.tabbtn').forEach(x=>x.classList.remove('on'));if(btn)btn.classList.add('on');}
+window.addEventListener('DOMContentLoaded',()=>{render();requestAnimationFrame(tick);});
+</script></body></html>
