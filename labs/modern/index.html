@@ -3,337 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- ZLAB-PLAYBACK -->
-<script>
-/* Z LAB — التحكم في التشغيل (كل المعامل)
-   ⏸ وقّف / ▶ كمّل / سرعة 0.25–4× / خطوة قدام وورا / ↺ من الأول /
-   ⛶ ملء الشاشة / 📸 لقطة PNG للمسرح.
-   Mechanism: a virtual clock injected in <head> BEFORE any lab script.
-   requestAnimationFrame + performance.now read virtual time, so every
-   canvas/SVG animation (absolute-timestamp and dt-integrator alike)
-   pauses, speeds up, steps and restarts together. CSS animations and
-   SMIL are synced via getAnimations()/pauseAnimations(). */
-(function () {
-  'use strict';
-  if (window.__zlabPlayback) return; window.__zlabPlayback = true;
-
-  var nativeRAF = window.requestAnimationFrame.bind(window);
-  var nativeCancel = window.cancelAnimationFrame.bind(window);
-  var nativeNow = performance.now.bind(performance);
-
-  var epoch = nativeNow();
-  var vnow = epoch;
-  var playing = true;
-  var speed = 1;
-  try {
-    var saved = parseFloat(localStorage.getItem('zlab-speed'));
-    if ([0.25, 0.5, 1, 2, 4].indexOf(saved) >= 0) speed = saved;
-  } catch (e) {}
-  var queue = new Map(), nextId = 1, lastReal = nativeNow();
-
-  function flush() {
-    if (!queue.size) return;
-    var cbs = Array.from(queue.values());
-    queue.clear();
-    for (var i = 0; i < cbs.length; i++) {
-      try { cbs[i](vnow); } catch (err) { console.error(err); }
-    }
-  }
-  window.requestAnimationFrame = function (cb) {
-    var id = nextId++; queue.set(id, cb); return id;
-  };
-  window.cancelAnimationFrame = function (id) { queue.delete(id); };
-  try { performance.now = function () { return vnow; }; } catch (e) {}
-
-  (function loop() {
-    nativeRAF(loop);
-    var now = nativeNow();
-    var dt = Math.min(100, now - lastReal);
-    lastReal = now;
-    if (playing) { vnow += dt * speed; flush(); }
-  })();
-
-  /* ---------- CSS / SMIL / steps-card sync ---------- */
-  var stepsPausedByUs = false;
-  function syncCss() {
-    try {
-      document.getAnimations().forEach(function (a) {
-        try {
-          if (a.playbackRate !== speed) a.playbackRate = speed;
-          if (playing && a.playState === 'paused' && a.__zpb) { a.play(); a.__zpb = false; }
-          if (!playing && a.playState === 'running') { a.pause(); a.__zpb = true; }
-        } catch (e) {}
-      });
-    } catch (e) {}
-    document.querySelectorAll('svg').forEach(function (s) {
-      try { playing ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {}
-    });
-  }
-  function syncStepsCard() {
-    var btn = document.querySelector('.zst-play');
-    if (!btn) return;
-    var stepsPlaying = btn.textContent.indexOf('وقّف') >= 0;
-    if (!playing && stepsPlaying) { btn.click(); stepsPausedByUs = true; }
-    else if (playing && stepsPausedByUs && !stepsPlaying) { btn.click(); stepsPausedByUs = false; }
-  }
-  setInterval(syncCss, 1000);
-
-  /* ---------- controls ---------- */
-  var bar = null, statusEl = null, playBtn = null, inFs = false, fakeFs = false;
-
-  function stageEl() {
-    return document.querySelector('.stage') || document.querySelector('.boardwrap');
-  }
-  function setStatus(msg) {
-    if (!statusEl) return;
-    statusEl.textContent = msg;
-    clearTimeout(setStatus._t);
-    setStatus._t = setTimeout(function () { statusEl.textContent = ''; }, 2600);
-  }
-  function refresh() {
-    if (playBtn) {
-      playBtn.innerHTML = playing ? '⏸<span>وقّف</span>' : '▶<span>كمّل</span>';
-      playBtn.setAttribute('aria-label', playing ? 'إيقاف الحركة' : 'تشغيل الحركة');
-      playBtn.classList.toggle('zpb-on', !playing);
-    }
-    if (bar) bar.querySelectorAll('[data-speed]').forEach(function (b) {
-      var on = parseFloat(b.getAttribute('data-speed')) === speed;
-      b.classList.toggle('zpb-on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
-  function setPlaying(p) {
-    playing = !!p;
-    if (playing) lastReal = nativeNow();
-    syncCss(); syncStepsCard(); refresh();
-  }
-  function setSpeed(s) {
-    speed = s;
-    try { localStorage.setItem('zlab-speed', String(s)); } catch (e) {}
-    syncCss(); refresh();
-    setStatus('السرعة ' + s + '×');
-  }
-  function step(dir) {
-    setPlaying(false);
-    /* flush in 50ms slices so dt-integrators move the full 250ms too */
-    for (var i = 0; i < 5; i++) { vnow += dir * 50; flush(); }
-    document.querySelectorAll('svg').forEach(function (s) {
-      try { s.setCurrentTime(Math.max(0, s.getCurrentTime() + dir * 0.25)); } catch (e) {}
-    });
-    setStatus(dir > 0 ? 'خطوة قدام ⏩' : 'خطوة ورا ⏪');
-  }
-  function restart() {
-    var flowBtn = document.getElementById('flowBtn');
-    var flowRunning = flowBtn && flowBtn.textContent.indexOf('وقّف التيار') >= 0;
-    if (flowRunning) flowBtn.click(); /* stop flow so its t0 rebuilds clean */
-    vnow = epoch; flush();
-    document.querySelectorAll('svg').forEach(function (s) {
-      try { s.setCurrentTime(0); } catch (e) {}
-    });
-    try {
-      document.getAnimations().forEach(function (a) {
-        try { if (a.currentTime !== null) a.currentTime = 0; } catch (e) {}
-      });
-    } catch (e) {}
-    if (flowRunning) {
-      var prev = document.getElementById('flowPrev');
-      for (var i = 0; i < 40 && prev && !prev.disabled; i++) prev.click();
-      flowBtn.click();
-    }
-    setPlaying(true);
-    setStatus('من الأول ↺');
-  }
-  function toggleFs() {
-    var st = stageEl(); if (!st) return;
-    if (document.fullscreenElement) { document.exitFullscreen(); return; }
-    if (fakeFs) { exitFakeFs(st); return; }
-    var p = st.requestFullscreen ? st.requestFullscreen() : null;
-    if (p && p.catch) p.catch(function () { enterFakeFs(st); });
-    else if (!st.requestFullscreen) enterFakeFs(st);
-  }
-  function enterFakeFs(st) {
-    fakeFs = true; inFs = true;
-    st.classList.add('zpb-fakefs');
-    st.appendChild(bar); bar.classList.add('zpb-infs');
-    window.dispatchEvent(new Event('resize'));
-  }
-  function exitFakeFs(st) {
-    fakeFs = false; inFs = false;
-    st.classList.remove('zpb-fakefs');
-    bar.classList.remove('zpb-infs');
-    placeBar();
-    window.dispatchEvent(new Event('resize'));
-  }
-  document.addEventListener('fullscreenchange', function () {
-    var st = stageEl();
-    if (document.fullscreenElement && st) {
-      inFs = true; st.appendChild(bar); bar.classList.add('zpb-infs');
-    } else if (!fakeFs) {
-      inFs = false; if (bar) bar.classList.remove('zpb-infs'); placeBar();
-    }
-    window.dispatchEvent(new Event('resize'));
-  });
-
-  function download(blob, name) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    setStatus('اتحفظت اللقطة 📸');
-  }
-  function compose(draw, w, h) {
-    var c = document.createElement('canvas');
-    c.width = w; c.height = h + 56;
-    var x = c.getContext('2d');
-    var g = x.createLinearGradient(0, 0, 0, c.height);
-    g.addColorStop(0, '#0a1730'); g.addColorStop(1, '#06122b');
-    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
-    draw(x);
-    x.fillStyle = '#e9c25e'; x.textAlign = 'center';
-    x.font = 'bold ' + Math.max(20, Math.round(w / 26)) + 'px sans-serif';
-    x.fillText('Z LAB · MR. Z KEY — Mr. Saleh El-Zoghby', w / 2, h + 38);
-    c.toBlob(function (b) {
-      if (b) download(b, 'zlab-' + Date.now() + '.png');
-      else setStatus('اللقطة ما اتعملتش، جرّب تاني');
-    }, 'image/png');
-  }
-  function screenshot() {
-    var st = stageEl(); if (!st) return;
-    var cv = st.querySelector('canvas');
-    if (cv) {
-      var scale = Math.min(2, 1400 / Math.max(1, cv.width));
-      var w = Math.round(cv.width * scale), h = Math.round(cv.height * scale);
-      compose(function (x) { x.drawImage(cv, 0, 0, w, h); }, w, h);
-      return;
-    }
-    var svg = st.querySelector('svg'); if (!svg) return;
-    var clone = svg.cloneNode(true);
-    var orig = svg.querySelectorAll('*'), copy = clone.querySelectorAll('*');
-    var props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity',
-      'font-size', 'font-family', 'font-weight', 'text-anchor', 'stroke-linecap',
-      'stroke-linejoin', 'fill-opacity', 'stroke-opacity'];
-    orig.forEach(function (el, i) {
-      var cs = getComputedStyle(el), style = '';
-      props.forEach(function (p) { style += p + ':' + cs.getPropertyValue(p) + ';'; });
-      copy[i].setAttribute('style', style);
-    });
-    var vb = (svg.getAttribute('viewBox') || '0 0 420 300').split(/\s+/).map(Number);
-    var W = 1260, H = Math.round(W * vb[3] / vb[2]);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', W); clone.setAttribute('height', H);
-    var url = URL.createObjectURL(new Blob(
-      [new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
-    var img = new Image();
-    img.onload = function () {
-      compose(function (x) { x.drawImage(img, 0, 0, W, H); }, W, H);
-      URL.revokeObjectURL(url);
-    };
-    img.onerror = function () { setStatus('اللقطة ما اتعملتش، جرّب تاني'); };
-    img.src = url;
-  }
-
-  /* ---------- bar UI ---------- */
-  var css = document.createElement('style');
-  css.textContent = [
-    '.zpb{margin:10px 0;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);',
-    'border:1.5px solid rgba(233,194,94,.4);font-family:inherit}',
-    '.zpb-row{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}',
-    '.zpb button{flex:1 1 0;min-width:0;min-height:52px;border-radius:12px;cursor:pointer;',
-    'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
-    'font-size:19px;font-weight:800;font-family:inherit;padding:4px 2px;line-height:1.15}',
-    '.zpb button span{display:block;font-size:11px;font-weight:700;color:#a7c4e4;margin-top:2px}',
-    '.zpb button:active{transform:scale(.96)}',
-    '.zpb button.zpb-on{background:linear-gradient(180deg,#f3da8f,#e9c25e);color:#231a04;border-color:#e9c25e}',
-    '.zpb button.zpb-on span{color:#5a4308}',
-    '.zpb-speed{margin-top:6px;align-items:center}',
-    '.zpb-speed .zpb-lab{flex:0 0 auto;font-size:12.5px;font-weight:800;color:#f3da8f;padding-inline-end:2px}',
-    '.zpb-speed button{min-height:44px;font-size:14px}',
-    '.zpb-status{min-height:18px;text-align:center;font-size:12.5px;font-weight:700;color:#7dd3fc;margin-top:6px}',
-    '.zpb-infs{position:absolute;bottom:8px;inset-inline:8px;z-index:30;margin:0;',
-    'background:rgba(6,18,43,.88);backdrop-filter:blur(6px)}',
-    '.stage:fullscreen,.boardwrap:fullscreen{background:#06122b;display:flex;',
-    'align-items:center;justify-content:center;position:relative}',
-    '.stage:fullscreen canvas{width:100%;height:auto;max-height:100%}',
-    '.boardwrap:fullscreen svg{width:100%;height:auto;max-height:100%}',
-    '.zpb-fakefs{position:fixed!important;inset:0;z-index:9998;background:#06122b;',
-    'display:flex;align-items:center;justify-content:center;margin:0!important;border-radius:0!important}',
-    '.zpb-fakefs canvas{width:100%;height:auto;max-height:100%}',
-    '.zpb-fakefs svg{width:100%;height:auto;max-height:100%}'
-  ].join('');
-  (document.head || document.documentElement).appendChild(css);
-
-  function buildBar() {
-    bar = document.createElement('div');
-    bar.className = 'zpb'; bar.id = 'zlab-playback';
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'التحكم في حركة التجربة');
-    bar.innerHTML =
-      '<div class="zpb-row">' +
-      '<button type="button" data-act="play" title="وقّف / كمّل (مسافة)"></button>' +
-      '<button type="button" data-act="back" aria-label="خطوة ورا" title="خطوة ورا">⏪<span>خطوة ورا</span></button>' +
-      '<button type="button" data-act="fwd" aria-label="خطوة قدام" title="خطوة قدام">⏩<span>خطوة قدام</span></button>' +
-      '<button type="button" data-act="restart" aria-label="من الأول" title="من الأول (R)">↺<span>من الأول</span></button>' +
-      '<button type="button" data-act="fs" aria-label="ملء الشاشة" title="ملء الشاشة (F)">⛶<span>ملء الشاشة</span></button>' +
-      '<button type="button" data-act="shot" aria-label="لقطة PNG" title="لقطة PNG">📸<span>لقطة</span></button>' +
-      '</div>' +
-      '<div class="zpb-row zpb-speed"><span class="zpb-lab">السرعة</span>' +
-      [0.25, 0.5, 1, 2, 4].map(function (s) {
-        return '<button type="button" data-speed="' + s + '" aria-label="سرعة ' + s + '">' + s + '×</button>';
-      }).join('') +
-      '</div><div class="zpb-status" aria-live="polite"></div>';
-    playBtn = bar.querySelector('[data-act="play"]');
-    statusEl = bar.querySelector('.zpb-status');
-    bar.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      var act = b.getAttribute('data-act'), sp = b.getAttribute('data-speed');
-      if (sp) setSpeed(parseFloat(sp));
-      else if (act === 'play') setPlaying(!playing);
-      else if (act === 'back') step(-1);
-      else if (act === 'fwd') step(1);
-      else if (act === 'restart') restart();
-      else if (act === 'fs') toggleFs();
-      else if (act === 'shot') screenshot();
-    });
-    refresh();
-  }
-  function placeBar() {
-    if (inFs) return;
-    var st = stageEl(); if (!st || !st.parentNode) return;
-    if (!bar) buildBar();
-    if (bar.previousElementSibling !== st) {
-      st.parentNode.insertBefore(bar, st.nextSibling);
-    }
-  }
-  function watch() {
-    placeBar();
-    new MutationObserver(function () { placeBar(); })
-      .observe(document.documentElement, { childList: true, subtree: true });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watch);
-  } else watch();
-
-  document.addEventListener('keydown', function (e) {
-    var t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-    if (e.code === 'Space' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); setPlaying(!playing); }
-    else if (e.key === 'ArrowRight') step(1);
-    else if (e.key === 'ArrowLeft') step(-1);
-    else if (e.key === 'f' || e.key === 'F') toggleFs();
-    else if (e.key === 'r' || e.key === 'R') restart();
-  });
-
-  window.ZLAB_PLAYBACK = {
-    play: function () { setPlaying(true); },
-    pause: function () { setPlaying(false); },
-    toggle: function () { setPlaying(!playing); },
-    setSpeed: setSpeed, step: step, restart: restart,
-    state: function () { return { playing: playing, speed: speed, vnow: vnow }; }
-  };
-})();
-
-</script>
-<!-- /ZLAB-PLAYBACK -->
 <meta name="theme-color" content="#060d1f">
 <title>معمل الفيزياء الحديثة | MR. Z KEY</title>
 <!-- SEO:ZLAB -->
@@ -1413,94 +1082,75 @@ const EXPS=[
     label(c,'البلورة متعادلة — الأيونات تعادل الحاملات',W/2,H-14,MUT,12);
   }},
 { id:'transistor', chip:'الترانزستور',
-  title:'الترانزستور NPN وPNP — تيار صغير يتحكم في تيار كبير',
-  idea:'تيار قاعدة صغير <b>I<sub>B</sub></b> بيفتح الطريق لتيار مجمّع كبير <b>I<sub>C</sub> = β·I<sub>B</sub></b>، وتيار الباعث هو مجموعهم. في <b>PNP</b> اتجاهات التيارات والانحياز بتنعكس عن <b>NPN</b>.',
-  tag:'NPN × PNP — مكبّر ومفتاح',
+  title:'الترانزستور — تيار صغير يتحكم في تيار كبير',
+  idea:'تيار قاعدة صغير <b>I<sub>B</sub></b> بيفتح الطريق لتيار مجمّع كبير <b>I<sub>C</sub> = β·I<sub>B</sub></b>، وتيار الباعث هو مجموعهم.',
+  tag:'مكبّر ومفتاح في قطعة واحدة',
   formula:'I<sub>C</sub> = β·I<sub>B</sub> &nbsp;•&nbsp; I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub> &nbsp;•&nbsp; α = β/(β+1)',
   sliders:[
     {k:'IB',lab:'تيار القاعدة',sym:'I<sub>B</sub>',unit:'µA',min:0,max:200,step:10,val:100,fmt:v=>v},
     {k:'beta',lab:'معامل التكبير',sym:'β',unit:'',min:20,max:300,step:10,val:100,fmt:v=>v}],
-  toggles:[
-    {k:'type',cls:'presets',opts:[{v:1,t:'NPN'},{v:2,t:'PNP'}],val:1},
-    {k:'mode',opts:[{v:1,t:'مكبّر Amplifier'},{v:2,t:'مفتاح Switch'}],val:1},
-    {k:'cfg',cls:'presets',opts:[{v:1,t:'باعث مشترك CE'},{v:2,t:'قاعدة مشتركة CB'},{v:3,t:'مجمّع مشترك CC'}],val:1}],
-  compute:s=>{const ic=s.beta*s.IB/1000;return s.mode===2?Math.min(ic,10):ic;},
-  resultHTML:s=>trimNum(s.mode===2?Math.min(s.beta*s.IB/1000,10):s.beta*s.IB/1000,2),
-  subs:s=>{const ic=s.mode===2?Math.min(s.beta*s.IB/1000,10):s.beta*s.IB/1000;
-    const cfg=['','باعث مشترك CE: تكبير جهد وتيار','قاعدة مشتركة CB: α≈1 وتكبير جهد','مجمّع مشترك CC: تكبير تيار، كسب جهد≈1'][s.cfg];
-    return `النوع <b>${s.type===1?'NPN':'PNP'}</b> &nbsp;•&nbsp; I<sub>C</sub> = <b>${s.beta}</b> × <b>${s.IB} µA</b> &nbsp;•&nbsp; I<sub>E</sub> = <b>${trimNum(ic+s.IB/1000,2)} mA</b> &nbsp;•&nbsp; α = <b>${trimNum(s.beta/(s.beta+1),3)}</b><br>${cfg}`;},
+  compute:s=>s.beta*s.IB/1000,
+  resultHTML:s=>trimNum(s.beta*s.IB/1000,2),
+  subs:s=>`I<sub>C</sub> = <b>${s.beta}</b> × <b>${s.IB} µA</b> &nbsp;•&nbsp; I<sub>E</sub> = <b>${trimNum(s.beta*s.IB/1000+s.IB/1000,2)} mA</b> &nbsp;•&nbsp; α = <b>${trimNum(s.beta/(s.beta+1),3)}</b>`,
   unit:'مللي أمبير (mA) — تيار المجمّع',
-  friendly:s=>s.IB===0?'قطع OFF: مفيش تيار قاعدة فمفيش تيار مجمّع':
-    (s.mode===2&&s.beta*s.IB/1000>=10?'تشبع ON: المفتاح مقفول وIᴄ وصل حدّه (10 mA في النموذج)':
-    (s.type===1?'NPN شغال: القاعدة بتتحكم والمجمّع بينفّذ':'PNP شغال: نفس التكبير بس التيارات معكوسة الاتجاه')),
-  why:'الترانزستور ثلاث طبقات: <b>NPN</b> أو <b>PNP</b>، والقاعدة الوسطى رفيعة وخفيفة التطعيم فأغلب حاملات الباعث بتعدّي للمجمّع وقليل منها يطلع من القاعدة. عشان كده <b>α = I<sub>C</sub>/I<sub>E</sub></b> أقل من الواحد بقليل، بينما <b>β = I<sub>C</sub>/I<sub>B</sub></b> كبيرة. في PNP الباعث موجب بالنسبة للقاعدة والتيارات التقليدية تدخل الباعث وتخرج من القاعدة والمجمّع — عكس NPN. <b>كمكبّر</b> بيشتغل في المنطقة الفعالة I<sub>C</sub>=βI<sub>B</sub>، و<b>كمفتاح</b> بين القطع OFF (I<sub>B</sub>=0) والتشبع ON. التوصيلات: باعث مشترك CE (الأشهر، تكبير جهد وتيار)، قاعدة مشتركة CB، مجمّع مشترك CC (تابع باعث).',
-  trap:'α لا يمكن تتجاوز الواحد الصحيح أبدًا لأن I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub> — اللي بيكبر هو β بس. وسهم الباعث في الرمز يحدد النوع: خارج من القاعدة = NPN، داخل للقاعدة = PNP.',
+  friendly:s=>s.IB===0?'قطع OFF: مفيش تيار قاعدة فمفيش تيار مجمّع':'الترانزستور شغال: القاعدة بتتحكم والمجمّع بينفّذ',
+  why:'في الترانزستور NPN القاعدة رفيعة وخفيفة التطعيم، فأغلب إلكترونات الباعث بتعدّي للمجمّع وقليل منها يطلع من القاعدة. عشان كده <b>α = I<sub>C</sub>/I<sub>E</sub></b> أقل من الواحد بقليل، بينما <b>β = I<sub>C</sub>/I<sub>B</sub></b> كبيرة. كمفتاح: بلا I<sub>B</sub> قطع OFF، وبـ I<sub>B</sub> كافٍ تشبع ON.',
+  trap:'α لا يمكن تتجاوز الواحد الصحيح أبدًا لأن I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub> — اللي بيكبر هو β بس.',
   draw(c,W,H,t,s){
-    const npn=s.type===1, cx=W/2, cy=168, icRaw=s.beta*s.IB/1000;
-    const IC=s.mode===2?Math.min(icRaw,10):icRaw, sat=s.mode===2&&icRaw>=10;
-    /* layers structure strip */
-    const layers=npn?['N','P','N']:['P','N','P'];
-    const lcols=npn?[BLUE,RED,BLUE]:[RED,BLUE,RED];
-    const lw=54,lx=cx-lw*1.5,ly=18;
-    layers.forEach((L,i)=>{
-      c.fillStyle=lcols[i]+'33';c.strokeStyle=lcols[i];c.lineWidth=2;
-      c.beginPath();c.roundRect(lx+i*lw,ly,lw-4,30,8);c.fill();c.stroke();
-      label(c,L,lx+i*lw+(lw-4)/2,ly+16,lcols[i],15,'center',900);});
-    label(c,'E',lx+25,ly+44,GREEN,12);label(c,'B',cx,ly+44,CYAN,12);label(c,'C',lx+2*lw+25,ly+44,PINK,12);
-    /* symbol */
+    const cx=W/2,cy=158,IC=s.beta*s.IB/1000;
+    /* transistor symbol */
     c.strokeStyle=GOLD;c.lineWidth=3;c.lineCap='round';
-    c.beginPath();c.arc(cx,cy,56,0,7);c.stroke();
+    c.beginPath();c.arc(cx,cy,58,0,7);c.stroke();
     c.beginPath();c.moveTo(cx-18,cy-34);c.lineTo(cx-18,cy+34);c.stroke();
+    arrow(c,cx+44,cy-64,cx-8,cy-22,PINK,3.4);
+    arrow(c,cx-8,cy+22,cx+44,cy+64,GREEN,3.4);
     c.beginPath();c.moveTo(cx-18,cy);c.lineTo(cx-84,cy);c.stroke();
-    /* collector + emitter leads with arrow direction by type */
-    if(npn){ arrow(c,cx+44,cy-62,cx-8,cy-22,PINK,3.4); arrow(c,cx-8,cy+22,cx+44,cy+62,GREEN,3.4); }
-    else   { arrow(c,cx-8,cy-22,cx+44,cy-62,PINK,3.4); arrow(c,cx+44,cy+62,cx-8,cy+22,GREEN,3.4); }
-    label(c,'C مجمّع',cx+58,cy-68,PINK,13.5,'left');
-    label(c,'E باعث',cx+58,cy+72,GREEN,13.5,'left');
+    label(c,'C مجمّع',cx+58,cy-70,PINK,13.5,'left');
+    label(c,'E باعث',cx+58,cy+74,GREEN,13.5,'left');
     label(c,'B قاعدة',cx-88,cy-20,CYAN,13.5,'right');
-    label(c,npn?'NPN':'PNP',cx+18,cy+4,MUT,13,'center',900);
-    /* animated current dots, direction reverses for PNP */
-    const speed=.0004, dir=npn?1:-1;
-    const nB=Math.min(6,Math.round(s.IB/40));
-    for(let i=0;i<nB;i++){
-      let ph=((t*speed+i/6)%1+1)%1; if(!npn)ph=1-ph;
+    label(c,'NPN',cx+16,cy+4,MUT,12.5);
+    /* current dots: B few, C many */
+    const speed=.0004;
+    for(let i=0;i<Math.min(6,Math.round(s.IB/40));i++){
+      const ph=((t*speed+i/6)%1+1)%1;
       c.fillStyle=CYAN;c.beginPath();c.arc(cx-84+ph*62,cy,4.5,0,7);c.fill();}
     const nC=Math.min(14,Math.round(IC*1.4));
     for(let i=0;i<nC;i++){
-      let ph=((t*speed*1.6+i/Math.max(1,nC))%1+1)%1; if(!npn)ph=1-ph;
-      c.fillStyle=PINK;c.beginPath();c.arc(cx+44-ph*52,cy-62+ph*40,4.5,0,7);c.fill();
-      c.fillStyle=GREEN;c.beginPath();c.arc(cx-8+ph*52,cy+22+ph*40,4.5,0,7);c.fill();}
-    /* values on flow ends, clear of drawing */
-    label(c,'Iʙ = '+s.IB+' µA',70,86,CYAN,14.5);
-    label(c,'Iᴄ = '+trimNum(IC,2)+' mA',72,H-78,PINK,13.5);
-    label(c,'Iᴇ = '+trimNum(IC+s.IB/1000,2)+' mA',72,H-54,GREEN,13.5);
-    label(c,s.IB===0?'OFF — قطع: Iᴄ ≈ 0':(sat?'ON — تشبع: المفتاح مقفول':'β = '+s.beta+'  •  α = '+trimNum(s.beta/(s.beta+1),3)),
-      W/2,H-30,s.IB===0?RED:(sat?GREEN:GOLD),15);
-    label(c,(npn?'سهم الباعث خارج القاعدة':'سهم الباعث داخل للقاعدة — التيارات معكوسة'),W/2,H-10,MUT,11.5);
+      const ph=((t*speed*1.6+i/Math.max(1,nC))%1+1)%1;
+      c.fillStyle=PINK;c.beginPath();
+      c.arc(cx+44-ph*52,cy-64+ph*42,4.5,0,7);c.fill();
+      c.fillStyle=GREEN;c.beginPath();
+      c.arc(cx-8+ph*52,cy+22+ph*42,4.5,0,7);c.fill();}
+    label(c,'Iʙ = '+s.IB+' µA',76,52,CYAN,14.5);
+    label(c,'Iᴄ = '+trimNum(IC,2)+' mA',W-76,H-76,PINK,13.5);
+    label(c,'Iᴇ = '+trimNum(IC+s.IB/1000,2)+' mA',W-76,H-52,GREEN,13.5);
+    label(c,s.IB===0?'OFF — قطع: Iᴄ ≈ 0':'β = '+s.beta+'  •  α = '+trimNum(s.beta/(s.beta+1),3),
+      W/2,H-30,s.IB===0?RED:GOLD,15);
+    label(c,'نقاط التيار للتوضيح: القاعدة قليلة والمجمّع كتير',W/2,H-10,MUT,11.5);
   }},
 { id:'gates', chip:'البوابات المنطقية',
   title:'البوابات المنطقية والإلكترونيات الحديثة',
-  idea:'الحاسوب كله مبني من بوابات بتتعامل مع <b>0 و1</b> بس: AND وOR وNOT وNAND وNOR وXOR، وتركيباتها بتعمل أي دالة منطقية.',
+  idea:'الحاسوب كله مبني من بوابات بتتعامل مع <b>0 و1</b> بس: AND وOR وNOT وتركيباتها NAND وNOR.',
   tag:'منطق رقمي: صفر أو واحد',
-  formula:'AND: 1 عند (1,1) &nbsp;•&nbsp; OR: 1 عند أي 1 &nbsp;•&nbsp; XOR: 1 عند الاختلاف &nbsp;•&nbsp; NOT: عكس',
+  formula:'AND: 1 عند (1,1) &nbsp;•&nbsp; OR: 1 عند أي 1 &nbsp;•&nbsp; NOT: عكس',
   sliders:[
     {k:'VA',lab:'جهد الدخل A',sym:'V<sub>A</sub>',unit:'V',min:0,max:5,step:.5,val:5,fmt:v=>trimNum(v,1)}],
   toggles:[
     {k:'B',opts:[{v:0,t:'الدخل B = 0'},{v:1,t:'الدخل B = 1'}],val:1},
-    {k:'gate',cls:'presets',opts:[{v:1,t:'AND'},{v:2,t:'OR'},{v:3,t:'NOT (A)'},{v:4,t:'NAND'},{v:5,t:'NOR'},{v:6,t:'XOR'}],val:1}],
+    {k:'gate',cls:'presets',opts:[{v:1,t:'AND'},{v:2,t:'OR'},{v:3,t:'NOT (A)'},{v:4,t:'NAND'},{v:5,t:'NOR'}],val:1}],
   compute:s=>{const A=s.VA>=2.5?1:0,B=s.B;
-    return [0,A&B,A|B,A?0:1,(A&B)?0:1,(A|B)?0:1,A^B][s.gate];},
-  resultHTML:s=>String([0,(s.VA>=2.5?1:0)&s.B,(s.VA>=2.5?1:0)|s.B,(s.VA>=2.5?0:1),(((s.VA>=2.5?1:0)&s.B)?0:1),(((s.VA>=2.5?1:0)|s.B)?0:1),((s.VA>=2.5?1:0)^s.B)][s.gate]),
-  subs:s=>{const A=s.VA>=2.5?1:0,names=['','AND','OR','NOT','NAND','NOR','XOR'];
+    return [0,A&B,A|B,A?0:1,(A&B)?0:1,(A|B)?0:1][s.gate];},
+  resultHTML:s=>String([0,(s.VA>=2.5?1:0)&s.B,(s.VA>=2.5?1:0)|s.B,(s.VA>=2.5?0:1),(((s.VA>=2.5?1:0)&s.B)?0:1),(((s.VA>=2.5?1:0)|s.B)?0:1)][s.gate]),
+  subs:s=>{const A=s.VA>=2.5?1:0,names=['','AND','OR','NOT','NAND','NOR'];
     return `A = <b>${A}</b> (${trimNum(s.VA,1)} V ${A?'≥':'<'} 2.5 V) &nbsp;•&nbsp; B = <b>${s.B}</b> &nbsp;•&nbsp; بوابة <b>${names[s.gate]}</b>`;},
   unit:'خرج البوابة (0 = مطفي ، 1 = شغال)',
-  friendly:s=>{const A=s.VA>=2.5?1:0,out=[0,A&s.B,A|s.B,A?0:1,(A&s.B)?0:1,(A|s.B)?0:1,A^s.B][s.gate];
+  friendly:s=>{const A=s.VA>=2.5?1:0,out=[0,A&s.B,A|s.B,A?0:1,(A&s.B)?0:1,(A|s.B)?0:1][s.gate];
     return out?'الخرج 1… اللمبة منورة':'الخرج 0… اللمبة مطفية';},
   why:'الإلكترونيات <b>الرقمية</b> بتشتغل بقيمتين واضحتين فمقاومتها للضوضاء عالية، عشان كده الحاسبات رقمية. ملايين الترانزستورات كمفاتيح على شريحة واحدة بتعمل البوابات، والبوابات تعمل المعالج والذاكرة. وأشباه الموصلات نفسها بتعمل <b>حساسات</b> لأن توصيليتها بتتغير مع الحرارة والضوء والضغط.',
   trap:'OR المنطقية تشمل حالة (1,1) وخرجها 1 — مش «واحد بس» زي كلامنا اليومي. وNAND/NOR هما AND/OR وبعدهما عاكس.',
   draw(c,W,H,t,s){
-    const A=s.VA>=2.5?1:0,B=s.B,names=['','AND','OR','NOT','NAND','NOR','XOR'];
-    const out=[0,A&B,A|B,A?0:1,(A&B)?0:1,(A|B)?0:1,A^B][s.gate];
+    const A=s.VA>=2.5?1:0,B=s.B,names=['','AND','OR','NOT','NAND','NOR'];
+    const out=[0,A&B,A|B,A?0:1,(A&B)?0:1,(A|B)?0:1][s.gate];
     const gx=W/2-52,gy=104,gw=104,gh=104;
     /* inputs */
     [[A,gy+28,'A',CYAN],[B,gy+76,'B',PINK]].forEach(([v,y,lab,col])=>{
@@ -1513,10 +1163,10 @@ const EXPS=[
     c.fillStyle='rgba(217,180,91,.13)';c.strokeStyle=GOLD;c.lineWidth=2.8;
     c.beginPath();c.roundRect(gx,gy,gw,gh,16);c.fill();c.stroke();
     label(c,names[s.gate],gx+gw/2,gy+gh/2,GOLD,21,'center',900);
-    if(s.gate>=3&&s.gate<=5){c.strokeStyle=GOLD;c.lineWidth=2.4;
+    if(s.gate>=3){c.strokeStyle=GOLD;c.lineWidth=2.4;
       c.beginPath();c.arc(gx+gw+11,gy+gh/2,8,0,7);c.stroke();}
     /* output + lamp */
-    const ox=gx+gw+((s.gate>=3&&s.gate<=5)?20:0), oy=gy+gh/2;
+    const ox=gx+gw+(s.gate>=3?20:0), oy=gy+gh/2;
     c.strokeStyle=out?GREEN:'rgba(167,182,212,.4)';c.lineWidth=out?4:2.4;c.lineCap='round';
     c.beginPath();c.moveTo(ox,oy);c.lineTo(W-78,oy);c.stroke();
     if(out)for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
@@ -1530,7 +1180,7 @@ const EXPS=[
     const rows=[[0,0],[0,1],[1,0],[1,1]],tx=W/2-118,ty=H-64;
     label(c,'جدول التحقق',tx,ty-16,MUT,12,'left');
     rows.forEach(([a,b],i)=>{
-      const o=[0,a&b,a|b,a?0:1,(a&b)?0:1,(a|b)?0:1,a^b][s.gate];
+      const o=[0,a&b,a|b,a?0:1,(a&b)?0:1,(a|b)?0:1][s.gate];
       const hot=(a===A&&b===B),x=tx+i*62;
       c.fillStyle=hot?'rgba(217,180,91,.28)':'rgba(255,255,255,.05)';
       c.strokeStyle=hot?GOLD:'rgba(255,255,255,.14)';c.lineWidth=hot?2.2:1.4;
@@ -1608,15 +1258,13 @@ transistor:{grade:'٣ث · درس ٨-٢',ideas:[
 {t:'β و IC من IB',q:'α = 0.99 و IB = 100 µA: β و IC؟',s:['β = α/(1−α) = 0.99/0.01 = 99','IC = β·IB = 99×100 µA = 9.9 mA'],trap:'α دايمًا أقل من 1 بقليل؛ β ممكن تبقى مئات.'},
 {t:'من IE و IC',q:'IE = 5.05 mA و IC = 4.95 mA: IB و α و β؟',s:['IB = IE − IC = 0.10 mA','α = IC/IE ≈ 0.98','β = IC/IB = 49.5'],trap:'IE هو الأكبر دايمًا لأنه مجموع التيارين.'},
 {t:'β من بيانات جدولية',q:'IB: 20,40,60 µA يقابلها IC: 1,2,3 mA. توقع IC عند 100 µA.',s:['β = ΔIC/ΔIB = 1 mA/20 µA = 50','IC = 50×100 µA = 5 mA'],trap:'استخدم الميل/النسبة بنفس الوحدات قبل القسمة.'},
-{t:'مفتاح ON/OFF',q:'أساس عمل الترانزستور كمفتاح؟',s:['IB = 0 ← قطع OFF و IC ≈ 0','IB صغير كافٍ ← تشبع ON و IC أقصى ما يمكن','تيار قاعدة صغير يتحكم في تيار مجمّع كبير'],trap:'في التشبع زيادة IB لا تزيد IC بنفس النسبة.'},{t:'NPN × PNP',q:'إزاي تفرّق بين النوعين من الرمز والتيارات؟',s:['سهم الباعث خارج من القاعدة = NPN، داخل للقاعدة = PNP','NPN: التيار يدخل المجمّع والقاعدة ويخرج من الباعث','PNP: التيار يدخل الباعث ويخرج من القاعدة والمجمّع','في الحالتين IE = IB + IC و IC = β·IB'],trap:'PNP مش «أضعف»؛ نفس β وα، الفرق اتجاه الانحياز والتيار بس.'},
-{t:'التوصيلات الثلاث',q:'قارن CE وCB وCC.',s:['باعث مشترك CE: تكبير جهد وتيار — الأشهر في المكبرات','قاعدة مشتركة CB: كسب تيار α≈1 وتكبير جهد','مجمّع مشترك CC (تابع باعث): كسب جهد≈1 وتكبير تيار ومقاومة دخل عالية'],trap:'«المشترك» هو الطرف المشترك بين الدخل والخرج، مش طرف الأرضي بالضرورة.'}]},
+{t:'مفتاح ON/OFF',q:'أساس عمل الترانزستور كمفتاح؟',s:['IB = 0 ← قطع OFF و IC ≈ 0','IB صغير كافٍ ← تشبع ON و IC أقصى ما يمكن','تيار قاعدة صغير يتحكم في تيار مجمّع كبير'],trap:'في التشبع زيادة IB لا تزيد IC بنفس النسبة.'}]},
 gates:{grade:'٣ث · درس ٨-٣',ideas:[
 {t:'جداول AND/OR/NOT',q:'امتى الخرج 1؟',s:['AND: عند (1,1) فقط','OR: عند أي دخل 1','NOT: يعكس الدخل الواحد'],trap:'OR في المنطق تشمل حالة (1,1) عكس «أو» في الكلام اليومي.'},
 {t:'NAND و NOR',q:'استنتج جدول NAND.',s:['NAND = AND ثم عاكس','(0,0)→1 ، (0,1)→1 ، (1,0)→1 ، (1,1)→0','NOR عكسها: 1 عند (0,0) فقط'],trap:'العاكس في الآخر بيقلب كل صفوف الجدول.'},
 {t:'سيناريو إنذار',q:'جرس بـ AND من حساس حرارة ودخان: متى يرن؟',s:['يرن فقط عند حرارة ودخان معًا (1,1)','لو OR: يرن عند أي خطر منفردًا — إنذار أبكر لكن إيجابيات كاذبة أكتر'],trap:'اختيار البوابة قرار تصميم حسب شرط الخطر المطلوب.'},
 {t:'مساحة ترانزستور في شريحة',q:'شريحة 10 mm² فيها مليون ترانزستور: نصيب الواحد؟',s:['10 mm² = 10⁷ µm²','النصيب = 10⁷/10⁶ = 10 µm²'],trap:'1 mm = 1000 µm، والمساحة تتربّع: 1 mm² = 10⁶ µm².'},
-{t:'رقمي × تماثلي وحساسات',q:'ليه الرقمي مفضل في الحاسبات؟',s:['قيمتان واضحتان 0/1 أقل تأثرًا بالضوضاء','معالجة وتخزين أدق وأسرع','أشباه الموصلات حساسات لأن توصيليتها تتغير مع الحرارة والضوء والضغط'],trap:'الحساس يحوّل كمية فيزيائية لإشارة كهربية قابلة للقياس.'},{t:'XOR — أو الحصرية',q:'امتى خرج XOR يبقى 1؟',s:['عند اختلاف الدخلين: (0,1) أو (1,0)','عند التساوي (0,0) و(1,1) الخرج 0','XOR = (A OR B) AND NOT(A AND B)'],trap:'XOR عكس OR عند (1,1): OR تدي 1 وXOR تدي 0.'},
-{t:'تركيبات البوابات',q:'إزاي تعمل AND من NAND بس؟ وNOT من NAND؟',s:['NAND وبعدها عاكس = AND','توصيل دخلي NAND معًا = NOT','NAND وNOR بوابات شاملة: أي دالة منطقية تتبني من نوع واحد منهما'],trap:'العاكس في الخرج بيقلب جدول التحقق كله.'}]}
+{t:'رقمي × تماثلي وحساسات',q:'ليه الرقمي مفضل في الحاسبات؟',s:['قيمتان واضحتان 0/1 أقل تأثرًا بالضوضاء','معالجة وتخزين أدق وأسرع','أشباه الموصلات حساسات لأن توصيليتها تتغير مع الحرارة والضوء والضغط'],trap:'الحساس يحوّل كمية فيزيائية لإشارة كهربية قابلة للقياس.'}]}
 };
 
 const ORDER=['blackbody','photo','compton','debroglie','bohr','spectrometer','xray','laser','hene','doping','diode','transistor','gates'];
