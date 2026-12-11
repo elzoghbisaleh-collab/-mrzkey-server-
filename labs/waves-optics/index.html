@@ -1,6 +1,47 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- zlab-meeting-perf-v1: decision-7 lite/offscreen wins (patch-meeting-perf.py) -->
+<style>html.zmp-lite *,html.zmp-lite *::before,html.zmp-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.zmp-lite *:not(canvas){filter:none!important}
+.zmp-off,.zmp-off *{animation-play-state:paused!important}</style>
+<script>(function(){'use strict';if(window.__zmp)return;window.__zmp=true;
+var lite=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||
+(navigator.connection&&navigator.connection.saveData)||
+(Math.min(screen.width,screen.height)<=430&&'ontouchstart'in window);
+if(lite){document.documentElement.classList.add('zmp-lite');
+document.documentElement.classList.add('zperf-lite');window.__zperfLite=true;
+if(window.CanvasRenderingContext2D){try{
+var d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');
+if(!d||d.configurable)Object.defineProperty(CanvasRenderingContext2D.prototype,
+'shadowBlur',{get:function(){return 0},set:function(){},configurable:true});
+}catch(e){}}}
+function svgPause(root,off){try{var list=root.tagName&&root.tagName.toLowerCase()==='svg'?
+[root]:root.querySelectorAll?root.querySelectorAll('svg'):[]; 
+for(var i=0;i<list.length;i++){try{off?list[i].pauseAnimations():
+list[i].unpauseAnimations()}catch(e){}}}catch(e){}}
+function watch(){if(!('IntersectionObserver'in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(en){
+var el=en.target,off=!en.isIntersecting;el.classList.toggle('zmp-off',off);
+svgPause(el,off);
+if(el.tagName==='VIDEO'){if(off){el.__zmpWasPlaying=!el.paused;el.pause()}
+else if(el.__zmpWasPlaying)el.play().catch(function(){})}
+})},{rootMargin:'120px 0px'});
+document.querySelectorAll('canvas,video,.stage,.boardwrap').forEach(function(el){
+if(!el.__zmpWatch){el.__zmpWatch=1;io.observe(el)}})}
+function init(){watch();setTimeout(watch,1600);setTimeout(watch,4200);
+document.querySelectorAll('img').forEach(function(img,i){img.decoding='async';
+if(i>0&&!img.loading)img.loading='lazy'})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+document.addEventListener('visibilitychange',function(){
+var hidden=document.hidden;svgPause(document,hidden);
+document.querySelectorAll('video').forEach(function(v){
+if(hidden){v.__zmpWasPlaying=!v.paused;v.pause()}
+else if(v.__zmpWasPlaying&&!v.classList.contains('zmp-off'))
+v.play().catch(function(){})})});
+})();</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- ZLAB-PLAYBACK -->
@@ -487,7 +528,7 @@
   --line:rgba(217,180,91,.22); --line2:rgba(255,255,255,.09);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;color:var(--ink);
+body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;color:var(--ink);
   min-height:100dvh;overflow-x:hidden;
   background:
     radial-gradient(1000px 520px at 50% -160px, rgba(217,180,91,.15), transparent 62%),
@@ -635,8 +676,8 @@ footer .sub{color:var(--faint);font-size:13px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ===== Saleh name branding ===== */
-@font-face{font-family:'Gochi Hand';src:url(data:font/woff2;base64,d09GMgABAAAAAAvwABEAAAAAEfQAAAuWAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbEBwaBmAAgRQIBgmCYREICpYok3sBNgIkA0QLJAAEIAWDdgcgDAcbeA9RVLCCKH4kxjZqtgOVSifYYjlzmOCxpuFpm/+OiFaPtEBnNlgN2qgzG23YGra20F5pj0WH+iuCh97bv+020UAiC6TAA4kTS8Mk0oQS6tX/AOGw/9xPbYHUCM6jYw9qxs+YJD/XBgopvw9ihCR7M3LCfTc6P0kg9ZQX2/bTvzDbHetRXgzjFBFH+/daB0AAIBHUESAtaX0dAALppkSAFzh49xZrcWs9wAGPI+vz2AcNoI/mBQA0ODdCPkIKwI6QWxu35hYQDtbZXf+5AsAtg4xiViK++mwUhgBuTiRnCQnZQhSjLkLzfwUJzI1Gkgy5SpSpVKtBs85fAMBUHGdxq4q/2a265rxTls066ogZUyYMB8HncvHAk5tysuFTs09A0J7lPPT/1qntTuCR+kKVDVLCsKZKLesXqWwIpQ1yETMkwaIfS+TR6dnSHNh8UnGlsCoariwutaHkDv7bpsyc4w7bQMZcdVucOYtt4TnCN0NlOTmBqhCSzI1CgGQark7jrsaK/csEtDIBnohUpGanZQ+tzagW2sLVOUKxGNbYrqdm266rheKcnGsMUyh2rN4qXskOrMK4qDAuD8swLFz1gRyz2dclFduMZlBolubc27l+7XkI6DbhXTakXGOTxlSaGV+FUKI7srfmCMU5apUNr0zIyNaohWIhVLtx5H+AClDSQUp2QQFAUS30HiDyUOAopL0IB0T7T+PSjClJu3y5btxwlj/TF3ZgBCXlma9CpvWs2XVRn2i5AoyZA7dfL7u90fzw4gpkIuDBhWXb9TzLPCAEIaLrmt/wcL9rTTI0KupBpsPXHhEtR4uIlnWVNftcNm+dAMbL3q9hfebACADGCat1EDL1l/nGQWC87j2ART3ZkQFgvfJgFdGYd/e9S5BpFDIdv3SJaLlwZRkYNRDMazhLN9pt5r32uR6yBYfZYBkwrgLj3PnTAw3I9PYYU1a1J1ZXr8hll26tZx2/de2SnyBordbhrqWeY4KhNUhWGEeGc5cWTXhNFEGmdRLILsR0jfBGzmu2dp59+/QcMD5ZxeC0qITDxxdN71H50SsLCcNc4ZkYW4vc4poxPAaZFhRmSWknkRQ0HHB0nj2o7+SNXL9+2WkAGI/KV1e1Ry/4lw8MsGwE8xDhLiDHxuny6/CBEWC8IC+2wnLPcZ3UpB5ckb1Ll+/LJrNKd3bt4U1701D5ynXxMXqMkNltKbZgae68GiB0Ujvb5OzsBoevB7PRV8lyoy/nPpRzfNFx9g6chauUeI0AjFfilq5nrb2lGzJBJg4750t6WNtpEi3cGZEloUmdQ4GR08KQADYMDOgk+0KL5boR3a0S/G244nR5U+XogQKucIqDtHAvJJh62vPX6iLz3ENLhBByhxeHGwsX75bHLhuNILWyO64xtnipuqJNb7xBNkYc35VD88snrjywGb2pWt8ay08hso6wuLjQ2mxhtdtkjQv8mQqVcVAfFU7IHJ87XapcizEzR+a8Q/Zrb721Fsue6YEz8xP8/WFNz92OoKjnmaamTr6jnOOuz/IGmyCK5xJML8CBtAzmx83HXPbc9Bw7tiDIltQNfRXi0Q5X1kEjHSZJDwNML80Bu4jR4n3JXpmUdrX94D48Bkgnxqa2L3FheQJdtmnRazSnp42jkq/CcbtoRTD5XxUTZBoimI+wzr+uLRCFqpxiHLXYk7mEQkImlie3+Ac2Ez88FodPxcdh74AUup24MI7nEunlJ0Ck5HCVH4CpX5E3PnyBEk06ChzCjjwmwYhYGD9zd4zNnHb5xot9Lh6Lp+mJ29iHhLPwlDic6k1lb7okoQqUPSWi+y6PJE+EZeQXzynOdGbdSQKvlNknMku6RQVMpuh+MpqLtoMfnYqhFXOa+HW8Qs7asVkMe+v3yfxMWhpeSvWPRESjzeEk4ucUls7tJtfuN5k7P7JIPxZ6y35j6zX74ai6WknSWRDxUkzaJI/LNGgzMpRy2dNobe5wROfhEjxZRy3BmTM9CRt9GKGYJ3xPV8OWWRlNfbOwOsi7sN13i9azwFP9G5MJ3w+uU+b163X7BA5BEf51Pvs9pzYc4cRpw0n0cP5xtugbYyw3Ca5WGBSl0kggsAYHlusTu10iWEP0fI5LYJo+tTu1P6U7VZ8amO7i5KSO8stxLbYroajEyQg15V0RPve9dxLtnHMZbnzZ+AiT2ZAb0KLuSG7Jzi3xrQuKjairiOuVBYf0iFq8S+Pj8l1qgvglnD/4OM/t9++CHZ9JjQ4YJVdLUcci4qD9UJwk4ke5deK7JxTm/P6Fr5ChieEYO24mNSYhEbIikxPaEIXEBLZk947e2BIys2WHdPoJk44i/DUTi95NicF/5MZnHpUncC76I5vQhm0kI74aLXLosEQmwxOzZDblppZwFlEs2n8jCa1i4WBOFOXdRyKO9QCvVUv/hGUomCdE4L3jKN++qESz0Q4O8R4JgbHLSCqpj/MBCihbqv3KxElBbhlebMU/Rg4CRtAQyBTkntjNQWzsw2Ey11EkmtUos4Sq5DYjryeDQLKU9LzfU+eVZrfNPtlDEzxccXDH1qGysSB5Dv290+lEXLbzkFRR4FoUm58fU+yqV0g0cPqNZdD1GePLDU/cPuWSMVzxbxZuSOU4q4azmz2Hz3YiE6/uv3Y/wRShb/Idy8303ltQYQxMLDwVmxKynUBe/jFQkIJgOCXLNFGBhQEMIYp+PjTRJ8ExjgPHxmekhgor3RMjXUBg0dv3RbSpHz57TLF/6/eG0E5XEyc8bbdTfUJCNTXS8gFd3iKhMJlRzxyoLhh7tb7JkLpDGRNvdNEn+JYFOTtEncx0yMyVsDbTBQ3hsky2yjWXlu2Qobxg/5GOTs3JFIqctVyN4iqXK6InYPMIBWSgiCJt0FI0NHsi/qe2ZrHirF29x38NYSf29gf2eFWkRharqL+v8hnMybr2kFDHt+RWezqlt6Dvrz5rjMFFl+heHR6m7EqtbcjbHHlANqXd+fFS6hE2B0UYjKLqCMqYze5lKSFlfkE6DUC23KrdxQtQ7CIbSAOkm9htFAsGbxLHZ7Tr06td/OMNGRlW1Vvb5Stjb0ncNysKecdcewPjJEkjf6b/3R4yoxP43LNDL9sHw4B3EkCvW7wvaXgB7Z8lkbIFN3nX2Wdp47gOqezGtySZdLNcQexjjvGOCxZ5k8wuYjLQJ9A7+fQbPjdg7u7mxT5Nn3s3P6BoLrqnK/ZIYX7iEVP3SmyxfiasrTFi9OmwS444PnxDQVCwa0ViYqVrSENbsyFCUa9JLVSBxq/l7Y5qfj61Dm0ISSWNRrr+EEQ8ZZFBuCzxOc+z0adU2r55EvXQbgRXEVDJa47So4liYmHADl12o7PaMYX8t4HP+KDnOxqDVXEE/CwINgTWlRWYNdOOx7PVXWEpuHD6zrB3dWPVGcGuCS5nJ2voqGjSDrTa7kxbhb3kp7dIai8lKRz3GQ2Vju1AaVU0pcAdW48rwyZRmU2dhfaCj0RyZC2yC/RBtekMRh8R43tPFkP/bXBAb/buza379dTgX3F2ODQAAAAPrzMAAAAejXlv/ffuP1ew490VAIAzWhz9sVDYlxP4H4XvOyDQ41Mgz0rETvVbd/Ifzm03dT0rqKlASDYBhwwAmBQDYe7GyETgF7fYpSMglFWs+gMMKN86wwDlFtRIDoILIZFeAyvXjSfelv4EQBWE5acqBEpgqpASg3UUxaxCE0TRs2FIogtEadCoU7MqFSq1gjnZyBnM0wYeOq4UdrHalGnWqtjaZarSqEGFZsvLQW4kTSeGLtdNZdTprYa59TFRWMfNbOY8FsAMHHxzVo6mK9OSibf3eank0ULWl8mTI2UdC0FtiRgNNuJ4LjG8mHlCKUmqoLAXI9N/6nibdRSHRiMObyZlWUO4mwVYIOyeh9LciwkqAb1QA6WuDrNFVWYG+7VshBG6hcxJqmKSSNjZ/+WgnPaPMYHaDQA=) format('woff2');font-display:swap}
-.sig{font-family:'Gochi Hand','Segoe Script',cursive;direction:ltr;color:var(--gold2,#f3da8f);
+
+.sig{font-family:'IBM Plex Sans Arabic','Segoe Script',cursive;direction:ltr;color:var(--gold2,#f3da8f);
   text-shadow:0 2px 14px rgba(217,180,91,.35);line-height:1.2}
 .foot-credit{margin-top:10px;color:var(--muted,#a7b6d4);font-size:13.5px;line-height:1.9}
 .foot-credit b{color:var(--gold2,#f3da8f)}
@@ -936,7 +977,7 @@ function line(c,x1,y1,x2,y2,color,w=2.4,dash){
 }
 function label(c,txt,x,y,color=IVORY,size=15,align='center',weight=800){
   c.direction=/[A-Za-z]/.test(txt)?'ltr':'rtl';
-  c.fillStyle=color;c.font=weight+' '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
+  c.fillStyle=color;c.font=weight+' '+size+'px IBM Plex Sans Arabic,"Segoe UI",Tahoma,sans-serif';
   const tw=c.measureText(txt).width,W=c.canvas.clientWidth||354;
   if(align==='center')x=Math.max(tw/2+4,Math.min(W-tw/2-4,x));
   else if(align==='left')x=Math.max(4,Math.min(W-tw-4,x));
@@ -948,7 +989,7 @@ const _pillQ=[];
 function pill(c,txt,x,y,color=IVORY,size=13){ _pillQ.push([c,txt,x,y,color,size]); }
 function flushPills(){ while(_pillQ.length){ const a=_pillQ.shift(); pillNow(...a); } }
 function pillNow(c,txt,x,y,color=IVORY,size=13){
-  c.font='800 '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
+  c.font='800 '+size+'px IBM Plex Sans Arabic,"Segoe UI",Tahoma,sans-serif';
   const w=c.measureText(txt).width+20, h=size+11, W=c.canvas.clientWidth||354;
   if(y<54&&x+w/2>W-196) y=66; /* avoid stage tag zone (top-right) */
   x=Math.max(w/2+4,Math.min(W-w/2-4,x)); y=Math.max(h/2+4,Math.min((c.canvas.clientHeight||300)-h/2-4,y));
@@ -2596,7 +2637,7 @@ render(); requestAnimationFrame(loop);
       var sym = toSymbols(txt);
       if (!sym) return;
       var size = (name === 'labelBG') ? (arguments[5] || 14) : 14.5;
-      c.font = '900 ' + size + 'px Cairo,"Segoe UI",Tahoma,sans-serif';
+      c.font = '900 ' + size + 'px IBM Plex Sans Arabic,"Segoe UI",Tahoma,sans-serif';
       var w = _measure.call(c, sym).width + 22;
       var res = resolve(c.canvas, { x0: x - w / 2, y0: y - 14, x1: x + w / 2, y1: y + 14 });
       reg(c.canvas).suppress = true;
@@ -2763,290 +2804,6 @@ P.fillText=function(txt,x,y,maxW){
 })();
 </script>
 <!-- /ZLAB-QA1140 -->
-<!--ZLAB-EASE--><style>
-/* ZLAB-EASE declutter: keep experiment/values/steps/sliders/ideas/notebook */
-body{padding-bottom:28px!important}
-#zoNav,#zwFab,#zwPanel,.zholobadge,#zhud,#zhud4,.zg-wrap,.zg-prem,
-#zlab-rules,#premiumCard,#photoPanel,#correctCard,.cine-panel,.zl-steps,
-#zpDiscoverBtn,#zpChallengeBtn,#zpVideoBtn,#zpSoundBtn,#zpAdaptiveBtn,
-#zpDiscover,#zpSound,.stats{display:none!important}
-.hero{padding:14px 6px 4px!important}
-.hero .logo{width:72px!important}
-.hero h1 .zlab{font-size:42px!important}
-.hero h1 .ar{font-size:23px!important;margin-top:2px!important}
-.hero .tagline,.hero .sub{font-size:16px!important;margin-top:8px!important}
-.eyebrow{display:none!important}
-#zhud4,.e4{display:none!important}
-.zl-find{margin-top:10px!important}
-#zeResults{display:none;margin-top:10px}
-#zeResults.show{display:block}
-.ze-row{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;
- margin:8px 0;border-radius:16px;background:var(--card,#1c1c1e);
- border:1px solid var(--bd,#38383a);color:inherit;text-decoration:none}
-.ze-row:active{transform:scale(.99)}
-.ze-row b{font-size:16.5px;line-height:1.5}
-.ze-row small{display:block;opacity:.65;font-size:13px;line-height:1.5}
-.ze-row .ze-go{margin-inline-start:auto;font-size:20px;opacity:.7}
-.ze-recent{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ze-recent a{min-height:48px;display:inline-flex;align-items:center;padding:8px 14px;
- border-radius:999px;border:1px solid var(--bd,#38383a);background:var(--card2,#2c2c2e);
- color:inherit;text-decoration:none;font-weight:800;font-size:14.5px}
-#zeFilter{width:100%;box-sizing:border-box;min-height:52px;margin:10px 0 2px;
- padding:10px 16px;border-radius:16px;border:1px solid var(--bd,#38383a);
- background:var(--card,#1c1c1e);color:inherit;font-family:inherit;font-size:16px}
-.ze-card{max-width:880px;margin:22px auto;padding:16px;border-radius:20px;
- background:var(--card,#1c1c1e);border:1px solid var(--bd,#38383a);line-height:1.8}
-.ze-card h3{margin:0 0 6px;font-size:18px}
-.ze-card p{margin:6px 0}
-.ze-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
-@media(min-width:640px){.ze-actions{grid-template-columns:repeat(4,1fr)}}
-.ze-actions button,.ze-card summary{min-height:56px;border-radius:16px;cursor:pointer;
- font-family:inherit;font-size:16px;font-weight:800}
-.ze-actions button{border:1px solid var(--bd,#38383a);background:var(--card2,#2c2c2e);color:inherit}
-.ze-actions button:active{transform:scale(.97)}
-.ze-card details{border-top:1px solid var(--bd,#38383a);padding:6px 0}
-.ze-card summary{display:flex;align-items:center;list-style:none}
-.ze-card summary::-webkit-details-marker{display:none}
-.ze-card table{width:100%;border-collapse:collapse;font-size:13px}
-.ze-card td,.ze-card th{border:1px solid var(--bd,#38383a);padding:6px;text-align:center}
-.ze-voc{display:flex;flex-wrap:wrap;gap:6px}
-.ze-voc span{border:1px solid var(--bd,#38383a);border-radius:999px;padding:5px 11px;font-size:14px}
-.ze-task{display:flex;gap:8px;align-items:center;padding:4px 0}
-.ze-snap{width:100%;border-radius:14px;margin-top:8px}
-.ze-mini button{min-height:48px;border-radius:12px;border:1px solid var(--bd,#38383a);
- background:transparent;color:inherit;font-family:inherit;font-weight:800;padding:8px 14px;cursor:pointer}
-.zwTool{position:fixed;z-index:99979;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#zwRuler{width:230px;height:38px;background:rgba(255,215,106,.9);color:#222;border-radius:6px;
- font:700 10px system-ui;padding:3px 6px;box-sizing:border-box;
- background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.65) 22px 23px)}
-#zwProt{width:170px;height:92px;border:2px solid rgba(120,220,255,.95);border-bottom:none;
- border-radius:170px 170px 0 0;color:#bfeaff;font:700 11px system-ui;text-align:center;
- background:rgba(40,140,220,.16)}
-</style><script>
-
-(function(){'use strict';if(window.__zlabEase)return;window.__zlabEase=1;
-var IDX=[{"t": "سرعة الموجة: التردد × الطول الموجي", "c": "خصائص الموجة", "l": "الدرس ٢-٤ — الموجات ومفاهيمها", "g": "g2t1", "h": "waves-optics/?exp=wave", "lab": "waves-optics"}, {"t": "انعكاس الضوء عن سطح مستوٍ", "c": "الانعكاس", "l": "الدرس ٢-٩ — انعكاس وانكسار الضوء", "g": "g2t1", "h": "waves-optics/?exp=reflection", "lab": "waves-optics"}, {"t": "الانكسار والانعكاس الكلي الداخلي", "c": "الانكسار", "l": "الدرس ٢-٩ — الانكسار والانعكاس الكلي", "g": "g2t1", "h": "waves-optics/?exp=refraction", "lab": "waves-optics"}, {"t": "تكوين الصور بالعدسات والمرايا", "c": "عدسات ومرايا", "l": "الدرس ٢-١٠ — العدسات والصور", "g": "g2t1", "h": "waves-optics/?exp=lens", "lab": "waves-optics"}, {"t": "تداخل الضوء: تجربة الشقين (يونج)", "c": "تداخل الشقين", "l": "الدرس ٢-١١ — تجربة يونج", "g": "g2t1", "h": "waves-optics/?exp=slit", "lab": "waves-optics"}, {"t": "الحركة التوافقية البسيطة: سرعة وعجلة وطاقة", "c": "حركة توافقية", "l": "الدرس ٢-١ — الحركة التوافقية البسيطة", "g": "g2t1", "h": "waves-optics/?exp=shm", "lab": "waves-optics"}, {"t": "البندول الزنبركي: الزمن الدوري وثابت الزنبرك", "c": "بندول زنبركي", "l": "الدرس ٢-٢ — البندول الزنبركي", "g": "g2t1", "h": "waves-optics/?exp=spring", "lab": "waves-optics"}, {"t": "البندول البسيط: الطول هو اللي بيحكم", "c": "بندول بسيط", "l": "الدرس ٢-٣ — البندول البسيط", "g": "g2t1", "h": "waves-optics/?exp=pendulum", "lab": "waves-optics"}, {"t": "الموجات الموقوفة على وتر: عقد وبطون", "c": "موجات موقوفة", "l": "الدرس ٢-٥ — تداخل الموجات والموجات الموقوفة", "g": "g2t1", "h": "waves-optics/?exp=standing", "lab": "waves-optics"}, {"t": "انكسار الموجات: التردد ثابت والطول الموجي يتغير", "c": "انكسار الموجات", "l": "الدرس ٢-٦ — انكسار الموجات", "g": "g2t1", "h": "waves-optics/?exp=wave-refraction", "lab": "waves-optics"}, {"t": "تداخل الصوت: فرق المسار بيحدد تسمع ولا لأ", "c": "تداخل الصوت", "l": "الدرس ٢-٧ — تداخل موجات الصوت", "g": "g2t1", "h": "waves-optics/?exp=sound-interference", "lab": "waves-optics"}, {"t": "تأثير دوبلر: الصوت بيحدّ لما يقرب", "c": "دوبلر", "l": "الدرس ٢-٨ — تأثير دوبلر", "g": "g2t1", "h": "waves-optics/?exp=doppler", "lab": "waves-optics"}, {"t": "العمق الظاهري: العملة باينة أقرب من حقيقتها", "c": "عمق ظاهري", "l": "الدرس ٢-٩ — الانكسار والعمق الظاهري", "g": "g2t1", "h": "waves-optics/?exp=apparent-depth", "lab": "waves-optics"}, {"t": "المنشور الثلاثي: انحراف وتفريق ألوان", "c": "المنشور", "l": "كتاب الموجات — المنشور والتفريق اللوني", "g": "g2t1", "h": "waves-optics/?exp=prism", "lab": "waves-optics"}, {"t": "الحيود: شق مفرد ومحززة", "c": "حيود ومحززة", "l": "الدرس ٢-١١ — الحيود ومحززة الحيود", "g": "g2t1", "h": "waves-optics/?exp=diffraction", "lab": "waves-optics"}];
-var path=location.pathname;
-var isHub=/\/labs\/(index\.html)?$/.test(path);
-var isCircuit=/circuit-solver/.test(path)||/\/circuit-solver\//.test(path)||
-  (!isHub&&!/\/labs\/[^\/]+\//.test(path));
-function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
- return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'')
- .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
- .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).trim()}
-/* declutter leftovers that wrap kept items */
-['zl2Mission','zl2Exam','zl2Weak','zl2Timer','zl2GoalText','zl2Progress'].forEach(function(id){
- var e=document.getElementById(id);if(!e)return;
- var card=e.closest('.zl2-card,section');
- if(card&&!card.querySelector('#zl2Review'))card.style.display='none';else e.style.display='none';});
-document.querySelectorAll('h2').forEach(function(h){
- if(/أدوات Z LAB الذكية/.test(h.textContent))h.textContent='📓 دفتري ومراجعتي';
- if(/مجاني بالكامل/.test(h.textContent)){var s=h.closest('section');if(s)s.style.display='none';}});
-
-if(isHub){
- /* remembered grade/term: returning student = 0 taps to filter */
- var chips=document.getElementById('zlChips'),search=document.getElementById('zlSearch');
- var savedGrade=load('zlabGrade',null);
- if(chips){
-  chips.addEventListener('click',function(e){
-   var b=e.target.closest('button[data-g]');if(b)save('zlabGrade',b.getAttribute('data-g'));});
-  if(savedGrade&&savedGrade!=='all'){
-   var sb=chips.querySelector('button[data-g="'+savedGrade+'"]');
-   if(sb)[80,450,1100].forEach(function(d){setTimeout(function(){
-   if(!sb.classList.contains('on'))sb.click();},d)});}}
- /* experiment-level search: type -> tap result -> experiment + answer */
- if(search){
-  var box=document.createElement('div');box.id='zeResults';
-  box.setAttribute('aria-live','polite');
-  search.parentNode.insertBefore(box,search.nextSibling);
-  var renderRes=function(){
-   var q=norm(search.value);
-   if(q.length<2){box.className='';box.innerHTML='';return;}
-   var on=chips?chips.querySelector('button.on'):null;
-   var g=on?on.getAttribute('data-g'):'all';
-   var hits=IDX.filter(function(x){
-     return (g==='all'||x.g===g)&&norm(x.t+' '+x.c+' '+x.l).indexOf(q)>-1;}).slice(0,8);
-   box.innerHTML=hits.map(function(x){
-     return '<a class="ze-row" href="'+x.h+'"><span><b>'+esc(x.c)+'</b>'+
-      '<small>'+esc(x.t)+(x.l?' · '+esc(x.l):'')+'</small></span>'+
-      '<span class="ze-go">←</span></a>';}).join('')||
-     '<p style="opacity:.75;margin:10px 2px">مفيش تجربة بالاسم ده — جرّب كلمة أقصر.</p>';
-   box.className='show';};
-  search.addEventListener('input',renderRes);
-  if(chips)chips.addEventListener('click',function(){setTimeout(renderRes,30)});
-  search.addEventListener('keydown',function(e){
-   if(e.key==='Enter'){var f=box.querySelector('.ze-row');if(f)location.href=f.getAttribute('href');}});}
- /* continue where left: exact experiment, 1 tap; recent 3 as chips */
- var last=load('zlabLastExp',null),recent=load('zlabRecentExp',[]),
-     resume=document.getElementById('zlResume');
- if(resume&&last&&last.href){
-  resume.innerHTML='👋 <b>كمّل من حيث وقفت:</b> «'+esc(last.title)+'»<br>'+
-   '<a href="'+esc(last.href)+'">ارجع للتجربة ←</a>'+
-   (recent.length>1?'<div class="ze-recent">'+recent.slice(1,4).map(function(r){
-     return '<a href="'+esc(r.href)+'">'+esc(r.title)+'</a>';}).join('')+'</div>':'');
-  resume.classList.add('show');}
- return;
-}
-
-/* ---- experiment pages ---- */
-function remember(title,href){
- if(!title||!href)return;
- var item={title:title,href:href,ts:Date.now()};
- save('zlabLastExp',item);
- var r=load('zlabRecentExp',[]).filter(function(x){return x.href!==href});
- r.unshift(item);save('zlabRecentExp',r.slice(0,4));}
-var chipsBox=document.getElementById('chips')||document.getElementById('presets');
-function activeChip(){return chipsBox?chipsBox.querySelector('.chip.on,.chip.active,button.on'):null}
-function chipTitle(c){return c?c.textContent.replace(/^\s*\d+\s*/,'').replace(/🔒/g,'').trim():''}
-function currentHref(){
- if(isCircuit){var c=activeChip(),id=c&&c.getAttribute('data-preset');
-   return id?'../circuit-solver/?preset='+id:null;}
- var q=new URLSearchParams(location.search).get('exp');
- if(q)return location.pathname.split('/').slice(-2,-1)[0]+'/?exp='+q;
- var chips=chipsBox?[].slice.call(chipsBox.querySelectorAll('.chip,button')):[];
- var i=chips.indexOf(activeChip());
- return i>=0?location.pathname.split('/').slice(-2,-1)[0]+'/?exp='+
-   (IDX.filter(function(x){return x.lab===location.pathname.split('/').slice(-2,-1)[0]})[i]||{}).h
-   .split('exp=')[1]:null;}
-setTimeout(function(){remember(chipTitle(activeChip()),currentHref())},900);
-if(chipsBox)chipsBox.addEventListener('click',function(){
- setTimeout(function(){remember(chipTitle(activeChip()),currentHref())},250);});
-
-/* in-lab filter: find any experiment without scrolling the chip strip */
-if(chipsBox){
- var f=document.createElement('input');f.id='zeFilter';f.type='search';
- f.placeholder='🔍 ابحث في تجارب المعمل…';f.setAttribute('aria-label','ابحث في تجارب المعمل');
- chipsBox.parentNode.insertBefore(f,chipsBox);
- f.addEventListener('input',function(){
-  var q=norm(f.value);
-  [].forEach.call(chipsBox.querySelectorAll('.chip,button'),function(c){
-   c.style.display=(!q||norm(c.textContent).indexOf(q)>-1)?'':'none';});});
- f.addEventListener('keydown',function(e){
-  if(e.key==='Enter'){var v=[].slice.call(chipsBox.querySelectorAll('.chip,button'))
-   .filter(function(c){return c.style.display!=='none'})[0];if(v)v.click();}});}
-
-/* world-lab features, native inline (no FAB/panel/branding).
-   Fallback only: calm's #znative (same features) wins when present. */
-setTimeout(function(){if(document.getElementById('znative'))return;
-var LABS={
-circuit:{n:'الدوائر الكهربائية',story:'انقطعت الكهرباء عن ورشة صغيرة، ومهمتك ترجع تشغّلها بأقل مقاومة مكافئة من غير ما تحرق الفيوز.',warm:'لو زوّدت مقاومة على التوازي، المقاومة المكافئة تزيد ولا تقل؟ خمّن قبل ما تجرّب.',vocab:[['المقاومة المكافئة','Req'],['فرق الجهد','V'],['شدة التيار','I'],['قانون أوم','V=IR'],['التوصيل على التوازي','نفس الجهد'],['القدرة','P=VI']]},
-magnetism:{n:'المغناطيسية',story:'بوصلة فريق إنقاذ اتلخبطت جنب سلك شايل تيار، ومهمتك تحدد اتجاه المجال وقيمته.',warm:'لو عكست اتجاه التيار، إيه اللي يحصل لاتجاه المجال المغناطيسي؟',vocab:[['كثافة الفيض','B'],['الفيض المغناطيسي','Φ'],['قاعدة اليد اليمنى','الاتجاه'],['العزم المغناطيسي','τ'],['نقطة التعادل','B=0'],['النفاذية','μ']]},
-'induction-ac':{n:'الحث والتيار المتردد',story:'مولّد محطة صغيرة وقف، ومهمتك ترجع تولّد قوة دافعة مستحثة وتظبط ترددها.',warm:'المغناطيس ثابت جوه الملف: فيه تيار مستحث ولا لأ؟ وليه؟',vocab:[['القوة الدافعة المستحثة','ε'],['قانون فاراداي','ε=-NΔΦ/Δt'],['قانون لنز','يعاكس التغير'],['القيمة الفعالة','Irms'],['الرنين','XL=XC'],['المحول','Np/Ns']]},
-modern:{n:'الفيزياء الحديثة',story:'حساس ضوئي في قمر صناعي مش بيستجيب، ومهمتك تختار فوتونات طاقتها كافية لتحرير الإلكترونات.',warm:'تزود شدة الضوء ولا تردده عشان تطلّع إلكترونات أسرع؟',vocab:[['الفوتون','E=hf'],['دالة الشغل','φ'],['طاقة الحركة العظمى','Kmax'],['مستويات الطاقة','بور'],['الطيف','λ'],['الثنائي','Diode']]},
-mechanics:{n:'الميكانيكا',story:'مهندس ملاهي بيصمم لعبة آمنة، ومهمتك تتحقق من السرعات والشد قبل الافتتاح.',warm:'عند أعلى نقطة في المقذوف، السرعة صفر ولا المركبة الرأسية بس؟',vocab:[['الإزاحة','x'],['العجلة','a'],['كمية التحرك','p=mv'],['الشغل','W'],['طاقة الحركة','½mv²'],['الشد','T']]},
-'waves-optics':{n:'الموجات والبصريات',story:'فريق تصوير عاوز صورة واضحة بعدسة واحدة، ومهمتك تظبط مكان الصورة وحجمها.',warm:'الجسم قرب من العدسة المحدبة: الصورة تكبر ولا تصغر؟',vocab:[['الطول الموجي','λ'],['التردد','f'],['الانكسار','سنل'],['البعد البؤري','f'],['التكبير','m'],['الحيود','شقا يونج']]},
-'heat-gases':{n:'الحرارة والغازات',story:'أسطوانة غاز في مصنع سخنت فجأة، ومهمتك تتوقع الضغط قبل ما الصمام يفتح.',warm:'في قانون شارل بنستخدم درجة الحرارة بالمئوي ولا بالكلفن؟ وليه؟',vocab:[['الضغط','P'],['الحجم','V'],['درجة الحرارة المطلقة','K'],['قانون بويل','PV=ثابت'],['القانون الأول','ΔU=Q-W'],['الحرارة النوعية','c']]}};
-var key='circuit';for(var k in LABS)if(path.indexOf('/'+k+'/')>=0)key=k;
-var L=LABS[key];
-var st=load('zlabWorld',{points:0,done:{},rows:{}});
-st.rows[key]=st.rows[key]||[];st.done[key]=st.done[key]||{};
-var anchor=document.getElementById('panel')||document.getElementById('solutionCard');
-if(!anchor||document.getElementById('znative'))return;
-var card=document.createElement('section');card.className='ze-card';card.id='zeNative';
-anchor.parentNode.insertBefore(card,anchor.nextSibling);
-var snapA=null;
-function sliders(){return[].slice.call(document.querySelectorAll('input[type=range]'))
- .filter(function(s){return s.offsetParent!==null}).slice(0,6)}
-function labelOf(s){var p=s.closest('label,div'),t=p?(p.innerText||'').split('\n')[0].slice(0,26):'';
- return t||s.id||'متغير'}
-function resultText(){var els=document.querySelectorAll(
- '[class*=result],[id*=result],[class*=readout],[class*=output],.hud-val');
- for(var i=0;i<els.length;i++){var t=(els[i].innerText||'').trim();
-  if(t&&/\d/.test(t)&&t.length<90)return t.replace(/\n/g,' ')}return ''}
-function currentTxt(){return sliders().map(function(s){return labelOf(s)+'='+s.value}).join(' · ')+
- (resultText()?' → '+resultText():'')}
-function num(t){var m=String(t).replace(/[٠-٩]/g,function(d){
- return'٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/-?\d+(\.\d+)?([eE][-+]?\d+)?/);
- return m?parseFloat(m[0]):null}
-function award(task,pts){if(st.done[key][task])return;st.done[key][task]=1;
- st.points+=pts;save('zlabWorld',st)}
-function graph(rows){var pts=rows.map(function(r){return[num(r.vars[0]&&r.vars[0][1]),num(r.res)]})
- .filter(function(p){return p[0]!=null&&p[1]!=null});
- if(pts.length<2)return '<p>سجّل قراءتين بنتيجة رقمية عشان الرسم يظهر.</p>';
- var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
- var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
- if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
- award('graph',15);
- var P=pts.map(function(p){return(30+(p[0]-x0)/(x1-x0)*300)+','+(150-(p[1]-y0)/(y1-y0)*125)}).join(' ');
- return '<svg viewBox="0 0 350 175" style="width:100%;background:#111113;border-radius:12px;margin-top:8px" dir="ltr">'+
- '<line x1="30" y1="150" x2="340" y2="150" stroke="#8e8e93"/><line x1="30" y1="150" x2="30" y2="15" stroke="#8e8e93"/>'+
- '<polyline points="'+P+'" fill="none" stroke="#0a84ff" stroke-width="3"/>'+
- pts.map(function(p){return '<circle cx="'+(30+(p[0]-x0)/(x1-x0)*300)+'" cy="'+
-  (150-(p[1]-y0)/(y1-y0)*125)+'" r="5" fill="#f5f5f7"/>'}).join('')+'</svg>'+
- '<p>الرسم من أول متغير مقابل النتيجة. العلاقة طردية ولا عكسية؟</p>'}
-function tasks(){return[['record','سجّل قراءة في جدول البيانات',10],
- ['measure','استخدم المسطرة أو المنقلة',10],
- ['compare','جمّد لقطة وقارنها بعد تغيير متغير واحد',15],
- ['graph','ارسم العلاقة من قراءتين على الأقل',15]]}
-function render(){
- var rows=st.rows[key];
- card.innerHTML='<h3>🎯 مهمة التجربة</h3><p>'+esc(L.story)+'</p>'+
- '<p>🔥 <b>خمّن الأول:</b> '+esc(L.warm)+'</p>'+
- '<div class="ze-actions">'+
- '<button type="button" id="zeRec">➕ سجّل قراءة</button>'+
- '<button type="button" id="zeRuler">📏 مسطرة</button>'+
- '<button type="button" id="zeProt">📐 منقلة</button>'+
- '<button type="button" id="zeSnap">📸 قارن قبل/بعد</button></div>'+
- '<div id="zeSnapBox">'+(snapA?'<p><b>قبل:</b> <span dir="ltr">'+esc(snapA.txt)+'</span></p>'+
-  (snapA.img?'<img class="ze-snap" src="'+snapA.img+'" alt="لقطة قبل">':'')+
-  '<p><b>دلوقتي:</b> <span dir="ltr">'+esc(currentTxt())+'</span></p>'+
-  '<p>غيّر متغيرًا واحدًا بس، وشوف الفرق.</p>':'')+'</div>'+
- '<details id="zeData"'+(rows.length?' open':'')+'><summary>📋 جدول البيانات والرسم'+
-  (rows.length?' ('+rows.length+')':'')+'</summary>'+
-  (rows.length?'<table><tr><th>#</th>'+rows[0].vars.map(function(v){
-    return '<th>'+esc(v[0])+'</th>'}).join('')+'<th>النتيجة</th></tr>'+
-   rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.vars.map(function(v){
-     return '<td dir="ltr">'+esc(v[1])+'</td>'}).join('')+
-     '<td dir="ltr">'+esc(r.res||'—')+'</td></tr>'}).join('')+'</table>'+graph(rows)+
-   '<p class="ze-mini"><button type="button" id="zeCopy">📋 انسخ الجدول</button> '+
-   '<button type="button" id="zeClear">امسح الجدول</button></p>'
-  :'<p>لسه مفيش قراءات. ظبط السلايدرات ودوس «سجّل قراءة».</p>')+'</details>'+
- '<details><summary>📖 مفردات ومهام · ⭐ '+st.points+'</summary>'+
-  '<div class="ze-voc">'+L.vocab.map(function(v){
-   return '<span>'+esc(v[0])+' · <b dir="ltr">'+esc(v[1])+'</b></span>'}).join('')+'</div>'+
-  tasks().map(function(t){return '<div class="ze-task"><span>'+
-   (st.done[key][t[0]]?'✅':'⬜')+'</span><span style="flex:1">'+t[1]+
-   '</span><b dir="ltr">+'+t[2]+'</b></div>'}).join('')+
-  '<p>✍️ اكتب في كراستك: توقعت إيه؟ وحصل إيه فعلًا؟ وليه؟</p></details>';
- wire();}
-function drag(el){el.addEventListener('pointerdown',function(e){
- el.setPointerCapture(e.pointerId);
- var dx=e.clientX-el.offsetLeft,dy=e.clientY-el.offsetTop;
- function mv(ev){el.style.left=(ev.clientX-dx)+'px';el.style.top=(ev.clientY-dy)+'px'}
- function up(){el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)}
- el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
-function tool(id,html,top){var el=document.getElementById(id);
- if(el){el.style.display=el.style.display==='none'?'block':'none';return}
- el=document.createElement('div');el.id=id;el.className='zwTool';el.innerHTML=html;
- el.style.left='60px';el.style.top=top+'px';document.body.appendChild(el);
- drag(el);award('measure',10);render();}
-function wire(){
- var q=function(s){return card.querySelector(s)};
- q('#zeRec').onclick=function(){
-  st.rows[key].push({vars:sliders().map(function(s){return[labelOf(s),s.value]}),res:resultText()});
-  save('zlabWorld',st);award('record',10);render();};
- q('#zeRuler').onclick=function(){tool('zwRuler',
-  '0&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;10 cm',150)};
- q('#zeProt').onclick=function(){tool('zwProt','90°<br>135° &nbsp;&nbsp;&nbsp; 45°<br>180° &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0°',230)};
- q('#zeSnap').onclick=function(){
-  var cs=[].slice.call(document.querySelectorAll('canvas')).filter(function(c){return c.width>80});
-  cs.sort(function(a,b){return b.width*b.height-a.width*a.height});
-  var img='';try{if(cs[0])img=cs[0].toDataURL('image/png')}catch(e){}
-  snapA={img:img,txt:currentTxt()};award('compare',15);render();};
- if(q('#zeClear'))q('#zeClear').onclick=function(){st.rows[key]=[];save('zlabWorld',st);render()};
- if(q('#zeCopy'))q('#zeCopy').onclick=function(){
-  var t=st.rows[key].map(function(r,i){return(i+1)+'\t'+
-   r.vars.map(function(v){return v[0]+'='+v[1]}).join('\t')+'\t'+r.res}).join('\n');
-  if(navigator.clipboard)navigator.clipboard.writeText(t);
-  q('#zeCopy').textContent='✅ اتنسخ'};}
-render();
-},700);
-})();
-
-</script><!--/ZLAB-EASE-->
 
 <!-- ZLAB-SIMPLE -->
 <style id="zlab-simple-css">
@@ -3475,5 +3232,938 @@ renderData();paintPts();
 </script>
 
 <!-- /ZLAB-CALM -->
+<!--ZLAB-EASE--><style>
+/* ZLAB-EASE declutter: keep experiment/values/steps/sliders/ideas/notebook */
+body{padding-bottom:28px!important}
+#zoNav,#zwFab,#zwPanel,.zholobadge,#zhud,#zhud4,.zg-wrap,.zg-prem,
+#zlab-rules,#premiumCard,#photoPanel,#correctCard,.cine-panel,.zl-steps,
+#zpDiscoverBtn,#zpChallengeBtn,#zpVideoBtn,#zpSoundBtn,#zpAdaptiveBtn,
+#zpDiscover,#zpSound,.stats{display:none!important}
+.hero{padding:14px 6px 4px!important}
+.hero .logo{width:72px!important}
+.hero h1 .zlab{font-size:42px!important}
+.hero h1 .ar{font-size:23px!important;margin-top:2px!important}
+.hero .tagline,.hero .sub{font-size:16px!important;margin-top:8px!important}
+.eyebrow{display:none!important}
+#zhud4,.e4{display:none!important}
+.zl-find{margin-top:10px!important}
+#zeResults{display:none;margin-top:10px}
+#zeResults.show{display:block}
+.ze-row{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;
+ margin:8px 0;border-radius:16px;background:var(--card,#1c1c1e);
+ border:1px solid var(--bd,#38383a);color:inherit;text-decoration:none}
+.ze-row:active{transform:scale(.99)}
+.ze-row b{font-size:16.5px;line-height:1.5}
+.ze-row small{display:block;opacity:.65;font-size:13px;line-height:1.5}
+.ze-row .ze-go{margin-inline-start:auto;font-size:20px;opacity:.7}
+.ze-recent{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ze-recent a{min-height:48px;display:inline-flex;align-items:center;padding:8px 14px;
+ border-radius:999px;border:1px solid var(--bd,#38383a);background:var(--card2,#2c2c2e);
+ color:inherit;text-decoration:none;font-weight:800;font-size:14.5px}
+#zeFilter{width:100%;box-sizing:border-box;min-height:52px;margin:10px 0 2px;
+ padding:10px 16px;border-radius:16px;border:1px solid var(--bd,#38383a);
+ background:var(--card,#1c1c1e);color:inherit;font-family:inherit;font-size:16px}
+.ze-card{max-width:880px;margin:22px auto;padding:16px;border-radius:20px;
+ background:var(--card,#1c1c1e);border:1px solid var(--bd,#38383a);line-height:1.8}
+.ze-card h3{margin:0 0 6px;font-size:18px}
+.ze-card p{margin:6px 0}
+.ze-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+@media(min-width:640px){.ze-actions{grid-template-columns:repeat(4,1fr)}}
+.ze-actions button,.ze-card summary{min-height:56px;border-radius:16px;cursor:pointer;
+ font-family:inherit;font-size:16px;font-weight:800}
+.ze-actions button{border:1px solid var(--bd,#38383a);background:var(--card2,#2c2c2e);color:inherit}
+.ze-actions button:active{transform:scale(.97)}
+.ze-card details{border-top:1px solid var(--bd,#38383a);padding:6px 0}
+.ze-card summary{display:flex;align-items:center;list-style:none}
+.ze-card summary::-webkit-details-marker{display:none}
+.ze-card table{width:100%;border-collapse:collapse;font-size:13px}
+.ze-card td,.ze-card th{border:1px solid var(--bd,#38383a);padding:6px;text-align:center}
+.ze-voc{display:flex;flex-wrap:wrap;gap:6px}
+.ze-voc span{border:1px solid var(--bd,#38383a);border-radius:999px;padding:5px 11px;font-size:14px}
+.ze-task{display:flex;gap:8px;align-items:center;padding:4px 0}
+.ze-snap{width:100%;border-radius:14px;margin-top:8px}
+.ze-mini button{min-height:48px;border-radius:12px;border:1px solid var(--bd,#38383a);
+ background:transparent;color:inherit;font-family:inherit;font-weight:800;padding:8px 14px;cursor:pointer}
+.zwTool{position:fixed;z-index:99979;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#zwRuler{width:230px;height:38px;background:rgba(255,215,106,.9);color:#222;border-radius:6px;
+ font:700 10px system-ui;padding:3px 6px;box-sizing:border-box;
+ background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.65) 22px 23px)}
+#zwProt{width:170px;height:92px;border:2px solid rgba(120,220,255,.95);border-bottom:none;
+ border-radius:170px 170px 0 0;color:#bfeaff;font:700 11px system-ui;text-align:center;
+ background:rgba(40,140,220,.16)}
+</style><script>
+
+(function(){'use strict';if(window.__zlabEase)return;window.__zlabEase=1;
+var IDX=[{"t": "سرعة الموجة: التردد × الطول الموجي", "c": "خصائص الموجة", "l": "الدرس ٢-٤ — الموجات ومفاهيمها", "g": "g2t1", "h": "waves-optics/?exp=wave", "lab": "waves-optics"}, {"t": "انعكاس الضوء عن سطح مستوٍ", "c": "الانعكاس", "l": "الدرس ٢-٩ — انعكاس وانكسار الضوء", "g": "g2t1", "h": "waves-optics/?exp=reflection", "lab": "waves-optics"}, {"t": "الانكسار والانعكاس الكلي الداخلي", "c": "الانكسار", "l": "الدرس ٢-٩ — الانكسار والانعكاس الكلي", "g": "g2t1", "h": "waves-optics/?exp=refraction", "lab": "waves-optics"}, {"t": "تكوين الصور بالعدسات والمرايا", "c": "عدسات ومرايا", "l": "الدرس ٢-١٠ — العدسات والصور", "g": "g2t1", "h": "waves-optics/?exp=lens", "lab": "waves-optics"}, {"t": "تداخل الضوء: تجربة الشقين (يونج)", "c": "تداخل الشقين", "l": "الدرس ٢-١١ — تجربة يونج", "g": "g2t1", "h": "waves-optics/?exp=slit", "lab": "waves-optics"}, {"t": "الحركة التوافقية البسيطة: سرعة وعجلة وطاقة", "c": "حركة توافقية", "l": "الدرس ٢-١ — الحركة التوافقية البسيطة", "g": "g2t1", "h": "waves-optics/?exp=shm", "lab": "waves-optics"}, {"t": "البندول الزنبركي: الزمن الدوري وثابت الزنبرك", "c": "بندول زنبركي", "l": "الدرس ٢-٢ — البندول الزنبركي", "g": "g2t1", "h": "waves-optics/?exp=spring", "lab": "waves-optics"}, {"t": "البندول البسيط: الطول هو اللي بيحكم", "c": "بندول بسيط", "l": "الدرس ٢-٣ — البندول البسيط", "g": "g2t1", "h": "waves-optics/?exp=pendulum", "lab": "waves-optics"}, {"t": "الموجات الموقوفة على وتر: عقد وبطون", "c": "موجات موقوفة", "l": "الدرس ٢-٥ — تداخل الموجات والموجات الموقوفة", "g": "g2t1", "h": "waves-optics/?exp=standing", "lab": "waves-optics"}, {"t": "انكسار الموجات: التردد ثابت والطول الموجي يتغير", "c": "انكسار الموجات", "l": "الدرس ٢-٦ — انكسار الموجات", "g": "g2t1", "h": "waves-optics/?exp=wave-refraction", "lab": "waves-optics"}, {"t": "تداخل الصوت: فرق المسار بيحدد تسمع ولا لأ", "c": "تداخل الصوت", "l": "الدرس ٢-٧ — تداخل موجات الصوت", "g": "g2t1", "h": "waves-optics/?exp=sound-interference", "lab": "waves-optics"}, {"t": "تأثير دوبلر: الصوت بيحدّ لما يقرب", "c": "دوبلر", "l": "الدرس ٢-٨ — تأثير دوبلر", "g": "g2t1", "h": "waves-optics/?exp=doppler", "lab": "waves-optics"}, {"t": "العمق الظاهري: العملة باينة أقرب من حقيقتها", "c": "عمق ظاهري", "l": "الدرس ٢-٩ — الانكسار والعمق الظاهري", "g": "g2t1", "h": "waves-optics/?exp=apparent-depth", "lab": "waves-optics"}, {"t": "المنشور الثلاثي: انحراف وتفريق ألوان", "c": "المنشور", "l": "كتاب الموجات — المنشور والتفريق اللوني", "g": "g2t1", "h": "waves-optics/?exp=prism", "lab": "waves-optics"}, {"t": "الحيود: شق مفرد ومحززة", "c": "حيود ومحززة", "l": "الدرس ٢-١١ — الحيود ومحززة الحيود", "g": "g2t1", "h": "waves-optics/?exp=diffraction", "lab": "waves-optics"}];
+var path=location.pathname;
+var isHub=/\/labs\/(index\.html)?$/.test(path);
+var isCircuit=/circuit-solver/.test(path)||/\/circuit-solver\//.test(path)||
+  (!isHub&&!/\/labs\/[^\/]+\//.test(path));
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+ return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٰٟ]/g,'')
+ .replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+ .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).trim()}
+/* declutter leftovers that wrap kept items */
+['zl2Mission','zl2Exam','zl2Weak','zl2Timer','zl2GoalText','zl2Progress'].forEach(function(id){
+ var e=document.getElementById(id);if(!e)return;
+ var card=e.closest('.zl2-card,section');
+ if(card&&!card.querySelector('#zl2Review'))card.style.display='none';else e.style.display='none';});
+document.querySelectorAll('h2').forEach(function(h){
+ if(/أدوات Z LAB الذكية/.test(h.textContent))h.textContent='📓 دفتري ومراجعتي';
+ if(/مجاني بالكامل/.test(h.textContent)){var s=h.closest('section');if(s)s.style.display='none';}});
+
+if(isHub){
+ /* remembered grade/term: returning student = 0 taps to filter */
+ var chips=document.getElementById('zlChips'),search=document.getElementById('zlSearch');
+ var savedGrade=load('zlabGrade',null);
+ if(chips){
+  chips.addEventListener('click',function(e){
+   var b=e.target.closest('button[data-g]');if(b)save('zlabGrade',b.getAttribute('data-g'));});
+  if(savedGrade&&savedGrade!=='all'){
+   var sb=chips.querySelector('button[data-g="'+savedGrade+'"]');
+   if(sb)[80,450,1100].forEach(function(d){setTimeout(function(){
+   if(!sb.classList.contains('on'))sb.click();},d)});}}
+ /* experiment-level search: type -> tap result -> experiment + answer */
+ if(search){
+  var box=document.createElement('div');box.id='zeResults';
+  box.setAttribute('aria-live','polite');
+  search.parentNode.insertBefore(box,search.nextSibling);
+  var renderRes=function(){
+   var q=norm(search.value);
+   if(q.length<2){box.className='';box.innerHTML='';return;}
+   var on=chips?chips.querySelector('button.on'):null;
+   var g=on?on.getAttribute('data-g'):'all';
+   var hits=IDX.filter(function(x){
+     return (g==='all'||x.g===g)&&norm(x.t+' '+x.c+' '+x.l).indexOf(q)>-1;}).slice(0,8);
+   box.innerHTML=hits.map(function(x){
+     return '<a class="ze-row" href="'+x.h+'"><span><b>'+esc(x.c)+'</b>'+
+      '<small>'+esc(x.t)+(x.l?' · '+esc(x.l):'')+'</small></span>'+
+      '<span class="ze-go">←</span></a>';}).join('')||
+     '<p style="opacity:.75;margin:10px 2px">مفيش تجربة بالاسم ده — جرّب كلمة أقصر.</p>';
+   box.className='show';};
+  search.addEventListener('input',renderRes);
+  if(chips)chips.addEventListener('click',function(){setTimeout(renderRes,30)});
+  search.addEventListener('keydown',function(e){
+   if(e.key==='Enter'){var f=box.querySelector('.ze-row');if(f)location.href=f.getAttribute('href');}});}
+ /* continue where left: exact experiment, 1 tap; recent 3 as chips */
+ var last=load('zlabLastExp',null),recent=load('zlabRecentExp',[]),
+     resume=document.getElementById('zlResume');
+ if(resume&&last&&last.href){
+  resume.innerHTML='👋 <b>كمّل من حيث وقفت:</b> «'+esc(last.title)+'»<br>'+
+   '<a href="'+esc(last.href)+'">ارجع للتجربة ←</a>'+
+   (recent.length>1?'<div class="ze-recent">'+recent.slice(1,4).map(function(r){
+     return '<a href="'+esc(r.href)+'">'+esc(r.title)+'</a>';}).join('')+'</div>':'');
+  resume.classList.add('show');}
+ return;
+}
+
+/* ---- experiment pages ---- */
+function remember(title,href){
+ if(!title||!href)return;
+ var item={title:title,href:href,ts:Date.now()};
+ save('zlabLastExp',item);
+ var r=load('zlabRecentExp',[]).filter(function(x){return x.href!==href});
+ r.unshift(item);save('zlabRecentExp',r.slice(0,4));}
+var chipsBox=document.getElementById('chips')||document.getElementById('presets');
+function activeChip(){return chipsBox?chipsBox.querySelector('.chip.on,.chip.active,button.on'):null}
+function chipTitle(c){return c?c.textContent.replace(/^\s*\d+\s*/,'').replace(/🔒/g,'').trim():''}
+function currentHref(){
+ if(isCircuit){var c=activeChip(),id=c&&c.getAttribute('data-preset');
+   return id?'../circuit-solver/?preset='+id:null;}
+ var q=new URLSearchParams(location.search).get('exp');
+ if(q)return location.pathname.split('/').slice(-2,-1)[0]+'/?exp='+q;
+ var chips=chipsBox?[].slice.call(chipsBox.querySelectorAll('.chip,button')):[];
+ var i=chips.indexOf(activeChip());
+ return i>=0?location.pathname.split('/').slice(-2,-1)[0]+'/?exp='+
+   (IDX.filter(function(x){return x.lab===location.pathname.split('/').slice(-2,-1)[0]})[i]||{}).h
+   .split('exp=')[1]:null;}
+setTimeout(function(){remember(chipTitle(activeChip()),currentHref())},900);
+if(chipsBox)chipsBox.addEventListener('click',function(){
+ setTimeout(function(){remember(chipTitle(activeChip()),currentHref())},250);});
+
+/* in-lab filter: find any experiment without scrolling the chip strip */
+if(chipsBox){
+ var f=document.createElement('input');f.id='zeFilter';f.type='search';
+ f.placeholder='🔍 ابحث في تجارب المعمل…';f.setAttribute('aria-label','ابحث في تجارب المعمل');
+ chipsBox.parentNode.insertBefore(f,chipsBox);
+ f.addEventListener('input',function(){
+  var q=norm(f.value);
+  [].forEach.call(chipsBox.querySelectorAll('.chip,button'),function(c){
+   c.style.display=(!q||norm(c.textContent).indexOf(q)>-1)?'':'none';});});
+ f.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){var v=[].slice.call(chipsBox.querySelectorAll('.chip,button'))
+   .filter(function(c){return c.style.display!=='none'})[0];if(v)v.click();}});}
+
+/* world-lab features, native inline (no FAB/panel/branding).
+   Fallback only: calm's #znative (same features) wins when present. */
+setTimeout(function(){if(document.getElementById('znative'))return;
+var LABS={
+circuit:{n:'الدوائر الكهربائية',story:'انقطعت الكهرباء عن ورشة صغيرة، ومهمتك ترجع تشغّلها بأقل مقاومة مكافئة من غير ما تحرق الفيوز.',warm:'لو زوّدت مقاومة على التوازي، المقاومة المكافئة تزيد ولا تقل؟ خمّن قبل ما تجرّب.',vocab:[['المقاومة المكافئة','Req'],['فرق الجهد','V'],['شدة التيار','I'],['قانون أوم','V=IR'],['التوصيل على التوازي','نفس الجهد'],['القدرة','P=VI']]},
+magnetism:{n:'المغناطيسية',story:'بوصلة فريق إنقاذ اتلخبطت جنب سلك شايل تيار، ومهمتك تحدد اتجاه المجال وقيمته.',warm:'لو عكست اتجاه التيار، إيه اللي يحصل لاتجاه المجال المغناطيسي؟',vocab:[['كثافة الفيض','B'],['الفيض المغناطيسي','Φ'],['قاعدة اليد اليمنى','الاتجاه'],['العزم المغناطيسي','τ'],['نقطة التعادل','B=0'],['النفاذية','μ']]},
+'induction-ac':{n:'الحث والتيار المتردد',story:'مولّد محطة صغيرة وقف، ومهمتك ترجع تولّد قوة دافعة مستحثة وتظبط ترددها.',warm:'المغناطيس ثابت جوه الملف: فيه تيار مستحث ولا لأ؟ وليه؟',vocab:[['القوة الدافعة المستحثة','ε'],['قانون فاراداي','ε=-NΔΦ/Δt'],['قانون لنز','يعاكس التغير'],['القيمة الفعالة','Irms'],['الرنين','XL=XC'],['المحول','Np/Ns']]},
+modern:{n:'الفيزياء الحديثة',story:'حساس ضوئي في قمر صناعي مش بيستجيب، ومهمتك تختار فوتونات طاقتها كافية لتحرير الإلكترونات.',warm:'تزود شدة الضوء ولا تردده عشان تطلّع إلكترونات أسرع؟',vocab:[['الفوتون','E=hf'],['دالة الشغل','φ'],['طاقة الحركة العظمى','Kmax'],['مستويات الطاقة','بور'],['الطيف','λ'],['الثنائي','Diode']]},
+mechanics:{n:'الميكانيكا',story:'مهندس ملاهي بيصمم لعبة آمنة، ومهمتك تتحقق من السرعات والشد قبل الافتتاح.',warm:'عند أعلى نقطة في المقذوف، السرعة صفر ولا المركبة الرأسية بس؟',vocab:[['الإزاحة','x'],['العجلة','a'],['كمية التحرك','p=mv'],['الشغل','W'],['طاقة الحركة','½mv²'],['الشد','T']]},
+'waves-optics':{n:'الموجات والبصريات',story:'فريق تصوير عاوز صورة واضحة بعدسة واحدة، ومهمتك تظبط مكان الصورة وحجمها.',warm:'الجسم قرب من العدسة المحدبة: الصورة تكبر ولا تصغر؟',vocab:[['الطول الموجي','λ'],['التردد','f'],['الانكسار','سنل'],['البعد البؤري','f'],['التكبير','m'],['الحيود','شقا يونج']]},
+'heat-gases':{n:'الحرارة والغازات',story:'أسطوانة غاز في مصنع سخنت فجأة، ومهمتك تتوقع الضغط قبل ما الصمام يفتح.',warm:'في قانون شارل بنستخدم درجة الحرارة بالمئوي ولا بالكلفن؟ وليه؟',vocab:[['الضغط','P'],['الحجم','V'],['درجة الحرارة المطلقة','K'],['قانون بويل','PV=ثابت'],['القانون الأول','ΔU=Q-W'],['الحرارة النوعية','c']]}};
+var key='circuit';for(var k in LABS)if(path.indexOf('/'+k+'/')>=0)key=k;
+var L=LABS[key];
+var st=load('zlabWorld',{points:0,done:{},rows:{}});
+st.rows[key]=st.rows[key]||[];st.done[key]=st.done[key]||{};
+var anchor=document.getElementById('panel')||document.getElementById('solutionCard');
+if(!anchor||document.getElementById('znative'))return;
+var card=document.createElement('section');card.className='ze-card';card.id='zeNative';
+anchor.parentNode.insertBefore(card,anchor.nextSibling);
+var snapA=null;
+function sliders(){return[].slice.call(document.querySelectorAll('input[type=range]'))
+ .filter(function(s){return s.offsetParent!==null}).slice(0,6)}
+function labelOf(s){var p=s.closest('label,div'),t=p?(p.innerText||'').split('\n')[0].slice(0,26):'';
+ return t||s.id||'متغير'}
+function resultText(){var els=document.querySelectorAll(
+ '[class*=result],[id*=result],[class*=readout],[class*=output],.hud-val');
+ for(var i=0;i<els.length;i++){var t=(els[i].innerText||'').trim();
+  if(t&&/\d/.test(t)&&t.length<90)return t.replace(/\n/g,' ')}return ''}
+function currentTxt(){return sliders().map(function(s){return labelOf(s)+'='+s.value}).join(' · ')+
+ (resultText()?' → '+resultText():'')}
+function num(t){var m=String(t).replace(/[٠-٩]/g,function(d){
+ return'٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/-?\d+(\.\d+)?([eE][-+]?\d+)?/);
+ return m?parseFloat(m[0]):null}
+function award(task,pts){if(st.done[key][task])return;st.done[key][task]=1;
+ st.points+=pts;save('zlabWorld',st)}
+function graph(rows){var pts=rows.map(function(r){return[num(r.vars[0]&&r.vars[0][1]),num(r.res)]})
+ .filter(function(p){return p[0]!=null&&p[1]!=null});
+ if(pts.length<2)return '<p>سجّل قراءتين بنتيجة رقمية عشان الرسم يظهر.</p>';
+ var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
+ var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+ if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
+ award('graph',15);
+ var P=pts.map(function(p){return(30+(p[0]-x0)/(x1-x0)*300)+','+(150-(p[1]-y0)/(y1-y0)*125)}).join(' ');
+ return '<svg viewBox="0 0 350 175" style="width:100%;background:#111113;border-radius:12px;margin-top:8px" dir="ltr">'+
+ '<line x1="30" y1="150" x2="340" y2="150" stroke="#8e8e93"/><line x1="30" y1="150" x2="30" y2="15" stroke="#8e8e93"/>'+
+ '<polyline points="'+P+'" fill="none" stroke="#0a84ff" stroke-width="3"/>'+
+ pts.map(function(p){return '<circle cx="'+(30+(p[0]-x0)/(x1-x0)*300)+'" cy="'+
+  (150-(p[1]-y0)/(y1-y0)*125)+'" r="5" fill="#f5f5f7"/>'}).join('')+'</svg>'+
+ '<p>الرسم من أول متغير مقابل النتيجة. العلاقة طردية ولا عكسية؟</p>'}
+function tasks(){return[['record','سجّل قراءة في جدول البيانات',10],
+ ['measure','استخدم المسطرة أو المنقلة',10],
+ ['compare','جمّد لقطة وقارنها بعد تغيير متغير واحد',15],
+ ['graph','ارسم العلاقة من قراءتين على الأقل',15]]}
+function render(){
+ var rows=st.rows[key];
+ card.innerHTML='<h3>🎯 مهمة التجربة</h3><p>'+esc(L.story)+'</p>'+
+ '<p>🔥 <b>خمّن الأول:</b> '+esc(L.warm)+'</p>'+
+ '<div class="ze-actions">'+
+ '<button type="button" id="zeRec">➕ سجّل قراءة</button>'+
+ '<button type="button" id="zeRuler">📏 مسطرة</button>'+
+ '<button type="button" id="zeProt">📐 منقلة</button>'+
+ '<button type="button" id="zeSnap">📸 قارن قبل/بعد</button></div>'+
+ '<div id="zeSnapBox">'+(snapA?'<p><b>قبل:</b> <span dir="ltr">'+esc(snapA.txt)+'</span></p>'+
+  (snapA.img?'<img class="ze-snap" src="'+snapA.img+'" alt="لقطة قبل">':'')+
+  '<p><b>دلوقتي:</b> <span dir="ltr">'+esc(currentTxt())+'</span></p>'+
+  '<p>غيّر متغيرًا واحدًا بس، وشوف الفرق.</p>':'')+'</div>'+
+ '<details id="zeData"'+(rows.length?' open':'')+'><summary>📋 جدول البيانات والرسم'+
+  (rows.length?' ('+rows.length+')':'')+'</summary>'+
+  (rows.length?'<table><tr><th>#</th>'+rows[0].vars.map(function(v){
+    return '<th>'+esc(v[0])+'</th>'}).join('')+'<th>النتيجة</th></tr>'+
+   rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+r.vars.map(function(v){
+     return '<td dir="ltr">'+esc(v[1])+'</td>'}).join('')+
+     '<td dir="ltr">'+esc(r.res||'—')+'</td></tr>'}).join('')+'</table>'+graph(rows)+
+   '<p class="ze-mini"><button type="button" id="zeCopy">📋 انسخ الجدول</button> '+
+   '<button type="button" id="zeClear">امسح الجدول</button></p>'
+  :'<p>لسه مفيش قراءات. ظبط السلايدرات ودوس «سجّل قراءة».</p>')+'</details>'+
+ '<details><summary>📖 مفردات ومهام · ⭐ '+st.points+'</summary>'+
+  '<div class="ze-voc">'+L.vocab.map(function(v){
+   return '<span>'+esc(v[0])+' · <b dir="ltr">'+esc(v[1])+'</b></span>'}).join('')+'</div>'+
+  tasks().map(function(t){return '<div class="ze-task"><span>'+
+   (st.done[key][t[0]]?'✅':'⬜')+'</span><span style="flex:1">'+t[1]+
+   '</span><b dir="ltr">+'+t[2]+'</b></div>'}).join('')+
+  '<p>✍️ اكتب في كراستك: توقعت إيه؟ وحصل إيه فعلًا؟ وليه؟</p></details>';
+ wire();}
+function drag(el){el.addEventListener('pointerdown',function(e){
+ el.setPointerCapture(e.pointerId);
+ var dx=e.clientX-el.offsetLeft,dy=e.clientY-el.offsetTop;
+ function mv(ev){el.style.left=(ev.clientX-dx)+'px';el.style.top=(ev.clientY-dy)+'px'}
+ function up(){el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)}
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
+function tool(id,html,top){var el=document.getElementById(id);
+ if(el){el.style.display=el.style.display==='none'?'block':'none';return}
+ el=document.createElement('div');el.id=id;el.className='zwTool';el.innerHTML=html;
+ el.style.left='60px';el.style.top=top+'px';document.body.appendChild(el);
+ drag(el);award('measure',10);render();}
+function wire(){
+ var q=function(s){return card.querySelector(s)};
+ q('#zeRec').onclick=function(){
+  st.rows[key].push({vars:sliders().map(function(s){return[labelOf(s),s.value]}),res:resultText()});
+  save('zlabWorld',st);award('record',10);render();};
+ q('#zeRuler').onclick=function(){tool('zwRuler',
+  '0&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;10 cm',150)};
+ q('#zeProt').onclick=function(){tool('zwProt','90°<br>135° &nbsp;&nbsp;&nbsp; 45°<br>180° &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0°',230)};
+ q('#zeSnap').onclick=function(){
+  var cs=[].slice.call(document.querySelectorAll('canvas')).filter(function(c){return c.width>80});
+  cs.sort(function(a,b){return b.width*b.height-a.width*a.height});
+  var img='';try{if(cs[0])img=cs[0].toDataURL('image/png')}catch(e){}
+  snapA={img:img,txt:currentTxt()};award('compare',15);render();};
+ if(q('#zeClear'))q('#zeClear').onclick=function(){st.rows[key]=[];save('zlabWorld',st);render()};
+ if(q('#zeCopy'))q('#zeCopy').onclick=function(){
+  var t=st.rows[key].map(function(r,i){return(i+1)+'\t'+
+   r.vars.map(function(v){return v[0]+'='+v[1]}).join('\t')+'\t'+r.res}).join('\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(t);
+  q('#zeCopy').textContent='✅ اتنسخ'};}
+render();
+},700);
+})();
+
+</script><!--/ZLAB-EASE-->
+<!-- ZLAB-MEETING-LABS -->
+<style id="zlab-meeting-labs-css">
+body.zsimple .panel>.zml-dir{order:3}
+body.zsimple .panel>.zml-help{order:6}
+#panel .exp-title{color:#0d2147!important;-webkit-text-fill-color:#0d2147!important;background:none!important}
+body.zsimple .zs-result .result{background:transparent!important;color:#0d2147!important;
+  border:0!important;box-shadow:none!important;overflow:visible!important}
+.zml-dir{margin:8px 16px 0;text-align:center;font-size:14.5px;font-weight:700;
+  color:#7a5c10;line-height:1.7}
+.zml-dir b{color:#0d2147}
+.zml-help{margin:0 16px 14px;background:#fffdf8;border:1.5px solid #d4af37;
+  border-radius:16px;padding:4px 16px;color:#12284d}
+.zml-help>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;
+  font-size:17px;font-weight:800;color:#0d2147;list-style:none}
+.zml-help>summary::-webkit-details-marker{display:none}
+.zml-help>summary::after{content:"▾";margin-inline-start:auto;color:#b8912a;font-size:20px}
+.zml-help[open]>summary::after{content:"▴"}
+.zml-help .zml-body{padding:2px 0 14px;line-height:1.9;font-size:15.5px}
+.zml-help .zml-f{font-size:19px;font-weight:800;text-align:center;margin:6px 0}
+.zml-help .zml-r{font-size:21px;font-weight:900;text-align:center;color:#0d2147;margin:8px 0 2px}
+.zml-help .zml-u{text-align:center;color:#5b6b86;font-weight:700;margin-bottom:8px}
+.zml-help .zml-trap{background:#fdf2f2;border:1px solid #e5b4b4;border-radius:12px;
+  padding:10px 12px;margin-top:10px}
+.zml-help .fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px}
+.zml-help .fr .t{border-bottom:2px solid currentColor;padding:0 6px}
+.zml-help .fr .b{padding:0 6px}
+.zst li.on{background:#fffdf8!important;color:#12284d!important;border-color:#d8c690!important}
+.zst li.on .t{color:#0d2147!important}
+.zml-help .zml-note{color:#5b6b86;font-size:13.5px;margin-top:10px}
+details.zml-try{margin-top:10px;border-top:1px dashed #d8c690;padding-top:6px}
+details.zml-try>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;
+  font-weight:800;color:#0d2147;list-style:none}
+details.zml-try>summary::-webkit-details-marker{display:none}
+</style>
+<script id="zlab-meeting-labs-js">
+(function () {
+  'use strict';
+  if (window.__zlabMeetingLabs) return; window.__zlabMeetingLabs = true;
+
+  /* direction BEFORE magnitude: [title keywords, rule] — first match wins */
+  var RULES = [
+    [/تعادل/, 'الاتجاه الأول: المجالان لازم يبقوا <b>متعاكسين</b> ومتساويين — النقطة أقرب للسلك الأضعف.'],
+    [/سلك مستقيم|ملف دائري|لولبي|سلكين|ثلاثة أسلاك|سلك أوسط|يُشكَّل|تراكب|قلب حديدي|قطع المغناطيس|عزم مغناطيسي|مغناطيس كهربي/,
+     'الاتجاه الأول: <b>القبضة اليمنى</b> — الإبهام مع التيار، والأصابع تلفّ مع اتجاه المجال B.'],
+    [/قوة مغناطيسية على سلك|قوة مغناطيسية على شحنة|منتقي|سيكلوترون|جسيم مشحون/,
+     'الاتجاه الأول: <b>اليد اليسرى</b> (Fleming) — المجال داخل الكف، والأصابع مع التيار/السرعة، والإبهام هو القوة.'],
+    [/لنز|فاراداي|حث ذاتي|حث متبادل|دوامية|موصل متحرك/,
+     'الاتجاه الأول: <b>لنز</b> — التيار المستحث يعارض <b>التغيّر</b> اللي عمله، مش المجال نفسه.'],
+    [/مولد|دينامو/, 'الاتجاه الأول: إشارة emf بتتقلب كل نص لفة — القيمة العظمى لما الملف موازي للمجال.'],
+    [/RLC|رنين|مفاعلة|معامل القدرة|مهتزة|LC/, 'الاتجاه الأول: مين سابق مين في الطور؟ XL أكبر = التيار <b>متأخر</b>، XC أكبر = التيار <b>متقدم</b>.'],
+    [/محول/, 'الاتجاه الأول: الجهد بيتبع نسبة اللفات — لفات أكتر في الثانوي يعني جهد أكبر وتيار أصغر.'],
+    [/عزم الازدواج|جلفانومتر|أميتر|فولتميتر|أوميتر|موتور|حراري/,
+     'الاتجاه الأول: العزم بيلفّ الملف لحد ما مستواه يبقى <b>موازيًا</b> للمجال، والزنبرك يعارضه.'],
+    [/فيض/, 'الاتجاه الأول: الزاوية θ من <b>العمودي</b> على السطح، مش من السطح نفسه.'],
+    [/مقذوف/, 'الاتجاه الأول: حلّل السرعة — <b>أفقي ثابت</b> ورأسي بعجلة g لتحت، وبعدين احسب المقدار.'],
+    [/دائرية|جاذبية|كبلر|منحنى|حلقة/, 'الاتجاه الأول: القوة والعجلة دايمًا <b>نحو المركز</b>، والسرعة مماسية.'],
+    [/متجهات|نسبية/, 'الاتجاه الأول: حدّد <b>الإشارات</b> والمحاور قبل أي جمع — المتجهات ما بتتجمعش بالمقادير.'],
+    [/عزم القوة|ازدواج|روافع/, 'الاتجاه الأول: حدّد اتجاه الدوران (مع/عكس عقارب الساعة) وذراع القوة العمودي.'],
+    [/نيوتن|اتزان|مائل|احتكاك/, 'الاتجاه الأول: ارسم القوى وحلّلها على المحاور — <b>المحصلة</b> هي اللي بتدي العجلة.'],
+    [/تصادم|كمية الحركة|دفع|كمية التحرك/, 'الاتجاه الأول: الإشارة جزء من الحل — الارتداد سرعته <b>سالبة</b> لو اخترت الاتجاه الأول موجبًا.'],
+    [/توافقية|زنبرك|بندول/, 'الاتجاه الأول: العجلة دايمًا <b>نحو موضع الاتزان</b> وعكس الإزاحة، والسرعة أكبر ما يمكن عند الاتزان.'],
+    [/شغل|طاقة/, 'الاتجاه الأول: إشارة الشغل من cos θ — مع الحركة موجب، ضدها سالب، وعمودي صفر.'],
+    [/انعكاس/, 'الاتجاه الأول: الزوايا بتتقاس من <b>العمود المقام</b>، مش من سطح المراية.'],
+    [/انكسار|عمق ظاهري/, 'الاتجاه الأول: داخل وسط أكثف الشعاع <b>يقرب من العمود</b>، وخارج منه يبعد عنه.'],
+    [/عدسات|مرايا|صور/, 'الاتجاه الأول: حدّد نوع الصورة ومكانها (حقيقية/تقديرية) قبل ما تحسب البعد.'],
+    [/تداخل|شقين|حيود|موقوفة/, 'الاتجاه الأول: فرق المسار هو الحكم — عدد صحيح من λ بناء، ونص عدد هدم.'],
+    [/دوبلر/, 'الاتجاه الأول: المصدر بيقرب = التردد <b>أعلى</b>، بيبعد = أقل.'],
+    [/موجة|موجات/, 'الاتجاه الأول: فرّق بين اتجاه <b>انتشار</b> الموجة واتجاه <b>اهتزاز</b> الجزيئات.'],
+    [/منشور|مطياف/, 'الاتجاه الأول: الانحراف نحو <b>قاعدة</b> المنشور، والبنفسجي ينحرف أكتر من الأحمر.'],
+    [/بويل|شارل|ضغط|غاز|حركية|طاقة داخلية|سعة حرارية/,
+     'الاتجاه الأول: الحرارة بال<b>كلفن</b> قبل أي تعويض — والإشارة والاتجاه بعدين.'],
+    [/تمدد/, 'الاتجاه الأول: التسخين = تمدد، والتبريد = انكماش — وΔT بالإشارة.'],
+    [/خلط|اتزان حراري|انتقال الحرارة|توصيل/, 'الاتجاه الأول: الحرارة بتمشي من <b>الساخن للبارد</b> لحد الاتزان.'],
+    [/كامنة|انصهار|تبخر/, 'الاتجاه الأول: أثناء تغيّر الحالة الحرارة ثابتة والطاقة رايحة لكسر الروابط.'],
+    [/قانون أول|محاسبة/, 'الاتجاه الأول: إشارة الشغل — النظام عمل شغل ولا اتعمل عليه شغل؟'],
+    [/هيدروستاتيكي|باسكال|مانومتر|طفو|استمرارية|برنولي|شعري|موائع/,
+     'الاتجاه الأول: الضغط بيزيد مع العمق، والدفع <b>لأعلى</b>، والمقطع الضيق سرعته أكبر وضغطه أقل.'],
+    [/كهروضوئي/, 'الاتجاه الأول: العتبة أولًا — hf أكبر من φ ولا لأ؟ الشدة بتزوّد العدد بس.'],
+    [/بور|مستويات/, 'الاتجاه الأول: نزول لمستوى أقل = <b>انبعاث</b> فوتون، وطلوع = امتصاص.'],
+    [/كومتون|دي برولي|جسم أسود|بلانك|سينية|ليزر|هيليوم/,
+     'الاتجاه الأول: طاقة الفوتون من تردده — تردد أعلى يعني طاقة أكبر وطول موجي أقصر.'],
+    [/تطعيم|دايود|ترانزستور|بوابات|أشباه/,
+     'الاتجاه الأول: حدّد نوع التطعيم واتجاه التوصيل (أمامي/عكسي) قبل قيمة التيار.']
+  ];
+  var SCALAR = 'دي كمية <b>قياسية</b> — مفيش اتجاه، ركّز على الإشارة والوحدة قبل الرقم.';
+
+  function q(s, r) { return (r || document).querySelector(s); }
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+
+  var applying = false;
+  function apply() {
+    if (applying) return;
+    var panel = q('#panel .panel'); if (!panel) return;
+    applying = true;
+    try {
+      var title = txt(q('.exp-title', panel));
+      var law = q('#law', panel);
+      var result = q('#result', panel);
+
+      /* 3) edge guard: NaN / Infinity never shown */
+      if (result && (/NaN|Infinity/.test(result.textContent) ||
+                     result.textContent.trim() === '—')) {
+        result.textContent = '—';
+        var ru = q('#runit', panel);
+        if (ru && ru.textContent !== 'لا توجد قيمة هنا — غيّر القيم') ru.textContent = 'لا توجد قيمة هنا — غيّر القيم';
+      }
+      qa('.zst li .b', panel).forEach(function (b) {
+        if (/NaN|Infinity/.test(b.textContent)) {
+          b.innerHTML = b.innerHTML.replace(/NaN|Infinity/g, '—');
+        }
+      });
+
+      /* 4) guess mode hides the (moved-out) big result too */
+      var zs = q('.zs-result', panel);
+      if (zs && law) zs.classList.toggle('zs-hide', law.classList.contains('hidden-ans'));
+
+      /* 2) direction line above the magnitude */
+      var dir = q('.zml-dir', panel);
+      if (!dir) {
+        dir = document.createElement('div'); dir.className = 'zml-dir';
+        if (zs) panel.insertBefore(dir, zs); else panel.appendChild(dir);
+      }
+      var rule = SCALAR;
+      for (var i = 0; i < RULES.length; i++) {
+        if (RULES[i][0].test(title)) { rule = RULES[i][1]; break; }
+      }
+      if (dir.innerHTML !== rule) dir.innerHTML = rule;
+
+      /* 1) «شوفها بتتحل» collapsed help, synced with live values */
+      var help = q('.zml-help', panel);
+      if (!help) {
+        help = document.createElement('details'); help.className = 'zml-help';
+        help.innerHTML = '<summary>شوفها بتتحل — خطوة بخطوة</summary><div class="zml-body"></div>';
+        var actions = q('.zs-actions', panel);
+        if (actions && actions.nextSibling) panel.insertBefore(help, actions.nextSibling);
+        else panel.appendChild(help);
+      }
+      var formula = q('.formula', panel), subs = q('#subs', panel),
+          runit = q('#runit', panel), friendly = q('#friendly', panel),
+          trap = q('.why .trap', panel) || q('.trap', panel);
+      var body =
+        (formula ? '<div class="zml-f">' + formula.innerHTML + '</div>' : '') +
+        (subs ? '<div>' + subs.innerHTML + '</div>' : '') +
+        (result ? '<div class="zml-r">' + result.innerHTML + '</div>' : '') +
+        (runit ? '<div class="zml-u">' + runit.innerHTML + '</div>' : '') +
+        (txt(friendly) ? '<div>' + friendly.innerHTML + '</div>' : '') +
+        (trap ? '<div class="zml-trap">' + trap.innerHTML + '</div>' : '') +
+        '<div class="zml-note">جرّبت وتعثّرت؟ افتح الحل، وبعدين اقفله وأعد المحاولة بنفسك. ' +
+        'الفيديو القصير هيتضاف هنا لما يجهز — لحد دلوقتي الحل مكتوب خطوة بخطوة.</div>';
+      var slot = q('.zml-body', help);
+      if (slot && slot.innerHTML !== body) slot.innerHTML = body;
+
+      /* 5) try-yourself: collapse idea solutions (question stays visible) */
+      qa('.idea-card, .idea-box', panel).forEach(function (card) {
+        if (card.querySelector('details.zml-try')) return;
+        var ol = card.querySelector(':scope > ol');
+        if (!ol) return;
+        var det = document.createElement('details'); det.className = 'zml-try';
+        det.innerHTML = '<summary>جرّب بنفسك الأول — وبعدين افتح الحل</summary>';
+        ol.parentNode.insertBefore(det, ol);
+        det.appendChild(ol);
+        var tr = card.querySelector(':scope > .itr, :scope > .trap, :scope > .itrap');
+        if (tr) det.appendChild(tr);
+      });
+    } finally { applying = false; }
+  }
+
+  var t = null;
+  function schedule() { clearTimeout(t); t = setTimeout(apply, 120); }
+  apply();
+  new MutationObserver(function (muts) {
+    var relevant = muts.some(function (m) {
+      var el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      return !(el && el.closest && el.closest('.zml-help,.zml-dir,details.zml-try,.stage'));
+    });
+    if (relevant) schedule();
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<!-- /ZLAB-MEETING-LABS -->
+<!-- ZLAB-MEETING-DESIGN -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="zmd-style">:root{
+  --zmd-bg:#05070D; --zmd-navy:#0A1730; --zmd-navy2:#0D1F42;
+  --zmd-gold:#D9B45B; --zmd-gold2:#F3DA8F; --zmd-ink:#EEF2FA;
+  --zmd-muted:#9AA7BF; --zmd-line:rgba(217,180,91,.28);
+  --bg:#05070D!important; --card:#0A1730!important; --ink:#EEF2FA!important;
+  --muted:#9AA7BF!important; --line:rgba(217,180,91,.28)!important;
+  --navy:#0A1730!important; --gold:#D9B45B!important;
+  --paper:#05070D!important; --bg2:#0A1730!important; --card2:#0D1F42!important;
+  --gold2:#F3DA8F!important; --gold3:#D9B45B!important; --navy2:#0D1F42!important;
+  --mut:#9AA7BF!important; --sub:#9AA7BF!important; --acc:#D9B45B!important;
+  --stage:#0A1730!important; --bd:rgba(217,180,91,.28)!important;
+}html{background:#05070D!important;scroll-padding-top:64px}html body.zsimple,html body{background:#05070D!important;color:#EEF2FA!important;
+  font-family:'IBM Plex Sans Arabic',sans-serif!important;
+  font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1;
+  -webkit-font-smoothing:antialiased}html body.zsimple *,html body *,html body.zsimple *::before,html body *::before,html body.zsimple *::after,html body *::after{
+  font-family:'IBM Plex Sans Arabic',sans-serif!important;
+  font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1;
+  box-shadow:none!important;text-shadow:none!important;
+  -webkit-text-fill-color:currentColor!important}html body .wrap{max-width:640px!important;margin:0 auto!important;
+  padding:0 14px calc(28px + env(safe-area-inset-bottom))!important;
+  background:transparent!important}html body h1,html body h2,html body h3{color:#EEF2FA!important;letter-spacing:0}html body p,html body li,html body .sub,html body .exp-idea,html body .why p{color:#C6D0E4!important}html body a{color:#F3DA8F}::selection{background:#D9B45B;color:#05070D}html body #zwFab,html body #zwPanel,html body #premiumCard,html body #premiumForm,html body #premiumBtn,html body #zoNav,html body .cine-bg,html body .cine-panel,html body .cine-dust,html body .stats,html body .orn,html body .zl-steps,html body .zl-sub,html body [class*="banner" i],html body [id*="banner" i],html body [class*="premium" i],html body [id*="premium" i],html body [class*="pricing" i],html body [class*="paywall" i],html body a[href*="wa.me"],html body a[href*="whatsapp" i],html body a[href^="tel:"],html body .card .badge,html body .card .chips,html body .sec-head .n{display:none!important}html body .zln-bar{position:sticky!important;top:0;z-index:9991;display:flex!important;
+  align-items:center;gap:10px;padding:8px 14px!important;
+  background:rgba(5,7,13,.92)!important;border-bottom:1px solid var(--zmd-line)!important;
+  backdrop-filter:blur(10px)}html body .zln-btn{background:#0D1F42!important;color:#F3DA8F!important;
+  border:1px solid var(--zmd-line)!important;border-radius:999px!important;
+  min-height:40px!important;padding:0 16px!important;font-weight:700!important}html body .zln-cur{color:#EEF2FA!important;font-weight:700!important}html body .zln-brand{margin-inline-start:auto;color:#D9B45B!important;font-weight:700!important;
+  letter-spacing:.14em;font-size:12px!important}html body .zln-drawer{background:#0A1730!important;color:#EEF2FA!important;
+  border-inline-start:1px solid var(--zmd-line)!important}html body .zln-item{background:#0D1F42!important;color:#EEF2FA!important;
+  border:1px solid rgba(217,180,91,.16)!important;border-radius:14px!important}html body .zln-item.cur{border-color:#D9B45B!important;color:#F3DA8F!important}html body .zln-ico{display:none!important}html body .hero{padding:22px 0 6px!important;text-align:center;background:transparent!important}html body .logo-wrap{margin:0 auto 8px!important}html body .logo{width:84px!important;height:84px!important;border-radius:50%!important;
+  border:1px solid var(--zmd-line)!important}html body .eyebrow{color:#D9B45B!important;letter-spacing:.22em!important;font-size:11px!important}html body .hero h1{font-size:34px!important;line-height:1.25!important;margin:4px 0 0!important}html body .hero h1 .zlab{color:#F3DA8F!important}html body .hero h1 .ar{display:block;font-size:19px!important;color:#EEF2FA!important;font-weight:600!important}html body .sig{color:#D9B45B!important;font-size:15px!important;margin-top:6px!important}html body .tagline{color:#9AA7BF!important;font-size:14.5px!important;line-height:1.8!important;
+  max-width:420px;margin:10px auto 0!important}html body .tagline b{color:#F3DA8F!important}html body .zl-find{margin:16px 0 4px!important}html body .zl-box{background:#0A1730!important;border:1px solid var(--zmd-line)!important;
+  border-radius:20px!important;padding:16px!important}html body .zl-box h2{font-size:17px!important;margin:0 0 12px!important;color:#F3DA8F!important}html body .zl-chips{display:flex!important;gap:6px!important;background:#05070D!important;
+  border:1px solid rgba(217,180,91,.2)!important;border-radius:999px!important;
+  padding:4px!important;margin:0 0 12px!important}html body .zl-chips button{flex:1;min-height:42px!important;border:0!important;border-radius:999px!important;
+  background:transparent!important;color:#9AA7BF!important;font-weight:700!important;
+  font-size:13.5px!important;padding:0 4px!important;white-space:nowrap}html body .zl-chips button.on{background:#D9B45B!important;color:#05070D!important}html body .zl-search{width:100%!important;box-sizing:border-box;min-height:52px!important;
+  background:#05070D!important;color:#EEF2FA!important;
+  border:1px solid rgba(217,180,91,.35)!important;border-radius:14px!important;
+  padding:0 16px!important;font-size:15px!important;outline:none}html body .zl-search::placeholder{color:#9AA7BF!important}html body .zl-search:focus{border-color:#D9B45B!important}html body .zl-count{color:#9AA7BF!important;font-size:13px!important;margin:8px 2px 0!important}html body .zl-empty{color:#C6D0E4!important}html body .zl-empty button,html body .zl-resume a{background:#0D1F42!important;color:#F3DA8F!important;
+  border:1px solid var(--zmd-line)!important;border-radius:999px!important;
+  min-height:42px;padding:0 16px;font-weight:700}html body .sec{margin-top:22px!important}html body .sec-head{display:flex!important;align-items:center;gap:10px;margin:0 2px 12px!important}html body .sec-head h2{font-size:17px!important;color:#F3DA8F!important;margin:0!important}html body .sec-head .bar{flex:1;height:1px!important;background:var(--zmd-line)!important}html body .card{display:block!important;background:#0A1730!important;color:#EEF2FA!important;
+  border:1px solid rgba(217,180,91,.22)!important;border-radius:20px!important;
+  overflow:hidden;margin:0 0 14px!important;text-decoration:none!important}html body .card .art{height:118px!important;background:#0D1F42!important}html body .card .art svg{width:100%!important;height:100%!important;display:block}html body .card .body{padding:14px 16px 16px!important;background:transparent!important}html body .card h3{font-size:18px!important;margin:0 0 6px!important}html body .card p{font-size:14px!important;line-height:1.75!important;margin:0!important;color:#C6D0E4!important}html body .card .cta{display:inline-flex!important;align-items:center;gap:6px;margin-top:12px!important;
+  color:#05070D!important;background:#D9B45B!important;font-weight:700!important;
+  border-radius:999px!important;padding:8px 16px!important;font-size:14px!important}html body .top{display:flex!important;align-items:center;gap:12px;padding:14px 0 4px!important}html body .top img{width:52px!important;height:52px!important;border-radius:50%!important;
+  border:1px solid var(--zmd-line)!important}html body .top h1{font-size:21px!important;margin:0!important}html body .top p{color:#9AA7BF!important;margin:2px 0 0!important;font-size:13px!important}html body .top .sig{font-size:12.5px!important;margin-top:2px!important}html body .back{color:#F3DA8F!important;background:#0D1F42!important;
+  border:1px solid var(--zmd-line)!important;border-radius:999px!important;
+  padding:8px 14px!important;text-decoration:none!important;font-weight:700!important;
+  white-space:nowrap}html body .chips{display:flex!important;gap:8px;overflow-x:auto!important;overflow-y:hidden;
+  padding:12px 2px 10px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}html body .chips::-webkit-scrollbar{display:none}html body .chip{flex:none;min-height:42px!important;border-radius:999px!important;
+  background:#0A1730!important;color:#C6D0E4!important;
+  border:1px solid rgba(217,180,91,.22)!important;padding:0 14px!important;
+  font-weight:600!important;font-size:13.5px!important;white-space:nowrap}html body .chip.on{background:#D9B45B!important;color:#05070D!important;border-color:#D9B45B!important}html body .chip .num{color:inherit!important;opacity:.75;margin-inline-end:5px}html body .panel{background:transparent!important;border:0!important;padding:0!important}html body .grade-badge,html body .exp-grade,html body .grade-pill{display:inline-block;background:#0D1F42!important;
+  color:#F3DA8F!important;border:1px solid var(--zmd-line)!important;
+  border-radius:999px!important;padding:3px 12px!important;font-size:12.5px!important;
+  font-weight:700!important}html body .exp-title{font-size:22px!important;line-height:1.4!important;margin:8px 0 4px!important}html body .exp-idea{font-size:14.5px!important;line-height:1.8!important;margin:0 0 12px!important}html body .zmd-row{display:flex!important;gap:8px;align-items:stretch;margin:0 0 12px}html body .zmd-row>.zpb-wrap,html body .zmd-row>.stage,html body .zmd-row>.boardwrap{
+  flex:1 1 auto!important;min-width:0!important;margin:0!important}html body .zpb-wrap{display:flex!important;gap:6px!important;align-items:stretch;margin:0!important}html body .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 auto!important;min-width:0!important;
+  margin:0!important;position:relative!important;top:auto!important}html body .stage,html body .boardwrap{height:56dvh!important;min-height:400px!important;
+  background:radial-gradient(120% 90% at 50% 38%,#0D1F42 0%,#0A1730 58%,#05070D 100%)!important;
+  border:1px solid var(--zmd-line)!important;border-radius:20px!important;
+  overflow:hidden;position:relative!important;top:auto!important}html body .stage canvas{width:100%!important;height:100%!important;display:block}html body .boardwrap svg{width:100%!important;height:100%!important;display:block}html body .stage .tag{position:absolute;top:10px;inset-inline-start:10px;z-index:3;
+  background:rgba(5,7,13,.78)!important;color:#F3DA8F!important;
+  border:1px solid var(--zmd-line)!important;border-radius:999px!important;
+  padding:4px 12px!important;font-size:12.5px!important;font-weight:700!important}html body #zlab-playback.zpb{flex:0 0 46px!important;width:46px!important;margin:0!important;
+  padding:6px 3px!important;border-radius:16px!important;
+  background:#0A1730!important;border:1px solid rgba(217,180,91,.22)!important}html body #zlab-playback.zpb button{background:transparent!important;color:#C6D0E4!important;
+  border:0!important;border-radius:12px!important;font-size:11px!important;
+  font-weight:700!important;min-height:40px!important;padding:2px 0!important}html body #zlab-playback.zpb button.zpb-on{color:#F3DA8F!important;background:#0D1F42!important}html body .zmd-row>.controls{flex:0 0 68px!important;width:68px!important;margin:0!important;
+  background:#0A1730!important;border:1px solid rgba(217,180,91,.22)!important;
+  border-radius:20px!important;padding:12px 6px!important;
+  display:flex!important;flex-direction:column!important;gap:14px;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:none}html body .zmd-row>.controls::-webkit-scrollbar{display:none}html body .zmd-row .ctl{display:flex!important;flex-direction:column!important;
+  align-items:center;gap:6px;padding:0!important;border:0!important}html body .zmd-row .ctl-head{display:flex!important;flex-direction:column!important;
+  align-items:center;gap:2px;margin:0!important;text-align:center}html body .zmd-row .ctl-head label{font-size:0!important;line-height:1}html body .zmd-row .ctl-head .sym{font-size:15px!important;font-weight:700!important;color:#F3DA8F!important}html body .zmd-row .val{font-size:12px!important;font-weight:700!important;color:#EEF2FA!important;
+  background:#05070D!important;border:1px solid rgba(217,180,91,.25)!important;
+  border-radius:8px!important;padding:2px 4px!important;min-width:0!important;
+  white-space:nowrap}html body .zmd-row .ends{display:none!important}html body .zmd-row input[type=range]{writing-mode:vertical-lr!important;direction:rtl!important;
+  width:30px!important;height:96px!important;min-height:0!important;
+  accent-color:#D9B45B;margin:0!important}html body .zmd-row .seg{display:flex!important;flex-direction:column!important;gap:6px;padding:0!important}html body .zmd-row .seg button{min-height:40px!important;border-radius:12px!important;
+  background:#05070D!important;color:#9AA7BF!important;
+  border:1px solid rgba(217,180,91,.22)!important;font-size:12px!important;
+  font-weight:700!important;padding:4px 2px!important}html body .zmd-row .seg button.on{background:#D9B45B!important;color:#05070D!important}html body .controls{background:#0A1730!important;border:1px solid rgba(217,180,91,.22)!important;
+  border-radius:20px!important;color:#EEF2FA!important}html body input[type=range]{accent-color:#D9B45B}html body .zst{margin:0 0 12px!important;padding:14px!important;border-radius:20px!important;
+  background:#0A1730!important;border:1px solid var(--zmd-line)!important}html body .zst-head b{color:#F3DA8F!important}html body .zst-prog{color:#D9B45B!important}html body .zst-bar{background:rgba(238,242,250,.12)!important}html body .zst-bar i{background:#D9B45B!important}html body .zst li{display:none!important;background:#05070D!important;color:#EEF2FA!important;
+  border:1px solid rgba(217,180,91,.18)!important;border-radius:16px!important;
+  min-height:0!important}html body .zst li.on{display:flex!important}html body .zst li .n{background:#D9B45B!important;color:#05070D!important}html body .zst li .t{color:#F3DA8F!important}html body .zst-ctl button,html body .zst-prev,html body .zst-next,html body .zst-play{background:#0D1F42!important;
+  color:#F3DA8F!important;border:1px solid var(--zmd-line)!important;
+  border-radius:999px!important;min-height:42px!important;font-weight:700!important}html body .law,html body .why,html body .ideas,html body .idea-box,html body #znative,html body .znative,html body .zp-panel,html body #zpPanel{
+  background:#0A1730!important;border:1px solid rgba(217,180,91,.22)!important;
+  border-radius:20px!important;color:#EEF2FA!important;padding:16px!important;
+  margin:0 0 12px!important}html body .law .cap{color:#D9B45B!important;font-weight:700!important}html body .formula{color:#F3DA8F!important;font-size:19px!important;font-weight:700!important}html body .subs,html body .result,html body .result-unit,html body .friendly{color:#EEF2FA!important}html body .result{font-size:22px!important;font-weight:700!important;color:#F3DA8F!important}html body .trap{background:rgba(217,180,91,.1)!important;border:1px solid var(--zmd-line)!important;
+  border-radius:14px!important;color:#EEF2FA!important;padding:10px 12px!important}html body .guess-btn,html body .idea-btn,html body .zp-grid button,html body .zn-row button{
+  background:#0D1F42!important;color:#F3DA8F!important;
+  border:1px solid var(--zmd-line)!important;border-radius:999px!important;
+  min-height:44px!important;font-weight:700!important;padding:0 16px!important}html body .idea-btn.on,html body .zn-row button.on{background:#D9B45B!important;color:#05070D!important}html body footer{text-align:center;padding:26px 0 6px!important;color:#9AA7BF!important}html body footer .name{color:#F3DA8F!important;font-weight:700!important;letter-spacing:.12em}html body footer .sub,html body footer .foot-credit{color:#9AA7BF!important}html body .rise{opacity:1!important;animation:none!important;transform:none!important}html body button{background:#0D1F42!important;color:#F3DA8F!important;
+  border:1px solid var(--zmd-line)!important}html body.zsimple.zsimple #zlFind h2,html body.zsimple #zlFind h2{display:block!important}html body.zsimple.zsimple #zlFind .zl-chips,html body.zsimple #zlFind .zl-chips{display:flex!important}html body.zsimple.zsimple #zlFind .zl-count,html body.zsimple #zlFind .zl-count{display:block!important}html body.zsimple.zsimple a.card .art,html body.zsimple a.card .art{display:block!important}html body.zsimple.zsimple a.card p,html body.zsimple a.card p{display:block!important}html body.zsimple.zsimple .hero h1 .ar,html body.zsimple .hero h1 .ar{display:block!important}html body.zsimple.zsimple .hero .sig,html body.zsimple .hero .sig{display:block!important}html body.zsimple.zsimple .chip.on,html body.zsimple .chip.on{background:#D9B45B!important;color:#05070D!important;
+  border-color:#D9B45B!important}html body.zsimple.zsimple h1,html body.zsimple h1,html body.zsimple.zsimple h2,html body.zsimple h2,html body.zsimple.zsimple h3,html body.zsimple h3,html body.zsimple.zsimple .exp-title,html body.zsimple .exp-title{
+  color:#EEF2FA!important}html body.zsimple.zsimple .result,html body.zsimple .result,html body.zsimple.zsimple .subs,html body.zsimple .subs{color:#F3DA8F!important}html body.zsimple.zsimple .zl-box,html body.zsimple .zl-box{background:#0A1730!important;
+  border:1px solid var(--zmd-line)!important;padding:16px!important}html body.zsimple.zsimple *,html body.zsimple *{font-family:'IBM Plex Sans Arabic',sans-serif!important}html body.zsimple.zsimple .stage canvas,html body.zsimple .stage canvas,html body.zsimple.zsimple .boardwrap svg,html body.zsimple .boardwrap svg{
+  width:100%!important;height:100%!important}html body.zsimple.zsimple #chips .chip.on,html body.zsimple #chips .chip.on{background:#D9B45B!important;color:#05070D!important;
+  border-color:#D9B45B!important}html body.zsimple.zsimple #panel .exp-title,html body.zsimple #panel .exp-title{color:#EEF2FA!important}html body.zsimple.zsimple #panel .result,html body.zsimple #panel .result,html body.zsimple.zsimple #panel .subs,html body.zsimple #panel .subs{color:#F3DA8F!important}html body .card{flex-direction:column!important}html body .card .art{width:100%!important;flex:none!important;position:relative!important}html body .zs-actions{display:flex!important;gap:8px;margin:0 0 12px!important}html body.zsimple.zsimple .zs-btn,html body.zsimple .zs-btn{flex:1;min-height:48px!important;border-radius:999px!important;
+  background:#0D1F42!important;color:#F3DA8F!important;
+  border:1px solid var(--zmd-line)!important;font-weight:700!important;
+  font-size:15px!important}html body.zsimple.zsimple #panel .stage canvas,html body.zsimple #panel .stage canvas,html body.zsimple.zsimple #panel .boardwrap svg,html body.zsimple #panel .boardwrap svg{
+  width:100%!important;height:100%!important}html body.zsimple.zsimple #panel .exp-title,html body.zsimple #panel .exp-title,html body.zsimple.zsimple #panel h2,html body.zsimple #panel h2,html body.zsimple.zsimple #panel h3,html body.zsimple #panel h3,html body.zsimple.zsimple #panel .result,html body.zsimple #panel .result,html body.zsimple.zsimple #panel .formula,html body.zsimple #panel .formula{
+  -webkit-text-fill-color:currentColor!important}@media (prefers-reduced-motion:reduce){html body *{transition:none!important;animation:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+var EMOJI=/[\u{1F000}-\u{1FAFF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{25B6}\u{25C0}\u{FE0F}\u{200D}]/gu;
+var LABELS={zpSoundBtn:'الصوت',znRuler:'مسطرة',znProt:'منقلة',znSnap:'جمّد وقارن',
+  znCopy:'انسخ',znClear:'امسح',znRec:'سجّل قراءة',zlnClose:'إغلاق'};
+function stripEmoji(root){
+  if(!root||root.nodeType!==1)return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  var n;while((n=w.nextNode())){
+    if(EMOJI.test(n.nodeValue)){EMOJI.lastIndex=0;
+      n.nodeValue=n.nodeValue.replace(EMOJI,'').replace(/\s{2,}/g,' ');}
+  }
+  root.querySelectorAll('[placeholder]').forEach(function(el){
+    el.placeholder=el.placeholder.replace(EMOJI,'').trim();});
+  root.querySelectorAll('button,a').forEach(function(el){
+    if(!el.textContent.trim()){
+      var t=LABELS[el.id]||el.getAttribute('aria-label')||el.title||'';
+      if(t)el.textContent=t.replace(EMOJI,'').trim();
+    }});
+}
+function declutter(){
+  document.querySelectorAll('#zwFab,#zwPanel,#premiumCard,#zoNav').forEach(
+    function(el){el.remove();});
+  document.querySelectorAll('button,a').forEach(function(el){
+    var t=(el.textContent||'').trim();
+    if(/أدوات المعمل/.test(t)&&el.closest('#panel,.wrap')&&
+       !el.closest('#znative,.znative'))el.style.display='none';
+  });
+}
+function layoutRow(){
+  var panel=document.getElementById('panel');if(!panel)return;
+  if(panel.querySelector('.zmd-row'))return;
+  var stage=panel.querySelector('.stage,.boardwrap');
+  var controls=panel.querySelector(':scope > .controls')||
+               panel.querySelector('.controls');
+  if(!stage||!controls)return;
+  var anchor=stage.closest('.zpb-wrap')||stage;
+  if(anchor.parentNode!==panel&&!panel.contains(anchor))return;
+  var row=document.createElement('div');row.className='zmd-row';
+  anchor.parentNode.insertBefore(row,anchor);
+  row.appendChild(anchor);row.appendChild(controls);
+  /* canvas/svg sized from CSS rect: nudge existing resize handlers */
+  requestAnimationFrame(function(){
+    window.dispatchEvent(new Event('resize'));});
+}
+var busy=false;
+function styleLast(){
+  /* other Z LAB layers inject styles at runtime; ours must stay last
+     so the meeting identity wins equal-specificity ties */
+  var st=document.getElementById('zmd-style');
+  if(st&&document.body&&st!==document.body.lastElementChild)
+    document.body.appendChild(st);
+}
+function apply(added){
+  if(busy)return;busy=true;
+  try{styleLast();document.documentElement.style.setProperty('background','#05070D','important');if(document.body){document.body.style.setProperty('background','#05070D','important');document.body.style.setProperty('color','#EEF2FA','important');}declutter();layoutRow();
+    if(added&&added.length)added.forEach(stripEmoji);
+    else stripEmoji(document.body);
+  }finally{busy=false;}
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',function(){apply();});
+else apply();
+var mo=new MutationObserver(function(recs){
+  var added=[];
+  recs.forEach(function(r){r.addedNodes.forEach(function(n){
+    if(n.nodeType===1&&n.id!=='zmd-style')added.push(n);});});
+  apply(added);
+});
+mo.observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener('load',function(){
+  apply();setTimeout(function(){
+    window.dispatchEvent(new Event('resize'));},350);});
+})();
+</script>
+<!-- /ZLAB-MEETING-DESIGN -->
+
+<!-- ZLAB-BOOK -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style id="zlab-book-css">
+:root{--ink:#12284d;--navy:#0d2147;--navy2:#16305e;--gold:#b8912a;--gold2:#d4af37;
+--paper:#f6f1e7;--card:#fffdf8;--line:#e2d7bd;--mut:#5b6b86}
+html{background:var(--paper)!important}
+body,body.zsimple{background:var(--paper)!important;color:var(--ink)!important;
+ font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif!important;
+ -webkit-font-smoothing:antialiased}
+body *{font-family:inherit!important;letter-spacing:0!important;text-shadow:none!important}
+h1,h2,h3{color:var(--navy)!important;font-weight:800!important}
+a{color:var(--navy2)}
+/* header / nav: navy band, gold rule — like book covers */
+.zln-bar,header.top,body>header{background:var(--navy)!important;color:#fff!important;
+ border-bottom:3px solid var(--gold)!important;box-shadow:none!important;backdrop-filter:none!important}
+.zln-bar *,.zln-brand,header .brand,header .brand b{color:#fff!important}
+.zln-bar .sig,header .sig{color:var(--gold2)!important}
+/* cards: white paper, hairline gold-tan border, no glow */
+.card,.panel,section.card,a.card,.zl-box,.idea-box,.why,.trap,.law,.controls{
+ background:var(--card)!important;color:var(--ink)!important;
+ border:1px solid var(--line)!important;border-radius:16px!important;
+ box-shadow:0 1px 3px rgba(18,40,77,.06)!important;backdrop-filter:none!important}
+a.card{border-inline-start:5px solid var(--gold)!important}
+a.card h3{color:var(--navy)!important}
+a.card .badge{display:inline-block!important;background:#f3ead2!important;color:#7a5c10!important;
+ border:1px solid var(--line)!important;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+a.card .cta .arr{color:var(--gold)!important}
+/* hub hero: calm, book title page */
+.hero{background:transparent!important}
+.hero .cine-bg,.hero .cine-dust,.hero .cine-panel,.hero .stats,.hero .orn{display:none!important}
+.hero h1{color:var(--navy)!important}
+.hero h1:after{content:"";display:block;width:72px;height:3px;background:var(--gold);
+ margin:10px auto 0;border-radius:2px}
+input[type=search],input[type=text],.zl-search input{background:#fff!important;color:var(--ink)!important;
+ border:1.5px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+input:focus{outline:2px solid var(--gold)!important;outline-offset:1px}
+/* experiment */
+.exp-title{color:var(--navy)!important;border-bottom:2px solid var(--gold);padding-bottom:6px}
+.exp-idea{color:var(--mut)!important;white-space:normal!important}
+body.zsimple .zs-result{color:var(--navy)!important}
+body.zsimple .zs-result .result{color:var(--navy)!important}
+body.zsimple .zs-result .result-unit{color:var(--gold)!important;font-weight:800}
+.stage,.boardwrap{background:var(--navy)!important;border:1px solid #24406f!important;
+ border-radius:16px!important;box-shadow:none!important}
+.stage .tag{background:rgba(212,175,55,.16)!important;color:var(--gold2)!important;border:1px solid rgba(212,175,55,.45)!important}
+/* chips */
+.chips .chip,.chip{background:#fff!important;color:var(--navy)!important;
+ border:1.5px solid var(--line)!important;border-radius:999px!important;box-shadow:none!important;font-weight:700}
+.chips .chip.on,.chip.on,.chip.active{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+/* buttons */
+.zs-btn{background:var(--navy)!important;color:#fff!important;border-radius:14px!important;box-shadow:none!important}
+.zs-btn.zs-more{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--line)!important}
+button,.mini,.tool{background:#fff!important;color:var(--navy)!important;
+ border:1.5px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700}
+button.active,.tool.active{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.tool svg path,.tool svg circle{stroke:currentColor}
+.bigbtn,.action{background:var(--navy)!important;color:#fff!important}
+/* sliders */
+input[type=range]{accent-color:var(--gold)!important}
+.ctl .val,.val{color:var(--navy)!important;font-weight:800}
+.ctl-head,.ctl label{color:var(--ink)!important}
+/* vertical playback: quiet white column */
+.zpb{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+.zpb button{background:#fff!important;color:var(--navy)!important;border:1px solid var(--line)!important}
+.zpb button.on,.zpb button[aria-pressed=true]{background:var(--navy)!important;color:#fff!important}
+/* steps / ideas */
+.zst,.zst-card{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+.idea-btn{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--line)!important}
+.result,.formula,.subs{color:var(--ink)!important}
+.foot-credit,footer,.sig{color:var(--mut)!important}
+footer .sig,.foot-credit b{color:var(--gold)!important}
+
+/* text must read on paper (kill gradient/white text from old layers) */
+.hero h1,.hero h1 .zlab,a.card h3,a.card .body,a.card p,.sec-head h2{
+ color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;
+ background:none!important;-webkit-background-clip:initial!important}
+a.card p{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)!important}
+input::placeholder{color:#8a97ad!important;opacity:1}
+.zln-btn{background:var(--gold)!important;color:var(--navy)!important;border:0!important}
+.chips .chip.on,.chip.on{background:var(--navy)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.zpb{background:var(--navy)!important;border-color:#24406f!important}
+.zpb button{background:transparent!important;color:#fff!important;border:0!important}
+.zpb button *{color:#fff!important}
+
+body.zbook .exp-title,body.zbook .panel h2{color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;background:none!important}
+body.zbook .zs-result,body.zbook .zs-result .result,body.zbook #result{
+ background:none!important;color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;
+ border:0!important;box-shadow:none!important}
+body.zbook .chips .chip.on,body.zbook .chips .chip.active,body.zbook .chip.on{
+ background:var(--navy)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--navy)!important}
+body.zbook .exp-idea,body.zbook .exp-idea *{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)!important}
+/* kill remaining clutter/decoration */
+#zoNav,#zhud,#zhud4,.zg-wrap,.zholobadge,#zwFab,.cine-bg,.cine-dust{display:none!important}
+/* circuit lock bar */
+.zbk-bar{display:flex;gap:8px;align-items:center;margin:10px 2px;flex-wrap:wrap}
+.zbk-bar button{min-height:46px;padding:8px 14px;font-size:15px;cursor:pointer}
+.zbk-bar .zbk-lock{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.zbk-bar .zbk-lock.unlocked{background:#fff!important;color:var(--navy)!important;border-color:var(--gold)!important}
+.zbk-hint{flex:1 1 100%;font-size:13.5px;color:var(--mut);font-weight:600}
+#board{touch-action:none}
+
+/* ---------- FUTURE layer: spatial stage + gestures, calm & light ---------- */
+.stage,.boardwrap{transform-style:preserve-3d;will-change:transform;
+ transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.stage.zbk-tilt,.boardwrap.zbk-tilt{transition:none}
+.exp-title{position:relative}
+.zs-result{transition:transform .25s ease}
+.zs-result.zbk-pulse{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.stage,.boardwrap{transition:none}}
+
+</style>
+<script id="zlab-book-js">
+(function(){
+ if(window.__zbook) return; window.__zbook=1;
+ document.body.classList.add('zbook');
+ /* ---------- circuit board: lock / move + stable pinch zoom ---------- */
+ var svg=document.getElementById('board');
+ if(!svg){ /* labs: future layer only */
+
+ /* futuristic spatial stage: gentle tilt follows touch/pointer, values pulse on change */
+ (function(){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+   document.querySelectorAll('.stage').forEach(function(st){
+     var raf=0;
+     st.addEventListener('pointermove',function(ev){
+       if(ev.pointerType==='touch'&&ev.buttons===0) return;
+       var r=st.getBoundingClientRect();
+       var dx=(ev.clientX-r.left)/r.width-.5, dy=(ev.clientY-r.top)/r.height-.5;
+       if(raf)return;
+       raf=requestAnimationFrame(function(){raf=0;
+         st.classList.add('zbk-tilt');
+         st.style.transform='perspective(900px) rotateY('+(dx*4)+'deg) rotateX('+(-dy*3)+'deg)';});
+     },{passive:true});
+     st.addEventListener('pointerleave',function(){
+       st.classList.remove('zbk-tilt'); st.style.transform='';});
+   });
+   var res=document.querySelector('.zs-result');
+   if(res&&window.MutationObserver){
+     var last=res.textContent,t=0;
+     new MutationObserver(function(){
+       if(res.textContent===last)return; last=res.textContent;
+       res.classList.add('zbk-pulse');
+       clearTimeout(t); t=setTimeout(function(){res.classList.remove('zbk-pulse')},260);
+     }).observe(res,{childList:true,subtree:true,characterData:true});
+   }
+ })();
+
+ return; }
+ var BW=420,BH=300, locked=true;
+ var vb={x:0,y:0,w:BW,h:BH};
+ function applyVB(){svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);}
+ function clampVB(){
+   vb.w=Math.min(BW,Math.max(105,vb.w)); vb.h=vb.w*BH/BW;
+   vb.x=Math.min(BW-vb.w,Math.max(0,vb.x));
+   vb.y=Math.min(BH-vb.h,Math.max(0,vb.y));
+ }
+ function zoomAt(cx,cy,factor){ /* cx,cy in board coords; anchor stays put */
+   var nw=Math.min(BW,Math.max(105,vb.w*factor)), k=nw/vb.w;
+   vb.x=cx-(cx-vb.x)*k; vb.y=cy-(cy-vb.y)*k; vb.w=nw; clampVB(); applyVB();
+ }
+ function toBoard(ev){
+   var r=svg.getBoundingClientRect();
+   return [vb.x+(ev.clientX-r.left)/r.width*vb.w,
+           vb.y+(ev.clientY-r.top)/r.height*vb.h];
+ }
+ var bar=document.createElement('div'); bar.className='zbk-bar';
+ bar.innerHTML='<button type="button" class="zbk-lock" id="zbkLock">🔒 مقفولة — الزوم بس</button>'+
+   '<button type="button" id="zbkIn" aria-label="تكبير">＋</button>'+
+   '<button type="button" id="zbkOut" aria-label="تصغير">－</button>'+
+   '<button type="button" id="zbkReset">⟲ العرض الكامل</button>'+
+   '<span class="zbk-hint" id="zbkHint">مقفولة: قرّب بإصبعين أو اسحب عشان تتحرك في العرض — الأسلاك ثابتة ما بتتحركش.</span>';
+ var wrap=svg.closest('.boardwrap')||svg.parentNode;
+ wrap.parentNode.insertBefore(bar,wrap);
+ var lockBtn=bar.querySelector('#zbkLock'), hint=bar.querySelector('#zbkHint');
+ function setLocked(v){
+   locked=v;
+   lockBtn.classList.toggle('unlocked',!locked);
+   lockBtn.textContent=locked?'🔒 مقفولة — الزوم بس':'✋ مفتوحة — حرّك العناصر';
+   hint.textContent=locked
+     ?'مقفولة: قرّب بإصبعين أو اسحب عشان تتحرك في العرض — الأسلاك ثابتة ما بتتحركش.'
+     :'مفتوحة: اسحب أي عنصر أو سلك عشان تنقله، ودوس عليه للتعديل. اقفلها عشان تزوّم بأمان.';
+   if(!locked){vb={x:0,y:0,w:BW,h:BH};applyVB();} /* edit at full view: coords exact */
+ }
+ lockBtn.onclick=function(){setLocked(!locked);};
+ bar.querySelector('#zbkIn').onclick=function(){if(!locked)setLocked(true);zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.75);};
+ bar.querySelector('#zbkOut').onclick=function(){zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.33);};
+ bar.querySelector('#zbkReset').onclick=function(){vb={x:0,y:0,w:BW,h:BH};applyVB();};
+ var pts=new Map(), pinch=null, pan=null;
+ svg.addEventListener('pointerdown',function(ev){
+   pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+   if(pts.size===2){
+     var a=[...pts.values()];
+     pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),
+            c:toBoard({clientX:(a[0].x+a[1].x)/2,clientY:(a[0].y+a[1].y)/2}),w:vb.w};
+     pan=null;
+     /* cancel any builder drag so wires cannot move during pinch */
+     window.__zbkCancelling=1;
+     svg.dispatchEvent(new PointerEvent('pointercancel',{pointerId:ev.pointerId,bubbles:true}));
+     window.__zbkCancelling=0;
+     ev.stopPropagation(); ev.preventDefault(); return;
+   }
+   if(locked){
+     pan={x:ev.clientX,y:ev.clientY,vx:vb.x,vy:vb.y};
+     try{svg.setPointerCapture(ev.pointerId);}catch(e){}
+     ev.stopPropagation(); ev.preventDefault();
+   }
+ },true);
+ svg.addEventListener('pointermove',function(ev){
+   if(!pts.has(ev.pointerId))return;
+   pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+   if(pinch&&pts.size>=2){
+     var a=[...pts.values()];
+     var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+     if(d>0){var target=pinch.w*pinch.d/d;
+       zoomAt(pinch.c[0],pinch.c[1],target/vb.w);}
+     ev.stopPropagation(); ev.preventDefault(); return;
+   }
+   if(locked&&pan){
+     var r=svg.getBoundingClientRect();
+     vb.x=pan.vx-(ev.clientX-pan.x)/r.width*vb.w;
+     vb.y=pan.vy-(ev.clientY-pan.y)/r.height*vb.h;
+     clampVB(); applyVB();
+     ev.stopPropagation(); ev.preventDefault();
+   }
+ },true);
+ function endPt(ev){
+   var wasPinch=!!pinch;
+   pts.delete(ev.pointerId);
+   if(pts.size<2)pinch=null;
+   if(pts.size===0)pan=null;
+   if(locked||wasPinch){ev.stopPropagation();ev.preventDefault();}
+ }
+ svg.addEventListener('pointerup',endPt,true);
+ svg.addEventListener('pointercancel',function(ev){
+   if(window.__zbkCancelling)return;
+   pts.delete(ev.pointerId); if(pts.size<2)pinch=null; if(!pts.size)pan=null;
+ },true);
+ svg.addEventListener('wheel',function(ev){
+   if(!locked)return;
+   ev.preventDefault();
+   var c=toBoard(ev); zoomAt(c[0],c[1],ev.deltaY>0?1.12:0.89);
+ },{passive:false});
+ svg.addEventListener('dblclick',function(ev){
+   if(!locked)return; ev.preventDefault();
+   if(vb.w<BW-1){vb={x:0,y:0,w:BW,h:BH};applyVB();}
+   else{var c=toBoard(ev);zoomAt(c[0],c[1],0.55);}
+ });
+
+ /* futuristic spatial stage: gentle tilt follows touch/pointer, values pulse on change */
+ (function(){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+   document.querySelectorAll('.stage').forEach(function(st){
+     var raf=0;
+     st.addEventListener('pointermove',function(ev){
+       if(ev.pointerType==='touch'&&ev.buttons===0) return;
+       var r=st.getBoundingClientRect();
+       var dx=(ev.clientX-r.left)/r.width-.5, dy=(ev.clientY-r.top)/r.height-.5;
+       if(raf)return;
+       raf=requestAnimationFrame(function(){raf=0;
+         st.classList.add('zbk-tilt');
+         st.style.transform='perspective(900px) rotateY('+(dx*4)+'deg) rotateX('+(-dy*3)+'deg)';});
+     },{passive:true});
+     st.addEventListener('pointerleave',function(){
+       st.classList.remove('zbk-tilt'); st.style.transform='';});
+   });
+   var res=document.querySelector('.zs-result');
+   if(res&&window.MutationObserver){
+     var last=res.textContent,t=0;
+     new MutationObserver(function(){
+       if(res.textContent===last)return; last=res.textContent;
+       res.classList.add('zbk-pulse');
+       clearTimeout(t); t=setTimeout(function(){res.classList.remove('zbk-pulse')},260);
+     }).observe(res,{childList:true,subtree:true,characterData:true});
+   }
+ })();
+ window.__zbookZoom={get locked(){return locked},setLocked:setLocked,
+   get vb(){return {...vb}},zoomAt:zoomAt};
+})();
+</script>
+<!-- /ZLAB-BOOK -->
 </body>
 </html>
