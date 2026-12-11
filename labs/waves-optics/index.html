@@ -361,7 +361,7 @@ function flowDots(c,x1,y1,x2,y2,t,speed,color,labelTxt){
   for(let i=0;i<5;i++){const u=((t*.00012*speed)+i/5)%1;
     c.fillStyle=color;c.shadowColor=color;c.shadowBlur=8;
     c.beginPath();c.arc(x1+dx*u,y1+dy*u,4,0,7);c.fill();c.shadowBlur=0;}
-  if(labelTxt)label(c,labelTxt,(x1+x2)/2,(y1+y2)/2-16,color,13);
+  if(labelTxt)pill(c,labelTxt,(x1+x2)/2,(y1+y2)/2-18,color,12.5);
 }
 function angleArc(c,cx,cy,r,a1,a2,color){
   c.strokeStyle=color;c.lineWidth=2.2;
@@ -573,11 +573,12 @@ const EXPS=[
     /* المحور الأصلي */
     line(c,12,axis,W-12,axis,'rgba(167,182,212,.5)',1.8,[6,6]);
     /* البؤرتان ومركزا التكور */
-    [[ex-fx,'F'],[ex+fx,'F'],[ex-2*fx,'2F'],[ex+2*fx,'2F']].forEach(([x,tx])=>{
+    const fSides=isLens?[-1,1]:(s.type==='concaveMirror'?[-1]:[1]);
+    fSides.forEach(sd=>[[ex+sd*fx,'F'],[ex+sd*2*fx,'2F']].forEach(([x,tx])=>{
       if(x<16||x>W-16)return;
       c.fillStyle=MUT;c.beginPath();c.arc(x,axis,3,0,7);c.fill();
-      label(c,tx,x,axis+17,MUT,12.5);
-    });
+      if(fx>=27)pill(c,tx,x,axis+19,MUT,11.5);
+    }));
     /* العنصر */
     const eh=92;
     if(isLens){
@@ -613,7 +614,7 @@ const EXPS=[
     }
     /* الجسم */
     arrow(c,ox,axis,ox,axis-oh,GOLD,4);
-    label(c,'جسم',ox,axis-oh-15,GOLD,13.5);
+    pill(c,'جسم u = '+s.u+' cm',Math.min(ox,ex-86),axis-oh-19,GOLD,13);
     const tip=[ox,axis-oh], topPt=[ex,axis-oh], ctr=[ex,axis];
     let imgTip=null, outEnd=null, path=null;
     if(isFinite(r.v)){
@@ -634,17 +635,17 @@ const EXPS=[
         const dirx=isLens?1:-1;
         const dv=[topPt[0]-imgTip[0],topPt[1]-imgTip[1]];
         const dl=Math.hypot(dv[0],dv[1])||1;
-        outEnd=[topPt[0]+dv[0]/dl*165,topPt[1]+dv[1]/dl*165];
+        outEnd=[topPt[0]+dv[0]/dl*112,topPt[1]+dv[1]/dl*112];
         line(c,topPt[0],topPt[1],outEnd[0],outEnd[1],GREEN,2.8);
         line(c,topPt[0],topPt[1],imgTip[0],imgTip[1],'rgba(125,211,252,.65)',2,[5,5]);
         if(isLens){
           const dv2=[ctr[0]-tip[0],ctr[1]-tip[1]], dl2=Math.hypot(dv2[0],dv2[1])||1;
-          line(c,tip[0],tip[1],ctr[0]+dv2[0]/dl2*165,ctr[1]+dv2[1]/dl2*165,CYAN,2.8);
+          line(c,tip[0],tip[1],ctr[0]+dv2[0]/dl2*112,ctr[1]+dv2[1]/dl2*112,CYAN,2.8);
           line(c,imgTip[0],imgTip[1],ctr[0],ctr[1],'rgba(125,211,252,.65)',2,[5,5]);
         }else{
           line(c,tip[0],tip[1],ctr[0],ctr[1],CYAN,2.8);
           const inc=[ctr[0]-tip[0],ctr[1]-tip[1]], il=Math.hypot(inc[0],inc[1])||1;
-          line(c,ctr[0],ctr[1],ctr[0]-inc[0]/il*165,ctr[1]+inc[1]/il*165,CYAN,2.8);
+          line(c,ctr[0],ctr[1],ctr[0]-inc[0]/il*112,ctr[1]+inc[1]/il*112,CYAN,2.8);
           line(c,ctr[0],ctr[1],imgTip[0],imgTip[1],'rgba(125,211,252,.65)',2,[5,5]);
         }
       }
@@ -655,10 +656,11 @@ const EXPS=[
           line(c,ix,axis,ix,iy,col,3.4,[6,5]);
           arrow(c,ix,iy+12,ix,iy,col,3.4);
         }else arrow(c,ix,axis,ix,iy,col,4);
-        label(c,'صورة',ix,r.v>0?Math.min(H-14,iy+16):Math.max(14,iy-15),col,13.5);
-        if(ihTrue>104)label(c,'(أكبر من الرسم)',ix,r.v>0?Math.min(H-14,iy+32):Math.max(30,iy-31),MUT,11.5);
+        const px2=(r.v<0&&isLens)?92:(ix<ex?ex-92:ex+92);
+        const py2=(r.v<0&&isLens)?H-22:(r.v>0?Math.min(H-22,iy+24):64);
+        pill(c,'صورة v = '+trimNum(Math.abs(r.v),2)+' cm • m = '+trimNum(r.m,2)+(ihTrue>104?' (أكبر)':''),px2,py2,col,12.5);
       }else{
-        label(c,'الصورة برّه الرسم ←',isLens?W-70:70,axis-64,MUT,12.5);
+        pill(c,'صورة v = '+trimNum(Math.abs(r.v),1)+' cm برّه الرسم',isLens?W-96:96,64,MUT,12.5);
       }
       path=[tip,topPt,outEnd];
     }else{
@@ -666,19 +668,20 @@ const EXPS=[
       line(c,tip[0],tip[1],topPt[0],topPt[1],GOLD,2.8);
       const fPt=isLens?[ex+fx,axis]:[ex-fx,axis];
       const dv=[fPt[0]-topPt[0],fPt[1]-topPt[1]], dl=Math.hypot(dv[0],dv[1])||1;
-      outEnd=[topPt[0]+dv[0]/dl*220,topPt[1]+dv[1]/dl*220];
+      outEnd=[topPt[0]+dv[0]/dl*148,topPt[1]+dv[1]/dl*148];
       line(c,topPt[0],topPt[1],outEnd[0],outEnd[1],GREEN,2.8);
       if(isLens){
         const dv2=[ctr[0]-tip[0],ctr[1]-tip[1]], dl2=Math.hypot(dv2[0],dv2[1])||1;
-        line(c,tip[0],tip[1],ctr[0]+dv2[0]/dl2*220,ctr[1]+dv2[1]/dl2*220,CYAN,2.8);
+        line(c,tip[0],tip[1],ctr[0]+dv2[0]/dl2*148,ctr[1]+dv2[1]/dl2*148,CYAN,2.8);
       }else{
         line(c,tip[0],tip[1],ctr[0],ctr[1],CYAN,2.8);
         const inc=[ctr[0]-tip[0],ctr[1]-tip[1]], il=Math.hypot(inc[0],inc[1])||1;
-        line(c,ctr[0],ctr[1],ctr[0]-inc[0]/il*220,ctr[1]+inc[1]/il*220,CYAN,2.8);
+        line(c,ctr[0],ctr[1],ctr[0]-inc[0]/il*148,ctr[1]+inc[1]/il*148,CYAN,2.8);
       }
-      label(c,'الصورة في اللانهاية ∞',W/2,30,CYAN,15);
+      pill(c,'الصورة في اللانهاية ∞',96,26,CYAN,13.5);
       path=[tip,topPt,outEnd];
     }
+    pill(c,'f = '+s.f+' cm',W-56,H-22,CYAN,13);
     if(path)photon(c,path,t,0.16);
   }},
 
@@ -720,8 +723,8 @@ const EXPS=[
     c.fillStyle='#1b2f5e';c.strokeStyle='rgba(217,180,91,.6)';c.lineWidth=1.6;
     [[axis-104,axis-gap-slitH],[axis-gap+slitH,axis+gap-slitH],[axis+gap+slitH,axis+104]]
       .forEach(([y1,y2])=>{ c.fillRect(bx-5,y1,10,y2-y1); c.strokeRect(bx-5,y1,10,y2-y1); });
-    label(c,'شقان',bx,axis-122,MUT,13.5);
-    label(c,'d',bx+17,axis,GOLD,14);
+    pill(c,'شقان',42,axis-86,MUT,13);
+    pill(c,'d = '+trimNum(s.d,2)+' mm',bx+52,axis,GOLD,12.5);
     /* موجات دائرية من الشقين */
     [axis-gap,axis+gap].forEach(sy=>{
       for(let i=0;i<5;i++){
@@ -744,20 +747,21 @@ const EXPS=[
     }
     c.strokeStyle='rgba(246,240,221,.55)';c.lineWidth=1.6;
     c.strokeRect(scr-4,axis-108,22,216);
-    label(c,'شاشة',scr+7,axis-124,MUT,13.5);
+    pill(c,'λ = '+s.lam+' nm',62,26,col,13);
     /* سهم Δy بين الهدبة المركزية واللي فوقها */
     const ax=scr-24;
     line(c,ax-7,axis,scr-4,axis,'rgba(246,240,221,.5)',1.4,[3,3]);
     line(c,ax-7,axis-spacing,scr-4,axis-spacing,'rgba(246,240,221,.5)',1.4,[3,3]);
-    arrow(c,ax,axis,ax,axis-spacing,GOLD,2.4);
-    arrow(c,ax,axis-spacing,ax,axis,GOLD,2.4);
-    label(c,'Δy',ax-16,axis-spacing/2,GOLD,14);
+    if(spacing>18){arrow(c,ax,axis,ax,axis-spacing,GOLD,2.4);
+    arrow(c,ax,axis-spacing,ax,axis,GOLD,2.4);}
+    pill(c,'Δy = '+trimNum(dyMm,2)+' mm',ax-66,Math.max(72,axis-spacing/2),GOLD,12.5);
     /* سهم L */
-    const ly=H-24;
+    const ly=H-18;
     line(c,bx,ly,scr,ly,'rgba(167,182,212,.65)',1.8);
     line(c,bx,ly-6,bx,ly+6,'rgba(167,182,212,.65)',1.8);
     line(c,scr,ly-6,scr,ly+6,'rgba(167,182,212,.65)',1.8);
-    label(c,'L = '+trimNum(s.L,1)+' m',(bx+scr)/2,ly-15,MUT,13.5);
+    pill(c,'L = '+trimNum(s.L,1)+' m',(bx+scr)/2,ly,MUT,13);
+    pill(c,'شاشة',scr+7,ly,MUT,12.5);
   }},
 { id:'shm', chip:'حركة توافقية', chapter:'الدرس ٢-١ — الحركة التوافقية البسيطة',
   title:'الحركة التوافقية البسيطة: سرعة وعجلة وطاقة',
@@ -782,17 +786,19 @@ const EXPS=[
     const x=cx+amp*Math.sin(ph);
     line(c,26,cy,W-26,cy,'rgba(167,182,212,.5)',2,[5,6]);
     line(c,cx,cy-58,cx,cy+58,'rgba(246,240,221,.55)',2,[6,6]);
-    label(c,'الاتزان',cx,cy+76,MUT,13);
+    pill(c,'الاتزان',cx,cy+82,MUT,12.5);
     [cx-amp,cx+amp].forEach(px=>{line(c,px,cy-42,px,cy+42,'rgba(248,113,113,.55)',2,[4,5]);});
-    label(c,'A',cx+amp,cy-58,RED,15); label(c,'A',cx-amp,cy-58,RED,15);
+    pill(c,'A',cx+amp,cy-60,RED,13); pill(c,'A',cx-amp,cy-60,RED,13);
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=14;
     c.beginPath();c.arc(x,cy,17,0,7);c.fill();c.shadowBlur=0;
     const v=Math.cos(ph);
     if(Math.abs(v)>.18)arrow(c,x,cy-34,x+v*54,cy-34,GREEN,3.4);
-    label(c,'v',x+v*62,cy-34,GREEN,15);
+    pill(c,'v',x+v*66,cy-34,GREEN,13);
     const a=-Math.sin(ph);
     if(Math.abs(a)>.18)arrow(c,x,cy+36,x+a*44,cy+36,RED,3.2);
-    label(c,'a',x+a*54,cy+36,RED,15);
+    pill(c,'a',x+a*58,cy+36,RED,13);
+    pill(c,'A = '+s.A+' cm • f = '+trimNum(s.f,1)+' Hz',86,H-24,GOLD,12.5);
+    pill(c,'v_max = '+trimNum(2*Math.PI*s.f*s.A/100,2)+' m/s',W-92,H-24,GREEN,12.5);
   }},
 
 { id:'spring', chip:'بندول زنبركي', chapter:'الدرس ٢-٢ — البندول الزنبركي',
@@ -814,8 +820,8 @@ const EXPS=[
     {t:'k من الاستطالة',stem:'كتلة 0.5 kg علّقت في زنبرك فاستطال 9.8 cm. احسب ثابت الزنبرك ثم الزمن الدوري.',set:{m:.5,k:50},steps:['عند الاتزان: mg = kx₀ ⇒ k = 0.5×9.8/0.098 = 50 N/m.','T = 2π√(0.5/50) ≈ 0.63 s.'],trap:'الاستطالة بالمتر مش بالسنتيمتر في قانون هوك.'},
     {t:'زنبركان على التوازي',stem:'زنبركان ثابت كل منهما 50 N/m وصلا على التوازي وحملا كتلة 0.5 kg. ما الزمن الدوري؟',set:{m:.5,k:100},steps:['على التوازي الثوابت بتتجمع: k = 50+50 = 100 N/m.','T = 2π√(0.5/100) ≈ 0.44 s — أسرع من زنبرك واحد.'],trap:'على التوالي العكس: 1/k = 1/k₁+1/k₂ فيطلع أضعف وأبطأ.'}],
   draw(c,W,H,t,s){
-    const cx=W/2, top=34, T=2*Math.PI*Math.sqrt(s.m/s.k);
-    const stretch=74+s.m*38, amp=30, y=top+stretch+amp*Math.sin(t*.001*2*Math.PI/T);
+    const cx=W/2, top=64, T=2*Math.PI*Math.sqrt(s.m/s.k);
+    const stretch=52+s.m*30, amp=24, y=top+stretch+amp*Math.sin(t*.001*2*Math.PI/T);
     line(c,cx-74,top,cx+74,top,GOLD,5);
     for(let x=cx-70;x<cx+74;x+=16)line(c,x,top,x-8,top-11,'rgba(217,180,91,.6)',2);
     c.strokeStyle=CYAN;c.lineWidth=3.4;c.beginPath();c.moveTo(cx,top);
@@ -825,8 +831,9 @@ const EXPS=[
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=12;
     c.beginPath();c.roundRect(cx-30,y-20,60,44,9);c.fill();c.shadowBlur=0;
     label(c,'m',cx,y+3,'#081228',17);
-    label(c,'k = '+s.k+' N/m',cx+86,top+44,CYAN,13.5,'left');
-    label(c,'T = '+trimNum(T,2)+' s',cx-86,y,MUT,13.5,'right');
+    pill(c,'k = '+s.k+' N/m',W-74,top+40,CYAN,13);
+    pill(c,'m = '+trimNum(s.m,1)+' kg',64,top+40,GOLD,13);
+    pill(c,'T = '+trimNum(T,2)+' s',64,H-24,MUT,13);
   }},
 
 { id:'pendulum', chip:'بندول بسيط', chapter:'الدرس ٢-٣ — البندول البسيط',
@@ -849,7 +856,7 @@ const EXPS=[
     {t:'على القمر',stem:'بندول زمنه الدوري 2 s على الأرض (g=9.8). ما زمنه على القمر حيث g=1.6 m/s²؟',set:{L:1,g:1.6},steps:['T يتناسب عكسيًا مع √g.','T_قمر = 2 × √(9.8/1.6) ≈ 2 × 2.47 ≈ 4.95 s.'],trap:'النسبة تحت جذر؛ مش 9.8/1.6 على طول.'},
     {t:'طول بندول الثواني',stem:'احسب طول بندول زمنه الدوري ثانيتان على الأرض.',set:{L:0.99,g:9.8},steps:['L = g(T/2π)² = 9.8 × (1/π)².','L ≈ 0.99 m — تقريبًا متر واحد.'],trap:'بندول «الثواني» زمنه الكلي ثانيتان؛ كل اتجاه ثانية واحدة.'}],
   draw(c,W,H,t,s){
-    const cx=W/2, top=36, len=120+s.L*62, T=2*Math.PI*Math.sqrt(s.L/s.g);
+    const cx=W/2, top=64, len=84+s.L*52, T=2*Math.PI*Math.sqrt(s.L/s.g);
     const th=.42*Math.sin(t*.001*2*Math.PI/T);
     const bx=cx+len*Math.sin(th), by=top+len*Math.cos(th);
     line(c,cx-70,top,cx+70,top,GOLD,5);
@@ -857,8 +864,9 @@ const EXPS=[
     line(c,cx,top,bx,by,CYAN,3);
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=14;
     c.beginPath();c.arc(bx,by,18,0,7);c.fill();c.shadowBlur=0;
-    label(c,'L = '+trimNum(s.L,2)+' m',(cx+bx)/2+34,(top+by)/2,CYAN,13.5,'left');
-    label(c,'T = '+trimNum(T,2)+' s',cx,H-20,MUT,14);
+    pill(c,'L = '+trimNum(s.L,2)+' m',66,110,CYAN,13);
+    pill(c,'g = '+trimNum(s.g,1)+' m/s²',66,H-24,MUT,12.5);
+    pill(c,'T = '+trimNum(T,2)+' s',W-70,H-24,GOLD,13);
   }},
 
 { id:'standing', chip:'موجات موقوفة', chapter:'الدرس ٢-٥ — تداخل الموجات والموجات الموقوفة',
@@ -891,9 +899,10 @@ const EXPS=[
       c.stroke();});
     for(let i=0;i<=s.n;i++){const x=x0+(x1-x0)*i/s.n;
       c.fillStyle=RED;c.beginPath();c.arc(x,cy,5,0,7);c.fill();}
-    label(c,'عقدة',x0+((x1-x0)/s.n)/2,cy+86,RED,13);
-    label(c,'بطن',x0+((x1-x0)/s.n)/2,cy-86,GREEN,13);
-    label(c,'L = '+trimNum(s.L,1)+' m',W/2,H-16,MUT,13.5);
+    pill(c,'عقدة',x0+(x1-x0)/s.n,cy+86,RED,12.5);
+    pill(c,'بطن',x0+((x1-x0)/s.n)/2,cy-86,GREEN,12.5);
+    pill(c,'n = '+s.n+' • L = '+trimNum(s.L,1)+' m',86,H-22,GOLD,12.5);
+    pill(c,'f = '+trimNum(s.n*s.v/(2*s.L),0)+' Hz',W-76,H-22,GREEN,12.5);
   }},
 
 { id:'wave-refraction', chip:'انكسار الموجات', chapter:'الدرس ٢-٦ — انكسار الموجات',
@@ -927,12 +936,11 @@ const EXPS=[
       c.stroke();};
     drawWaves(16,mid,26+s.lam1*4.4,CYAN);
     drawWaves(mid,W-16,26+s.lam1*s.v2/s.v1*4.4,GOLD);
-    label(c,'v₁ = '+trimNum(s.v1,1),mid/2,34,CYAN,14);
-    label(c,'v₂ = '+trimNum(s.v2,1),mid+(W-mid)/2,34,GOLD,14);
-    label(c,'λ₁ = '+s.lam1+' cm',mid/2,H-24,CYAN,13.5);
-    label(c,'λ₂ = '+trimNum(s.lam1*s.v2/s.v1,1)+' cm',mid+(W-mid)/2,H-24,GOLD,13.5);
-    flowDots(c,20,H/2-84,mid-8,H/2-84,t,s.v1*14,CYAN,'v₁ = '+trimNum(s.v1,1)+' m/s');
-    flowDots(c,mid+8,H/2-84,W-20,H/2-84,t,s.v2*14,GOLD,'v₂ = '+trimNum(s.v2,1)+' m/s');
+    pill(c,'λ₁ = '+s.lam1+' cm',mid/2,H-24,CYAN,13);
+    pill(c,'λ₂ = '+trimNum(s.lam1*s.v2/s.v1,1)+' cm',mid+(W-mid)/2,H-24,GOLD,13);
+    pill(c,'f ثابت = '+trimNum(s.v1/(s.lam1/100),1)+' Hz',76,26,GREEN,12.5);
+    flowDots(c,20,H/2-62,mid-8,H/2-62,t,s.v1*14,CYAN,'v₁ = '+trimNum(s.v1,1)+' m/s');
+    flowDots(c,mid+8,H/2-62,W-20,H/2-62,t,s.v2*14,GOLD,'v₂ = '+trimNum(s.v2,1)+' m/s');
   }},
 
 { id:'sound-interference', chip:'تداخل الصوت', chapter:'الدرس ٢-٧ — تداخل موجات الصوت',
@@ -968,8 +976,10 @@ const EXPS=[
     const col=fr<.06?GREEN:(Math.abs(fr-.5)<.06?RED:MUT);
     c.fillStyle=col;c.shadowColor=col;c.shadowBlur=16;
     c.beginPath();c.arc(px,py,11,0,7);c.fill();c.shadowBlur=0;
-    label(c,'نقطة الاستماع',px,py-30,col,13.5);
-    label(c,'Δd = '+trimNum(s.dd,2)+' m',W/2,H-20,MUT,14);
+    pill(c,'نقطة الاستماع',px,py-34,col,13);
+    pill(c,'مصدر ١',sx,sy1-30,CYAN,12);
+    pill(c,'مصدر ٢',sx,sy2+30,GOLD,12);
+    pill(c,'Δd = '+trimNum(s.dd,2)+' m • λ = '+trimNum(s.lam,2)+' m • Δd/λ = '+trimNum(s.dd/s.lam,2),W/2,H-22,MUT,12.5);
   }},
 
 { id:'doppler', chip:'دوبلر', chapter:'الدرس ٢-٨ — تأثير دوبلر',
@@ -993,7 +1003,7 @@ const EXPS=[
     {t:'مراقب متحرك',stem:'مصدر ساكن تردده 500 Hz ومراقب يقترب منه بسرعة 34 m/s. احسب التردد المسموع.',set:{f:500,vs:34,dir:'approach'},steps:['مراقب متحرك: f′ = f × (v+v_o)/v.','f′ = 500 × 374/340 = 550 Hz.'],trap:'مش نفس رقم المصدر المتحرك (556)؛ الصيغتين مختلفتين.'}],
   draw(c,W,H,t,s){
     const cy=H/2, dir=s.dir==='approach'?1:-1;
-    const sx=W/2-70+dir*30*Math.sin(t*.0006);
+    const sx=(dir>0?W/2-64:W/2+64)+dir*26*Math.sin(t*.0006);
     for(let i=1;i<=6;i++){
       const ahead=dir>0?1:-1;
       const r=i*(s.dir==='approach'?26:26)+ (t*.03)%26;
@@ -1002,12 +1012,13 @@ const EXPS=[
       c.beginPath();c.arc(cxOff,cy,r,0,7);c.stroke();}
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=14;
     c.beginPath();c.arc(sx,cy,13,0,7);c.fill();c.shadowBlur=0;
-    label(c,'المصدر',sx,cy+34,GOLD,13.5);
+    pill(c,'المصدر f = '+s.f+' Hz',sx,cy+40,GOLD,12.5);
     const ox=s.dir==='approach'?W-46:46;
     c.fillStyle=GREEN;c.beginPath();c.arc(ox,cy,10,0,7);c.fill();
-    label(c,'أنت',ox,cy+32,GREEN,13.5);
-    arrow(c,sx,cy-44,sx+dir*56,cy-44,RED,3.2);
-    label(c,'v_s = '+s.vs+' m/s',sx+dir*30,cy-62,RED,13);
+    pill(c,'أنت',ox,cy+40,GREEN,12.5);
+    if(s.vs>0)arrow(c,sx,cy-44,sx+dir*56,cy-44,RED,3.2);
+    pill(c,'v_s = '+s.vs+' m/s',sx+dir*30,cy-64,RED,12.5);
+    pill(c,'f′ = '+trimNum(s.f*340/(s.dir==='approach'?340-s.vs:340+s.vs),0)+' Hz',dir>0?W-76:76,H-24,GREEN,13);
   }},
 
 { id:'apparent-depth', chip:'عمق ظاهري', chapter:'الدرس ٢-٩ — الانكسار والعمق الظاهري',
@@ -1033,20 +1044,20 @@ const EXPS=[
     c.fillStyle='rgba(125,211,252,.13)';c.fillRect(20,surf,W-40,bot-surf);
     line(c,20,surf,W-20,surf,CYAN,3);
     line(c,20,bot,W-20,bot,GOLD,4);
-    label(c,'سطح الماء',W-70,surf-16,CYAN,13);
+    pill(c,'سطح الماء',58,surf-18,CYAN,12.5);
     const coinY=bot-8, appY=surf+(bot-surf)/s.n;
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=12;
     c.beginPath();c.ellipse(cx,coinY,20,7,0,0,7);c.fill();c.shadowBlur=0;
-    label(c,'العملة الحقيقية',cx,coinY+24,GOLD,12.5);
+    pill(c,'حقيقي d = '+s.d+' cm',cx+6,coinY+26,GOLD,12.5);
     c.strokeStyle=GREEN;c.setLineDash([5,5]);c.lineWidth=2.4;
     c.beginPath();c.ellipse(cx,appY,20,7,0,0,7);c.stroke();c.setLineDash([]);
-    label(c,'مكانها الظاهري',cx+86,appY,GREEN,12.5,'left');
-    const ex=W-64, ey=44;
+    pill(c,'ظاهري d′ = '+trimNum(s.d/s.n,1)+' cm',cx+118,Math.min(appY,bot-30),GREEN,12.5);
+    const ex=W-56, ey=66;
     line(c,cx,coinY,cx+52,surf,GOLD,3);
     arrow(c,cx+52,surf,ex,ey,GOLD,3);
     line(c,cx,appY,ex,ey,'rgba(74,222,128,.65)',2,[6,6]);
     c.fillStyle=IVORY;c.beginPath();c.arc(ex,ey,8,0,7);c.fill();
-    label(c,'عينك',ex,ey-20,IVORY,13);
+    pill(c,'عينك',ex-6,ey+26,IVORY,12.5);
   }},
 
 { id:'prism', chip:'المنشور', chapter:'كتاب الموجات — المنشور والتفريق اللوني',
@@ -1071,16 +1082,17 @@ const EXPS=[
     const cx=W/2, cy=H/2+16, w=118, h=132;
     c.fillStyle='rgba(125,211,252,.14)';c.strokeStyle=CYAN;c.lineWidth=3;
     c.beginPath();c.moveTo(cx,cy-h/2);c.lineTo(cx-w/2,cy+h/2);c.lineTo(cx+w/2,cy+h/2);c.closePath();c.fill();c.stroke();
-    label(c,'A = '+s.A+'°',cx,cy-h/2-16,CYAN,13.5);
+    pill(c,'A = '+s.A+'°',cx,cy-h/2-18,CYAN,13);
     const cols=['#f87171','#fb923c','#f3da8f','#4ade80','#7dd3fc','#c084fc'];
     arrow(c,18,cy-30,cx-34,cy-8,IVORY,3.4);
-    label(c,'ضوء أبيض',52,cy-52,IVORY,13);
+    pill(c,'ضوء أبيض',54,cy-56,IVORY,12.5);
     cols.forEach((col,i)=>{
       const y0=cy+6+i*4, spread=(i-2.5)*(2+s.A*.55);
       line(c,cx-34,cy-8,cx+36,y0,col,2.4);
-      arrow(c,cx+36,y0,W-20,y0+26+spread*2.2,col,2.6);});
-    label(c,'أحمر',W-44,cy+22,'#f87171',12.5);
-    label(c,'بنفسجي',W-48,cy+86,'#c084fc',12.5);
+      arrow(c,cx+36,y0,W-20,Math.max(60,Math.min(H-30,y0+26+spread*2.2)),col,2.6);});
+    pill(c,'أحمر',W-42,Math.max(72,cy-44-(2+s.A*.55)*2.2),'#f87171',12);
+    pill(c,'بنفسجي',W-48,Math.min(H-24,cy+52+(2+s.A*.55)*2.2),'#c084fc',12);
+    pill(c,'δ = '+trimNum((s.n-1)*s.A,1)+'° • n = '+trimNum(s.n,2),82,H-24,GOLD,12.5);
   }},
 
 { id:'diffraction', chip:'حيود ومحززة', chapter:'الدرس ٢-١١ — الحيود ومحززة الحيود',
@@ -1105,9 +1117,9 @@ const EXPS=[
   draw(c,W,H,t,s){
     const bx=64, scr=W-56, cy=H/2;
     line(c,bx,26,bx,cy-16,GOLD,6);line(c,bx,cy+16,bx,H-26,GOLD,6);
-    label(c,'شق a',bx,cy-42,GOLD,13);
+    pill(c,'λ = '+s.lam+' nm',64,26,GOLD,12.5);
     arrow(c,14,cy,bx-8,cy,IVORY,3.2);
-    const spread=Math.min(120,26+ (0.5-s.a)*150 + (s.lam-400)*.08);
+    const spread=Math.min(96,26+ (0.5-s.a)*150 + (s.lam-400)*.08);
     for(let i=-3;i<=3;i++){
       const y=cy+i*spread/3, inten=1-Math.abs(i)/4.2;
       c.strokeStyle='rgba(243,218,143,'+(0.25+inten*.6)+')';c.lineWidth=3;
@@ -1115,8 +1127,10 @@ const EXPS=[
       c.fillStyle='rgba(243,218,143,'+(0.35+inten*.6)+')';
       c.beginPath();c.ellipse(scr,y,7,13-Math.abs(i)*2.4,0,0,7);c.fill();}
     line(c,scr,26,scr,H-26,'rgba(167,182,212,.7)',3);
-    label(c,'شاشة',scr,H-14,MUT,13);
-    label(c,'W',scr-26,cy-spread/3-14,GREEN,15);
+    pill(c,'شاشة',scr,H-22,MUT,12.5);
+    pill(c,'a = '+trimNum(s.a,2)+' mm',64,H-22,GOLD,12.5);
+    pill(c,'L = '+trimNum(s.L,1)+' m',W/2,H-22,MUT,12.5);
+    pill(c,'W = '+trimNum(2*(s.lam*1e-9)*s.L/(s.a*1e-3)*1000,1)+' mm',scr-52,66,GREEN,12.5);
   }}
 
 ];
