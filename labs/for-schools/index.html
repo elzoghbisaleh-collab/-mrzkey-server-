@@ -243,5 +243,36 @@ input[type=range]{accent-color:#0a84ff!important;background:transparent!importan
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <!-- /ZLAB-COLOR3 -->
+
+<style id="zlab-legendary-css">/*ZLAB-LEGENDARY*/
+:root{--lg-bg:#05070d;--lg-surface:#101012;--lg-navy:#0a1a33;--lg-gold:#d4af37;--lg-blue:#2997ff}
+html,body{overflow-x:clip!important;background:#05070d}
+body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+::selection{background:rgba(212,175,55,.35)}
+:focus-visible{outline:2px solid var(--lg-gold)!important;outline-offset:2px}
+img,svg,canvas{max-width:100%}
+.zstep,.step,.steps li,.law,.result,.results{white-space:normal!important;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
+/* legendary compare bar */
+.lg-bar{margin:10px 0;padding:10px 12px;background:linear-gradient(180deg,#0a1a33,#05070d);
+ border:1px solid rgba(212,175,55,.45);border-radius:14px;color:#f5f5f7;
+ font:600 13px/1.6 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lg-btn{appearance:none;border:1px solid var(--lg-gold);background:transparent;color:var(--lg-gold);
+ border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:36px}
+.lg-btn:active{background:rgba(212,175,55,.18)}
+.lg-mission{color:#d6d6da;font-weight:600}
+.lg-mission b{color:var(--lg-gold)}
+.lg-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+.lg-table th,.lg-table td{padding:4px 6px;border-top:1px solid rgba(255,255,255,.12);text-align:center;overflow-wrap:anywhere}
+.lg-table th{color:var(--lg-gold)}
+.lg-delta{color:var(--lg-blue);font-weight:800;direction:ltr;unicode-bidi:embed}
+.lg-num{direction:ltr;unicode-bidi:embed}
+.lg-tour{display:block;margin:14px 0;padding:14px 16px;border-radius:16px;text-decoration:none;
+ background:linear-gradient(180deg,#0a1a33,#05070d);border:1px solid rgba(212,175,55,.55);color:#f5f5f7}
+.lg-tour b{color:var(--lg-gold);font-size:16px}
+.lg-tour span{display:block;color:#d6d6da;font-size:13px;margin-top:2px}
+</style>
 </body>
 </html>

@@ -2796,6 +2796,468 @@ body.zsimple .zs-actions-c{padding:4px 16px 18px}
 })();
 </script>
 <!-- /ZLAB-SIMPLE -->
+<!-- ZLAB-MEETING-LABS -->
+<style id="zlab-meeting-labs-css">
+body.zsimple .panel>.zml-dir{order:3}
+body.zsimple .panel>.zml-help{order:6}
+#panel .exp-title{color:#0d2147!important;-webkit-text-fill-color:#0d2147!important;background:none!important}
+body.zsimple .zs-result .result{background:transparent!important;color:#0d2147!important;
+  border:0!important;box-shadow:none!important;overflow:visible!important}
+.zml-dir{margin:8px 16px 0;text-align:center;font-size:14.5px;font-weight:700;
+  color:#7a5c10;line-height:1.7}
+.zml-dir b{color:#0d2147}
+.zml-help{margin:0 16px 14px;background:#fffdf8;border:1.5px solid #d4af37;
+  border-radius:16px;padding:4px 16px;color:#12284d}
+.zml-help>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;
+  font-size:17px;font-weight:800;color:#0d2147;list-style:none}
+.zml-help>summary::-webkit-details-marker{display:none}
+.zml-help>summary::after{content:"▾";margin-inline-start:auto;color:#b8912a;font-size:20px}
+.zml-help[open]>summary::after{content:"▴"}
+.zml-help .zml-body{padding:2px 0 14px;line-height:1.9;font-size:15.5px}
+.zml-help .zml-f{font-size:19px;font-weight:800;text-align:center;margin:6px 0}
+.zml-help .zml-r{font-size:21px;font-weight:900;text-align:center;color:#0d2147;margin:8px 0 2px}
+.zml-help .zml-u{text-align:center;color:#5b6b86;font-weight:700;margin-bottom:8px}
+.zml-help .zml-trap{background:#fdf2f2;border:1px solid #e5b4b4;border-radius:12px;
+  padding:10px 12px;margin-top:10px}
+.zml-help .fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px}
+.zml-help .fr .t{border-bottom:2px solid currentColor;padding:0 6px}
+.zml-help .fr .b{padding:0 6px}
+.zst li.on{background:#fffdf8!important;color:#12284d!important;border-color:#d8c690!important}
+.zst li.on .t{color:#0d2147!important}
+.zml-help .zml-note{color:#5b6b86;font-size:13.5px;margin-top:10px}
+details.zml-try{margin-top:10px;border-top:1px dashed #d8c690;padding-top:6px}
+details.zml-try>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;
+  font-weight:800;color:#0d2147;list-style:none}
+details.zml-try>summary::-webkit-details-marker{display:none}
+</style>
+<script id="zlab-meeting-labs-js">
+(function () {
+  'use strict';
+  if (window.__zlabMeetingLabs) return; window.__zlabMeetingLabs = true;
+
+  /* direction BEFORE magnitude: [title keywords, rule] — first match wins */
+  var RULES = [
+    [/تعادل/, 'الاتجاه الأول: المجالان لازم يبقوا <b>متعاكسين</b> ومتساويين — النقطة أقرب للسلك الأضعف.'],
+    [/سلك مستقيم|ملف دائري|لولبي|سلكين|ثلاثة أسلاك|سلك أوسط|يُشكَّل|تراكب|قلب حديدي|قطع المغناطيس|عزم مغناطيسي|مغناطيس كهربي/,
+     'الاتجاه الأول: <b>القبضة اليمنى</b> — الإبهام مع التيار، والأصابع تلفّ مع اتجاه المجال B.'],
+    [/قوة مغناطيسية على سلك|قوة مغناطيسية على شحنة|منتقي|سيكلوترون|جسيم مشحون/,
+     'الاتجاه الأول: <b>اليد اليسرى</b> (Fleming) — المجال داخل الكف، والأصابع مع التيار/السرعة، والإبهام هو القوة.'],
+    [/لنز|فاراداي|حث ذاتي|حث متبادل|دوامية|موصل متحرك/,
+     'الاتجاه الأول: <b>لنز</b> — التيار المستحث يعارض <b>التغيّر</b> اللي عمله، مش المجال نفسه.'],
+    [/مولد|دينامو/, 'الاتجاه الأول: إشارة emf بتتقلب كل نص لفة — القيمة العظمى لما الملف موازي للمجال.'],
+    [/RLC|رنين|مفاعلة|معامل القدرة|مهتزة|LC/, 'الاتجاه الأول: مين سابق مين في الطور؟ XL أكبر = التيار <b>متأخر</b>، XC أكبر = التيار <b>متقدم</b>.'],
+    [/محول/, 'الاتجاه الأول: الجهد بيتبع نسبة اللفات — لفات أكتر في الثانوي يعني جهد أكبر وتيار أصغر.'],
+    [/عزم الازدواج|جلفانومتر|أميتر|فولتميتر|أوميتر|موتور|حراري/,
+     'الاتجاه الأول: العزم بيلفّ الملف لحد ما مستواه يبقى <b>موازيًا</b> للمجال، والزنبرك يعارضه.'],
+    [/فيض/, 'الاتجاه الأول: الزاوية θ من <b>العمودي</b> على السطح، مش من السطح نفسه.'],
+    [/مقذوف/, 'الاتجاه الأول: حلّل السرعة — <b>أفقي ثابت</b> ورأسي بعجلة g لتحت، وبعدين احسب المقدار.'],
+    [/دائرية|جاذبية|كبلر|منحنى|حلقة/, 'الاتجاه الأول: القوة والعجلة دايمًا <b>نحو المركز</b>، والسرعة مماسية.'],
+    [/متجهات|نسبية/, 'الاتجاه الأول: حدّد <b>الإشارات</b> والمحاور قبل أي جمع — المتجهات ما بتتجمعش بالمقادير.'],
+    [/عزم القوة|ازدواج|روافع/, 'الاتجاه الأول: حدّد اتجاه الدوران (مع/عكس عقارب الساعة) وذراع القوة العمودي.'],
+    [/نيوتن|اتزان|مائل|احتكاك/, 'الاتجاه الأول: ارسم القوى وحلّلها على المحاور — <b>المحصلة</b> هي اللي بتدي العجلة.'],
+    [/تصادم|كمية الحركة|دفع|كمية التحرك/, 'الاتجاه الأول: الإشارة جزء من الحل — الارتداد سرعته <b>سالبة</b> لو اخترت الاتجاه الأول موجبًا.'],
+    [/توافقية|زنبرك|بندول/, 'الاتجاه الأول: العجلة دايمًا <b>نحو موضع الاتزان</b> وعكس الإزاحة، والسرعة أكبر ما يمكن عند الاتزان.'],
+    [/شغل|طاقة/, 'الاتجاه الأول: إشارة الشغل من cos θ — مع الحركة موجب، ضدها سالب، وعمودي صفر.'],
+    [/انعكاس/, 'الاتجاه الأول: الزوايا بتتقاس من <b>العمود المقام</b>، مش من سطح المراية.'],
+    [/انكسار|عمق ظاهري/, 'الاتجاه الأول: داخل وسط أكثف الشعاع <b>يقرب من العمود</b>، وخارج منه يبعد عنه.'],
+    [/عدسات|مرايا|صور/, 'الاتجاه الأول: حدّد نوع الصورة ومكانها (حقيقية/تقديرية) قبل ما تحسب البعد.'],
+    [/تداخل|شقين|حيود|موقوفة/, 'الاتجاه الأول: فرق المسار هو الحكم — عدد صحيح من λ بناء، ونص عدد هدم.'],
+    [/دوبلر/, 'الاتجاه الأول: المصدر بيقرب = التردد <b>أعلى</b>، بيبعد = أقل.'],
+    [/موجة|موجات/, 'الاتجاه الأول: فرّق بين اتجاه <b>انتشار</b> الموجة واتجاه <b>اهتزاز</b> الجزيئات.'],
+    [/منشور|مطياف/, 'الاتجاه الأول: الانحراف نحو <b>قاعدة</b> المنشور، والبنفسجي ينحرف أكتر من الأحمر.'],
+    [/بويل|شارل|ضغط|غاز|حركية|طاقة داخلية|سعة حرارية/,
+     'الاتجاه الأول: الحرارة بال<b>كلفن</b> قبل أي تعويض — والإشارة والاتجاه بعدين.'],
+    [/تمدد/, 'الاتجاه الأول: التسخين = تمدد، والتبريد = انكماش — وΔT بالإشارة.'],
+    [/خلط|اتزان حراري|انتقال الحرارة|توصيل/, 'الاتجاه الأول: الحرارة بتمشي من <b>الساخن للبارد</b> لحد الاتزان.'],
+    [/كامنة|انصهار|تبخر/, 'الاتجاه الأول: أثناء تغيّر الحالة الحرارة ثابتة والطاقة رايحة لكسر الروابط.'],
+    [/قانون أول|محاسبة/, 'الاتجاه الأول: إشارة الشغل — النظام عمل شغل ولا اتعمل عليه شغل؟'],
+    [/هيدروستاتيكي|باسكال|مانومتر|طفو|استمرارية|برنولي|شعري|موائع/,
+     'الاتجاه الأول: الضغط بيزيد مع العمق، والدفع <b>لأعلى</b>، والمقطع الضيق سرعته أكبر وضغطه أقل.'],
+    [/كهروضوئي/, 'الاتجاه الأول: العتبة أولًا — hf أكبر من φ ولا لأ؟ الشدة بتزوّد العدد بس.'],
+    [/بور|مستويات/, 'الاتجاه الأول: نزول لمستوى أقل = <b>انبعاث</b> فوتون، وطلوع = امتصاص.'],
+    [/كومتون|دي برولي|جسم أسود|بلانك|سينية|ليزر|هيليوم/,
+     'الاتجاه الأول: طاقة الفوتون من تردده — تردد أعلى يعني طاقة أكبر وطول موجي أقصر.'],
+    [/تطعيم|دايود|ترانزستور|بوابات|أشباه/,
+     'الاتجاه الأول: حدّد نوع التطعيم واتجاه التوصيل (أمامي/عكسي) قبل قيمة التيار.']
+  ];
+  var SCALAR = 'دي كمية <b>قياسية</b> — مفيش اتجاه، ركّز على الإشارة والوحدة قبل الرقم.';
+
+  function q(s, r) { return (r || document).querySelector(s); }
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+
+  var applying = false;
+  function apply() {
+    if (applying) return;
+    var panel = q('#panel .panel'); if (!panel) return;
+    applying = true;
+    try {
+      var title = txt(q('.exp-title', panel));
+      var law = q('#law', panel);
+      var result = q('#result', panel);
+
+      /* 3) edge guard: NaN / Infinity never shown */
+      if (result && (/NaN|Infinity/.test(result.textContent) ||
+                     result.textContent.trim() === '—')) {
+        result.textContent = '—';
+        var ru = q('#runit', panel);
+        if (ru && ru.textContent !== 'لا توجد قيمة هنا — غيّر القيم') ru.textContent = 'لا توجد قيمة هنا — غيّر القيم';
+      }
+      qa('.zst li .b', panel).forEach(function (b) {
+        if (/NaN|Infinity/.test(b.textContent)) {
+          b.innerHTML = b.innerHTML.replace(/NaN|Infinity/g, '—');
+        }
+      });
+
+      /* 4) guess mode hides the (moved-out) big result too */
+      var zs = q('.zs-result', panel);
+      if (zs && law) zs.classList.toggle('zs-hide', law.classList.contains('hidden-ans'));
+
+      /* 2) direction line above the magnitude */
+      var dir = q('.zml-dir', panel);
+      if (!dir) {
+        dir = document.createElement('div'); dir.className = 'zml-dir';
+        if (zs) panel.insertBefore(dir, zs); else panel.appendChild(dir);
+      }
+      var rule = SCALAR;
+      for (var i = 0; i < RULES.length; i++) {
+        if (RULES[i][0].test(title)) { rule = RULES[i][1]; break; }
+      }
+      if (dir.innerHTML !== rule) dir.innerHTML = rule;
+
+      /* 1) «شوفها بتتحل» collapsed help, synced with live values */
+      var help = q('.zml-help', panel);
+      if (!help) {
+        help = document.createElement('details'); help.className = 'zml-help';
+        help.innerHTML = '<summary>شوفها بتتحل — خطوة بخطوة</summary><div class="zml-body"></div>';
+        var actions = q('.zs-actions', panel);
+        if (actions && actions.nextSibling) panel.insertBefore(help, actions.nextSibling);
+        else panel.appendChild(help);
+      }
+      var formula = q('.formula', panel), subs = q('#subs', panel),
+          runit = q('#runit', panel), friendly = q('#friendly', panel),
+          trap = q('.why .trap', panel) || q('.trap', panel);
+      var body =
+        (formula ? '<div class="zml-f">' + formula.innerHTML + '</div>' : '') +
+        (subs ? '<div>' + subs.innerHTML + '</div>' : '') +
+        (result ? '<div class="zml-r">' + result.innerHTML + '</div>' : '') +
+        (runit ? '<div class="zml-u">' + runit.innerHTML + '</div>' : '') +
+        (txt(friendly) ? '<div>' + friendly.innerHTML + '</div>' : '') +
+        (trap ? '<div class="zml-trap">' + trap.innerHTML + '</div>' : '') +
+        '<div class="zml-note">جرّبت وتعثّرت؟ افتح الحل، وبعدين اقفله وأعد المحاولة بنفسك. ' +
+        'الفيديو القصير هيتضاف هنا لما يجهز — لحد دلوقتي الحل مكتوب خطوة بخطوة.</div>';
+      var slot = q('.zml-body', help);
+      if (slot && slot.innerHTML !== body) slot.innerHTML = body;
+
+      /* 5) try-yourself: collapse idea solutions (question stays visible) */
+      qa('.idea-card, .idea-box', panel).forEach(function (card) {
+        if (card.querySelector('details.zml-try')) return;
+        var ol = card.querySelector(':scope > ol');
+        if (!ol) return;
+        var det = document.createElement('details'); det.className = 'zml-try';
+        det.innerHTML = '<summary>جرّب بنفسك الأول — وبعدين افتح الحل</summary>';
+        ol.parentNode.insertBefore(det, ol);
+        det.appendChild(ol);
+        var tr = card.querySelector(':scope > .itr, :scope > .trap, :scope > .itrap');
+        if (tr) det.appendChild(tr);
+      });
+    } finally { applying = false; }
+  }
+
+  var t = null;
+  function schedule() { clearTimeout(t); t = setTimeout(apply, 120); }
+  apply();
+  new MutationObserver(function (muts) {
+    var relevant = muts.some(function (m) {
+      var el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      return !(el && el.closest && el.closest('.zml-help,.zml-dir,details.zml-try,.stage'));
+    });
+    if (relevant) schedule();
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<!-- /ZLAB-MEETING-LABS -->
+<!-- ZLAB-BOOK -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<style id="zlab-book-css">
+:root{--ink:#12284d;--navy:#0d2147;--navy2:#16305e;--gold:#b8912a;--gold2:#d4af37;
+--paper:#f6f1e7;--card:#fffdf8;--line:#e2d7bd;--mut:#5b6b86}
+html{background:var(--paper)!important}
+body,body.zsimple{background:var(--paper)!important;color:var(--ink)!important;
+ font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif!important;
+ -webkit-font-smoothing:antialiased}
+body *{font-family:inherit!important;letter-spacing:0!important;text-shadow:none!important}
+h1,h2,h3{color:var(--navy)!important;font-weight:800!important}
+a{color:var(--navy2)}
+/* header / nav: navy band, gold rule — like book covers */
+.zln-bar,header.top,body>header{background:var(--navy)!important;color:#fff!important;
+ border-bottom:3px solid var(--gold)!important;box-shadow:none!important;backdrop-filter:none!important}
+.zln-bar *,.zln-brand,header .brand,header .brand b{color:#fff!important}
+.zln-bar .sig,header .sig{color:var(--gold2)!important}
+/* cards: white paper, hairline gold-tan border, no glow */
+.card,.panel,section.card,a.card,.zl-box,.idea-box,.why,.trap,.law,.controls{
+ background:var(--card)!important;color:var(--ink)!important;
+ border:1px solid var(--line)!important;border-radius:16px!important;
+ box-shadow:0 1px 3px rgba(18,40,77,.06)!important;backdrop-filter:none!important}
+a.card{border-inline-start:5px solid var(--gold)!important}
+a.card h3{color:var(--navy)!important}
+a.card .badge{display:inline-block!important;background:#f3ead2!important;color:#7a5c10!important;
+ border:1px solid var(--line)!important;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+a.card .cta .arr{color:var(--gold)!important}
+/* hub hero: calm, book title page */
+.hero{background:transparent!important}
+.hero .cine-bg,.hero .cine-dust,.hero .cine-panel,.hero .stats,.hero .orn{display:none!important}
+.hero h1{color:var(--navy)!important}
+.hero h1:after{content:"";display:block;width:72px;height:3px;background:var(--gold);
+ margin:10px auto 0;border-radius:2px}
+input[type=search],input[type=text],.zl-search input{background:#fff!important;color:var(--ink)!important;
+ border:1.5px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+input:focus{outline:2px solid var(--gold)!important;outline-offset:1px}
+/* experiment */
+.exp-title{color:var(--navy)!important;border-bottom:2px solid var(--gold);padding-bottom:6px}
+.exp-idea{color:var(--mut)!important;white-space:normal!important}
+body.zsimple .zs-result{color:var(--navy)!important}
+body.zsimple .zs-result .result{color:var(--navy)!important}
+body.zsimple .zs-result .result-unit{color:var(--gold)!important;font-weight:800}
+.stage,.boardwrap{background:var(--navy)!important;border:1px solid #24406f!important;
+ border-radius:16px!important;box-shadow:none!important}
+.stage .tag{background:rgba(212,175,55,.16)!important;color:var(--gold2)!important;border:1px solid rgba(212,175,55,.45)!important}
+/* chips */
+.chips .chip,.chip{background:#fff!important;color:var(--navy)!important;
+ border:1.5px solid var(--line)!important;border-radius:999px!important;box-shadow:none!important;font-weight:700}
+.chips .chip.on,.chip.on,.chip.active{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+/* buttons */
+.zs-btn{background:var(--navy)!important;color:#fff!important;border-radius:14px!important;box-shadow:none!important}
+.zs-btn.zs-more{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--line)!important}
+button,.mini,.tool{background:#fff!important;color:var(--navy)!important;
+ border:1.5px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700}
+button.active,.tool.active{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.tool svg path,.tool svg circle{stroke:currentColor}
+.bigbtn,.action{background:var(--navy)!important;color:#fff!important}
+/* sliders */
+input[type=range]{accent-color:var(--gold)!important}
+.ctl .val,.val{color:var(--navy)!important;font-weight:800}
+.ctl-head,.ctl label{color:var(--ink)!important}
+/* vertical playback: quiet white column */
+.zpb{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+.zpb button{background:#fff!important;color:var(--navy)!important;border:1px solid var(--line)!important}
+.zpb button.on,.zpb button[aria-pressed=true]{background:var(--navy)!important;color:#fff!important}
+/* steps / ideas */
+.zst,.zst-card{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+.idea-btn{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--line)!important}
+.result,.formula,.subs{color:var(--ink)!important}
+.foot-credit,footer,.sig{color:var(--mut)!important}
+footer .sig,.foot-credit b{color:var(--gold)!important}
+
+/* text must read on paper (kill gradient/white text from old layers) */
+.hero h1,.hero h1 .zlab,a.card h3,a.card .body,a.card p,.sec-head h2{
+ color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;
+ background:none!important;-webkit-background-clip:initial!important}
+a.card p{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)!important}
+input::placeholder{color:#8a97ad!important;opacity:1}
+.zln-btn{background:var(--gold)!important;color:var(--navy)!important;border:0!important}
+.chips .chip.on,.chip.on{background:var(--navy)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.zpb{background:var(--navy)!important;border-color:#24406f!important}
+.zpb button{background:transparent!important;color:#fff!important;border:0!important}
+.zpb button *{color:#fff!important}
+
+body.zbook .exp-title,body.zbook .panel h2{color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;background:none!important}
+body.zbook .zs-result,body.zbook .zs-result .result,body.zbook #result{
+ background:none!important;color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;
+ border:0!important;box-shadow:none!important}
+body.zbook .chips .chip.on,body.zbook .chips .chip.active,body.zbook .chip.on{
+ background:var(--navy)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--navy)!important}
+body.zbook .exp-idea,body.zbook .exp-idea *{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)!important}
+/* kill remaining clutter/decoration */
+#zoNav,#zhud,#zhud4,.zg-wrap,.zholobadge,#zwFab,.cine-bg,.cine-dust{display:none!important}
+/* circuit lock bar */
+.zbk-bar{display:flex;gap:8px;align-items:center;margin:10px 2px;flex-wrap:wrap}
+.zbk-bar button{min-height:46px;padding:8px 14px;font-size:15px;cursor:pointer}
+.zbk-bar .zbk-lock{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.zbk-bar .zbk-lock.unlocked{background:#fff!important;color:var(--navy)!important;border-color:var(--gold)!important}
+.zbk-hint{flex:1 1 100%;font-size:13.5px;color:var(--mut);font-weight:600}
+#board{touch-action:none}
+
+/* ---------- FUTURE layer: spatial stage + gestures, calm & light ---------- */
+.stage,.boardwrap{transform-style:preserve-3d;will-change:transform;
+ transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.stage.zbk-tilt,.boardwrap.zbk-tilt{transition:none}
+.exp-title{position:relative}
+.zs-result{transition:transform .25s ease}
+.zs-result.zbk-pulse{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.stage,.boardwrap{transition:none}}
+
+</style>
+<script id="zlab-book-js">
+(function(){
+ if(window.__zbook) return; window.__zbook=1;
+ document.body.classList.add('zbook');
+ /* ---------- circuit board: lock / move + stable pinch zoom ---------- */
+ var svg=document.getElementById('board');
+ if(!svg){ /* labs: future layer only */
+
+ /* futuristic spatial stage: gentle tilt follows touch/pointer, values pulse on change */
+ (function(){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+   document.querySelectorAll('.stage').forEach(function(st){
+     var raf=0;
+     st.addEventListener('pointermove',function(ev){
+       if(ev.pointerType==='touch'&&ev.buttons===0) return;
+       var r=st.getBoundingClientRect();
+       var dx=(ev.clientX-r.left)/r.width-.5, dy=(ev.clientY-r.top)/r.height-.5;
+       if(raf)return;
+       raf=requestAnimationFrame(function(){raf=0;
+         st.classList.add('zbk-tilt');
+         st.style.transform='perspective(900px) rotateY('+(dx*4)+'deg) rotateX('+(-dy*3)+'deg)';});
+     },{passive:true});
+     st.addEventListener('pointerleave',function(){
+       st.classList.remove('zbk-tilt'); st.style.transform='';});
+   });
+   var res=document.querySelector('.zs-result');
+   if(res&&window.MutationObserver){
+     var last=res.textContent,t=0;
+     new MutationObserver(function(){
+       if(res.textContent===last)return; last=res.textContent;
+       res.classList.add('zbk-pulse');
+       clearTimeout(t); t=setTimeout(function(){res.classList.remove('zbk-pulse')},260);
+     }).observe(res,{childList:true,subtree:true,characterData:true});
+   }
+ })();
+
+ return; }
+ var BW=420,BH=300, locked=true;
+ var vb={x:0,y:0,w:BW,h:BH};
+ function applyVB(){svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);}
+ function clampVB(){
+   vb.w=Math.min(BW,Math.max(105,vb.w)); vb.h=vb.w*BH/BW;
+   vb.x=Math.min(BW-vb.w,Math.max(0,vb.x));
+   vb.y=Math.min(BH-vb.h,Math.max(0,vb.y));
+ }
+ function zoomAt(cx,cy,factor){ /* cx,cy in board coords; anchor stays put */
+   var nw=Math.min(BW,Math.max(105,vb.w*factor)), k=nw/vb.w;
+   vb.x=cx-(cx-vb.x)*k; vb.y=cy-(cy-vb.y)*k; vb.w=nw; clampVB(); applyVB();
+ }
+ function toBoard(ev){
+   var r=svg.getBoundingClientRect();
+   return [vb.x+(ev.clientX-r.left)/r.width*vb.w,
+           vb.y+(ev.clientY-r.top)/r.height*vb.h];
+ }
+ var bar=document.createElement('div'); bar.className='zbk-bar';
+ bar.innerHTML='<button type="button" class="zbk-lock" id="zbkLock">🔒 مقفولة — الزوم بس</button>'+
+   '<button type="button" id="zbkIn" aria-label="تكبير">＋</button>'+
+   '<button type="button" id="zbkOut" aria-label="تصغير">－</button>'+
+   '<button type="button" id="zbkReset">⟲ العرض الكامل</button>'+
+   '<span class="zbk-hint" id="zbkHint">مقفولة: قرّب بإصبعين أو اسحب عشان تتحرك في العرض — الأسلاك ثابتة ما بتتحركش.</span>';
+ var wrap=svg.closest('.boardwrap')||svg.parentNode;
+ wrap.parentNode.insertBefore(bar,wrap);
+ var lockBtn=bar.querySelector('#zbkLock'), hint=bar.querySelector('#zbkHint');
+ function setLocked(v){
+   locked=v;
+   lockBtn.classList.toggle('unlocked',!locked);
+   lockBtn.textContent=locked?'🔒 مقفولة — الزوم بس':'✋ مفتوحة — حرّك العناصر';
+   hint.textContent=locked
+     ?'مقفولة: قرّب بإصبعين أو اسحب عشان تتحرك في العرض — الأسلاك ثابتة ما بتتحركش.'
+     :'مفتوحة: اسحب أي عنصر أو سلك عشان تنقله، ودوس عليه للتعديل. اقفلها عشان تزوّم بأمان.';
+   if(!locked){vb={x:0,y:0,w:BW,h:BH};applyVB();} /* edit at full view: coords exact */
+ }
+ lockBtn.onclick=function(){setLocked(!locked);};
+ bar.querySelector('#zbkIn').onclick=function(){if(!locked)setLocked(true);zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.75);};
+ bar.querySelector('#zbkOut').onclick=function(){zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.33);};
+ bar.querySelector('#zbkReset').onclick=function(){vb={x:0,y:0,w:BW,h:BH};applyVB();};
+ var pts=new Map(), pinch=null, pan=null;
+ svg.addEventListener('pointerdown',function(ev){
+   pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+   if(pts.size===2){
+     var a=[...pts.values()];
+     pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),
+            c:toBoard({clientX:(a[0].x+a[1].x)/2,clientY:(a[0].y+a[1].y)/2}),w:vb.w};
+     pan=null;
+     /* cancel any builder drag so wires cannot move during pinch */
+     window.__zbkCancelling=1;
+     svg.dispatchEvent(new PointerEvent('pointercancel',{pointerId:ev.pointerId,bubbles:true}));
+     window.__zbkCancelling=0;
+     ev.stopPropagation(); ev.preventDefault(); return;
+   }
+   if(locked){
+     pan={x:ev.clientX,y:ev.clientY,vx:vb.x,vy:vb.y};
+     try{svg.setPointerCapture(ev.pointerId);}catch(e){}
+     ev.stopPropagation(); ev.preventDefault();
+   }
+ },true);
+ svg.addEventListener('pointermove',function(ev){
+   if(!pts.has(ev.pointerId))return;
+   pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+   if(pinch&&pts.size>=2){
+     var a=[...pts.values()];
+     var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+     if(d>0){var target=pinch.w*pinch.d/d;
+       zoomAt(pinch.c[0],pinch.c[1],target/vb.w);}
+     ev.stopPropagation(); ev.preventDefault(); return;
+   }
+   if(locked&&pan){
+     var r=svg.getBoundingClientRect();
+     vb.x=pan.vx-(ev.clientX-pan.x)/r.width*vb.w;
+     vb.y=pan.vy-(ev.clientY-pan.y)/r.height*vb.h;
+     clampVB(); applyVB();
+     ev.stopPropagation(); ev.preventDefault();
+   }
+ },true);
+ function endPt(ev){
+   var wasPinch=!!pinch;
+   pts.delete(ev.pointerId);
+   if(pts.size<2)pinch=null;
+   if(pts.size===0)pan=null;
+   if(locked||wasPinch){ev.stopPropagation();ev.preventDefault();}
+ }
+ svg.addEventListener('pointerup',endPt,true);
+ svg.addEventListener('pointercancel',function(ev){
+   if(window.__zbkCancelling)return;
+   pts.delete(ev.pointerId); if(pts.size<2)pinch=null; if(!pts.size)pan=null;
+ },true);
+ svg.addEventListener('wheel',function(ev){
+   if(!locked)return;
+   ev.preventDefault();
+   var c=toBoard(ev); zoomAt(c[0],c[1],ev.deltaY>0?1.12:0.89);
+ },{passive:false});
+ svg.addEventListener('dblclick',function(ev){
+   if(!locked)return; ev.preventDefault();
+   if(vb.w<BW-1){vb={x:0,y:0,w:BW,h:BH};applyVB();}
+   else{var c=toBoard(ev);zoomAt(c[0],c[1],0.55);}
+ });
+
+ /* futuristic spatial stage: gentle tilt follows touch/pointer, values pulse on change */
+ (function(){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+   document.querySelectorAll('.stage').forEach(function(st){
+     var raf=0;
+     st.addEventListener('pointermove',function(ev){
+       if(ev.pointerType==='touch'&&ev.buttons===0) return;
+       var r=st.getBoundingClientRect();
+       var dx=(ev.clientX-r.left)/r.width-.5, dy=(ev.clientY-r.top)/r.height-.5;
+       if(raf)return;
+       raf=requestAnimationFrame(function(){raf=0;
+         st.classList.add('zbk-tilt');
+         st.style.transform='perspective(900px) rotateY('+(dx*4)+'deg) rotateX('+(-dy*3)+'deg)';});
+     },{passive:true});
+     st.addEventListener('pointerleave',function(){
+       st.classList.remove('zbk-tilt'); st.style.transform='';});
+   });
+   var res=document.querySelector('.zs-result');
+   if(res&&window.MutationObserver){
+     var last=res.textContent,t=0;
+     new MutationObserver(function(){
+       if(res.textContent===last)return; last=res.textContent;
+       res.classList.add('zbk-pulse');
+       clearTimeout(t); t=setTimeout(function(){res.classList.remove('zbk-pulse')},260);
+     }).observe(res,{childList:true,subtree:true,characterData:true});
+   }
+ })();
+ window.__zbookZoom={get locked(){return locked},setLocked:setLocked,
+   get vb(){return {...vb}},zoomAt:zoomAt};
+})();
+</script>
+<!-- /ZLAB-BOOK -->
 <!-- ZLAB-CALM -->
 <style>
 /* ZLAB-CALM premium black+blue */
@@ -3388,187 +3850,6 @@ render();
 })();
 
 </script><!--/ZLAB-EASE-->
-<!-- ZLAB-MEETING-LABS -->
-<style id="zlab-meeting-labs-css">
-body.zsimple .panel>.zml-dir{order:3}
-body.zsimple .panel>.zml-help{order:6}
-#panel .exp-title{color:#0d2147!important;-webkit-text-fill-color:#0d2147!important;background:none!important}
-body.zsimple .zs-result .result{background:transparent!important;color:#0d2147!important;
-  border:0!important;box-shadow:none!important;overflow:visible!important}
-.zml-dir{margin:8px 16px 0;text-align:center;font-size:14.5px;font-weight:700;
-  color:#7a5c10;line-height:1.7}
-.zml-dir b{color:#0d2147}
-.zml-help{margin:0 16px 14px;background:#fffdf8;border:1.5px solid #d4af37;
-  border-radius:16px;padding:4px 16px;color:#12284d}
-.zml-help>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;
-  font-size:17px;font-weight:800;color:#0d2147;list-style:none}
-.zml-help>summary::-webkit-details-marker{display:none}
-.zml-help>summary::after{content:"▾";margin-inline-start:auto;color:#b8912a;font-size:20px}
-.zml-help[open]>summary::after{content:"▴"}
-.zml-help .zml-body{padding:2px 0 14px;line-height:1.9;font-size:15.5px}
-.zml-help .zml-f{font-size:19px;font-weight:800;text-align:center;margin:6px 0}
-.zml-help .zml-r{font-size:21px;font-weight:900;text-align:center;color:#0d2147;margin:8px 0 2px}
-.zml-help .zml-u{text-align:center;color:#5b6b86;font-weight:700;margin-bottom:8px}
-.zml-help .zml-trap{background:#fdf2f2;border:1px solid #e5b4b4;border-radius:12px;
-  padding:10px 12px;margin-top:10px}
-.zml-help .fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px}
-.zml-help .fr .t{border-bottom:2px solid currentColor;padding:0 6px}
-.zml-help .fr .b{padding:0 6px}
-.zst li.on{background:#fffdf8!important;color:#12284d!important;border-color:#d8c690!important}
-.zst li.on .t{color:#0d2147!important}
-.zml-help .zml-note{color:#5b6b86;font-size:13.5px;margin-top:10px}
-details.zml-try{margin-top:10px;border-top:1px dashed #d8c690;padding-top:6px}
-details.zml-try>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;
-  font-weight:800;color:#0d2147;list-style:none}
-details.zml-try>summary::-webkit-details-marker{display:none}
-</style>
-<script id="zlab-meeting-labs-js">
-(function () {
-  'use strict';
-  if (window.__zlabMeetingLabs) return; window.__zlabMeetingLabs = true;
-
-  /* direction BEFORE magnitude: [title keywords, rule] — first match wins */
-  var RULES = [
-    [/تعادل/, 'الاتجاه الأول: المجالان لازم يبقوا <b>متعاكسين</b> ومتساويين — النقطة أقرب للسلك الأضعف.'],
-    [/سلك مستقيم|ملف دائري|لولبي|سلكين|ثلاثة أسلاك|سلك أوسط|يُشكَّل|تراكب|قلب حديدي|قطع المغناطيس|عزم مغناطيسي|مغناطيس كهربي/,
-     'الاتجاه الأول: <b>القبضة اليمنى</b> — الإبهام مع التيار، والأصابع تلفّ مع اتجاه المجال B.'],
-    [/قوة مغناطيسية على سلك|قوة مغناطيسية على شحنة|منتقي|سيكلوترون|جسيم مشحون/,
-     'الاتجاه الأول: <b>اليد اليسرى</b> (Fleming) — المجال داخل الكف، والأصابع مع التيار/السرعة، والإبهام هو القوة.'],
-    [/لنز|فاراداي|حث ذاتي|حث متبادل|دوامية|موصل متحرك/,
-     'الاتجاه الأول: <b>لنز</b> — التيار المستحث يعارض <b>التغيّر</b> اللي عمله، مش المجال نفسه.'],
-    [/مولد|دينامو/, 'الاتجاه الأول: إشارة emf بتتقلب كل نص لفة — القيمة العظمى لما الملف موازي للمجال.'],
-    [/RLC|رنين|مفاعلة|معامل القدرة|مهتزة|LC/, 'الاتجاه الأول: مين سابق مين في الطور؟ XL أكبر = التيار <b>متأخر</b>، XC أكبر = التيار <b>متقدم</b>.'],
-    [/محول/, 'الاتجاه الأول: الجهد بيتبع نسبة اللفات — لفات أكتر في الثانوي يعني جهد أكبر وتيار أصغر.'],
-    [/عزم الازدواج|جلفانومتر|أميتر|فولتميتر|أوميتر|موتور|حراري/,
-     'الاتجاه الأول: العزم بيلفّ الملف لحد ما مستواه يبقى <b>موازيًا</b> للمجال، والزنبرك يعارضه.'],
-    [/فيض/, 'الاتجاه الأول: الزاوية θ من <b>العمودي</b> على السطح، مش من السطح نفسه.'],
-    [/مقذوف/, 'الاتجاه الأول: حلّل السرعة — <b>أفقي ثابت</b> ورأسي بعجلة g لتحت، وبعدين احسب المقدار.'],
-    [/دائرية|جاذبية|كبلر|منحنى|حلقة/, 'الاتجاه الأول: القوة والعجلة دايمًا <b>نحو المركز</b>، والسرعة مماسية.'],
-    [/متجهات|نسبية/, 'الاتجاه الأول: حدّد <b>الإشارات</b> والمحاور قبل أي جمع — المتجهات ما بتتجمعش بالمقادير.'],
-    [/عزم القوة|ازدواج|روافع/, 'الاتجاه الأول: حدّد اتجاه الدوران (مع/عكس عقارب الساعة) وذراع القوة العمودي.'],
-    [/نيوتن|اتزان|مائل|احتكاك/, 'الاتجاه الأول: ارسم القوى وحلّلها على المحاور — <b>المحصلة</b> هي اللي بتدي العجلة.'],
-    [/تصادم|كمية الحركة|دفع|كمية التحرك/, 'الاتجاه الأول: الإشارة جزء من الحل — الارتداد سرعته <b>سالبة</b> لو اخترت الاتجاه الأول موجبًا.'],
-    [/توافقية|زنبرك|بندول/, 'الاتجاه الأول: العجلة دايمًا <b>نحو موضع الاتزان</b> وعكس الإزاحة، والسرعة أكبر ما يمكن عند الاتزان.'],
-    [/شغل|طاقة/, 'الاتجاه الأول: إشارة الشغل من cos θ — مع الحركة موجب، ضدها سالب، وعمودي صفر.'],
-    [/انعكاس/, 'الاتجاه الأول: الزوايا بتتقاس من <b>العمود المقام</b>، مش من سطح المراية.'],
-    [/انكسار|عمق ظاهري/, 'الاتجاه الأول: داخل وسط أكثف الشعاع <b>يقرب من العمود</b>، وخارج منه يبعد عنه.'],
-    [/عدسات|مرايا|صور/, 'الاتجاه الأول: حدّد نوع الصورة ومكانها (حقيقية/تقديرية) قبل ما تحسب البعد.'],
-    [/تداخل|شقين|حيود|موقوفة/, 'الاتجاه الأول: فرق المسار هو الحكم — عدد صحيح من λ بناء، ونص عدد هدم.'],
-    [/دوبلر/, 'الاتجاه الأول: المصدر بيقرب = التردد <b>أعلى</b>، بيبعد = أقل.'],
-    [/موجة|موجات/, 'الاتجاه الأول: فرّق بين اتجاه <b>انتشار</b> الموجة واتجاه <b>اهتزاز</b> الجزيئات.'],
-    [/منشور|مطياف/, 'الاتجاه الأول: الانحراف نحو <b>قاعدة</b> المنشور، والبنفسجي ينحرف أكتر من الأحمر.'],
-    [/بويل|شارل|ضغط|غاز|حركية|طاقة داخلية|سعة حرارية/,
-     'الاتجاه الأول: الحرارة بال<b>كلفن</b> قبل أي تعويض — والإشارة والاتجاه بعدين.'],
-    [/تمدد/, 'الاتجاه الأول: التسخين = تمدد، والتبريد = انكماش — وΔT بالإشارة.'],
-    [/خلط|اتزان حراري|انتقال الحرارة|توصيل/, 'الاتجاه الأول: الحرارة بتمشي من <b>الساخن للبارد</b> لحد الاتزان.'],
-    [/كامنة|انصهار|تبخر/, 'الاتجاه الأول: أثناء تغيّر الحالة الحرارة ثابتة والطاقة رايحة لكسر الروابط.'],
-    [/قانون أول|محاسبة/, 'الاتجاه الأول: إشارة الشغل — النظام عمل شغل ولا اتعمل عليه شغل؟'],
-    [/هيدروستاتيكي|باسكال|مانومتر|طفو|استمرارية|برنولي|شعري|موائع/,
-     'الاتجاه الأول: الضغط بيزيد مع العمق، والدفع <b>لأعلى</b>، والمقطع الضيق سرعته أكبر وضغطه أقل.'],
-    [/كهروضوئي/, 'الاتجاه الأول: العتبة أولًا — hf أكبر من φ ولا لأ؟ الشدة بتزوّد العدد بس.'],
-    [/بور|مستويات/, 'الاتجاه الأول: نزول لمستوى أقل = <b>انبعاث</b> فوتون، وطلوع = امتصاص.'],
-    [/كومتون|دي برولي|جسم أسود|بلانك|سينية|ليزر|هيليوم/,
-     'الاتجاه الأول: طاقة الفوتون من تردده — تردد أعلى يعني طاقة أكبر وطول موجي أقصر.'],
-    [/تطعيم|دايود|ترانزستور|بوابات|أشباه/,
-     'الاتجاه الأول: حدّد نوع التطعيم واتجاه التوصيل (أمامي/عكسي) قبل قيمة التيار.']
-  ];
-  var SCALAR = 'دي كمية <b>قياسية</b> — مفيش اتجاه، ركّز على الإشارة والوحدة قبل الرقم.';
-
-  function q(s, r) { return (r || document).querySelector(s); }
-  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
-
-  var applying = false;
-  function apply() {
-    if (applying) return;
-    var panel = q('#panel .panel'); if (!panel) return;
-    applying = true;
-    try {
-      var title = txt(q('.exp-title', panel));
-      var law = q('#law', panel);
-      var result = q('#result', panel);
-
-      /* 3) edge guard: NaN / Infinity never shown */
-      if (result && (/NaN|Infinity/.test(result.textContent) ||
-                     result.textContent.trim() === '—')) {
-        result.textContent = '—';
-        var ru = q('#runit', panel);
-        if (ru && ru.textContent !== 'لا توجد قيمة هنا — غيّر القيم') ru.textContent = 'لا توجد قيمة هنا — غيّر القيم';
-      }
-      qa('.zst li .b', panel).forEach(function (b) {
-        if (/NaN|Infinity/.test(b.textContent)) {
-          b.innerHTML = b.innerHTML.replace(/NaN|Infinity/g, '—');
-        }
-      });
-
-      /* 4) guess mode hides the (moved-out) big result too */
-      var zs = q('.zs-result', panel);
-      if (zs && law) zs.classList.toggle('zs-hide', law.classList.contains('hidden-ans'));
-
-      /* 2) direction line above the magnitude */
-      var dir = q('.zml-dir', panel);
-      if (!dir) {
-        dir = document.createElement('div'); dir.className = 'zml-dir';
-        if (zs) panel.insertBefore(dir, zs); else panel.appendChild(dir);
-      }
-      var rule = SCALAR;
-      for (var i = 0; i < RULES.length; i++) {
-        if (RULES[i][0].test(title)) { rule = RULES[i][1]; break; }
-      }
-      if (dir.innerHTML !== rule) dir.innerHTML = rule;
-
-      /* 1) «شوفها بتتحل» collapsed help, synced with live values */
-      var help = q('.zml-help', panel);
-      if (!help) {
-        help = document.createElement('details'); help.className = 'zml-help';
-        help.innerHTML = '<summary>شوفها بتتحل — خطوة بخطوة</summary><div class="zml-body"></div>';
-        var actions = q('.zs-actions', panel);
-        if (actions && actions.nextSibling) panel.insertBefore(help, actions.nextSibling);
-        else panel.appendChild(help);
-      }
-      var formula = q('.formula', panel), subs = q('#subs', panel),
-          runit = q('#runit', panel), friendly = q('#friendly', panel),
-          trap = q('.why .trap', panel) || q('.trap', panel);
-      var body =
-        (formula ? '<div class="zml-f">' + formula.innerHTML + '</div>' : '') +
-        (subs ? '<div>' + subs.innerHTML + '</div>' : '') +
-        (result ? '<div class="zml-r">' + result.innerHTML + '</div>' : '') +
-        (runit ? '<div class="zml-u">' + runit.innerHTML + '</div>' : '') +
-        (txt(friendly) ? '<div>' + friendly.innerHTML + '</div>' : '') +
-        (trap ? '<div class="zml-trap">' + trap.innerHTML + '</div>' : '') +
-        '<div class="zml-note">جرّبت وتعثّرت؟ افتح الحل، وبعدين اقفله وأعد المحاولة بنفسك. ' +
-        'الفيديو القصير هيتضاف هنا لما يجهز — لحد دلوقتي الحل مكتوب خطوة بخطوة.</div>';
-      var slot = q('.zml-body', help);
-      if (slot && slot.innerHTML !== body) slot.innerHTML = body;
-
-      /* 5) try-yourself: collapse idea solutions (question stays visible) */
-      qa('.idea-card, .idea-box', panel).forEach(function (card) {
-        if (card.querySelector('details.zml-try')) return;
-        var ol = card.querySelector(':scope > ol');
-        if (!ol) return;
-        var det = document.createElement('details'); det.className = 'zml-try';
-        det.innerHTML = '<summary>جرّب بنفسك الأول — وبعدين افتح الحل</summary>';
-        ol.parentNode.insertBefore(det, ol);
-        det.appendChild(ol);
-        var tr = card.querySelector(':scope > .itr, :scope > .trap, :scope > .itrap');
-        if (tr) det.appendChild(tr);
-      });
-    } finally { applying = false; }
-  }
-
-  var t = null;
-  function schedule() { clearTimeout(t); t = setTimeout(apply, 120); }
-  apply();
-  new MutationObserver(function (muts) {
-    var relevant = muts.some(function (m) {
-      var el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-      return !(el && el.closest && el.closest('.zml-help,.zml-dir,details.zml-try,.stage'));
-    });
-    if (relevant) schedule();
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
-})();
-</script>
-<!-- /ZLAB-MEETING-LABS -->
 <!-- ZLAB-MEETING-DESIGN -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="zmd-style">:root{
@@ -3756,286 +4037,94 @@ window.addEventListener('load',function(){
 </script>
 <!-- /ZLAB-MEETING-DESIGN -->
 
-<!-- ZLAB-BOOK -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style id="zlab-book-css">
-:root{--ink:#12284d;--navy:#0d2147;--navy2:#16305e;--gold:#b8912a;--gold2:#d4af37;
---paper:#f6f1e7;--card:#fffdf8;--line:#e2d7bd;--mut:#5b6b86}
-html{background:var(--paper)!important}
-body,body.zsimple{background:var(--paper)!important;color:var(--ink)!important;
- font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif!important;
- -webkit-font-smoothing:antialiased}
-body *{font-family:inherit!important;letter-spacing:0!important;text-shadow:none!important}
-h1,h2,h3{color:var(--navy)!important;font-weight:800!important}
-a{color:var(--navy2)}
-/* header / nav: navy band, gold rule — like book covers */
-.zln-bar,header.top,body>header{background:var(--navy)!important;color:#fff!important;
- border-bottom:3px solid var(--gold)!important;box-shadow:none!important;backdrop-filter:none!important}
-.zln-bar *,.zln-brand,header .brand,header .brand b{color:#fff!important}
-.zln-bar .sig,header .sig{color:var(--gold2)!important}
-/* cards: white paper, hairline gold-tan border, no glow */
-.card,.panel,section.card,a.card,.zl-box,.idea-box,.why,.trap,.law,.controls{
- background:var(--card)!important;color:var(--ink)!important;
- border:1px solid var(--line)!important;border-radius:16px!important;
- box-shadow:0 1px 3px rgba(18,40,77,.06)!important;backdrop-filter:none!important}
-a.card{border-inline-start:5px solid var(--gold)!important}
-a.card h3{color:var(--navy)!important}
-a.card .badge{display:inline-block!important;background:#f3ead2!important;color:#7a5c10!important;
- border:1px solid var(--line)!important;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
-a.card .cta .arr{color:var(--gold)!important}
-/* hub hero: calm, book title page */
-.hero{background:transparent!important}
-.hero .cine-bg,.hero .cine-dust,.hero .cine-panel,.hero .stats,.hero .orn{display:none!important}
-.hero h1{color:var(--navy)!important}
-.hero h1:after{content:"";display:block;width:72px;height:3px;background:var(--gold);
- margin:10px auto 0;border-radius:2px}
-input[type=search],input[type=text],.zl-search input{background:#fff!important;color:var(--ink)!important;
- border:1.5px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
-input:focus{outline:2px solid var(--gold)!important;outline-offset:1px}
-/* experiment */
-.exp-title{color:var(--navy)!important;border-bottom:2px solid var(--gold);padding-bottom:6px}
-.exp-idea{color:var(--mut)!important;white-space:normal!important}
-body.zsimple .zs-result{color:var(--navy)!important}
-body.zsimple .zs-result .result{color:var(--navy)!important}
-body.zsimple .zs-result .result-unit{color:var(--gold)!important;font-weight:800}
-.stage,.boardwrap{background:var(--navy)!important;border:1px solid #24406f!important;
- border-radius:16px!important;box-shadow:none!important}
-.stage .tag{background:rgba(212,175,55,.16)!important;color:var(--gold2)!important;border:1px solid rgba(212,175,55,.45)!important}
-/* chips */
-.chips .chip,.chip{background:#fff!important;color:var(--navy)!important;
- border:1.5px solid var(--line)!important;border-radius:999px!important;box-shadow:none!important;font-weight:700}
-.chips .chip.on,.chip.on,.chip.active{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
-/* buttons */
-.zs-btn{background:var(--navy)!important;color:#fff!important;border-radius:14px!important;box-shadow:none!important}
-.zs-btn.zs-more{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--line)!important}
-button,.mini,.tool{background:#fff!important;color:var(--navy)!important;
- border:1.5px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700}
-button.active,.tool.active{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
-.tool svg path,.tool svg circle{stroke:currentColor}
-.bigbtn,.action{background:var(--navy)!important;color:#fff!important}
-/* sliders */
-input[type=range]{accent-color:var(--gold)!important}
-.ctl .val,.val{color:var(--navy)!important;font-weight:800}
-.ctl-head,.ctl label{color:var(--ink)!important}
-/* vertical playback: quiet white column */
-.zpb{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
-.zpb button{background:#fff!important;color:var(--navy)!important;border:1px solid var(--line)!important}
-.zpb button.on,.zpb button[aria-pressed=true]{background:var(--navy)!important;color:#fff!important}
-/* steps / ideas */
-.zst,.zst-card{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important}
-.idea-btn{background:#fff!important;color:var(--navy)!important;border:1.5px solid var(--line)!important}
-.result,.formula,.subs{color:var(--ink)!important}
-.foot-credit,footer,.sig{color:var(--mut)!important}
-footer .sig,.foot-credit b{color:var(--gold)!important}
-
-/* text must read on paper (kill gradient/white text from old layers) */
-.hero h1,.hero h1 .zlab,a.card h3,a.card .body,a.card p,.sec-head h2{
- color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;
- background:none!important;-webkit-background-clip:initial!important}
-a.card p{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)!important}
-input::placeholder{color:#8a97ad!important;opacity:1}
-.zln-btn{background:var(--gold)!important;color:var(--navy)!important;border:0!important}
-.chips .chip.on,.chip.on{background:var(--navy)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-.zpb{background:var(--navy)!important;border-color:#24406f!important}
-.zpb button{background:transparent!important;color:#fff!important;border:0!important}
-.zpb button *{color:#fff!important}
-
-body.zbook .exp-title,body.zbook .panel h2{color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;background:none!important}
-body.zbook .zs-result,body.zbook .zs-result .result,body.zbook #result{
- background:none!important;color:var(--navy)!important;-webkit-text-fill-color:var(--navy)!important;
- border:0!important;box-shadow:none!important}
-body.zbook .chips .chip.on,body.zbook .chips .chip.active,body.zbook .chip.on{
- background:var(--navy)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--navy)!important}
-body.zbook .exp-idea,body.zbook .exp-idea *{color:var(--mut)!important;-webkit-text-fill-color:var(--mut)!important}
-/* kill remaining clutter/decoration */
-#zoNav,#zhud,#zhud4,.zg-wrap,.zholobadge,#zwFab,.cine-bg,.cine-dust{display:none!important}
-/* circuit lock bar */
-.zbk-bar{display:flex;gap:8px;align-items:center;margin:10px 2px;flex-wrap:wrap}
-.zbk-bar button{min-height:46px;padding:8px 14px;font-size:15px;cursor:pointer}
-.zbk-bar .zbk-lock{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
-.zbk-bar .zbk-lock.unlocked{background:#fff!important;color:var(--navy)!important;border-color:var(--gold)!important}
-.zbk-hint{flex:1 1 100%;font-size:13.5px;color:var(--mut);font-weight:600}
-#board{touch-action:none}
-
-/* ---------- FUTURE layer: spatial stage + gestures, calm & light ---------- */
-.stage,.boardwrap{transform-style:preserve-3d;will-change:transform;
- transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.stage.zbk-tilt,.boardwrap.zbk-tilt{transition:none}
-.exp-title{position:relative}
-.zs-result{transition:transform .25s ease}
-.zs-result.zbk-pulse{transform:scale(1.04)}
-@media (prefers-reduced-motion:reduce){.stage,.boardwrap{transition:none}}
-
+<style id="zlab-legendary-css">/*ZLAB-LEGENDARY*/
+:root{--lg-bg:#05070d;--lg-surface:#101012;--lg-navy:#0a1a33;--lg-gold:#d4af37;--lg-blue:#2997ff}
+html,body{overflow-x:clip!important;background:#05070d}
+body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+::selection{background:rgba(212,175,55,.35)}
+:focus-visible{outline:2px solid var(--lg-gold)!important;outline-offset:2px}
+img,svg,canvas{max-width:100%}
+.zstep,.step,.steps li,.law,.result,.results{white-space:normal!important;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}}
+/* legendary compare bar */
+.lg-bar{margin:10px 0;padding:10px 12px;background:linear-gradient(180deg,#0a1a33,#05070d);
+ border:1px solid rgba(212,175,55,.45);border-radius:14px;color:#f5f5f7;
+ font:600 13px/1.6 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+.lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lg-btn{appearance:none;border:1px solid var(--lg-gold);background:transparent;color:var(--lg-gold);
+ border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:36px}
+.lg-btn:active{background:rgba(212,175,55,.18)}
+.lg-mission{color:#d6d6da;font-weight:600}
+.lg-mission b{color:var(--lg-gold)}
+.lg-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+.lg-table th,.lg-table td{padding:4px 6px;border-top:1px solid rgba(255,255,255,.12);text-align:center;overflow-wrap:anywhere}
+.lg-table th{color:var(--lg-gold)}
+.lg-delta{color:var(--lg-blue);font-weight:800;direction:ltr;unicode-bidi:embed}
+.lg-num{direction:ltr;unicode-bidi:embed}
+.lg-tour{display:block;margin:14px 0;padding:14px 16px;border-radius:16px;text-decoration:none;
+ background:linear-gradient(180deg,#0a1a33,#05070d);border:1px solid rgba(212,175,55,.55);color:#f5f5f7}
+.lg-tour b{color:var(--lg-gold);font-size:16px}
+.lg-tour span{display:block;color:#d6d6da;font-size:13px;margin-top:2px}
 </style>
-<script id="zlab-book-js">
-(function(){
- if(window.__zbook) return; window.__zbook=1;
- document.body.classList.add('zbook');
- /* ---------- circuit board: lock / move + stable pinch zoom ---------- */
- var svg=document.getElementById('board');
- if(!svg){ /* labs: future layer only */
 
- /* futuristic spatial stage: gentle tilt follows touch/pointer, values pulse on change */
- (function(){
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-   document.querySelectorAll('.stage').forEach(function(st){
-     var raf=0;
-     st.addEventListener('pointermove',function(ev){
-       if(ev.pointerType==='touch'&&ev.buttons===0) return;
-       var r=st.getBoundingClientRect();
-       var dx=(ev.clientX-r.left)/r.width-.5, dy=(ev.clientY-r.top)/r.height-.5;
-       if(raf)return;
-       raf=requestAnimationFrame(function(){raf=0;
-         st.classList.add('zbk-tilt');
-         st.style.transform='perspective(900px) rotateY('+(dx*4)+'deg) rotateX('+(-dy*3)+'deg)';});
-     },{passive:true});
-     st.addEventListener('pointerleave',function(){
-       st.classList.remove('zbk-tilt'); st.style.transform='';});
-   });
-   var res=document.querySelector('.zs-result');
-   if(res&&window.MutationObserver){
-     var last=res.textContent,t=0;
-     new MutationObserver(function(){
-       if(res.textContent===last)return; last=res.textContent;
-       res.classList.add('zbk-pulse');
-       clearTimeout(t); t=setTimeout(function(){res.classList.remove('zbk-pulse')},260);
-     }).observe(res,{childList:true,subtree:true,characterData:true});
-   }
- })();
-
- return; }
- var BW=420,BH=300, locked=true;
- var vb={x:0,y:0,w:BW,h:BH};
- function applyVB(){svg.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.h);}
- function clampVB(){
-   vb.w=Math.min(BW,Math.max(105,vb.w)); vb.h=vb.w*BH/BW;
-   vb.x=Math.min(BW-vb.w,Math.max(0,vb.x));
-   vb.y=Math.min(BH-vb.h,Math.max(0,vb.y));
- }
- function zoomAt(cx,cy,factor){ /* cx,cy in board coords; anchor stays put */
-   var nw=Math.min(BW,Math.max(105,vb.w*factor)), k=nw/vb.w;
-   vb.x=cx-(cx-vb.x)*k; vb.y=cy-(cy-vb.y)*k; vb.w=nw; clampVB(); applyVB();
- }
- function toBoard(ev){
-   var r=svg.getBoundingClientRect();
-   return [vb.x+(ev.clientX-r.left)/r.width*vb.w,
-           vb.y+(ev.clientY-r.top)/r.height*vb.h];
- }
- var bar=document.createElement('div'); bar.className='zbk-bar';
- bar.innerHTML='<button type="button" class="zbk-lock" id="zbkLock">🔒 مقفولة — الزوم بس</button>'+
-   '<button type="button" id="zbkIn" aria-label="تكبير">＋</button>'+
-   '<button type="button" id="zbkOut" aria-label="تصغير">－</button>'+
-   '<button type="button" id="zbkReset">⟲ العرض الكامل</button>'+
-   '<span class="zbk-hint" id="zbkHint">مقفولة: قرّب بإصبعين أو اسحب عشان تتحرك في العرض — الأسلاك ثابتة ما بتتحركش.</span>';
- var wrap=svg.closest('.boardwrap')||svg.parentNode;
- wrap.parentNode.insertBefore(bar,wrap);
- var lockBtn=bar.querySelector('#zbkLock'), hint=bar.querySelector('#zbkHint');
- function setLocked(v){
-   locked=v;
-   lockBtn.classList.toggle('unlocked',!locked);
-   lockBtn.textContent=locked?'🔒 مقفولة — الزوم بس':'✋ مفتوحة — حرّك العناصر';
-   hint.textContent=locked
-     ?'مقفولة: قرّب بإصبعين أو اسحب عشان تتحرك في العرض — الأسلاك ثابتة ما بتتحركش.'
-     :'مفتوحة: اسحب أي عنصر أو سلك عشان تنقله، ودوس عليه للتعديل. اقفلها عشان تزوّم بأمان.';
-   if(!locked){vb={x:0,y:0,w:BW,h:BH};applyVB();} /* edit at full view: coords exact */
- }
- lockBtn.onclick=function(){setLocked(!locked);};
- bar.querySelector('#zbkIn').onclick=function(){if(!locked)setLocked(true);zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.75);};
- bar.querySelector('#zbkOut').onclick=function(){zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.33);};
- bar.querySelector('#zbkReset').onclick=function(){vb={x:0,y:0,w:BW,h:BH};applyVB();};
- var pts=new Map(), pinch=null, pan=null;
- svg.addEventListener('pointerdown',function(ev){
-   pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-   if(pts.size===2){
-     var a=[...pts.values()];
-     pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),
-            c:toBoard({clientX:(a[0].x+a[1].x)/2,clientY:(a[0].y+a[1].y)/2}),w:vb.w};
-     pan=null;
-     /* cancel any builder drag so wires cannot move during pinch */
-     window.__zbkCancelling=1;
-     svg.dispatchEvent(new PointerEvent('pointercancel',{pointerId:ev.pointerId,bubbles:true}));
-     window.__zbkCancelling=0;
-     ev.stopPropagation(); ev.preventDefault(); return;
-   }
-   if(locked){
-     pan={x:ev.clientX,y:ev.clientY,vx:vb.x,vy:vb.y};
-     try{svg.setPointerCapture(ev.pointerId);}catch(e){}
-     ev.stopPropagation(); ev.preventDefault();
-   }
- },true);
- svg.addEventListener('pointermove',function(ev){
-   if(!pts.has(ev.pointerId))return;
-   pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
-   if(pinch&&pts.size>=2){
-     var a=[...pts.values()];
-     var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-     if(d>0){var target=pinch.w*pinch.d/d;
-       zoomAt(pinch.c[0],pinch.c[1],target/vb.w);}
-     ev.stopPropagation(); ev.preventDefault(); return;
-   }
-   if(locked&&pan){
-     var r=svg.getBoundingClientRect();
-     vb.x=pan.vx-(ev.clientX-pan.x)/r.width*vb.w;
-     vb.y=pan.vy-(ev.clientY-pan.y)/r.height*vb.h;
-     clampVB(); applyVB();
-     ev.stopPropagation(); ev.preventDefault();
-   }
- },true);
- function endPt(ev){
-   var wasPinch=!!pinch;
-   pts.delete(ev.pointerId);
-   if(pts.size<2)pinch=null;
-   if(pts.size===0)pan=null;
-   if(locked||wasPinch){ev.stopPropagation();ev.preventDefault();}
- }
- svg.addEventListener('pointerup',endPt,true);
- svg.addEventListener('pointercancel',function(ev){
-   if(window.__zbkCancelling)return;
-   pts.delete(ev.pointerId); if(pts.size<2)pinch=null; if(!pts.size)pan=null;
- },true);
- svg.addEventListener('wheel',function(ev){
-   if(!locked)return;
-   ev.preventDefault();
-   var c=toBoard(ev); zoomAt(c[0],c[1],ev.deltaY>0?1.12:0.89);
- },{passive:false});
- svg.addEventListener('dblclick',function(ev){
-   if(!locked)return; ev.preventDefault();
-   if(vb.w<BW-1){vb={x:0,y:0,w:BW,h:BH};applyVB();}
-   else{var c=toBoard(ev);zoomAt(c[0],c[1],0.55);}
- });
-
- /* futuristic spatial stage: gentle tilt follows touch/pointer, values pulse on change */
- (function(){
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-   document.querySelectorAll('.stage').forEach(function(st){
-     var raf=0;
-     st.addEventListener('pointermove',function(ev){
-       if(ev.pointerType==='touch'&&ev.buttons===0) return;
-       var r=st.getBoundingClientRect();
-       var dx=(ev.clientX-r.left)/r.width-.5, dy=(ev.clientY-r.top)/r.height-.5;
-       if(raf)return;
-       raf=requestAnimationFrame(function(){raf=0;
-         st.classList.add('zbk-tilt');
-         st.style.transform='perspective(900px) rotateY('+(dx*4)+'deg) rotateX('+(-dy*3)+'deg)';});
-     },{passive:true});
-     st.addEventListener('pointerleave',function(){
-       st.classList.remove('zbk-tilt'); st.style.transform='';});
-   });
-   var res=document.querySelector('.zs-result');
-   if(res&&window.MutationObserver){
-     var last=res.textContent,t=0;
-     new MutationObserver(function(){
-       if(res.textContent===last)return; last=res.textContent;
-       res.classList.add('zbk-pulse');
-       clearTimeout(t); t=setTimeout(function(){res.classList.remove('zbk-pulse')},260);
-     }).observe(res,{childList:true,subtree:true,characterData:true});
-   }
- })();
- window.__zbookZoom={get locked(){return locked},setLocked:setLocked,
-   get vb(){return {...vb}},zoomAt:zoomAt};
+<script id="zlab-legendary-js">/*ZLAB-LEGENDARY-JS*/
+(function(){'use strict';
+if(window.__zlabLegendary)return;window.__zlabLegendary=1;
+function nums(root){
+  var els=root.querySelectorAll('.val,.result,.results,output,.num,.readout,.hudItem');
+  var out=[],seen={};
+  function push(t){t=(t||'').replace(/\s+/g,' ').trim();
+    if(!t||t.length>60||!/[0-9]/.test(t)||seen[t])return;seen[t]=1;out.push(t);}
+  els.forEach(function(e){if(!e.closest('.lg-bar'))push(e.textContent);});
+  if(out.length<2){(root.innerText||'').split('\n').forEach(function(l){
+    if(/[0-9]/.test(l)&&/(=|µ|Ω|A\b|V\b|m\b|s\b|Hz|eV|T\b|W\b|J\b|K\b|Pa|N\b)/.test(l))push(l);});}
+  return out.slice(0,6);
+}
+function firstNum(t){var m=String(t).replace(/,/g,'').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
+  return m?parseFloat(m[0]):null;}
+function fmt(n){if(n===null||!isFinite(n))return '—';
+  var a=Math.abs(n);return (n>0?'+':'')+(a>=100?n.toFixed(1):a>=1?n.toFixed(2):n.toPrecision(2));}
+function mount(){
+  var host=document.querySelector('.panel')||document.querySelector('.results')||
+           document.querySelector('main')||document.querySelector('.wrap');
+  if(!host||document.querySelector('.lg-bar'))return;
+  var bar=document.createElement('div');bar.className='lg-bar';bar.dir='rtl';
+  bar.innerHTML='<div class="lg-row"><button type="button" class="lg-btn" id="lgFreeze">جمّد A</button>'+
+    '<span class="lg-mission" id="lgMission">مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ</span></div>'+
+    '<div id="lgOut"></div>';
+  if(host.classList.contains('panel')||host.classList.contains('results'))host.appendChild(bar);
+  else host.insertBefore(bar,host.children[1]||null);
+  var A=null,btn=bar.querySelector('#lgFreeze'),out=bar.querySelector('#lgOut'),
+      mission=bar.querySelector('#lgMission');
+  function render(){
+    if(!A){out.innerHTML='';return;}
+    var B=nums(host),rows='',changed=false;
+    for(var i=0;i<Math.max(A.length,B.length);i++){
+      var a=A[i]||'—',b=B[i]||'—',na=firstNum(a),nb=firstNum(b);
+      var d=(na!==null&&nb!==null)?fmt(nb-na):'—';
+      if(d!=='—'&&Math.abs(nb-na)>1e-9)changed=true;
+      rows+='<tr><td class="lg-num">'+a+'</td><td class="lg-num">'+b+'</td><td class="lg-delta">'+d+'</td></tr>';
+    }
+    out.innerHTML='<table class="lg-table"><tr><th>A</th><th>B</th><th>Δ</th></tr>'+rows+'</table>';
+    mission.innerHTML=changed?'أحسنت — الفرق Δ ظاهر أمامك. جمّد A من جديد لتجربة أخرى.':
+      'مهمة: غيّر قيمة واحدة الآن وقارن B بـ A';
+  }
+  btn.addEventListener('click',function(){
+    if(A){A=null;btn.textContent='جمّد A';
+      mission.textContent='مهمة: جمّد A ثم غيّر قيمة واحدة ولاحظ الفرق Δ';render();return;}
+    A=nums(host);btn.textContent='مسح A';render();
+  });
+  var t=null;
+  document.addEventListener('input',function(){if(!A)return;
+    clearTimeout(t);t=setTimeout(render,120);},true);
+  document.addEventListener('click',function(e){if(!A||e.target===btn)return;
+    clearTimeout(t);t=setTimeout(render,250);},true);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);
+else mount();
+setTimeout(mount,1200);
 })();
 </script>
-<!-- /ZLAB-BOOK -->
 </body>
 </html>
