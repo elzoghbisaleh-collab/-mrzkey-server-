@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060d1f">
+<title>نموذج ١ — المسرح النيوني الأسود | Z LAB — MR. Z KEY</title>
+<meta name="description" content="نموذج سينمائي حي لتجربة ذرة بور: قفزة الإلكترون وانبعاث الفوتون — Z LAB مع مستر صالح الزغبي.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif;color:#f6f0dd;min-height:100dvh;overflow-x:hidden;background:radial-gradient(560px 340px at 50% -60px,rgba(217,180,91,.20),transparent 65%),#02030a}
+.wrap{max-width:430px;margin:0 auto;padding:16px 14px 34px}
+.top{display:flex;align-items:center;gap:10px}
+.brand{font-weight:900;letter-spacing:.14em;font-size:15px;direction:ltr}
+.brand b{color:#f5c451}
+.zlab{margin-inline-start:auto;font-size:11px;font-weight:800;color:#a7b6d4;border:1px solid rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;direction:ltr;letter-spacing:.18em}
+.badge{display:inline-block;margin-top:16px;background:linear-gradient(180deg,#f3da8f,#d9b45b);color:#241a04;font-weight:900;font-size:13px;padding:5px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(217,180,91,.4)}
+h1{font-size:25px;font-weight:900;line-height:1.4;margin-top:8px}
+.en{direction:ltr;text-align:right;color:#f5c451;font-size:11.5px;font-weight:800;letter-spacing:.24em;margin-top:2px}
+.desc{color:#a7b6d4;font-size:14.5px;line-height:1.8;margin-top:6px}
+.stage{position:relative;margin-top:14px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:radial-gradient(300px 210px at 38% 46%,rgba(255,190,60,.16),transparent 70%),radial-gradient(240px 200px at 85% 20%,rgba(60,120,255,.14),transparent 70%),linear-gradient(180deg,#05060f,#000);box-shadow:0 26px 54px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+svg{display:block;width:100%;height:auto}
+.tag{position:absolute;top:11px;inset-inline-start:11px;z-index:3;font-size:11.5px;font-weight:800;color:#f3da8f;background:rgba(3,6,18,.66);border:1px solid rgba(217,180,91,.4);padding:4px 11px;border-radius:999px}
+.law{position:absolute;bottom:11px;right:11px;z-index:3;direction:ltr;font-size:12.5px;font-weight:800;color:#dbe7ff;background:rgba(3,6,18,.66);border:1px solid rgba(255,255,255,.16);padding:4px 11px;border-radius:999px}
+.orbit{fill:none;stroke-width:1.6;opacity:.55}
+.orbit.hot{opacity:1;stroke-width:2.6}
+.nlab{font-size:12px;font-weight:900;fill:#fff;text-anchor:middle}
+.scan{animation:scan 3.4s linear infinite}
+@keyframes scan{from{transform:translateY(-30px)}to{transform:translateY(340px)}}
+.flow{stroke-dasharray:26 20;animation:flow 2.6s linear infinite}
+.f2{animation-duration:3.4s}.f3{animation-duration:4.4s}
+@keyframes flow{to{stroke-dashoffset:-92}}
+.ctl{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ctl button{flex:1 1 0;font-size:13.5px;min-height:48px;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cdd9f2;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer;direction:ltr}
+.ctl button.on{background:linear-gradient(180deg,#f3da8f,#d9b45b);color:#241a04;border-color:transparent;box-shadow:0 10px 24px rgba(217,180,91,.35)}
+.ctl button:active{transform:scale(.96)}
+.play{flex:0 0 46px!important;font-size:17px!important}
+.card{margin-top:14px;border-radius:22px;padding:6px 16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)}
+.card h2{font-size:16px;font-weight:900;padding:12px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.07);color:#cdd9f2}
+tr:last-child td{border-bottom:none}
+td.v{text-align:left;direction:ltr;font-weight:900;color:#f3da8f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.step{display:flex;gap:11px;padding:11px 8px;border-radius:15px;border:1px solid transparent;opacity:.45;transition:all .35s}
+.step .num{flex:0 0 27px;height:27px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;background:rgba(255,255,255,.09);color:#cdd9f2}
+.step p{font-size:14px;line-height:1.75;color:#dbe4f7}
+.step p b{color:#f3da8f}
+.step .ltr{direction:ltr;unicode-bidi:embed;font-weight:800}
+.step.on{opacity:1;background:rgba(217,180,91,.1);border-color:rgba(217,180,91,.45)}
+.step.on .num{background:linear-gradient(180deg,#f3da8f,#d9b45b);color:#241a04}
+.nav{display:flex;gap:8px;margin-top:16px}
+.nav a{flex:1;text-align:center;padding:13px 4px;border-radius:15px;text-decoration:none;font-weight:900;font-size:13.5px;color:#f3da8f;border:1px solid rgba(217,180,91,.4);background:rgba(217,180,91,.08)}
+.sig{text-align:center;margin-top:20px;color:#7286ab;font-size:13px}
+.sig b{display:block;direction:ltr;color:#f3da8f;font-size:16px;letter-spacing:.06em;margin-top:2px;font-family:"Segoe Script","Comic Sans MS",cursive}
+</style></head><body><div class="wrap">
+<div class="top"><div class="brand">MR. <b>Z</b> KEY</div><div class="zlab">Z LAB</div></div>
+<div class="badge">المعتمد ⭐</div>
+<h1>نموذج ١: المسرح النيوني الأسود</h1><div class="en">NEON BLACK STAGE</div>
+<p class="desc">مسرح أسود سينمائي، مدارات نيون متوهجة، والإلكترون والفوتون هما نجوم المشهد. التجربة شغالة حي: إلكترون ذرة الهيدروجين بيقفز من مستوى طاقة أعلى لمستوى أقل، وفرق الطاقة بيطلع فوتون.</p>
+
+<div class="stage"><div class="tag">الفيزياء الحديثة — ٣ث</div>
+<svg id="svg" viewBox="0 0 360 336" role="img" aria-label="ذرة بور: إلكترون يقفز بين مستويات الطاقة ويبعث فوتونًا">
+<defs>
+<radialGradient id="nuc"><stop offset="0%" stop-color="#fff3c4"/><stop offset="55%" stop-color="#f5c451"/><stop offset="100%" stop-color="#b97e14"/></radialGradient>
+<radialGradient id="ele"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#ffe9a8"/><stop offset="100%" stop-color="#f5a623"/></radialGradient>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="132" cy="306" rx="118" ry="16" fill="rgba(245,196,81,.13)"/><polygon points="40,0 224,0 252,306 12,306" fill="rgba(255,220,140,.05)"/>
+<g id="orbits"></g><g id="labels"></g>
+<circle id="flash" cx="132" cy="168" r="10" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>
+<circle cx="132" cy="168" r="15" fill="url(#nuc)" filter="url(#glow)"/>
+<text x="132" y="173" text-anchor="middle" direction="ltr" font-size="13" font-weight="900" fill="#4a2f02">p⁺</text>
+<polyline id="trail" fill="none" stroke="#f5c451" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+<g id="photon" opacity="0"><path id="wave" fill="none" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+<g id="chip"><rect id="chipbg" rx="9" height="21" fill="rgba(3,6,18,.82)" stroke-width="1.2"/>
+<text id="chiptext" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" direction="ltr"></text></g></g>
+<circle id="electron" r="8" fill="url(#ele)" filter="url(#glow)"/>
+<text id="elab" direction="ltr" font-size="12" font-weight="900" fill="#ffe9a8">e⁻</text>
+</svg>
+<div class="law">E<sub>n</sub> = −13.6 / n² eV</div></div>
+
+<div class="ctl" id="ctl">
+<button data-t="3-2" class="on">n=3 → 2</button><button data-t="4-2">n=4 → 2</button>
+<button data-t="2-1">n=2 → 1</button><button data-t="4-3">n=4 → 3</button>
+<button class="play" id="play" aria-label="إيقاف أو تشغيل">⏸</button></div>
+
+<div class="card"><h2>القيم</h2><table id="vals"></table></div>
+<div class="card"><h2>اللي بيحصل خطوة بخطوة</h2><div id="steps"></div></div>
+
+<div class="nav"><a href="index.html">كل النماذج</a><a href="model-2.html">النموذج اللي بعده</a></div>
+<div class="sig">إعداد<b>Mr. Saleh El-Zoghby</b></div>
+</div>
+<script>
+const CX=132,CY=168,R={1:34,2:62,3:90,4:118},ELL=1;
+const $=id=>document.getElementById(id);
+const orbits=$('orbits'),labels=$('labels');
+for(let n=1;n<=4;n++){const e=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+ e.setAttribute('cx',CX);e.setAttribute('cy',CY);e.setAttribute('rx',R[n]);e.setAttribute('ry',R[n]*ELL);
+ e.setAttribute('class','orbit');e.id='orb'+n;e.setAttribute('stroke',n%2?'#f5c451':'#57d7ff');orbits.appendChild(e);
+ let x,y,lead='';
+ if(ELL<1){x=34;y=104+(4-n)*34;lead='<line x1="'+(x+18)+'" y1="'+y+'" x2="'+(CX-R[n])+'" y2="'+CY+'" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 4"/>';}
+ else{const a=-2.35;x=CX+Math.cos(a)*(R[n]+15);y=CY+Math.sin(a)*((R[n]+15)*ELL);}
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.innerHTML=lead+'<rect x="'+(x-17)+'" y="'+(y-10)+'" width="34" height="20" rx="10" fill="rgba(3,6,18,.85)" stroke="rgba(255,255,255,.35)"/><text class="nlab" x="'+x+'" y="'+(y+4.5)+'">n='+n+'</text>';
+ labels.appendChild(g);}
+const stars=$('stars');
+if(stars){let s='';for(let i=0;i<90;i++){const x=(i*47.3)%360,y=(i*83.7)%336,r=.6+(i%3)*.55;
+ s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r+'" fill="#fff" opacity="'+(.35+(i%5)*.13)+'"/>';}stars.innerHTML=s;}
+const E=n=>-13.6/(n*n);
+const INFO={'3-2':['أحمر','بالمر'],'4-2':['أزرق مخضر','بالمر'],'2-1':['فوق بنفسجي','ليمان'],'4-3':['تحت أحمر','باشن']};
+let hi=3,lo=2,playing=true,t0=performance.now(),frozen=null;
+const q=new URLSearchParams(location.search);if(q.has('freeze'))frozen=parseFloat(q.get('freeze'));
+function fmt(x,d){return x.toFixed(d)}
+function render(){
+ const dE=E(hi)-E(lo),lam=1239.84/dE,f=2.998e8/(lam*1e-9),info=INFO[hi+'-'+lo];
+ const rows=[['طاقة المستوى الأعلى E'+hi,fmt(E(hi),2)+' eV'],['طاقة المستوى الأقل E'+lo,fmt(E(lo),2)+' eV'],
+  ['طاقة الفوتون ΔE = E'+hi+' − E'+lo,fmt(dE,2)+' eV'],['الطول الموجي λ = hc/ΔE',fmt(lam,lam<200?1:0)+' nm'],
+  ['التردد f = c/λ',(f/1e14).toFixed(2)+' ×10¹⁴ Hz'],['لون الخط / السلسلة',info[0]+' — '+info[1]]];
+ $('vals').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td class="v">'+r[1]+'</td></tr>').join('');
+ const st=['الإلكترون بيلف في المستوى الأعلى <span class="ltr">n='+hi+'</span> وطاقته <b><span class="ltr">'+fmt(E(hi),2)+' eV</span></b>.',
+  'الإلكترون بيقفز لتحت للمستوى <span class="ltr">n='+lo+'</span> وطاقته بتبقى <b><span class="ltr">'+fmt(E(lo),2)+' eV</span></b>.',
+  'فرق الطاقة بيطلع فوتون واحد طاقته <b><span class="ltr">ΔE = '+fmt(dE,2)+' eV</span></b> — شايف قيمته راكبة على الموجة.',
+  'من <span class="ltr">λ = hc/ΔE</span> يطلع الطول الموجي <b><span class="ltr">'+fmt(lam,lam<200?1:0)+' nm</span></b>، وهو خط '+info[0]+' في سلسلة '+info[1]+'.'];
+ $('steps').innerHTML=st.map((s,i)=>'<div class="step" id="step'+i+'"><div class="num">'+(i+1)+'</div><p>'+s+'</p></div>').join('');
+ for(let n=1;n<=4;n++)$('orb'+n).classList.toggle('hot',n===hi||n===lo);
+}
+function photonColor(lam){return lam<380?'#b78cff':lam<450?'#7a5cff':lam<500?'#22c8e5':lam<580?'#3ee06f':lam<620?'#ffb020':lam<=750?'#ff3b30':'#ff7a45'}
+let trail=[];
+function frame(now){
+ const t=frozen!==null?frozen:((now-t0)/1000)%6.4;
+ const dE=E(hi)-E(lo),lam=1239.84/dE,col=photonColor(lam);
+ const ang=t*2.5-0.6;let r,phase;
+ if(t<2.4){r=R[hi];phase=0}else if(t<3.1){const k=(t-2.4)/0.7,s=k*k*(3-2*k);r=R[hi]+(R[lo]-R[hi])*s;phase=1}
+ else{r=R[lo];phase=t<4.9?2:3}
+ const ex=CX+Math.cos(ang)*r,ey=CY+Math.sin(ang)*r*ELL;
+ const el=$('electron');el.setAttribute('cx',ex);el.setAttribute('cy',ey);
+ const lab=$('elab');if(ELL<1){lab.setAttribute('x',ex-6);lab.setAttribute('y',ey-14);}
+ else{lab.setAttribute('x',Math.max(4,Math.min(340,ex+Math.cos(ang)*16-6)));lab.setAttribute('y',Math.max(14,Math.min(330,ey+Math.sin(ang)*16+4)));}
+ trail.push(ex.toFixed(1)+','+ey.toFixed(1));if(trail.length>26)trail.shift();
+ $('trail').setAttribute('points',trail.join(' '));
+ const fl=$('flash');
+ if(t>=3.1&&t<3.9){const k=(t-3.1)/0.8;fl.setAttribute('r',12+k*66);fl.setAttribute('opacity',(1-k)*.8);fl.setAttribute('stroke',col)}
+ else fl.setAttribute('opacity',0);
+ const ph=$('photon');
+ if(t>=3.1&&t<5.6){
+   const k=(t-3.1)/2.5,a0=3.1*2.5-0.6;
+   let dx=Math.cos(a0)+0.85,dy=Math.sin(a0)*ELL-0.55;const m=Math.hypot(dx,dy);dx/=m;dy/=m;
+   const sx=CX+Math.cos(a0)*R[lo],sy=CY+Math.sin(a0)*R[lo]*ELL;
+   const dist=14+k*215,px=sx+dx*dist,py=sy+dy*dist;
+   let pts='';for(let i=0;i<=40;i++){const u=i/40,along=(u-0.5)*86;
+     const amp=Math.sin(u*Math.PI)*9,off=Math.sin(u*Math.PI*6-t*22)*amp;
+     pts+=(i?'L':'M')+(px+dx*along-dy*off).toFixed(1)+' '+(py+dy*along+dx*off).toFixed(1);}
+   const w=$('wave');w.setAttribute('d',pts);w.setAttribute('stroke',col);
+   const label=fmt(lam,lam<200?1:0)+' nm · '+fmt(dE,2)+' eV';
+   const ct=$('chiptext');ct.textContent=label;
+   const wid=label.length*6.7+16,cx2=Math.max(wid/2+3,Math.min(357-wid/2,px)),cy2=Math.max(24,py-30);
+   const bg=$('chipbg');bg.setAttribute('x',cx2-wid/2);bg.setAttribute('y',cy2-15);bg.setAttribute('width',wid);bg.setAttribute('stroke',col);
+   ct.setAttribute('x',cx2);ct.setAttribute('y',cy2);
+   ph.setAttribute('opacity',k<0.08?k/0.08:k>0.86?(1-k)/0.14:1);
+ }else ph.setAttribute('opacity',0);
+ for(let i=0;i<4;i++)$('step'+i).classList.toggle('on',i===phase);
+ if(playing&&frozen===null)requestAnimationFrame(frame);
+}
+document.querySelectorAll('#ctl button[data-t]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#ctl button[data-t]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ [hi,lo]=b.dataset.t.split('-').map(Number);trail=[];t0=performance.now();render();
+ if(!playing){playing=true;$('play').textContent='⏸';requestAnimationFrame(frame)}});
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'⏸':'▶';
+ if(playing){t0=performance.now()-0;trail=[];requestAnimationFrame(frame)}};
+render();requestAnimationFrame(frame);
+</script></body></html>
