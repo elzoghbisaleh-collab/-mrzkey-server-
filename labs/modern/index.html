@@ -776,6 +776,47 @@ ready(function(){try{
 </script>
 <!-- /ZLAB-HUD -->
 
+<!-- ZLAB-HOLOGRAM -->
+<style>
+/* نموذج ٢ — مختبر الهولوجرام: مسرح سماوي شفاف على شبكة ضوئية وخطوط مسح */
+.stage,.boardwrap{position:relative!important;isolation:isolate;
+background:
+ radial-gradient(120% 90% at 50% 0%,rgba(45,212,191,.16),transparent 55%),
+ radial-gradient(90% 70% at 50% 115%,rgba(34,211,238,.20),transparent 60%),
+ linear-gradient(rgba(125,211,252,.07) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(125,211,252,.07) 1px,transparent 1px),
+ linear-gradient(180deg,#04121f,#020810 70%,#03141d)!important;
+background-size:auto,auto,26px 26px,26px 26px,auto!important;
+border:1.5px solid rgba(45,212,191,.65)!important;border-radius:20px!important;
+box-shadow:0 0 34px rgba(45,212,191,.30),0 18px 34px -18px rgba(34,211,238,.55),
+ inset 0 0 46px rgba(34,211,238,.14),inset 0 -26px 34px -18px rgba(45,212,191,.45)!important}
+.stage::before,.boardwrap::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+border-radius:inherit;
+background:repeating-linear-gradient(0deg,rgba(165,243,252,.055) 0 1px,transparent 1px 4px);
+mix-blend-mode:screen}
+.stage::after,.boardwrap::after{content:"";position:absolute;left:6%;right:6%;bottom:5px;height:14px;z-index:3;
+pointer-events:none;border-radius:50%;
+background:radial-gradient(50% 100% at 50% 50%,rgba(45,212,191,.55),rgba(34,211,238,.18) 55%,transparent 75%);
+filter:blur(3px);animation:zholopulse 3.2s ease-in-out infinite}
+@keyframes zholopulse{0%,100%{opacity:.55;transform:scaleX(.94)}50%{opacity:1;transform:scaleX(1)}}
+.stage canvas,.stage svg,.boardwrap svg{filter:drop-shadow(0 0 7px rgba(45,212,191,.45)) saturate(1.12)}
+.zholobadge{position:absolute;top:8px;inset-inline-start:10px;z-index:4;pointer-events:none;
+font-size:11px;font-weight:900;letter-spacing:1.5px;color:#a5f3fc;
+border:1px solid rgba(45,212,191,.6);border-radius:999px;padding:2px 10px;
+background:rgba(4,32,43,.72);text-shadow:0 0 8px rgba(45,212,191,.9)}
+@media (prefers-reduced-motion:reduce){.stage::after,.boardwrap::after{animation:none}}
+</style>
+<script>
+(function(){function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
+ready(function(){try{
+ document.querySelectorAll('.stage,.boardwrap').forEach(function(s){
+  if(s.querySelector('.zholobadge'))return;
+  var b=document.createElement('span');b.className='zholobadge';
+  b.textContent='◈ HOLOGRAM LAB';b.setAttribute('aria-hidden','true');
+  s.appendChild(b);});
+}catch(e){}})})();
+</script>
+<!-- /ZLAB-HOLOGRAM -->
 </head>
 <body>
 <div class="wrap">
