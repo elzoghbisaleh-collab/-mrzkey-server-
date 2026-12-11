@@ -218,7 +218,7 @@
     var orig = svg.querySelectorAll('*'), copy = clone.querySelectorAll('*');
     var props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity',
       'font-size', 'font-family', 'font-weight', 'text-anchor', 'stroke-linecap',
-      'stroke-linejoin', 'fill-opacity', 'stroke-opacity'];
+      'stroke-linejoin', 'paint-order', 'fill-opacity', 'stroke-opacity'];
     orig.forEach(function (el, i) {
       var cs = getComputedStyle(el), style = '';
       props.forEach(function (p) { style += p + ':' + cs.getPropertyValue(p) + ';'; });
