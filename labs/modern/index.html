@@ -349,9 +349,10 @@ function arrow(c,x1,y1,x2,y2,color,w=3){
 function label(c,txt,x,y,color=IVORY,size=15,align='center',weight=800){
   c.font=weight+' '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
   c.textAlign=align;c.textBaseline='middle';
-  c.direction=/^[-0-9]/.test(txt)?'ltr':'rtl';
-  c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(6,13,31,.88)';
-  c.strokeText(txt,x,y);
+  c.direction=/^[-0-9Δλ]/.test(txt)?'ltr':'rtl';
+  if(!['#241a04','#0a1730','#1a1205','#2a0a1a'].includes(color)){
+    c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(6,13,31,.88)';
+    c.strokeText(txt,x,y);}
   c.fillStyle=color;c.fillText(txt,x,y);
 }
 function wave(c,x,y,len,amp,waves,color,w=2.6,phase=0){
@@ -491,8 +492,8 @@ const EXPS=[
       arrow(c,ax,yi,ax,yf,emit?GREEN:PINK,3.4);
       electron(c,ax-30,ey,9);
       const lam=HC_EV_NM/d,col=lamColor(lam);
-      if(emit){ const px=ax+34+ph*(W-ax-70); photon(c,px,yf,col,1,1); }
-      else{ const px=W-44-ph*(W-ax-78); photon(c,px,yi,col,-1,1); }
+      if(emit){ const px=ax+34+ph*(x1-ax-72); photon(c,px,yf,col,1,1); }
+      else{ const px=x1-24-ph*(x1-ax-58); photon(c,px,yi,col,-1,1); }
       label(c,(emit?'انبعاث ':'امتصاص ')+trimNum(d,2)+' eV • '+trimNum(lam,1)+' nm',
         W/2,254,col,15);
     }else{
@@ -556,9 +557,9 @@ const EXPS=[
       electron(c,102+ph*(ax-112),cy+((i*29%7)-3)*7,6.5);
     }
     /* X-ray photons out */
-    for(let i=0;i<4;i++){
-      const ph=((t*.0004+i/4)%1+1)%1;
-      photon(c,ax+20+ph*34,cy-46-ph*22,VIOLET,1,.85);
+    for(let i=0;i<2;i++){
+      const ph=((t*.0004+i/2)%1+1)%1;
+      photon(c,ax+16+ph*42,cy-44-ph*28,VIOLET,1,.85);
     }
     label(c,'أشعة X: hfmax = '+s.V+' keV',W/2,192,VIOLET,13.5);
     /* spectrum */
@@ -647,7 +648,6 @@ const EXPS=[
     c.stroke();
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=10;
     c.beginPath();c.arc(Math.max(gx+8,Math.min(gx+gw-8,X(s.V))),Math.max(gy-gh+8,Math.min(gy-8,Y(I))),6,0,7);c.fill();c.shadowBlur=0;
-    label(c,'I = '+(Math.abs(I)<0.01?trimNum(I,3):trimNum(I,1))+' mA',64,gy-50,GOLD,13.5);
     label(c,'0.7',X(.7),gy+13,MUT,11.5);
     label(c,'منحنى I–V',64,gy-24,MUT,13.5);
   }},
@@ -824,7 +824,7 @@ const EXPS=[
       arrow(c,cx+24,cy,W-42,cy,PINK,2.8);
       label(c,'نفس λ — لا إزاحة',W-86,cy-22,PINK,13.5);
     }
-    label(c,'Δλ = '+trimNum(2.426*(1-Math.cos(th)),2)+' pm • KE الإلكترون = '+trimNum(1240.8/s.lam-1240.8/(s.lam+2.426*(1-Math.cos(th))),2)+' keV',cx,H-34,GOLD,14.5);
+    label(c,'Δλ = '+trimNum(2.426*(1-Math.cos(th)),2)+' pm • KEe = '+trimNum(1240.8/s.lam-1240.8/(s.lam+2.426*(1-Math.cos(th))),2)+' keV',cx,H-34,GOLD,14.5);
     label(c,'عند 90° الإزاحة = 2.43 pm مهما كانت λ',cx,H-12,MUT,12);
   }},
 { id:'debroglie', chip:'دي برولي',
@@ -913,16 +913,16 @@ const EXPS=[
         c.beginPath();c.moveTo(px+18,py+6);c.lineTo(sx,yOf(l));c.stroke();c.globalAlpha=1;
         c.fillStyle=lamColor(l);c.fillRect(sx+3,yOf(l)-4,16,8);}
     }else{
-      LINES[s.elem].forEach(l=>{
+      LINES[s.elem].forEach((l,li)=>{
         c.strokeStyle=lamColor(l);c.lineWidth=3;c.shadowColor=lamColor(l);c.shadowBlur=8;
         c.beginPath();c.moveTo(px+18,py+6);c.lineTo(sx,yOf(l));c.stroke();c.shadowBlur=0;
         c.fillStyle=lamColor(l);c.fillRect(sx+3,yOf(l)-3,16,6);
-        if(!LINES[s.elem].some(o=>o<l&&l-o<9))label(c,String(Math.round(l)),sx-8,yOf(l),lamColor(l),11,'right');});
+        if(!LINES[s.elem].some(o=>o<l&&l-o<9))label(c,String(Math.round(l)),sx-8-(li%2)*44,yOf(l),lamColor(l),11,'right');});
     }
     /* selected lambda marker */
     c.setLineDash([4,5]);c.strokeStyle='#fff';c.lineWidth=1.8;
     c.beginPath();c.moveTo(px+18,py+6);c.lineTo(sx,yOf(s.lam));c.stroke();c.setLineDash([]);
-    label(c,s.lam+' nm • '+trimNum(CALC.photonEV(s.lam),2)+' eV',sx-16,yOf(s.lam)+(s.lam>640?18:-16),'#fff',12,'right');
+    label(c,'λ مختارة: '+s.lam+' nm • '+trimNum(CALC.photonEV(s.lam),2)+' eV',px+76,86,'#fff',12.5);
     for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
       c.fillStyle='#fff';c.beginPath();
       c.arc(px+18+ph*(sx-px-24),py+6+ph*(yOf(s.lam)-py-6),4,0,7);c.fill();}
