@@ -3,412 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- ZLAB-PLAYBACK -->
-<script>
-/* Z LAB — التحكم في التشغيل (كل المعامل)
-   ⏸ وقّف / ▶ كمّل / سرعة التشغيل ⚙ زي يوتيوب (0.25–2×) / خطوة قدام وورا / ↺ من الأول /
-   ⛶ ملء الشاشة / 📸 لقطة PNG للمسرح.
-   Mechanism: a virtual clock injected in <head> BEFORE any lab script.
-   requestAnimationFrame + performance.now read virtual time, so every
-   canvas/SVG animation (absolute-timestamp and dt-integrator alike)
-   pauses, speeds up, steps and restarts together. CSS animations and
-   SMIL are synced via getAnimations()/pauseAnimations(). */
-(function () {
-  'use strict';
-  if (window.__zlabPlayback) return; window.__zlabPlayback = true;
-
-  var nativeRAF = window.requestAnimationFrame.bind(window);
-  var nativeCancel = window.cancelAnimationFrame.bind(window);
-  var nativeNow = performance.now.bind(performance);
-
-  var epoch = nativeNow();
-  var vnow = epoch;
-  var playing = true;
-  var speed = 1;
-  try {
-    var saved = parseFloat(localStorage.getItem('zlab-speed'));
-    if ([0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].indexOf(saved) >= 0) speed = saved;
-  } catch (e) {}
-  var queue = new Map(), nextId = 1, lastReal = nativeNow();
-
-  function flush() {
-    if (!queue.size) return;
-    var cbs = Array.from(queue.values());
-    queue.clear();
-    for (var i = 0; i < cbs.length; i++) {
-      try { cbs[i](vnow); } catch (err) { console.error(err); }
-    }
-  }
-  window.requestAnimationFrame = function (cb) {
-    var id = nextId++; queue.set(id, cb); return id;
-  };
-  window.cancelAnimationFrame = function (id) { queue.delete(id); };
-  try { performance.now = function () { return vnow; }; } catch (e) {}
-
-  (function loop() {
-    nativeRAF(loop);
-    var now = nativeNow();
-    var dt = Math.min(100, now - lastReal);
-    lastReal = now;
-    if (playing) { vnow += dt * speed; flush(); }
-  })();
-
-  /* ---------- CSS / SMIL / steps-card sync ---------- */
-  var stepsPausedByUs = false;
-  function syncCss() {
-    try {
-      document.getAnimations().forEach(function (a) {
-        try {
-          if (a.playbackRate !== speed) a.playbackRate = speed;
-          if (playing && a.playState === 'paused' && a.__zpb) { a.play(); a.__zpb = false; }
-          if (!playing && a.playState === 'running') { a.pause(); a.__zpb = true; }
-        } catch (e) {}
-      });
-    } catch (e) {}
-    document.querySelectorAll('svg').forEach(function (s) {
-      try { playing ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {}
-    });
-  }
-  function syncStepsCard() {
-    var btn = document.querySelector('.zst-play');
-    if (!btn) return;
-    var stepsPlaying = btn.textContent.indexOf('وقّف') >= 0;
-    if (!playing && stepsPlaying) { btn.click(); stepsPausedByUs = true; }
-    else if (playing && stepsPausedByUs && !stepsPlaying) { btn.click(); stepsPausedByUs = false; }
-  }
-  setInterval(syncCss, 1000);
-
-  /* ---------- controls ---------- */
-  var bar = null, statusEl = null, playBtn = null, sheet = null, inFs = false, fakeFs = false;
-
-  function stageEl() {
-    return document.querySelector('.stage') || document.querySelector('.boardwrap');
-  }
-  function setStatus(msg) {
-    if (!statusEl) return;
-    statusEl.textContent = msg;
-    clearTimeout(setStatus._t);
-    setStatus._t = setTimeout(function () { statusEl.textContent = ''; }, 2600);
-  }
-  function refresh() {
-    if (playBtn) {
-      playBtn.innerHTML = playing ? '⏸<span>وقّف</span>' : '▶<span>كمّل</span>';
-      playBtn.setAttribute('aria-label', playing ? 'إيقاف الحركة' : 'تشغيل الحركة');
-      playBtn.classList.toggle('zpb-on', !playing);
-    }
-    if (bar) {
-      var lab = bar.querySelector('.zpb-speedlab');
-      if (lab) lab.textContent = 'السرعة ' + speedLabel(speed);
-    }
-    if (sheet) sheet.querySelectorAll('[data-speed]').forEach(function (b) {
-      var on = parseFloat(b.getAttribute('data-speed')) === speed;
-      b.classList.toggle('zpb-on', on);
-      b.setAttribute('aria-checked', on ? 'true' : 'false');
-      b.querySelector('.zpb-tick').textContent = on ? '✓' : '';
-    });
-  }
-  var SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
-  function speedLabel(s) { return s === 1 ? 'عادية' : s + '×'; }
-  function setPlaying(p) {
-    playing = !!p;
-    if (playing) lastReal = nativeNow();
-    syncCss(); syncStepsCard(); refresh();
-  }
-  function setSpeed(s) {
-    speed = s;
-    try { localStorage.setItem('zlab-speed', String(s)); } catch (e) {}
-    syncCss(); refresh();
-    setStatus('سرعة التشغيل: ' + speedLabel(s)); closeSheet();
-  }
-  function step(dir) {
-    setPlaying(false);
-    /* flush in 50ms slices so dt-integrators move the full 250ms too */
-    for (var i = 0; i < 5; i++) { vnow += dir * 50; flush(); }
-    document.querySelectorAll('svg').forEach(function (s) {
-      try { s.setCurrentTime(Math.max(0, s.getCurrentTime() + dir * 0.25)); } catch (e) {}
-    });
-    setStatus(dir > 0 ? 'خطوة قدام ⏩' : 'خطوة ورا ⏪');
-  }
-  function restart() {
-    var flowBtn = document.getElementById('flowBtn');
-    var flowRunning = flowBtn && flowBtn.textContent.indexOf('وقّف التيار') >= 0;
-    if (flowRunning) flowBtn.click(); /* stop flow so its t0 rebuilds clean */
-    vnow = epoch; flush();
-    document.querySelectorAll('svg').forEach(function (s) {
-      try { s.setCurrentTime(0); } catch (e) {}
-    });
-    try {
-      document.getAnimations().forEach(function (a) {
-        try { if (a.currentTime !== null) a.currentTime = 0; } catch (e) {}
-      });
-    } catch (e) {}
-    if (flowRunning) {
-      var prev = document.getElementById('flowPrev');
-      for (var i = 0; i < 40 && prev && !prev.disabled; i++) prev.click();
-      flowBtn.click();
-    }
-    setPlaying(true);
-    setStatus('من الأول ↺');
-  }
-  function toggleFs() {
-    var st = stageEl(); if (!st) return;
-    if (document.fullscreenElement) { document.exitFullscreen(); return; }
-    if (fakeFs) { exitFakeFs(st); return; }
-    var p = st.requestFullscreen ? st.requestFullscreen() : null;
-    if (p && p.catch) p.catch(function () { enterFakeFs(st); });
-    else if (!st.requestFullscreen) enterFakeFs(st);
-  }
-  function enterFakeFs(st) {
-    fakeFs = true; inFs = true;
-    st.classList.add('zpb-fakefs');
-    st.appendChild(bar); bar.classList.add('zpb-infs');
-    window.dispatchEvent(new Event('resize'));
-  }
-  function exitFakeFs(st) {
-    fakeFs = false; inFs = false;
-    st.classList.remove('zpb-fakefs');
-    bar.classList.remove('zpb-infs');
-    placeBar();
-    window.dispatchEvent(new Event('resize'));
-  }
-  document.addEventListener('fullscreenchange', function () {
-    var st = stageEl();
-    if (document.fullscreenElement && st) {
-      inFs = true; st.appendChild(bar); bar.classList.add('zpb-infs');
-    } else if (!fakeFs) {
-      inFs = false; if (bar) bar.classList.remove('zpb-infs'); placeBar();
-    }
-    window.dispatchEvent(new Event('resize'));
-  });
-
-  function download(blob, name) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
-    setStatus('اتحفظت اللقطة 📸');
-  }
-  function compose(draw, w, h) {
-    var c = document.createElement('canvas');
-    c.width = w; c.height = h + 56;
-    var x = c.getContext('2d');
-    var g = x.createLinearGradient(0, 0, 0, c.height);
-    g.addColorStop(0, '#0a1730'); g.addColorStop(1, '#06122b');
-    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
-    draw(x);
-    x.fillStyle = '#e9c25e'; x.textAlign = 'center';
-    x.font = 'bold ' + Math.max(20, Math.round(w / 26)) + 'px sans-serif';
-    x.fillText('Z LAB · MR. Z KEY — Mr. Saleh El-Zoghby', w / 2, h + 38);
-    c.toBlob(function (b) {
-      if (b) download(b, 'zlab-' + Date.now() + '.png');
-      else setStatus('اللقطة ما اتعملتش، جرّب تاني');
-    }, 'image/png');
-  }
-  function screenshot() {
-    var st = stageEl(); if (!st) return;
-    var cv = st.querySelector('canvas');
-    if (cv) {
-      var scale = Math.min(2, 1400 / Math.max(1, cv.width));
-      var w = Math.round(cv.width * scale), h = Math.round(cv.height * scale);
-      compose(function (x) { x.drawImage(cv, 0, 0, w, h); }, w, h);
-      return;
-    }
-    var svg = st.querySelector('svg'); if (!svg) return;
-    var clone = svg.cloneNode(true);
-    var orig = svg.querySelectorAll('*'), copy = clone.querySelectorAll('*');
-    var props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity',
-      'font-size', 'font-family', 'font-weight', 'text-anchor', 'stroke-linecap',
-      'stroke-linejoin', 'fill-opacity', 'stroke-opacity'];
-    orig.forEach(function (el, i) {
-      var cs = getComputedStyle(el), style = '';
-      props.forEach(function (p) { style += p + ':' + cs.getPropertyValue(p) + ';'; });
-      copy[i].setAttribute('style', style);
-    });
-    var vb = (svg.getAttribute('viewBox') || '0 0 420 300').split(/\s+/).map(Number);
-    var W = 1260, H = Math.round(W * vb[3] / vb[2]);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', W); clone.setAttribute('height', H);
-    var url = URL.createObjectURL(new Blob(
-      [new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
-    var img = new Image();
-    img.onload = function () {
-      compose(function (x) { x.drawImage(img, 0, 0, W, H); }, W, H);
-      URL.revokeObjectURL(url);
-    };
-    img.onerror = function () { setStatus('اللقطة ما اتعملتش، جرّب تاني'); };
-    img.src = url;
-  }
-
-  /* ---------- bar UI ---------- */
-  var css = document.createElement('style');
-  css.textContent = [
-    '.zpb{margin:10px 0;padding:10px;border-radius:16px;background:rgba(255,255,255,.04);',
-    'border:1.5px solid rgba(233,194,94,.4);font-family:inherit}',
-    '.zpb-row{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}',
-    '.zpb button{flex:1 1 0;min-width:0;min-height:52px;border-radius:12px;cursor:pointer;',
-    'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
-    'font-size:19px;font-weight:800;font-family:inherit;padding:4px 2px;line-height:1.15}',
-    '.zpb button span{display:block;font-size:11px;font-weight:700;color:#a7c4e4;margin-top:2px}',
-    '.zpb button:active{transform:scale(.96)}',
-    '.zpb button.zpb-on{background:linear-gradient(180deg,#f3da8f,#e9c25e);color:#231a04;border-color:#e9c25e}',
-    '.zpb button.zpb-on span{color:#5a4308}',
-    '.zpb-sheetwrap{position:fixed;inset:0;z-index:10000;background:rgba(2,8,20,.62);',
-    'display:flex;align-items:flex-end;justify-content:center}',
-    '.zpb-sheet{width:100%;max-width:430px;background:#0b1c3a;color:#e8f2ff;',
-    'border:1.5px solid rgba(233,194,94,.5);border-bottom:none;border-radius:22px 22px 0 0;',
-    'padding:14px 14px calc(14px + env(safe-area-inset-bottom));font-family:inherit;',
-    'animation:zpbslide .22s ease-out;box-shadow:0 -18px 50px rgba(0,0,0,.55)}',
-    '@keyframes zpbslide{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}',
-    '.zpb-sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
-    '.zpb-sheet-head b{font-size:17px;flex:1}',
-    '.zpb-sheet-head button{width:44px;height:44px;border-radius:12px;cursor:pointer;',
-    'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
-    'font-size:17px;font-family:inherit}',
-    '.zpb-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;cursor:pointer;',
-    'border:none;border-top:1px solid rgba(125,211,252,.16);background:none;color:#e8f2ff;',
-    'font-size:16.5px;font-weight:700;font-family:inherit;text-align:start;padding:6px 8px}',
-    '.zpb-opt:active{background:rgba(125,211,252,.14)}',
-    '.zpb-opt .zpb-tick{width:26px;flex:0 0 26px;text-align:center;color:#e9c25e;font-size:19px;font-weight:900}',
-    '.zpb-opt.zpb-on{color:#f3da8f}',
-    '.zpb-status{min-height:18px;text-align:center;font-size:12.5px;font-weight:700;color:#7dd3fc;margin-top:6px}',
-    '.zpb-infs{position:absolute;bottom:8px;inset-inline:8px;z-index:30;margin:0;',
-    'background:rgba(6,18,43,.88);backdrop-filter:blur(6px)}',
-    '.stage:fullscreen,.boardwrap:fullscreen{background:#06122b;display:flex;',
-    'align-items:center;justify-content:center;position:relative}',
-    '.stage:fullscreen canvas{width:100%;height:auto;max-height:100%}',
-    '.boardwrap:fullscreen svg{width:100%;height:auto;max-height:100%}',
-    '.zpb-fakefs{position:fixed!important;inset:0;z-index:9998;background:#06122b;',
-    'display:flex;align-items:center;justify-content:center;margin:0!important;border-radius:0!important}',
-    '.zpb-fakefs canvas{width:100%;height:auto;max-height:100%}',
-    '.zpb-fakefs svg{width:100%;height:auto;max-height:100%}'
-  ].join('');
-  (document.head || document.documentElement).appendChild(css);
-
-  function buildBar() {
-    bar = document.createElement('div');
-    bar.className = 'zpb'; bar.id = 'zlab-playback';
-    bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'التحكم في حركة التجربة');
-    bar.innerHTML =
-      '<div class="zpb-row">' +
-      '<button type="button" data-act="play" title="وقّف / كمّل (مسافة)"></button>' +
-      '<button type="button" data-act="back" aria-label="خطوة ورا" title="خطوة ورا">⏪<span>خطوة ورا</span></button>' +
-      '<button type="button" data-act="fwd" aria-label="خطوة قدام" title="خطوة قدام">⏩<span>خطوة قدام</span></button>' +
-      '<button type="button" data-act="restart" aria-label="من الأول" title="من الأول (R)">↺<span>من الأول</span></button>' +
-      '<button type="button" data-act="speed" aria-label="سرعة التشغيل" aria-haspopup="true" title="سرعة التشغيل">⚙<span class="zpb-speedlab">السرعة عادية</span></button>' +
-      '<button type="button" data-act="fs" aria-label="ملء الشاشة" title="ملء الشاشة (F)">⛶<span>ملء الشاشة</span></button>' +
-      '<button type="button" data-act="shot" aria-label="لقطة PNG" title="لقطة PNG">📸<span>لقطة</span></button>' +
-      '</div>' +
-      '</div><div class="zpb-status" aria-live="polite"></div>';
-    playBtn = bar.querySelector('[data-act="play"]');
-    statusEl = bar.querySelector('.zpb-status');
-    bar.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      var act = b.getAttribute('data-act'), sp = b.getAttribute('data-speed');
-      if (act === 'speed') openSheet();
-      else if (act === 'play') setPlaying(!playing);
-      else if (act === 'back') step(-1);
-      else if (act === 'fwd') step(1);
-      else if (act === 'restart') restart();
-      else if (act === 'fs') toggleFs();
-      else if (act === 'shot') screenshot();
-    });
-    refresh();
-  }
-
-  function buildSheet() {
-    sheet = document.createElement('div');
-    sheet.className = 'zpb-sheetwrap'; sheet.id = 'zlab-speed-sheet';
-    sheet.innerHTML =
-      '<div class="zpb-sheet" role="dialog" aria-modal="true" aria-label="سرعة التشغيل">' +
-      '<div class="zpb-sheet-head"><b>⚙ سرعة التشغيل</b>' +
-      '<button type="button" data-close aria-label="إغلاق">✕</button></div>' +
-      '<div role="radiogroup" aria-label="اختيار السرعة">' +
-      SPEEDS.map(function (sp) {
-        return '<button type="button" class="zpb-opt" role="radio" data-speed="' + sp + '">' +
-          '<span class="zpb-tick"></span><span>' + speedLabel(sp) + '</span></button>';
-      }).join('') +
-      '</div></div>';
-    sheet.addEventListener('click', function (e) {
-      if (e.target === sheet || e.target.closest('[data-close]')) { closeSheet(); return; }
-      var b = e.target.closest('[data-speed]');
-      if (b) setSpeed(parseFloat(b.getAttribute('data-speed')));
-    });
-  }
-  function openSheet() {
-    if (!sheet) buildSheet();
-    (document.fullscreenElement || document.querySelector('.zpb-fakefs') || document.body)
-      .appendChild(sheet);
-    refresh();
-    var cur = sheet.querySelector('.zpb-opt.zpb-on');
-    if (cur) cur.focus();
-  }
-  function closeSheet() { if (sheet && sheet.parentNode) sheet.remove(); }
-  function placeBar() {
-    if (inFs) return;
-    var st = stageEl(); if (!st || !st.parentNode) return;
-    if (!bar) buildBar();
-    if (bar.previousElementSibling !== st) {
-      st.parentNode.insertBefore(bar, st.nextSibling);
-    }
-  }
-  function watch() {
-    placeBar();
-    new MutationObserver(function () { placeBar(); })
-      .observe(document.documentElement, { childList: true, subtree: true });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watch);
-  } else watch();
-
-  document.addEventListener('keydown', function (e) {
-    var t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-    if (e.code === 'Space' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); setPlaying(!playing); }
-    else if (e.key === 'ArrowRight') step(1);
-    else if (e.key === 'ArrowLeft') step(-1);
-    else if (e.key === 'Escape') closeSheet();
-    else if (e.key === '>') { var i = SPEEDS.indexOf(speed); if (i < SPEEDS.length - 1) setSpeed(SPEEDS[i + 1]); }
-    else if (e.key === '<') { var j = SPEEDS.indexOf(speed); if (j > 0) setSpeed(SPEEDS[j - 1]); }
-    else if (e.key === 'f' || e.key === 'F') toggleFs();
-    else if (e.key === 'r' || e.key === 'R') restart();
-  });
-
-  window.ZLAB_PLAYBACK = {
-    play: function () { setPlaying(true); },
-    pause: function () { setPlaying(false); },
-    toggle: function () { setPlaying(!playing); },
-    setSpeed: setSpeed, step: step, restart: restart,
-    state: function () { return { playing: playing, speed: speed, vnow: vnow }; }
-  };
-})();
-
-</script>
-<!-- /ZLAB-PLAYBACK -->
 <meta name="theme-color" content="#060d1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230a1730%27 stroke=%27%23d9b45b%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-size=%2732%27 font-weight=%27900%27 fill=%27%23f3da8f%27 text-anchor=%27middle%27 font-family=%27Arial%27%3EZ%3C/text%3E%3C/svg%3E">
-<title>معمل المغناطيسية ٣ث — Z LAB | MR. Z KEY</title>
+<title>معمل المغناطيسية — Z LAB | MR. Z KEY</title>
 <!-- SEO:ZLAB -->
-<meta name="description" content="معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور والقوة العكسية — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.">
+<meta name="description" content="معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور، قطع المغناطيس، النفاذية، التراكب، السلك الأوسط، نصف قطر المسار، منتقي السرعات، الأميتر الحراري والعزم المغناطيسي — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.">
 <meta name="keywords" content="المجال المغناطيسي, ملف لولبي, قوة مغناطيسية, فيزياء ٣ث مغناطيسية, معمل مغناطيسية تفاعلي, Z LAB">
 <meta name="author" content="Mr. Saleh El-Zoghby — MR. Z KEY">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Z LAB — MR. Z KEY">
-<meta property="og:title" content="معمل المغناطيسية ٣ث — Z LAB | MR. Z KEY">
-<meta property="og:description" content="معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور والقوة العكسية — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.">
+<meta property="og:title" content="معمل المغناطيسية — Z LAB | MR. Z KEY">
+<meta property="og:description" content="معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور، قطع المغناطيس، النفاذية، التراكب، السلك الأوسط، نصف قطر المسار، منتقي السرعات، الأميتر الحراري والعزم المغناطيسي — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.">
 <meta property="og:url" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.png">
+<meta property="og:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="معمل المغناطيسية ٣ث — Z LAB | MR. Z KEY">
+<meta property="og:image:alt" content="Z LAB — معامل الفيزياء التفاعلية | MR. Z KEY">
+<meta name="twitter:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.png">
-<meta name="twitter:title" content="معمل المغناطيسية ٣ث — Z LAB | MR. Z KEY">
-<meta name="twitter:description" content="معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور والقوة العكسية — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "معمل المغناطيسية ٣ث — Z LAB | MR. Z KEY", "description": "معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور والقوة العكسية — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
+<meta name="twitter:title" content="معمل المغناطيسية — Z LAB | MR. Z KEY">
+<meta name="twitter:description" content="معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور، قطع المغناطيس، النفاذية، التراكب، السلك الأوسط، نصف قطر المسار، منتقي السرعات، الأميتر الحراري والعزم المغناطيسي — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "معمل المغناطيسية — Z LAB | MR. Z KEY", "description": "معمل مغناطيسية تفاعلي كامل لفيزياء ٣ث: مجال سلك وملف دائري ولولبي، نقطة التعادل، قوة سلكين متوازيين، عزم ملف، الفيض، الجلفانومتر والمجزئ والمضاعف والأوميتر والموتور، قطع المغناطيس، النفاذية، التراكب، السلك الأوسط، نصف قطر المسار، منتقي السرعات، الأميتر الحراري والعزم المغناطيسي — ٢٤ تجربة حية بقوانين مكتوبة خطوة بخطوة مع مستر صالح الزغبي MR. Z KEY.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
 <!-- /SEO:ZLAB -->
 <style>
 :root{
@@ -437,7 +54,7 @@ body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;co
 .top .tt{min-width:0}.top .tt p{color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;margin-top:1px}
 
 /* chips */
-.chips{position:sticky;top:62px;z-index:20;display:flex;gap:9px;overflow-x:auto;padding:16px 2px 14px;
+.chips{position:sticky;top:0;z-index:20;display:flex;gap:9px;overflow-x:auto;padding:16px 2px 14px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
   background:linear-gradient(180deg,rgba(8,18,40,.96) 72%,transparent)}
 .chips::-webkit-scrollbar{display:none}
@@ -592,7 +209,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:rgba(6,13,31,.5);border:1px solid rgba(255,255,255,.12);font-size:15px}
 .idea-box.open{display:block}
 .idea-box ol{margin:6px 20px 0 0;padding:0}
-.idea-box li{unicode-bidi:plaintext;text-align:right}
 .idea-box .itrap{margin-top:10px;padding:11px 14px;border-radius:14px;font-size:14.5px;line-height:1.9;
   background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28);color:#fecaca}
 .exp-grade{display:inline-block;padding:4px 14px;border-radius:999px;font-size:12.5px;font-weight:900;
@@ -718,7 +334,7 @@ try{
   if(v.day!==today){v={day:today,n:(v.n||0)+1};localStorage.setItem('zlabVisits',JSON.stringify(v));}
   if(v.n>1){var el=document.getElementById('zgVisit');el.hidden=false;
     el.innerHTML='👋 أهلاً بيك تاني — دي زيارتك رقم <b>'+v.n+'</b>. كمّل من <a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/#notebook" style="color:#e9c25e;font-weight:800">دفتر أخطائك ومراجعة النهاردة</a>.';}
-  if((src==='qr'||src==='book')&&!sessionStorage.getItem('zgQrSeen')){
+  if((q.get('preset')||q.get('exp')||src==='qr'||src==='book')&&!sessionStorage.getItem('zgQrSeen')){
     var b=document.createElement('div');b.className='zg-qr';b.dir='rtl';
     b.innerHTML='<div class="zg-qr-in"><span>📖 <b>وصلت من الكتاب!</b> المثال جاهز قدامك — حرّك وعدّل عليه براحتك وشوف النتيجة لحظة بلحظة، وبعدين جرّب <a href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/" style="color:#7dd3fc;font-weight:800">باقي المعامل</a>.</span><button type="button" aria-label="إغلاق">✕</button></div>';
     document.body.insertBefore(b,document.body.firstChild);
@@ -852,7 +468,7 @@ const EXPS=[
     const px=cx+40+(s.r-1)/14*92;
     c.strokeStyle=GOLD2;c.lineWidth=2;c.setLineDash([5,5]);
     c.beginPath();c.moveTo(cx,cy);c.lineTo(px,cy);c.stroke();c.setLineDash([]);
-    label(c,'r',Math.max(cx+34,(cx+px)/2),cy-26,GOLD,16);
+    label(c,'r',Math.max(cx+34,(cx+px)/2),cy-16,GOLD,16);
     const bl=26+Math.min(46,B*7e5);
     arrow(c,px,cy+(out?bl/2:-bl/2),px,cy+(out?-bl/2:bl/2),GREEN,4);
     label(c,'B',px+20,cy,GREEN,19);
@@ -882,10 +498,9 @@ const EXPS=[
   draw(c,W,H,t,s){
     const cx=W/2, cy=H/2+6, out=s.dir>0;
     const R=50+(s.r-2)/13*46;
-    const rings=Math.min(s.N,8), rsp=rings>1?Math.min(7,(R-18)/(rings-1)):0;
-    for(let i=0;i<rings;i++){
-      c.strokeStyle=`rgba(217,180,91,${.95-i*.09})`;c.lineWidth=rings>4?2.6:4-i*.9;
-      c.beginPath();c.arc(cx,cy,R-i*rsp,0,7);c.stroke();
+    for(let i=0;i<3;i++){
+      c.strokeStyle=`rgba(217,180,91,${.95-i*.3})`;c.lineWidth=4-i*.9;
+      c.beginPath();c.arc(cx,cy,R-i*7,0,7);c.stroke();
     }
     const nDots=10;
     for(let j=0;j<nDots;j++){
@@ -898,7 +513,7 @@ const EXPS=[
     }
     c.strokeStyle=GOLD2;c.lineWidth=2;c.setLineDash([5,5]);
     c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+R*Math.cos(-.6),cy+R*Math.sin(-.6));c.stroke();c.setLineDash([]);
-    label(c,'r',cx+R*.34,cy-R*.26,GOLD,16);
+    label(c,'r',cx+R*.52,cy-R*.42,GOLD,16);
     const B=CALC.loop(s.N,s.I,s.r/100), sr=13+Math.min(15,B*9000);
     symbol(c,cx,cy,sr,out,GREEN);
     label(c,'B',cx,cy+sr+19,GREEN,19);
@@ -922,9 +537,7 @@ const EXPS=[
   why:'اللي بيهم مش عدد اللفات لوحده، لكن <b>عدد اللفات في المتر الواحد n = N/L</b>. لو ضغطت نفس اللفات في طول أقصر، المجال يقوى. واتجاه القطبين بيتحدد بقبضة اليد اليمنى: صوابعك مع التيار، وصباعك الكبير بيشاور على القطب الشمالي.',
   trap:'أشهر غلطة: التعويض بـ<b>N</b> بدل <b>n</b>. لازم تقسم عدد اللفات على الطول بالمتر الأول.',
   draw(c,W,H,t,s){
-    const cy=H/2+4, dir=s.dir;
-    const coilW=110+(s.L-5)/45*Math.max(40,(W-128)-110); /* الطول مرسوم على قد L */
-    const x0=W/2-coilW/2, x1=W/2+coilW/2;
+    const cy=H/2+4, x0=64, x1=W-64, dir=s.dir;
     const loops=Math.max(6,Math.min(15,Math.round(s.N/40)));
     /* outside return lines */
     c.strokeStyle='rgba(125,211,252,.5)';c.lineWidth=2.4;c.setLineDash([6,8]);
@@ -954,12 +567,6 @@ const EXPS=[
       c.strokeStyle=`rgba(243,218,143,${.65+.35*Math.sin(i)})`;
       c.beginPath();c.ellipse(x,cy,(x1-x0)/loops*.62,52,0,0,7);c.stroke();
     }
-    /* علامات التيار: فوق ⊙ وتحت ⊗ لما B لليمين، وبتتعكس مع عكس التيار */
-    [0,Math.floor(loops/2),loops-1].forEach(i=>{
-      const x=x0+(i+.5)*(x1-x0)/loops;
-      symbol(c,x,cy-52,9,dir>0,GOLD); symbol(c,x,cy+52,9,dir<0,GOLD);
-    });
-    label(c,'I = '+trimNum(s.I,1)+' A',W/2,cy+76,GOLD,14.5);
     const nSide=dir>0?1:-1;
     label(c,'N',nSide>0?x1+8:x0-8,cy-78,RED,26,'center',900);
     label(c,'S',nSide>0?x0-8:x1+8,cy-78,BLUE,26,'center',900);
@@ -1050,10 +657,10 @@ const EXPS=[
       label(c,'F = 0 — ماشية مع المجال',cx,H-20,RED,15);
       return;
     }
-    const R=Math.max(38,Math.min(104,84*(s.v/s.B)*Math.sin(s.th*Math.PI/180)*(1.6/s.q))); /* r ∝ 1/q */
+    const R=Math.max(38,Math.min(104,58*(s.v/s.B)*Math.sin(s.th*Math.PI/180)+26));
     c.strokeStyle='rgba(243,218,143,.55)';c.lineWidth=2.4;c.setLineDash([6,7]);
     c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
-    const dir=s.sign>0?-1:1; /* B ⊗: الموجبة عكس عقارب الساعة */
+    const dir=s.sign>0?1:-1;
     const a=dir*t*.0011*(0.6+s.v*.55);
     const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
     const ta=a+dir*Math.PI/2;
@@ -1109,14 +716,10 @@ const EXPS=[
       c.fillStyle=GREEN;c.shadowColor=GREEN;c.shadowBlur=16;
       c.beginPath();c.arc(xn,cy,9*pulse,0,7);c.fill();c.shadowBlur=0;
       const lx=Math.max(58,Math.min(W-58,xn));
-      label(c,'B = 0',lx,cy-108,GREEN,17,'center',900);
+      label(c,'B = 0',lx,cy-62,GREEN,17,'center',900);
       label(c,'نقطة التعادل',W/2+62,H-20,GREEN,15);
-      /* المجال عند نقطة على الخط الواصل رأسي (مماسي للدوائر) والمجالان متعاكسان */
-      const bDir=(wx,out)=>(xn>wx?1:-1)*(out?1:-1);
-      const d1v=bDir(x1,true), d2v=bDir(x2,same);
-      arrow(c,xn-20,cy-72-d1v*18,xn-20,cy-72+d1v*18,CYAN,3.2);
-      arrow(c,xn+20,cy-72-d2v*18,xn+20,cy-72+d2v*18,PINK,3.2);
-      label(c,'B₁',xn-42,cy-72,CYAN,14); label(c,'B₂',xn+42,cy-72,PINK,14);
+      arrow(c,Math.max(24,xn-44),cy-86,xn-12,cy-86,CYAN,3);
+      arrow(c,Math.min(W-24,xn+44),cy-86,xn+12,cy-86,PINK,3);
       const xx=EXPS.find(e=>e.id==='neutral').compute(s);
       const d1=s.same>0?xx:(s.I1<s.I2?xx:xx+s.d);
       vlabel(c,'x = '+trimNum(xx,1)+' cm',72,H-20,GREEN);
@@ -1143,9 +746,9 @@ const EXPS=[
   why:'بنحسبها على خطوتين: مجال السلك الأول عند مكان التاني، وبعدين قوة المجال ده على السلك التاني F = BIL. وده تعريف <b>الأمبير</b> نفسه: سلكين على بعد متر وتيار كل واحد أمبير، القوة بينهم 2×10⁻⁷ نيوتن لكل متر.',
   trap:'القوة على السلكين <b>متساوية في المقدار</b> ومتعاكسة في الاتجاه (نيوتن التالت) حتى لو التيارين مختلفين — متقولش القوي بيشد أكتر.',
   draw(c,W,H,t,s){
-    const cy=H/2-4, gap=40+(s.d-1)/19*52, x1=W/2-gap, x2=W/2+gap, same=s.same>0;
+    const cy=H/2-4, gap=44+(s.d-1)/19*66, x1=W/2-gap, x2=W/2+gap, same=s.same>0;
     const pull=(same?1:-1)*(5+4*Math.sin(t*.005));
-    [40,62].forEach(R=>{ c.strokeStyle='rgba(125,211,252,.45)';c.lineWidth=2.2;
+    [46,72].forEach(R=>{ c.strokeStyle='rgba(125,211,252,.45)';c.lineWidth=2.2;
       c.setLineDash([6,8]);c.lineDashOffset=-t*.04;
       c.beginPath();c.arc(x1,cy,R,0,7);c.stroke();c.setLineDash([]);
       c.strokeStyle='rgba(244,114,182,.4)';c.setLineDash([6,8]);c.lineDashOffset=(same?-1:1)*t*.04;
@@ -1192,20 +795,13 @@ const EXPS=[
     c.beginPath();
     c.moveTo(cx-px,cy-hh);c.lineTo(cx+px,cy-hh+py);c.lineTo(cx+px,cy+hh+py);c.lineTo(cx-px,cy+hh);
     c.closePath();c.stroke();c.shadowBlur=0;
-    const fl=6+36*Math.sin(th); /* طول سهم القوة ∝ sinθ */
-    if(s.th>0){ arrow(c,cx-px,cy+fl/2,cx-px,cy-fl/2,GREEN,3.6); label(c,'F',cx-px-16,cy-fl/2,GREEN,17);
-    arrow(c,cx+px,cy-fl/2,cx+px,cy+fl/2,GREEN,3.6); label(c,'F',cx+px+16,cy+fl/2,GREEN,17); }
-    /* العمودي على مستوى الملف وزاويته θ مع B */
-    arrow(c,cx,cy,cx+Math.cos(th)*62,cy-Math.sin(th)*62,VIOLET,3.2);
-    label(c,'العمودي',Math.max(44,Math.min(W-44,cx+Math.cos(th)*62+30)),cy-Math.sin(th)*34,VIOLET,13.5);
-    if(s.th>0){ c.strokeStyle=VIOLET;c.lineWidth=2.2;
-      c.beginPath();c.arc(cx,cy,44,-th,0);c.stroke();
-      label(c,'θ',cx+58*Math.cos(th/2),cy-58*Math.sin(th/2),VIOLET,16,'center',900); }
+    if(s.th>0){ arrow(c,cx-px,cy,cx-px,cy-34,GREEN,3.6); label(c,'F',cx-px-16,cy-34,GREEN,17);
+    arrow(c,cx+px,cy,cx+px,cy+34,GREEN,3.6); label(c,'F',cx+px+16,cy+34,GREEN,17); }
     c.strokeStyle=MUT;c.lineWidth=2;c.setLineDash([4,5]);
     c.beginPath();c.moveTo(cx,cy-hh-26);c.lineTo(cx,cy+hh+26);c.stroke();c.setLineDash([]);
-    label(c,'θ = '+s.th+'°',cx-px+40,cy+42,MUT,15);
+    label(c,'θ = '+s.th+'°',cx+52,cy-hh-16,MUT,15);
     label(c,'N = '+s.N+' لفة',cx+58,H-20,GOLD,15);
-    vlabel(c,'τ = '+sciText(CALC.torque(s.N,s.B,s.I,s.A*1e-4,s.th))+' N·m',82,H-20,GREEN);
+    vlabel(c,'τ = '+trimNum(CALC.torque(s.N,s.B,s.I,s.A*1e-4,s.th),2)+' N·m',82,H-20,GREEN);
   }},
 
 { id:'flux', chip:'الفيض المغناطيسي', grade:'٣ث · المجال المغناطيسي',
@@ -1228,15 +824,15 @@ const EXPS=[
       const ph=((t*.0002+j*.17)%1+1)%1, x=30+ph*(W-60);
       arrow(c,x-15,y,x+15,y,'rgba(125,211,252,.75)',2.8); }
     label(c,'B',30,H-22,CYAN,18);
-    const hw=5+Math.cos(th)*97, hh=76;
+    const hw=30+Math.cos(th)*72, hh=76;
     c.fillStyle='rgba(217,180,91,.16)';c.strokeStyle=GOLD;c.lineWidth=4;c.lineJoin='round';
     c.beginPath();
     c.moveTo(cx-hw,cy-hh);c.lineTo(cx+hw,cy-hh+Math.sin(th)*22);
     c.lineTo(cx+hw,cy+hh+Math.sin(th)*22);c.lineTo(cx-hw,cy+hh);
     c.closePath();c.fill();c.stroke();
     arrow(c,cx,cy,cx+Math.cos(th)*64,cy-Math.sin(th)*64,GREEN,3.4);
-    label(c,'العمودي',cx+Math.cos(th)*78,cy-Math.sin(th)*78+26,GREEN,13.5);
-    label(c,'A = '+s.A+' cm²',cx-56,cy+54,GOLD,15);
+    label(c,'العمودي',cx+Math.cos(th)*78,cy-Math.sin(th)*78-26,GREEN,13.5);
+    label(c,'A = '+s.A+' cm²',66,58,GOLD,15);
     vlabel(c,'Φ = '+sciText(s.th===90?0:CALC.flux(s.B,s.A*1e-4,s.th))+' Wb',W/2,H-20,GREEN);
     label(c,'θ = '+s.th+'°',cx+86,cy-52,MUT,15);
   }},
@@ -1247,13 +843,12 @@ const EXPS=[
   tag:'حساسية أكبر = انحراف أكبر لتيار أصغر',
   formula:'حساسية التيار = <span class="fr"><span class="t">θ</span><span class="b">I<sub>g</sub></span></span>',
   sliders:[
-    {k:'I',lab:'التيار المار في الجلفانومتر',sym:'I',unit:'μA',min:0,max:500,step:5,val:50,fmt:v=>v},
     {k:'Ig',lab:'تيار نهاية التدريج',sym:'Ig',unit:'μA',min:10,max:500,step:10,val:100,fmt:v=>v},
     {k:'Rg',lab:'مقاومة الجلفانومتر',sym:'Rg',unit:'Ω',min:10,max:1000,step:10,val:100,fmt:v=>v},
     {k:'th',lab:'انحراف نهاية التدريج',sym:'θ',unit:'قسم',min:10,max:100,step:5,val:50,fmt:v=>v}],
   compute:s=>s.th/s.Ig,
   subs:s=>`خطوة ١: V<sub>g</sub> = I<sub>g</sub>R<sub>g</sub> = <b>${s.Ig}×10⁻⁶</b> × <b>${s.Rg}</b> = <b>${sciText(s.Ig*1e-6*s.Rg)}</b> V<br>خطوة ٢: حساسية الجهد = ${s.th} ÷ ${sciText(s.Ig*1e-6*s.Rg)} = <b>${sciText(s.th/(s.Ig*1e-6*s.Rg))}</b> قسم/V`,
-  unit:'قسم / μA', friendly:s=>s.I>s.Ig?'⚠ التيار أكبر من نهاية التدريج — المؤشر هيخبط في الآخر':'قيمة القسم الواحد = '+trimNum(s.Ig/s.th,2)+' μA وانحراف المؤشر = '+trimNum(Math.min(1,s.I/s.Ig)*s.th,1)+' قسم',
+  unit:'قسم / μA', friendly:s=>'قيمة القسم الواحد = '+trimNum(s.Ig/s.th,2)+' μA',
   why:'حساسية التيار = الانحراف ÷ التيار، وحساسية الجهد = الانحراف ÷ الجهد. و<b>قيمة القسم</b> هي مقلوب الحساسية. الجلفانومتر الحساس قوي تيار نهاية تدريجه صغير، فبيتحرك بانحراف كبير لتيار تافه.',
   trap:'متتلخبطش بين <b>الحساسية</b> و<b>قيمة القسم</b>: الحساسية قسم لكل أمبير، وقيمة القسم أمبير لكل قسم — مقلوب بعض.',
   draw(c,W,H,t,s){
@@ -1266,12 +861,11 @@ const EXPS=[
       c.moveTo(cx+(R-12)*Math.cos(a),cy-(R-12)*Math.sin(a));
       c.lineTo(cx+R*Math.cos(a),cy-R*Math.sin(a));c.stroke(); }
     label(c,'0',cx-R-4,cy+16,MUT,14); label(c,'Ig',cx+R+6,cy+16,RED,15);
-    const frac=Math.min(1,(s.I||0)/s.Ig), a=Math.PI-frac*Math.PI; /* المؤشر بيستجيب لسلايدر التيار */
+    const frac=.55+.4*Math.sin(t*.0012), a=Math.PI-frac*Math.PI;
     arrow(c,cx,cy,cx+(R-20)*Math.cos(a),cy-(R-20)*Math.sin(a),GREEN,4);
     c.fillStyle=GOLD;c.beginPath();c.arc(cx,cy,9,0,7);c.fill();
     label(c,'θ = '+s.th+' قسم',66,52,GOLD,16,'center',900);
     vlabel(c,'الحساسية = '+trimNum(s.th/s.Ig,2)+' قسم/μA',104,84,GREEN);
-    label(c,'I = '+(s.I||0)+' μA',W-66,88,CYAN,15,'center',900);
     label(c,'Ig = '+s.Ig+' μA',cx-78,H-18,CYAN,15);
     label(c,'Rg = '+s.Rg+' Ω',cx+78,H-18,PINK,15);
   }},
@@ -1298,11 +892,7 @@ const EXPS=[
     c.moveTo(x1,yT);c.lineTo(x1,yB);c.moveTo(x2,yT);c.lineTo(x2,yB);c.stroke();
     for(let j=0;j<3;j++){ const ph=((t*.0003+j/3)%1+1)%1;
       c.fillStyle='#fff3c4';c.shadowColor=GOLD;c.shadowBlur=8;
-      c.beginPath();c.arc(x1+ph*(x2-x1),yB,5.6,0,7);c.fill();c.shadowBlur=0; }
-    /* نقط في فرع الجلفانومتر كمان — أبطأ وأقل لأن Ig صغير */
-    for(let j=0;j<2;j++){ const ph=((t*.00007+j/2)%1+1)%1;
-      c.fillStyle='#ffffff';c.shadowColor=CYAN;c.shadowBlur=10;
-      c.beginPath();c.arc(x1+ph*(x2-x1),yT,4.8,0,7);c.fill();c.shadowBlur=0; }
+      c.beginPath();c.arc(x1+ph*(x2-x1),yB,4.4,0,7);c.fill();c.shadowBlur=0; }
     c.fillStyle='#13264f';c.strokeStyle=CYAN;c.lineWidth=3;
     c.beginPath();c.arc(W/2,yT,30,0,7);c.fill();c.stroke();
     label(c,'G',W/2,yT-6,CYAN,19,'center',900);
@@ -1327,7 +917,7 @@ const EXPS=[
     {k:'Ig',lab:'تيار نهاية تدريج الجلفانومتر',sym:'Ig',unit:'mA',min:1,max:50,step:1,val:10,fmt:v=>v},
     {k:'Rg',lab:'مقاومة الجلفانومتر',sym:'Rg',unit:'Ω',min:10,max:500,step:10,val:100,fmt:v=>v}],
   compute:s=>CALC.multiplier(s.V,s.Ig/1000,s.Rg),
-  subs:s=>`خطوة ١: المقاومة الكلية = V ÷ I<sub>g</sub> = <b>${s.V}</b> ÷ <b>${trimNum(s.Ig/1000,3)}</b> = <b>${trimNum(s.V/(s.Ig/1000),0)}</b> Ω<br>خطوة ٢: R<sub>m</sub> = الكلية − R<sub>g</sub> = <b>${trimNum(s.V/(s.Ig/1000),0)}</b> − <b>${s.Rg}</b>`+(CALC.multiplier(s.V,s.Ig/1000,s.Rg)<0?'<br><b>⚠ مستحيل: R<sub>m</sub> سالبة — R<sub>g</sub> لوحدها أكبر من المقاومة الكلية اللازمة</b>':''),
+  subs:s=>`خطوة ١: المقاومة الكلية = V ÷ I<sub>g</sub> = <b>${s.V}</b> ÷ <b>${trimNum(s.Ig/1000,3)}</b> = <b>${trimNum(s.V/(s.Ig/1000),0)}</b> Ω<br>خطوة ٢: R<sub>m</sub> = الكلية − R<sub>g</sub> = <b>${trimNum(s.V/(s.Ig/1000),0)}</b> − <b>${s.Rg}</b>`,
   unit:'أوم (Ω)', friendly:s=>CALC.multiplier(s.V,s.Ig/1000,s.Rg)<0?'⚠ مستحيل: Rg لوحدها أكبر من اللازم — قلّل Rg أو زوّد V':'جهد الجلفانومتر نفسه = '+trimNum(s.Ig/1000*s.Rg,2)+' V بس من الـ'+s.V+' V',
   why:'التوالي يعني <b>التيار واحد</b> في الجلفانومتر والمضاعف، وهو تيار نهاية التدريج I<sub>g</sub> لما الجهد يوصل لأقصاه. عشان كده مقاومة الفولتميتر الكلية كبيرة، وبيتوصل <b>على التوازي</b> مع العنصر اللي بنقيس جهده.',
   trap:'متساش تطرح <b>R<sub>g</sub></b> في الآخر — V/I<sub>g</sub> دي المقاومة الكلية مش المضاعف لوحده. وحوّل I<sub>g</sub> لأمبير.',
@@ -1347,9 +937,7 @@ const EXPS=[
     label(c,'Rg',W-104,cy+16,CYAN,12.5);
     label(c,'V = '+s.V+' V',W/2,cy-64,GOLD,17,'center',900);
     label(c,'Ig = '+s.Ig+' mA',W/2,cy+58,CYAN,15);
-    const _rm=CALC.multiplier(s.V,s.Ig/1000,s.Rg);
-    if(_rm<0) vlabel(c,'Rm مستحيل ⚠',82,H-20,RED);
-    else vlabel(c,'Rm = '+trimNum(_rm,0)+' Ω',82,H-20,PINK);
+    vlabel(c,'Rm = '+trimNum(CALC.multiplier(s.V,s.Ig/1000,s.Rg),0)+' Ω',82,H-20,PINK);
     label(c,'المضاعف على التوالي',W/2+66,H-20,PINK,15);
   }},
 
@@ -1376,16 +964,11 @@ const EXPS=[
       c.strokeStyle=MUT;c.lineWidth=2.4;
       c.beginPath();c.moveTo(cx+(R-13)*Math.cos(a),cy-(R-13)*Math.sin(a));
       c.lineTo(cx+R*Math.cos(a),cy-R*Math.sin(a));c.stroke();
-    });
+      label(c,m[1],cx+(R-42)*Math.cos(a),cy-(R-42)*Math.sin(a)-8,m[0]===.5?GREEN:MUT,13.5); });
     const a=Math.PI-(s.f/100)*Math.PI;
     arrow(c,cx,cy,cx+(R-22)*Math.cos(a),cy-(R-22)*Math.sin(a),GREEN,4);
-    /* عناوين التدريج بعد المؤشر وبخلفية — عنوان R مبيتغطاش بالمؤشر */
-    marks.forEach(m=>{ const ma=Math.PI-m[0]*Math.PI;
-      const lx=cx+(R-42)*Math.cos(ma)+(m[0]===.5?30:0), ly=cy-(R-42)*Math.sin(ma)-8;
-      c.fillStyle='rgba(6,13,31,.88)';c.beginPath();c.roundRect(lx-19,ly-11,38,22,11);c.fill();
-      label(c,m[1],lx,ly,m[0]===.5?GREEN:MUT,13.5,'center',900); });
     c.fillStyle=GOLD;c.beginPath();c.arc(cx,cy,9,0,7);c.fill();
-    label(c,'Ω',cx,94,GOLD,22,'center',900);
+    label(c,'Ω',cx,66,GOLD,22,'center',900);
     vlabel(c,'Rx = '+trimNum(CALC.ohmmeter(s.E,s.Ig/1000,s.f/100),0)+' Ω',W/2,H-20,GREEN);
     label(c,'E = '+trimNum(s.E,1)+' V',cx-104,H-18,CYAN,14.5);
     label(c,'الانحراف '+s.f+'%',cx+104,H-18,GREEN,14.5);
@@ -1400,12 +983,10 @@ const EXPS=[
     {k:'V',lab:'جهد البطارية',sym:'V',unit:'V',min:6,max:48,step:1,val:24,fmt:v=>v},
     {k:'Eb',lab:'القوة الدافعة العكسية (السرعة)',sym:'Eb',unit:'V',min:0,max:48,step:1,val:20,fmt:v=>v},
     {k:'Ra',lab:'مقاومة ملف الموتور',sym:'Ra',unit:'Ω',min:.5,max:10,step:.5,val:2,fmt:v=>trimNum(v,1)}],
-  compute:s=>CALC.motor(s.V,Math.min(s.Eb,s.V),s.Ra), /* Eb متقصّة عند V */
-  subs:s=>{const Eb=Math.min(s.Eb,s.V);
-    return `خطوة ١: الجهد الفعلي على الملف = <b>${s.V}</b> − <b>${Eb}</b> = <b>${s.V-Eb}</b> V<br>خطوة ٢: I = <b>${s.V-Eb}</b> ÷ <b>${trimNum(s.Ra,1)}</b>`+(s.Eb>s.V?'<br><b>Eb اتقصّت عند V — مبتعديش جهد البطارية في الموتور</b>':'');},
-  unit:'أمبير (A)', friendly:s=>{const Eb=Math.min(s.Eb,s.V);
-    return Eb===0?'الموتور واقف: أقصى تيار — خطر احتراق الملف!':
-    (s.Eb>s.V?'Eb اتقصّت عند V… التيار صفر':(Eb===s.V?'Eb وصلت لجهد البطارية… التيار صفر':'القدرة الميكانيكية = Eb×I = '+trimNum(Eb*CALC.motor(s.V,Eb,s.Ra),1)+' W'));},
+  compute:s=>CALC.motor(s.V,s.Eb,s.Ra),
+  subs:s=>`خطوة ١: الجهد الفعلي على الملف = <b>${s.V}</b> − <b>${s.Eb}</b> = <b>${s.V-s.Eb}</b> V<br>خطوة ٢: I = <b>${s.V-s.Eb}</b> ÷ <b>${trimNum(s.Ra,1)}</b>`,
+  unit:'أمبير (A)', friendly:s=> s.Eb===0?'الموتور واقف: أقصى تيار — خطر احتراق الملف!':
+    (s.Eb>s.V?'Eb أكبر من V: الموتور بقى مولّد والتيار عكسي':(s.Eb===s.V?'Eb وصلت لجهد البطارية… التيار صفر':'القدرة الميكانيكية = Eb×I = '+trimNum(s.Eb*CALC.motor(s.V,s.Eb,s.Ra),1)+' W')),
   why:'أول ما الموتور يشتغل ولسه واقف، E<sub>b</sub> = صفر والتيار أقصى ما يمكن، فبنستخدم <b>مقاومة بدء</b> (ريوستات) في الأول. ومع زيادة السرعة E<sub>b</sub> بتكبر والتيار بيهدى. ولو الحمل زاد وسرعته قلّت، التيار يعلى تاني لوحده.',
   trap:'متحسبش تيار الموتور بـ V/R<sub>a</sub> على طول — لازم تطرح <b>E<sub>b</sub></b> الأول. دي الفكرة الأساسية في كل مسائل الموتور.',
   draw(c,W,H,t,s){
@@ -1417,10 +998,7 @@ const EXPS=[
     c.beginPath();c.roundRect(cx+R+14,cy-44,44,88,10);c.fill();c.stroke();
     label(c,'S',cx+R+36,cy,BLUE,24,'center',900);
     for(let rI=-1;rI<=1;rI++) arrow(c,cx-R-8,cy+rI*30,cx+R+8,cy+rI*30,'rgba(125,211,252,.65)',2.6);
-    const Eb=Math.min(s.Eb,s.V);
-    /* تكامل الزاوية: السرعة ∝ Eb، وEb=0 يعني وقوف تام، وتغيير السلايدر ميقفزش بالزاوية */
-    if(s._lt!==undefined&&t>=s._lt) s._a=(s._a||0)+Math.min(50,t-s._lt)*(Eb/48)*.012;
-    s._lt=t; const a=s._a||0;
+    const speed=s.Eb/48, a=t*.004*(0.15+speed*2.2);
     c.strokeStyle=GOLD;c.lineWidth=6;c.lineJoin='round';
     c.shadowColor='rgba(217,180,91,.55)';c.shadowBlur=10;
     const px=Math.cos(a)*R*.78, py=Math.sin(a)*16;
@@ -1429,9 +1007,9 @@ const EXPS=[
     c.closePath();c.stroke();c.shadowBlur=0;
     c.fillStyle=GOLD;c.beginPath();c.arc(cx,cy,8,0,7);c.fill();
     label(c,'V = '+s.V+' V',cx-82,36,GOLD,15);
-    label(c,'Eb = '+Eb+' V',cx+82,74,GREEN,15);
-    vlabel(c,'I = '+trimNum(CALC.motor(s.V,Eb,s.Ra),1)+' A',64,66,GREEN);
-    label(c,Eb===0?'الموتور واقف — تيار خطير':(s.Eb>s.V?'Eb اتقصّت عند V — التيار صفر':'الموتور بيلف — Eb بتقاوم البطارية'),cx,H-20,Eb===0?RED:GREEN,15);
+    label(c,'Eb = '+s.Eb+' V',cx+82,74,GREEN,15);
+    vlabel(c,'I = '+trimNum(CALC.motor(s.V,s.Eb,s.Ra),1)+' A',64,66,GREEN);
+    label(c,s.Eb===0?'الموتور واقف — تيار خطير':(s.Eb>s.V?'Eb > V — بيولّد كهربا (مولّد)':'الموتور بيلف — Eb بتقاوم البطارية'),cx,H-20,s.Eb===0?RED:GREEN,15);
   }},
 
 { id:'movingCoil', chip:'الجلفانومتر ذو الملف المتحرك', grade:'٣ث · أجهزة القياس',
@@ -1443,12 +1021,10 @@ const EXPS=[
     {k:'I',lab:'شدة التيار',sym:'I',unit:'mA',min:0,max:5,step:.5,val:2,fmt:v=>trimNum(v,1)},
     {k:'N',lab:'عدد اللفات',sym:'N',unit:'لفة',min:50,max:200,step:10,val:150,fmt:v=>v},
     {k:'B',lab:'شدة المجال',sym:'B',unit:'T',min:.1,max:.4,step:.1,val:.3,fmt:v=>trimNum(v,1)},
-    {k:'A',lab:'مساحة الملف',sym:'A',unit:'cm²',min:1,max:6,step:.5,val:4,fmt:v=>trimNum(v,1)},
-    {k:'k',lab:'ثابت الزنبرك',sym:'k',unit:'×10⁻⁴ N·m/rad',min:1,max:5,step:.5,val:2,fmt:v=>trimNum(v,1)}],
-  compute:s=>s.N*s.B*(s.A*1e-4)*(s.I/1000)/((s.k||2)*1e-4)*180/Math.PI,
-  subs:s=>{const tau=s.N*s.B*(s.I/1000)*(s.A*1e-4), k=(s.k||2)*1e-4;
-    return `خطوة ١: عزم الازدواج = N B I A = <b>${s.N}</b> × <b>${trimNum(s.B,1)}</b> × <b>${trimNum(s.I/1000,4)}</b> × <b>${sciText(s.A*1e-4)}</b> = <b>${sciText(tau)}</b> N·m<br>خطوة ٢: عند الاتزان kθ = العزم، وk = <b>${trimNum(s.k||2,1)}×10⁻⁴</b> N·m/rad<br>خطوة ٣: θ = ${sciText(tau)} ÷ ${sciText(k)} = <b>${trimNum(tau/k,3)}</b> rad = <b>${trimNum(tau/k*180/Math.PI,1)}°</b>`;},
-  unit:'درجة (°)', friendly:s=>'كل ١ mA بيعمل '+trimNum(s.N*s.B*(s.A*1e-4)*.001/((s.k||2)*1e-4)*180/Math.PI,1)+'° انحراف (k = '+trimNum(s.k||2,1)+'×10⁻⁴ N·m/rad)',
+    {k:'A',lab:'مساحة الملف',sym:'A',unit:'cm²',min:1,max:6,step:.5,val:4,fmt:v=>trimNum(v,1)}],
+  compute:s=>CALC.movingCoil(s.N,s.B,s.A*1e-4,s.I/1000),
+  subs:s=>`خطوة ١: عزم الازدواج = N B I A = <b>${s.N}</b> × <b>${trimNum(s.B,1)}</b> × <b>${trimNum(s.I/1000,4)}</b> × <b>${sciText(s.A*1e-4)}</b> = <b>${sciText(s.N*s.B*(s.I/1000)*(s.A*1e-4))}</b> N·m<br>خطوة ٢: عند الاتزان عزم الزنبرك = عزم الازدواج، وθ بالدرجات`,
+  unit:'درجة (°)', friendly:s=>'كل ١ mA بيعمل '+trimNum(CALC.movingCoil(s.N,s.B,s.A*1e-4,.001),1)+'° انحراف',
   why:'القلب الحديدي الأسطواني بيخلي المجال <b>قطريًا</b>، فمستوى الملف دايمًا موازي للمجال والعزم ثابت الشكل — عشان كده <b>التدريج منتظم</b> والانحراف طردي مع التيار. وزيادة اللفات أو المجال أو المساحة بتزوّد الحساسية.',
   trap:'لو مفيش قلب حديدي، العزم هيتغير مع الزاوية والتدريج مش هيبقى منتظم — دي وظيفة القلب الأساسية في الامتحان.',
   draw(c,W,H,t,s){
@@ -1462,14 +1038,14 @@ const EXPS=[
       c.lineTo(cx+(R+26)*Math.cos(a),cy-(R+26)*Math.sin(a));c.stroke(); }
     c.fillStyle='rgba(248,113,113,.16)';c.strokeStyle=RED;c.lineWidth=3;
     c.beginPath();c.arc(cx-78,cy,34,Math.PI*.55,Math.PI*1.45);c.lineTo(cx-78,cy);c.closePath();c.fill();c.stroke();
-    label(c,'N',cx-92,cy-42,RED,19,'center',900);
+    label(c,'N',cx-92,cy,RED,19,'center',900);
     c.fillStyle='rgba(147,197,253,.16)';c.strokeStyle=BLUE;
     c.beginPath();c.arc(cx+78,cy,34,-Math.PI*.45,Math.PI*.45);c.lineTo(cx+78,cy);c.closePath();c.fill();c.stroke();
     label(c,'S',cx+92,cy,BLUE,19,'center',900);
     c.fillStyle='#1b2c55';c.strokeStyle=MUT;c.lineWidth=2.4;
     c.beginPath();c.arc(cx,cy,30,0,7);c.fill();c.stroke();
     label(c,'قلب حديدي',cx,cy+46,MUT,12.5);
-    const deg=s.N*s.B*(s.A*1e-4)*(s.I/1000)/((s.k||2)*1e-4)*180/Math.PI;
+    const deg=CALC.movingCoil(s.N,s.B,s.A*1e-4,s.I/1000);
     const frac=Math.min(1,deg/100), a=Math.PI*1.12-frac*Math.PI*1.24;
     arrow(c,cx,cy,cx+(R+6)*Math.cos(a),cy-(R+6)*Math.sin(a),GREEN,4);
     c.strokeStyle=GOLD;c.lineWidth=4;
@@ -1522,7 +1098,7 @@ const EXPS=[
   subs:s=>`خطوة ١: B₀ = ${s.B0} mT = ${trimNum(s.B0/1000,3)} T<br>خطوة ٢: B = <b>${s.mur}</b> × ${trimNum(s.B0/1000,3)}`,
   unit:'تسلا (T) — المجال داخل القلب', friendly:s=>'= '+trimNum(CALC.core(s.mur,s.B0/1000)*1000,0)+' mT — أكبر '+s.mur+' مرة من الهواء',
   why:'الحديد مادة <b>فيرومغناطيسية</b>: مجالاته الصغيرة بتترتب مع المجال الخارجي فبتضخّمه. عشان كده قلب المحول والمغناطيس الكهربي والجلفانومتر من <b>حديد مطاوع</b>. الهواء والفراغ μr ≈ 1.',
-  trap:'μr <b>بلا وحدة</b> (نسبة)، أما μ نفسها وحدتها Wb/(A·m). ولو ادّاك μ في المسألة متضربهاش في μ₀ تاني — μ = μr·μ₀ جاهزة. وخد بالك: القلب الحديدي بيتشبع، فـB مش بتكبر بلا نهاية مهما μr أو B₀ كبروا — القيم الضخمة على السلايدرز للتوضيح النسبي بس.',
+  trap:'μr <b>بلا وحدة</b> (نسبة)، أما μ نفسها وحدتها Wb/(A·m). ولو ادّاك μ في المسألة متضربهاش في μ₀ تاني — μ = μr·μ₀ جاهزة.',
   draw(c,W,H,t,s){
     const cx=W/2, cy=H/2-8, B=CALC.core(s.mur,s.B0/1000), k=Math.min(1,Math.log10(s.mur)/3);
     c.fillStyle='rgba(148,163,184,.28)';c.strokeStyle=MUT;c.lineWidth=2.4;
@@ -1580,7 +1156,7 @@ const EXPS=[
   subs:s=>{const r=s.L/100/(2*Math.PI*s.N);
     return `خطوة ١: r = ${trimNum(s.L/100,2)} ÷ (2π × ${s.N}) = <b>${trimNum(r*100,2)} cm</b><br>خطوة ٢: B = μ₀ × ${s.N} × ${trimNum(s.I,1)} ÷ (2 × ${trimNum(r,4)})`;},
   unit:'تسلا (T) عند المركز', friendly:s=>friendlyB(CALC.bentWire(s.L,s.N,s.I))+' — لفة واحدة كانت هتدي '+sciText(CALC.bentWire(s.L,1,s.I))+' T',
-  why:'لما N تتضاعف، r بيقل للنص، فالمقام بيقل للنص والبسط بيتضاعف: النتيجة <b>٤ أمثال</b>. عشان كده إعادة تشكيل السلك من لفة للفتين بتزوّد B أربع مرات، والعزم المغناطيسي بيقل للنص.',
+  why:'لما N تتضاعف، r بيقل للنص، فالمقام بيقل للنص والبسط بيتضاعف: النتيجة <b>٤ أمثال</b>. عشان كده إعادة تشكيل السلك من لفة للفتين بتزوّد B أربع مرات، والعزم المغناطيسي مرتين بس.',
   trap:'متعوّضش بطول السلك مكان r. لازم تجيب <b>r الأول</b> من L = 2πNr. ولو فكيت الملف الدائري وعملته لولبي، القانون بيتغير خالص.',
   draw(c,W,H,t,s){
     const cx=W/2, cy=H/2-6, R=104-s.N*3, sp=Math.min(7,(R-16)/s.N);
@@ -1594,7 +1170,7 @@ const EXPS=[
     label(c,'B',cx+30,cy-4,GREEN,19,'center',900);
     vlabel(c,'r = '+trimNum(s.L/(2*Math.PI*s.N),1)+' cm • '+s.N+' لفة',82,H-20,GOLD);
     vlabel(c,'B = '+sciText(CALC.bentWire(s.L,s.N,s.I))+' T',86,30,GREEN);
-    label(c,'r أصغر ← B أكبر',W/2+82,H-18,MUT,14);
+    label(c,'كل لفة: r أصغر وB أكبر',W/2+70,H-18,MUT,14);
   }},
 
 { id:'threeWires', chip:'السلك الأوسط', grade:'٣ث · القوة المغناطيسية',
@@ -1656,7 +1232,7 @@ const EXPS=[
     arrow(c,x,y,x-Math.sin(a)*42,y+Math.cos(a)*42,GREEN,3.6);
     label(c,'v',x-Math.sin(a)*56,y+Math.cos(a)*56,GREEN,16);
     arrow(c,x,y,cx,cy,RED,3);
-    label(c,'F', (x+cx)/2+26,(y+cy)/2+16,RED,16);
+    label(c,'F', (x+cx)/2+22,(y+cy)/2-14,RED,16);
     c.strokeStyle=MUT;c.lineWidth=1.8;c.setLineDash([4,5]);
     c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+R*.72,cy-R*.72);c.stroke();c.setLineDash([]);
     vlabel(c,'r = '+trimNum(r*100,1)+' cm',72,H-20,GOLD);
@@ -1680,8 +1256,8 @@ const EXPS=[
     const cy=H/2-6, x0=44, x1=W-44;
     c.fillStyle='rgba(248,113,113,.85)';c.fillRect(x0,cy-86,x1-x0,12);
     c.fillStyle='rgba(147,197,253,.85)';c.fillRect(x0,cy+74,x1-x0,12);
-    label(c,'+ + + + +',W/2,cy-80,RED,15);
-    label(c,'− − − − −',W/2,cy+80,BLUE,15);
+    label(c,'+ + + + +',W/2,cy-100,RED,15);
+    label(c,'− − − − −',W/2,cy+102,BLUE,15);
     for(let i=0;i<5;i++){ const x=x0+40+i*((x1-x0-80)/4);
       arrow(c,x,cy-66,x,cy-40,'rgba(248,113,113,.8)',2.6); }
     label(c,'E',x1-16,cy-52,RED,17,'center',900);
@@ -1709,7 +1285,7 @@ const EXPS=[
   compute:s=>CALC.hotWire(s.I),
   subs:s=>`خطوة ١: قدرة التسخين P = I²R = ${trimNum(s.I,2)}² × ${s.R} = <b>${trimNum(s.I*s.I*s.R,1)} W</b><br>خطوة ٢: θ = 2.5 × ${trimNum(s.I,2)}²`,
   unit:'درجة — انحراف المؤشر', friendly:s=>'ضعف التيار = ٤ أمثال الانحراف',
-  why:'بيقيس التيار <b>المتردد والمستمر</b> على حد سواء لأن التسخين مش بيفرق مع الاتجاه، وبيقيس <b>القيمة الفعالة</b> فعليًا. عيبه إنه بطيء وحساس للاهتزاز وحرارة الجو. ملحوظة: سلايدر R بيغيّر قدرة التسخين P = I²R المعروضة في الخطوات، أما الانحراف فمتعايَر على سلك الجهاز نفسه (المعامل k) فبيتوقف على I².',
+  why:'بيقيس التيار <b>المتردد والمستمر</b> على حد سواء لأن التسخين مش بيفرق مع الاتجاه، وبيقيس <b>القيمة الفعالة</b> فعليًا. عيبه إنه بطيء وحساس للاهتزاز وحرارة الجو.',
   trap:'تدريجه <b>غير منتظم</b>: مزدحم عند الصفر ومتباعد عند النهاية، عكس الجلفانومتر ذي الملف المتحرك اللي تدريجه منتظم لأن θ ∝ I.',
   draw(c,W,H,t,s){
     const cx=W/2, cy=H-56, R=118, th=CALC.hotWire(s.I);
@@ -1727,7 +1303,7 @@ const EXPS=[
     c.strokeStyle='rgba(251,146,60,'+(0.35+glow*0.65)+')';c.lineWidth=3+glow*3;
     c.shadowColor=ORANGE;c.shadowBlur=glow*18;
     c.beginPath();c.moveTo(cx-90,cy+34);c.lineTo(cx+90,cy+34);c.stroke();c.shadowBlur=0;
-    label(c,'سلك حراري يتمدد',cx+72,H-36,ORANGE,14);
+    label(c,'سلك حراري يتمدد',cx+30,64,ORANGE,14);
     vlabel(c,'θ = '+trimNum(th,1)+'°',64,30,GREEN);
   }},
 
@@ -1760,7 +1336,7 @@ const EXPS=[
     const a=t*.005, px=cx+(wdt/2)*Math.cos(a), py=cy+(hgt/2)*Math.sin(a);
     c.fillStyle=CYAN;c.shadowColor=CYAN;c.shadowBlur=10;
     c.beginPath();c.arc(px,py,6,0,7);c.fill();c.shadowBlur=0;
-    label(c,'I = '+trimNum(s.I,1)+' A',Math.max(46,Math.min(W-46,px)),Math.max(58,py-36),CYAN,13.5,'center',900);
+    label(c,'I = '+trimNum(s.I,1)+' A',Math.max(46,Math.min(W-46,px)),Math.max(58,py-26),CYAN,13.5,'center',900);
     label(c,'التيار بيلف في الملف',cx,cy+86,MUT,13.5);
     vlabel(c,'md = '+trimNum(CALC.magneticMoment(s.N,s.I,s.A),3)+' A·m²',92,30,GREEN);
   }}
@@ -1776,8 +1352,7 @@ wire:[
 loop:[
  {t:'حساب مباشر',set:{N:20,I:5,r:5},steps:['r = 0.05 m','B = 4π×10⁻⁷ × 20 × 5 ÷ (2 × 0.05)','B ≈ 1.26×10⁻³ T'],trap:'فيه 2 في المقام — قانون الملف الدائري مش زي السلك المستقيم.'},
  {t:'نسبة: لفات وتيار ونصف قطر',set:{N:40,I:2.5,r:10},steps:['B ∝ NI/r','الأصلي: 20×5÷5 = 20','الجديد: 40×2.5÷10 = 10','B بقت النص ≈ 6.3×10⁻⁴ T'],trap:'احسب النسبة NI/r كلها مرة واحدة بدل كل عامل لوحده.'},
- {t:'اتجاه المركز',set:{N:10,I:3,r:5},steps:['لف صوابعك مع التيار في اللفة','صباعك الكبير بيشاور لاتجاه B عند المركز','الوش اللي بيخرج منه B هو القطب N'],trap:'وش الملف اللي التيار فيه عكس عقارب الساعة هو N، ومعاها هو S.'},
- {t:'قوس/نصف لفة عند المركز',set:{N:1,I:5,r:5},steps:['لفة كاملة: B = μ₀I÷2r ≈ 6.3×10⁻⁵ T','نصف لفة (قوس 180°): النص ≈ 3.1×10⁻⁵ T','قوس بزاوية φ: B = (φ÷360°) × μ₀I÷2r'],trap:'القوس بياخد كسر اللفة الكاملة بس — اضرب في φ÷360 قبل ما تعوّض.'}],
+ {t:'اتجاه المركز',set:{N:10,I:3,r:5},steps:['لف صوابعك مع التيار في اللفة','صباعك الكبير بيشاور لاتجاه B عند المركز','الوش اللي بيخرج منه B هو القطب N'],trap:'وش الملف اللي التيار فيه عكس عقارب الساعة هو N، ومعاها هو S.'}],
 solenoid:[
  {t:'حساب مباشر n=N/l',set:{N:200,L:20,I:4},steps:['n = 200 ÷ 0.20 = 1000 لفة/م','B = 4π×10⁻⁷ × 1000 × 4','B ≈ 5.0×10⁻³ T'],trap:'القانون فيه n (لفات لكل متر) مش N الكلية.'},
  {t:'طول مضاعف ولفات مضاعفة',set:{N:400,L:40,I:4},steps:['n = 400 ÷ 0.40 = 1000 لفة/م','نفس n ونفس I','B ثابتة ≈ 5.0×10⁻³ T'],trap:'الطول لوحده مش بيغير B لو n ثابتة.'},
@@ -1785,8 +1360,7 @@ solenoid:[
 forceWire:[
  {t:'عمودي: أكبر قوة',set:{B:.5,I:3,L:40,th:90},steps:['L = 0.40 m','F = 0.5 × 3 × 0.40 × sin90','F = 0.60 N'],trap:'L هي الطول اللي جوه المجال بس، مش طول السلك كله.'},
  {t:'زاوية 30°',set:{B:.5,I:3,L:40,th:30},steps:['F = BIL sinθ','sin30 = 0.5','F = 0.30 N — نص القيمة العظمى'],trap:'الزاوية بين التيار والمجال، وبناخد sin مش cos.'},
- {t:'موازي للمجال',set:{B:1,I:5,L:50,th:0},steps:['θ = 0 ← sinθ = 0','F = 0 مهما كان التيار والمجال'],trap:'سلك موازي لخطوط المجال مبيتأثرش بقوة.'},
- {t:'اتزان سلك معلّق: F = الوزن',set:{B:.5,I:3,L:40,th:90},steps:['F = BIL = 0.5 × 3 × 0.40 = 0.60 N لفوق','الاتزان: F = mg ← m = 0.60 ÷ 10 = 0.06 kg','لو عكست التيار القوة تنزل لتحت ويقع السلك'],trap:'الاتزان محتاج القوة المغناطيسية عكس الوزن ومساوية له — اتجاه التيار هو اللي بيحدد.'}],
+ {t:'موازي للمجال',set:{B:1,I:5,L:50,th:0},steps:['θ = 0 ← sinθ = 0','F = 0 مهما كان التيار والمجال'],trap:'سلك موازي لخطوط المجال مبيتأثرش بقوة.'}],
 forceCharge:[
  {t:'إلكترون عمودي',set:{q:1.6,v:1,B:1,th:90},tog:{sign:-1},steps:['F = qvB = 1.6×10⁻¹⁹ × 1×10⁵ × 1','F = 1.6×10⁻¹⁴ N','اتجاهها عكس البروتون عشان الشحنة سالبة'],trap:'إشارة الشحنة بتقلب اتجاه القوة والدوران.'},
  {t:'زاوية 30°: مسار حلزوني',set:{q:1.6,v:2,B:.5,th:30},tog:{sign:1},steps:['المركبة العمودية v sin30 بتلف','المركبة الموازية v cos30 بتكمل مستقيمة','النتيجة مسار حلزوني وF = 0.8×10⁻¹⁴ N'],trap:'القوة بتتحسب بالمركبة العمودية بس.'},
@@ -1796,7 +1370,7 @@ neutral:[
  {t:'متعاكسان: برّه ناحية الأضعف',set:{I1:4,I2:12,d:16},tog:{same:-1},steps:['النقطة برّه على امتداد الخط من ناحية I₁ الأضعف','4/x = 12/(x+16) ← x = 8 cm من الأضعف'],trap:'متعاكسين مفيش تعادل بينهما أبدًا.'},
  {t:'متساويان ومتعاكسان',set:{I1:10,I2:10,d:20},tog:{same:-1},steps:['المقادير بتتساوى بس الاتجاهين متفقين برّه','مفيش نقطة تعادل على الخط الواصل'],trap:'مقادير متساوية ≠ تعادل — لازم اتجاهين متعاكسين.'}],
 parallelForce:[
- {t:'تعريف الأمبير',set:{I1:1,I2:1,d:20,L:1},tog:{same:1},steps:['السلايدر آخره d = 20 cm = 0.20 m','F/L = 2×10⁻⁷ × 1 × 1 ÷ 0.20 = 1×10⁻⁶ N/m عند 20 cm','تعريف الأمبير نفسه عند d = 1 m: F/L = 2×10⁻⁷ N/m بالضبط'],trap:'التعريف عند بعد متر واحد بالضبط وتيارين 1A — قيمة الـ20 cm اللي على الشاشة أكبر ٥ مرات.'},
+ {t:'تعريف الأمبير',set:{I1:1,I2:1,d:20,L:1},tog:{same:1},steps:['F/L = 2×10⁻⁷ × 1 × 1 ÷ d','عند d = 1 m: F/L = 2×10⁻⁷ N/m','ده تعريف الأمبير نفسه'],trap:'التعريف عند بعد متر واحد بالضبط وتيارين 1A.'},
  {t:'تجاذب وتنافر',set:{I1:10,I2:10,d:5,L:1},tog:{same:-1},steps:['F = 2×10⁻⁷ × 10 × 10 × 1 ÷ 0.05','F = 4×10⁻⁴ N تنافر عشان متعاكسين'],trap:'نفس الاتجاه تجاذب — عكس الشحنات الكهربية.'},
  {t:'طول متداخل فقط',set:{I1:5,I2:5,d:10,L:.5},tog:{same:1},steps:['الطول المشترك المتقابل 0.5 m بس','F = 2×10⁻⁷ × 25 × 0.5 ÷ 0.10 = 2.5×10⁻⁵ N'],trap:'لو سلك أطول من التاني، احسب بالجزء المتداخل بس.'}],
 torque:[
@@ -1808,8 +1382,8 @@ flux:[
  {t:'موازي للمجال',set:{B:2,A:500,th:90},steps:['θ = 90° ← cosθ = 0','Φ = 0 رغم كبر B وA'],trap:'مساحة موازية لخطوط المجال مبيعديش فيها فيض.'},
  {t:'رسم Φ–A ميله B',set:{B:.5,A:200,th:0},steps:['Φ = B·A خط مستقيم من الأصل','ميل الخط = B = 0.5 T','Φ = 0.5 × 0.02 = 0.01 Wb'],trap:'في أسئلة الرسم البياني: الميل هو المطلوب غالبًا.'}],
 galv:[
- {t:'حساسية وقيمة قسم',set:{I:50,Ig:100,Rg:100,th:50},steps:['الحساسية = 50 ÷ 100 = 0.5 قسم/μA','قيمة القسم = 100 ÷ 50 = 2 μA/قسم'],trap:'الحساسية وقيمة القسم مقلوب بعض.'},
- {t:'جهد نهاية التدريج',set:{I:500,Ig:500,Rg:200,th:100},steps:['Vg = Ig·Rg = 500×10⁻⁶ × 200 = 0.1 V','حساسية الجهد = 100 ÷ 0.1 = 1000 قسم/V'],trap:'حوّل μA لأمبير قبل ضربها في Rg.'}],
+ {t:'حساسية وقيمة قسم',set:{Ig:100,Rg:100,th:50},steps:['الحساسية = 50 ÷ 100 = 0.5 قسم/μA','قيمة القسم = 100 ÷ 50 = 2 μA/قسم'],trap:'الحساسية وقيمة القسم مقلوب بعض.'},
+ {t:'جهد نهاية التدريج',set:{Ig:500,Rg:200,th:100},steps:['Vg = Ig·Rg = 500×10⁻⁶ × 200 = 0.1 V','حساسية الجهد = 100 ÷ 0.1 = 1000 قسم/V'],trap:'حوّل μA لأمبير قبل ضربها في Rg.'}],
 shunt:[
  {t:'تحويل لأميتر 5A',set:{I:5,Ig:10,Rg:100},steps:['Rs = Ig·Rg ÷ (I − Ig)','Rs = 0.01 × 100 ÷ 4.99 ≈ 0.20 Ω','المجزئ بياخد 99.8% من التيار'],trap:'المجزئ على التوازي ومقاومته صغيرة جدًا.'},
  {t:'مدى مضاعف n مرة',set:{I:1,Ig:10,Rg:90},steps:['n = I/Ig = 100 مرة','Rs = Rg ÷ (n − 1) = 90 ÷ 99 ≈ 0.91 Ω'],trap:'الصيغة المختصرة Rs = Rg/(n−1) أسرع من القانون الكامل.'}],
@@ -1825,8 +1399,8 @@ motor:[
  {t:'بدء التشغيل/واقف',set:{V:24,Eb:0,Ra:2},steps:['Eb = 0 والموتور واقف','I = 24 ÷ 2 = 12 A — أقصى تيار','عشان كده بنستخدم مقاومة بدء تشغيل'],trap:'أخطر لحظة على الموتور هي لحظة البدء أو لو وقف فجأة.'},
  {t:'سرعة عالية',set:{V:24,Eb:23,Ra:2},steps:['I = (24 − 23) ÷ 2 = 0.5 A','كل ما السرعة تعلى Eb تكبر والتيار يقل'],trap:'الموتور بينظّم نفسه بنفسه بالقوة العكسية.'}],
 movingCoil:[
- {t:'انحراف منتظم مع التيار',set:{I:2,N:150,B:.3,A:4},steps:['θ ∝ I عشان المجال قطري ثابت','ضعف التيار = ضعف الانحراف بالضبط'],trap:'التدريج منتظم هنا عكس الأميتر الحراري والأوميتر.'},
- {t:'زيادة الحساسية',set:{I:1,N:200,B:.4,A:6},steps:['الحساسية بتكبر مع N وB وA','وقلب حديدي بيخلي المجال قطري وقوي'],trap:'نابض أضعف = حساسية أكبر بس أبطأ وأهش.'}],
+ {t:'انحراف منتظم مع التيار',set:{I:2,N:150,B:.3,A:4},steps:['θ ∝ I عشان المجال شعاعي ثابت','ضعف التيار = ضعف الانحراف بالضبط'],trap:'التدريج منتظم هنا عكس الأميتر الحراري والأوميتر.'},
+ {t:'زيادة الحساسية',set:{I:1,N:200,B:.4,A:6},steps:['الحساسية بتكبر مع N وB وA','وقلب حديدي بيخلي المجال شعاعي وقوي'],trap:'نابض أضعف = حساسية أكبر بس أبطأ وأهش.'}],
 poles:[
  {t:'قطع لثلاث قطع',set:{n:3},steps:['كل قطعة مغناطيس كامل','3 أقطاب N و3 أقطاب S','مفيش قطب منفرد'],trap:'عدد الأقطاب من كل نوع = عدد القطع.'},
  {t:'اختبار التنافر',set:{n:1},steps:['طرف تنافر مع N معلوم ← الطرف ده N أكيد','طرف انجذب لـN ← ممكن S أو حديد عادي'],trap:'التنافر هو الدليل القاطع، مش الانجذاب.'},
@@ -1837,7 +1411,7 @@ core:[
 superposition:[
  {t:'محصلة 3-4-5',set:{B1:40,B2:30},steps:['B = √(40² + 30²) = 50 μT','θ = tan⁻¹(30/40) ≈ 36.9°'],trap:'متجمعش 40+30=70 — دول متعامدين.'},
  {t:'بوصلة ومجال أرضي',set:{B1:20,B2:40},steps:['الأرضي 20 μT شمالًا والمغناطيس 40 μT شرقًا','المحصلة ≈ 44.7 μT','الانحراف عن الشمال ≈ 63.4°'],trap:'إبرة البوصلة بتتجه مع المحصلة مش مع أي مجال لوحده.'},
- {t:'حلقتان تلغيان بعضهما',set:{B1:0,B2:25},steps:['حلقة r بتيار I وحلقة 2r بتيار 2I عكسها: مجالاهما متساويان ومتعاكسان ← بيتلاشوا (B₁ = 0)','الباقي مجال تاني B₂ = 25 μT عمودي عليه','المحصلة = √(0² + 25²) = 25 μT في اتجاه B₂'],trap:'دوّر على الإلغاء الأول قبل ما تحسب كل المجالات.'}],
+ {t:'حلقتان تلغيان بعضهما',set:{B1:0,B2:25},steps:['حلقة r بتيار I وحلقة 2r بتيار 2I عكسها','مجالاهما متساويان ومتعاكسان ← بيتلاشوا','الباقي مجال الأسلاك بس'],trap:'دوّر على الإلغاء الأول قبل ما تحسب كل المجالات.'}],
 bentWire:[
  {t:'لفة للفتين',set:{L:100,N:2,I:4},steps:['r = 100 ÷ (2π×2) ≈ 7.96 cm','B = μ₀×2×4 ÷ (2×0.0796) ≈ 6.3×10⁻⁵ T','أربع أمثال لفة واحدة'],trap:'B ∝ N² لما طول السلك ثابت.'},
  {t:'خمس لفات',set:{L:100,N:5,I:4},steps:['r = 100 ÷ (2π×5) ≈ 3.18 cm','B أكبر 25 مرة من لفة واحدة'],trap:'احسب r الأول من L = 2πNr.'}],
@@ -1886,7 +1460,7 @@ function wireIdeas(e,s){
         });
       });
       const box=document.getElementById('ideaBox');
-      box.innerHTML='<b>'+it.t+'</b><ol>'+it.steps.map(st=>'<li><bdi>'+st+'</bdi></li>').join('')+'</ol>'+
+      box.innerHTML='<b>'+it.t+'</b><ol>'+it.steps.map(st=>'<li>'+st+'</li>').join('')+'</ol>'+
         (it.trap?'<div class="itrap"><b>فخ الفكرة:</b> '+it.trap+'</div>':'');
       box.classList.add('open');
       updateTexts();
@@ -1902,7 +1476,7 @@ let active=Math.max(0,EXPS.findIndex(e=>e.id===new URLSearchParams(location.sear
 
 const chipsEl=document.getElementById('chips'), panel=document.getElementById('panel');
 EXPS.forEach((e,i)=>{
-  const b=document.createElement('button'); b.className='chip'+(i===active?' on':'');
+  const b=document.createElement('button'); b.className='chip'+(i===0?' on':'');
   b.innerHTML='<span class="num">'+(i+1)+'</span>'+e.chip;
   b.onclick=()=>{ if(active!==i){active=i;guess=false;render();
     b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});} };
@@ -1911,18 +1485,10 @@ EXPS.forEach((e,i)=>{
 
 const QCOL={I:'#f3da8f',I1:'#7dd3fc',I2:'#f472b6',r:'#f472b6',N:'#c084fc',L:'#fb923c',
   B:'#4ade80',th:'#93c5fd',q:'#f87171',v:'#fde047',d:'#a7b6d4',A:'#fb923c',
-  Ig:'#7dd3fc',Rg:'#f472b6',k:'#c084fc',V:'#f3da8f',E:'#f87171',f:'#4ade80',Eb:'#4ade80',Ra:'#f472b6',n:'#c084fc',mur:'#fb923c',B0:'#93c5fd',B1:'#7dd3fc',B2:'#f472b6',I3:'#fb923c',m:'#c084fc',q:'#f87171'};
+  Ig:'#7dd3fc',Rg:'#f472b6',V:'#f3da8f',E:'#f87171',f:'#4ade80',Eb:'#4ade80',Ra:'#f472b6',n:'#c084fc',mur:'#fb923c',B0:'#93c5fd',B1:'#7dd3fc',B2:'#f472b6',I3:'#fb923c',m:'#c084fc',q:'#f87171'};
 let canvas,ctx,cw=0,ch=300;
 function render(){
   [...chipsEl.children].forEach((b,i)=>b.classList.toggle('on',i===active));
-  const _chip=chipsEl.children[active];
-  if(_chip){ const _centre=()=>{ _chip.scrollIntoView({inline:'center',block:'nearest'});
-      const _r=_chip.getBoundingClientRect(), _cr=chipsEl.getBoundingClientRect();
-      chipsEl.scrollLeft+=(_r.left+_r.width/2)-(_cr.left+_cr.width/2); };
-    _centre(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(_centre);
-    setTimeout(_centre,600); }
-  try{ const _u=new URL(location.href); _u.searchParams.set('exp',EXPS[active].id);
-    history.replaceState(null,'',_u); }catch(err){}
   const e=EXPS[active], s=state[e.id];
   let controls='';
   e.sliders.forEach(sl=>{
@@ -1987,8 +1553,7 @@ function updateTexts(){
     if(QCOL[sl.k]){_v.style.color=QCOL[sl.k];_v.style.borderColor=QCOL[sl.k]+'66';}
   });
   document.getElementById('subs').innerHTML=e.subs(s);
-  const _cv=e.compute(s);
-  document.getElementById('result').innerHTML=(e.id==='multiplier'&&_cv<0)?'مستحيل ⚠':sciHTML(_cv);
+  document.getElementById('result').innerHTML=sciHTML(e.compute(s));
   document.getElementById('runit').textContent=e.unit;
   document.getElementById('friendly').textContent=e.friendly?e.friendly(s):'';
 }
@@ -2019,32 +1584,8 @@ var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function copyText(text){
-  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text);
-  return new Promise(function(res,rej){
-    var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
-    document.body.appendChild(ta);ta.select();
-    var ok=false;try{ok=document.execCommand('copy');}catch(e){}
-    ta.remove(); if(ok)res();else rej(new Error('copy failed'));
-  });
-}
-/* share -> clipboard -> visible link/text fallback. onMsg(html) renders feedback. */
-function shareOrCopy(title,text,url,onMsg){
-  var payload={title:title,text:text}; if(url)payload.url=url;
-  function copied(){onMsg('<b>✅ اتنسخ!</b><br>الصقه وابعه لأي حد.');}
-  function visible(){onMsg('<b>انسخ ده يدويًا:</b><br><input readonly dir="ltr" style="width:100%;padding:10px;border-radius:10px" value="'+esc(url||text)+'" onclick="this.select()">');}
-  if(navigator.share){
-    navigator.share(payload).then(function(){onMsg('<b>✅ اتشارك!</b>');},function(e){
-      if(e&&e.name==='AbortError')return; /* user cancelled: not an error */
-      copyText(url?text+'\n'+url:text).then(copied,visible);
-    });
-  }else copyText(url?text+'\n'+url:text).then(copied,visible);
-}
 var DAY=864e5;
-function mistakes(){var l=load('zlabMistakes',[]);if(!Array.isArray(l))return[];
-  return l.filter(function(m){return m&&typeof m==='object';}).map(function(m){
-    if(!(m.nextDue>0))m.nextDue=(m.ts>0?m.ts:Date.now())+DAY;
-    m.stage=Math.min(3,Math.max(0,m.stage|0));return m;});}
+function mistakes(){return load('zlabMistakes',[]);}
 function logMistake(m){
   var list=mistakes();
   m.ts=Date.now(); m.stage=0; m.nextDue=Date.now()+DAY; m.id='m'+m.ts+Math.floor(Math.random()*999);
@@ -2058,7 +1599,6 @@ function advance(id,ok){
     else{m.stage=0;m.nextDue=Date.now()+DAY;}
   }});
   save('zlabMistakes',list);
-  return list.filter(function(m){return m.id===id;})[0]||null;
 }
 var css=document.createElement('style');
 css.textContent=[
@@ -2077,15 +1617,7 @@ document.head.appendChild(css);
 function ST(){return (window.CS&&CS.getState)?CS.getState():{};}
 function LS(){return ST().lastSolve;}
 function CMPS(){return ST().comps||[];}
-var isCircuit=!!$('board'), isMag=!!$('law')||/magnetism|induction/.test(location.pathname);
-var navA=document.querySelector('a[href*="circuit-solver"]');
-var isHub=!isCircuit&&!isMag&&!!navA;
-var circuitHref=navA?navA.href.split('#')[0]:(isHub?'../circuit-solver/':'../../circuit-solver/');
-var nbHref=circuitHref+'#notebook';
-/* deep-link guard: #notebook / #challenge= only work on the circuit page */
-if(!isCircuit&&(location.hash==='#notebook'||location.hash.indexOf('#challenge=')===0)){
-  location.replace(circuitHref+location.hash); return;
-}
+var isCircuit=!!$('board'), isHub=!isCircuit&&!!document.querySelector('a[href*="circuit-solver"]'), isMag=!!$('law')||/magnetism/.test(location.pathname);
 
 /* ---------- 2+3: notebook & spaced repetition (hub card) ---------- */
 if(isHub){
@@ -2094,9 +1626,9 @@ if(isHub){
   sec.className='zplus'; sec.style.cssText='max-width:880px;margin:18px auto;padding:0 16px';
   sec.innerHTML='<div style="border:1.5px solid rgba(233,194,94,.5);border-radius:20px;padding:18px;background:rgba(255,255,255,.045)">'
     +'<h2 style="margin:0 0 6px">📓 دفتر أخطائي · 🔁 مراجعة النهاردة</h2>'
-    +'<p style="margin:0 0 12px;opacity:.85;line-height:1.9">عندك <b>'+all.filter(function(m){return !m.done;}).length+'</b> غلطة لسه بتتراجع، منهم <b>'+due.length+'</b> مستحقة للمراجعة النهاردة (بتظهر بعد يوم، ثم ٣، ثم ٧ أيام).</p>'
-    +'<a href="'+nbHref+'" style="display:inline-block;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;font-weight:900;text-decoration:none">افتح دفتر أخطائي وراجع</a></div>';
-  var foot=document.querySelector('footer'); if(foot&&foot.parentNode){sec.style.padding='0';foot.parentNode.insertBefore(sec,foot);}else{(document.querySelector('main')||document.body).appendChild(sec);}
+    +'<p style="margin:0 0 12px;opacity:.85;line-height:1.9">عندك <b>'+all.length+'</b> غلطة متسجلة، منهم <b>'+due.length+'</b> مستحقة للمراجعة النهاردة (بتظهر بعد يوم، ثم ٣، ثم ٧ أيام).</p>'
+    +'<a href="../circuit-solver/#notebook" style="display:inline-block;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;font-weight:900;text-decoration:none">افتح دفتر أخطائي وراجع</a></div>';
+  var main=document.querySelector('main')||document.body; main.appendChild(sec);
 }
 
 /* ---------- magnetism: discovery + sound/vibration ---------- */
@@ -2104,7 +1636,7 @@ if(isMag&&!isCircuit){
   var bar=document.createElement('div'); bar.className='zplus';
   bar.style.cssText='max-width:880px;margin:14px auto;padding:0 16px';
   bar.innerHTML='<div class="zp-grid"><button id="zpDiscover">🔍 جرّب بنفسك قبل القانون</button>'
-    +'<button id="zpSound" aria-pressed="false">🔇 الصوت والاهتزاز: مقفول</button></div>'
+    +'<button id="zpSound">🔇 الصوت والاهتزاز: مقفول</button></div>'
     +'<div class="zp-panel" id="zpDiscPanel"><b>لاحظت العلاقة؟</b> حرّك المنزلقات وشوف النتيجة بتتغير إزاي قبل ما تشوف القانون.'
     +'<div class="zp-grid" style="margin-top:10px"><button data-rel="up">كل ما أزوّد، النتيجة تكبر</button><button data-rel="down">كل ما أزوّد، النتيجة تقل</button></div>'
     +'<p id="zpDiscMsg"></p><button id="zpRevealLaw">اكشف القانون 👀</button></div>';
@@ -2120,70 +1652,41 @@ if(isMag&&!isCircuit){
   $('zpRevealLaw').onclick=function(){var law=$('law');if(law)law.classList.remove('hidden-ans');};
   wireSound($('zpSound'),function(){
     var r=document.querySelector('input[type=range]');
-    if(!r)return 0.5;
-    var mn=parseFloat(r.min),mx=parseFloat(r.max),v=parseFloat(r.value);
-    if(!isFinite(mn)||!isFinite(mx)||mx<=mn||!isFinite(v))return 0.5;
-    return (v-mn)/(mx-mn);
+    return r?Math.abs(parseFloat(r.value)||0):1;
   });
 }
 
 function wireSound(btn,getVal){
   if(!btn)return;
-  var AC=window.AudioContext||window.webkitAudioContext;
-  var hasAudio=!!AC, hasVibrate=!!navigator.vibrate;
-  var capLabel=hasAudio&&hasVibrate?'الصوت والاهتزاز':hasAudio?'الصوت':hasVibrate?'الاهتزاز':'الصوت والاهتزاز';
-  var on=false,ctx=null,osc=null,gain=null,lastVib=0,lastTick=0;
-  function label(){
-    btn.textContent=!hasAudio&&!hasVibrate?'🔇 '+capLabel+': غير مدعوم في المتصفح ده'
-      :(on?'🔊 ':'🔇 ')+capLabel+': '+(on?'شغال':'مقفول');
-    btn.setAttribute('aria-pressed',on?'true':'false');
-    btn.classList.toggle('on',on);
-  }
-  if(!hasAudio&&!hasVibrate){btn.disabled=true;label();return;}
-  label();
-  function norm(){var v=Number(getVal());if(!isFinite(v))v=0;return Math.min(1,Math.max(0,v));}
-  function tick(force){
-    if(!on)return;
-    var now=Date.now();
-    if(!force&&now-lastTick<90)return; /* throttle input floods */
-    lastTick=now;
-    var n=norm();
-    if(ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume().catch(function(){});
-    if(osc&&ctx){
-      var f=180+n*540; /* normalized mapping: 180..720 Hz */
-      if(osc.frequency.setTargetAtTime)osc.frequency.setTargetAtTime(f,ctx.currentTime,0.03);
-      else osc.frequency.value=f;
-    }
-    if(hasVibrate&&now-lastVib>=200){lastVib=now;navigator.vibrate(Math.round(15+n*85));}
-  }
+  var on=false,ctx=null,osc=null,gain=null;
   btn.onclick=function(){
     on=!on;
+    btn.textContent=on?'🔊 الصوت والاهتزاز: شغال':'🔇 الصوت والاهتزاز: مقفول';
+    btn.classList.toggle('on',on);
     if(on){
-      if(hasAudio){
-        try{
-          ctx=ctx||new AC();
-          if(ctx.resume)ctx.resume().catch(function(){}); /* autoplay policy */
-          osc=ctx.createOscillator(); gain=ctx.createGain();
-          osc.type='sine'; gain.gain.value=0.04;
-          osc.connect(gain); gain.connect(ctx.destination); osc.start();
-        }catch(e){osc=null;hasAudio=false;
-          capLabel=hasVibrate?'الاهتزاز':'الصوت والاهتزاز';
-          if(!hasVibrate){on=false;btn.disabled=true;}}
-      }
-      label(); tick(true);
+      try{
+        ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+        osc=ctx.createOscillator(); gain=ctx.createGain();
+        osc.type='sine'; gain.gain.value=0.04; osc.connect(gain); gain.connect(ctx.destination); osc.start();
+      }catch(e){}
+      tick();
     }else{
-      if(osc){try{osc.stop();}catch(e){} try{osc.disconnect();}catch(e){} osc=null;}
-      if(gain){try{gain.disconnect();}catch(e){} gain=null;}
-      if(ctx&&ctx.suspend)ctx.suspend().catch(function(){});
-      if(hasVibrate)navigator.vibrate(0);
-      label();
+      if(osc){try{osc.stop();}catch(e){} osc=null;}
+      if(navigator.vibrate)navigator.vibrate(0);
     }
   };
+  function tick(){
+    if(!on)return;
+    var v=Math.abs(getVal()||0);
+    if(osc)osc.frequency.value=180+Math.min(720,v*90);
+    if(navigator.vibrate)navigator.vibrate(Math.min(120,20+v*14));
+  }
   document.addEventListener('input',function(e){
-    if(on&&e.target&&e.target.type==='range')tick(false);
+    if(on&&e.target&&e.target.type==='range')tick();
   });
   return tick;
 }
+
 if(!isCircuit)return;
 
 /* ---------- circuit page ---------- */
@@ -2198,7 +1701,7 @@ sec.innerHTML='<h2>⭐ أدوات Z LAB الذكية</h2>'
  +'<button id="zpDiscoverBtn">🔍 جرّب قبل القانون</button>'
  +'<button id="zpChallengeBtn">⚔️ تحدي صاحبك</button>'
  +'<button id="zpVideoBtn">🎬 فيديو التجربة</button>'
- +'<button id="zpSoundBtn" aria-pressed="false">🔇 صوت واهتزاز</button>'
+ +'<button id="zpSoundBtn">🔇 صوت واهتزاز</button>'
  +'<button id="zpAdaptiveBtn" style="grid-column:1/-1">🧠 مسألة على قد غلطتي</button>'
  +'</div><div class="zp-panel" id="zpPanel"></div>';
 mainEl.appendChild(sec);
@@ -2206,8 +1709,7 @@ var panel=$('zpPanel');
 function show(html){panel.innerHTML=html;panel.classList.add('open');panel.scrollIntoView({behavior:'smooth',block:'center'});}
 
 /* log mistakes from guess/exam reveal */
-var reveal=$('revealBtn'),loggedKey=null;
-['guessI','guessR'].forEach(function(id){var el=$(id);if(el)el.addEventListener('input',function(){loggedKey=null;});});
+var reveal=$('revealBtn');
 if(reveal)reveal.addEventListener('click',function(){
   try{
     var lastSolve=LS(),comps=CMPS(); if(!lastSolve||lastSolve.error)return;
@@ -2216,8 +1718,7 @@ if(reveal)reveal.addEventListener('click',function(){
     var diag=(window.CS&&CS.diagnoseGuess)?CS.diagnoseGuess(gi,gr,lastSolve,comps):[];
     var wrongI=!isNaN(gi)&&Math.abs(gi-It)/Math.max(It,1e-9)>0.1;
     var wrongR=Rt&&!isNaN(gr)&&Math.abs(gr-Rt)/Math.max(Rt,1e-9)>0.1;
-    var key=[gi,gr,It.toFixed(4),Rt&&isFinite(Rt)?Rt.toFixed(4):'inf'].join('|');
-    if((wrongI||wrongR)&&key!==loggedKey){ loggedKey=key;
+    if(wrongI||wrongR){
       var ap=document.querySelector('#presets .chip.active');var apId=ap?ap.getAttribute('data-preset'):null;
       var p=(window.CS&&CS.PRESETS)?CS.PRESETS.filter(function(x){return x.id===apId;})[0]:null;
       logMistake({
@@ -2252,8 +1753,8 @@ function renderNotebook(){
   show(html);
   $('zpShareNb').onclick=function(){
     var text='📓 دفتر أخطائي — Z LAB | MR. Z KEY\n'+list.map(function(m){return '• ['+m.lesson+'] '+m.title+': '+m.detail;}).join('\n');
-    shareOrCopy('دفتر أخطائي — Z LAB',text,null,function(h){show(h+'<br><button id="zpNbBack" style="width:100%;margin-top:10px">↩ ارجع للدفتر</button>');
-      $('zpNbBack').onclick=renderNotebook;});
+    if(navigator.share)navigator.share({title:'دفتر أخطائي — Z LAB',text:text}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){alert('اتنسخ الدفتر ✅ الصقه في أي مكان');});
   };
   $('zpPrintNb').onclick=function(){
     var d=document.createElement('div');d.className='zplus-print';
@@ -2263,6 +1764,7 @@ function renderNotebook(){
   };
 }
 $('zpNotebookBtn').onclick=renderNotebook;
+if(location.hash==='#notebook')setTimeout(renderNotebook,600);
 
 /* 3) spaced repetition */
 $('zpReviewBtn').onclick=function(){
@@ -2273,8 +1775,7 @@ $('zpReviewBtn').onclick=function(){
     return;
   }
   var m=due[0];
-  show('<b>🔁 مراجعة النهاردة ('+due.length+' مستحقة)</b><div class="zp-item"><span class="zp-tag">'+esc(m.lesson)+'</span><b>'+esc(m.title)+'</b>'
-    +'<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:800">👁 شوف تفاصيل الغلطة (بعد ما تحاول)</summary>'+esc(m.detail)+'</details></div>'
+  show('<b>🔁 مراجعة النهاردة ('+due.length+' مستحقة)</b><div class="zp-item"><span class="zp-tag">'+esc(m.lesson)+'</span><b>'+esc(m.title)+'</b><br>'+esc(m.detail)+'</div>'
     +'<p>ارجع للمثال وحلّه من غير ما تبص على الحل، وبعدين قيّم نفسك:</p>'
     +'<div class="zp-grid"><button id="zpRevGo">▶ افتح المثال وخمّن</button><button id="zpRevOk">✅ حليتها صح</button><button id="zpRevNo" style="grid-column:1/-1">❌ لسه بغلط فيها</button></div>');
   $('zpRevGo').onclick=function(){
@@ -2282,10 +1783,7 @@ $('zpReviewBtn').onclick=function(){
     var gb=$('guessBtn'); if(gb&&!ST().guessMode)gb.click();
     window.scrollTo({top:0,behavior:'smooth'});
   };
-  $('zpRevOk').onclick=function(){var u=advance(m.id,true),left=dueItems().length;
-    show('<b>✅ برافو!</b> '+(u&&u.done?'أتقنت الغلطة دي خلاص 🎓 اتشالت من المراجعة.':'هترجعلك بعد '+[1,3,7][u?u.stage:1]+' أيام.')
-      +(left?'<div style="margin-top:10px"><button id="zpRevNext" style="width:100%">اللي بعدها ('+left+') ▶</button></div>':''));
-    var nb=$('zpRevNext'); if(nb)nb.onclick=function(){$('zpReviewBtn').click();};};
+  $('zpRevOk').onclick=function(){advance(m.id,true);show('<b>✅ برافو!</b> الغلطة دي هترجع بعد فترة أطول (٣ ثم ٧ أيام) لحد ما تثبت، وبعدها تتشال من المراجعة.');};
   $('zpRevNo').onclick=function(){advance(m.id,false);show('<b>ولا يهمك</b> — هترجعلك بكرة تاني، وراجع شرح الغلطة في دفتر أخطائك.');};
 };
 
@@ -2322,227 +1820,85 @@ $('zpDiscoverBtn').onclick=function(){
 $('zpChallengeBtn').onclick=function(){
   try{
     var link=location.origin+location.pathname+'#challenge='+CS.encodeComps(CMPS());
-    var text='⚔️ تحدي Z LAB: حل الدائرة دي في دقيقتين! خمّن التيار الكلي والمقاومة المكافئة.';
-    shareOrCopy('تحدي Z LAB',text,link,function(h){
-      show('<b>⚔️ تحدي صاحبك</b><br>'+h+'<br>هيفتح الدائرة دي بمؤقت دقيقتين، ونتيجته هتتحسب بعد التحقق من تخمينه.');});
+    var text='⚔️ تحدي Z LAB: حل الدائرة دي في دقيقتين! خمّن التيار الكلي والمقاومة المكافئة.\n'+link;
+    if(navigator.share)navigator.share({title:'تحدي Z LAB',text:text,url:link}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){show('<b>⚔️ لينك التحدي اتنسخ ✅</b><br>ابعته لصاحبك — هيفتح الدائرة دي بمؤقت دقيقتين، ونتيجته هتظهر باسم Z LAB.');});
   }catch(e){show('مش قادر أعمل لينك التحدي دلوقتي — جرّب «رابط مشاركة».');}
 };
-var chTimer=null,chDeadline=0,chDone=false,chHash=null,chRevealHandler=null;
-function validChallengeComps(c){
-  if(!Array.isArray(c)||!c.length||c.length>80)return false;
-  var types={R:1,V:1,W:1,S:1,A:1,VM:1,L:1,VR:1,F:1},hasV=false,hasR=false;
-  for(var i=0;i<c.length;i++){
-    var x=c[i];
-    if(!x||typeof x!=='object'||!types[x.type])return false;
-    if(!Array.isArray(x.a)||!Array.isArray(x.b)||x.a.length!==2||x.b.length!==2)return false;
-    if(!x.a.concat(x.b).every(function(n){return isFinite(n)&&n>=-2&&n<=20;}))return false;
-    if(x.value!=null&&!isFinite(x.value))return false;
-    if(x.type==='V')hasV=true;
-    if(x.type==='R'||x.type==='L'||x.type==='VR')hasR=true;
-  }
-  if(!hasV||!hasR)return false;
-  try{var sol=CS.solveCircuit(JSON.parse(JSON.stringify(c)));return !!sol&&!sol.error&&isFinite(sol.batteryI)&&isFinite(sol.req);}
-  catch(e){return false;}
-}
-function badChallengeLink(){
-  if(chTimer){clearInterval(chTimer);chTimer=null;}
-  var info=$('examInfo'); if(info)info.textContent='⚠️ لينك التحدي مش سليم.';
-  show('<b>⚠️ لينك التحدي ده مش سليم</b><br>ممكن يكون اتنسخ ناقص أو اتعدّل. اطلب من صاحبك يبعته تاني كامل، أو اعمل تحدي جديد من زرار «⚔️ تحدي صاحبك».');
-}
-function startChallenge(hash){
-  if(hash===chHash&&chTimer)return; /* same link already running */
-  chHash=hash; chDone=false;
-  var ch;
-  try{ch=CS.decodeComps(hash.slice(11));}catch(e){badChallengeLink();return;}
-  if(!validChallengeComps(ch)){badChallengeLink();return;}
-  if(chTimer)clearInterval(chTimer);
-  if(reveal&&chRevealHandler)reveal.removeEventListener('click',chRevealHandler);
-  CS.loadComps(ch);
-  var gb2=$('guessBtn'); if(gb2&&!ST().guessMode)gb2.click();
-  var gbox=$('guessBox'); if(gbox)gbox.classList.add('open');
-  var gtitle=$('guessTitle'); if(gtitle)gtitle.textContent='⚔️ تحدي Z LAB: حلها في دقيقتين!';
-  ['guessI','guessR'].forEach(function(id){var el=$(id);if(el)el.value='';});
-  if(CS.update)CS.update();
-  var info=$('examInfo');
-  chDeadline=Date.now()+120000; /* deadline-based: no drift from throttled intervals */
-  function tickCh(){
-    var leftMs=chDeadline-Date.now();
-    if(leftMs<=0){
-      clearInterval(chTimer);chTimer=null;
-      if(info)info.textContent='⏰ الوقت خلص! دوس «اكشف الحل» وشوف الصح — بس النتيجة مش هتتحسب فوز بعد الوقت.';
-      return;
-    }
-    var left=Math.ceil(leftMs/1000);
-    if(info)info.textContent='⏱ وقت التحدي: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-  }
-  tickCh(); chTimer=setInterval(tickCh,250);
-  chRevealHandler=function(){
-    if(chDone)return; chDone=true;
-    if(chTimer){clearInterval(chTimer);chTimer=null;}
-    var late=Date.now()>chDeadline;
-    var secs=Math.min(120,Math.max(0,Math.round((Date.now()-(chDeadline-120000))/1000)));
+if(location.hash.indexOf('#challenge=')===0){
+  try{
+    var ch=CS.decodeComps(location.hash.slice(11));
     setTimeout(function(){
-      var sol=LS();
-      if(!sol||sol.error){show('<b>⚔️ التحدي</b><br>الدائرة مش بتتحل دلوقتي — راجع التوصيلات.');return;}
-      var It=Math.abs(sol.batteryI),Rt=sol.req;
-      var gi=parseFloat(($('guessI')||{}).value),gr=parseFloat(($('guessR')||{}).value);
-      var hasI=isFinite(gi),hasR=isFinite(gr);
-      var okI=hasI&&Math.abs(gi-It)/Math.max(It,1e-9)<=0.1;
-      var okR=hasR&&isFinite(Rt)&&Math.abs(gr-Rt)/Math.max(Rt,1e-9)<=0.1;
-      var award=okI&&okR&&!late; /* verify guesses + deadline BEFORE awarding */
-      var verdict=award?'🏆 <b>كسبت التحدي!</b> تخمينك صح وفي الوقت.'
-        :late?'⏰ <b>الوقت خلص قبل ما تخلص</b> — النتيجة مش محسوبة فوز.'
-        :(!hasI||!hasR)?'✏️ <b>ما كتبتش تخمينك كامل</b> — مفيش فوز من غير تخمين التيار والمقاومة.'
-        :'❌ <b>مش دي الإجابة</b> — راجع خطوات الحل وحاول تاني.';
-      show('<div style="text-align:center"><div style="font-size:30px;font-weight:900" dir="ltr">Z LAB ⚔️</div>'
-        +verdict+'<br><b>نتيجة التحدي:</b> '+secs+' ثانية من ١٢٠'
-        +'<br>التيار الكلي: تخمينك '+(hasI?gi+'A':'—')+' · الصح <b>'+It.toFixed(2)+'A</b> '+(okI?'✅':'❌')
-        +'<br>المقاومة المكافئة: تخمينك '+(hasR?gr+'Ω':'—')+' · الصح <b>'+(isFinite(Rt)?Rt.toFixed(2):'∞')+'Ω</b> '+(okR?'✅':'❌')
-        +'<br><button id="zpChShare" style="margin-top:10px">📤 شارك نتيجتك</button></div>');
-      $('zpChShare').onclick=function(){
-        var text=award?'⚔️ تحدي Z LAB: كسبت وحليت الدائرة صح في '+secs+' ثانية! تقدر تكسر رقمي؟'
-          :'⚔️ تحدي Z LAB: جربت الدائرة دي — تقدر تحلها صح في دقيقتين؟';
-        shareOrCopy('تحدي Z LAB',text,location.href,function(h){show(h);});
-      };
-    },300);
-  };
-  if(reveal)reveal.addEventListener('click',chRevealHandler);
+      CS.loadComps(ch);
+      var gb2=$('guessBtn'); if(gb2&&!ST().guessMode)gb2.click();
+      $('guessBox').classList.add('open');
+      $('guessTitle').textContent='⚔️ تحدي Z LAB: حلها في دقيقتين!';
+      if(CS.update)CS.update();
+      var left=120,info=$('examInfo'),t0=Date.now();
+      var iv=setInterval(function(){
+        left--; info.textContent='⏱ وقت التحدي: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+        if(left<=0){clearInterval(iv);info.textContent='⏰ الوقت خلص! دوس «اكشف الحل» وشوف نتيجتك.';}
+      },1000);
+      reveal.addEventListener('click',function(){
+        clearInterval(iv);
+        var secs=Math.round((Date.now()-t0)/1000);
+        setTimeout(function(){
+          show('<div style="text-align:center"><div style="font-size:30px;font-weight:900" dir="ltr">Z LAB ⚔️</div>'
+            +'<b>نتيجة التحدي:</b> خلصت في '+secs+' ثانية من ١٢٠<br>'
+            +'التيار الكلي الصح: '+(LS()&&!LS().error?Math.abs(LS().batteryI).toFixed(2):'…')+'A'
+            +'<br><button id="zpChShare" style="margin-top:10px">📤 شارك نتيجتك</button></div>');
+          $('zpChShare').onclick=function(){
+            var text='⚔️ تحدي Z LAB: خلصت الدائرة في '+secs+' ثانية! تقدر تكسر رقمي؟ '+location.href;
+            if(navigator.share)navigator.share({title:'تحدي Z LAB',text:text}).catch(function(){});
+            else if(navigator.clipboard)navigator.clipboard.writeText(text);
+          };
+        },300);
+      },{once:true});
+    },500);
+  }catch(e){}
 }
-/* hash routing on circuit: notebook + challenge, incl. pasted links (hashchange) */
-function handleHash(initial){
-  if(location.hash==='#notebook'){if(initial)setTimeout(renderNotebook,600);else renderNotebook();}
-  else if(location.hash.indexOf('#challenge=')===0){
-    if(initial)setTimeout(function(){startChallenge(location.hash);},500);
-    else startChallenge(location.hash);
-  }
-}
-window.addEventListener('hashchange',function(){handleHash(false);});
-handleHash(true);
 
 /* 10) video */
-/* SVG_CSS embedded copy of the circuit page's board stylesheet (not exposed
-   globally there) + the same clone recipe as «صورة الحل», keeping #dots so
-   the current motion is recorded. */
-var ZP_SVG_CSS=
- '.gdot{fill:#1c2436}'+
- '.gridline{stroke:rgba(120,140,180,.07);stroke-width:1}'+
- '.wire{stroke:#d7e5f7;stroke-width:3.4;stroke-linecap:round;fill:none}'+
- '.wireglow{stroke:rgba(130,180,255,.16);stroke-width:11;stroke-linecap:round;fill:none}'+
- '.zig{stroke:#f5d76e;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;fill:none}'+
- '.bat-long{stroke:#f5d76e;stroke-width:3.6;stroke-linecap:round}'+
- '.bat-short{stroke:#eaf2ff;stroke-width:8;stroke-linecap:round}'+
- '.pill{fill:rgba(0,0,0,.92);stroke:rgba(233,194,94,.65);stroke-width:1.2}'+
- '.pill.sel{stroke:#ffe9a8;stroke-width:2.2}'+
- '.lbl{fill:#f7e7b0;font-size:12px;font-weight:800;text-anchor:middle;font-family:inherit}'+
- '.lbl2{fill:#82d8ff;font-size:10px;font-weight:700;text-anchor:middle;font-family:inherit}'+
- '.plus{fill:#6fe3a5;font-size:16px;font-weight:900;text-anchor:middle}'+
- '.minus{fill:#ff9d97;font-size:16px;font-weight:900;text-anchor:middle}'+
- '.junction{fill:#ffe9a8;stroke:#0a1836;stroke-width:1.6}'+
- '.node-letter{fill:#6fe3a5;font-size:11.5px;font-weight:800;text-anchor:middle}'+
- '.selring{fill:none;stroke:#f5d76e;stroke-width:3}'+
- '.selglow{stroke:rgba(245,215,110,.45);stroke-width:11;stroke-linecap:round;fill:none}'+
- '.dot{fill:#ffd94d}'+
- '.dothalo{fill:rgba(255,205,60,.28)}';
-function boardFrameURL(board){
-  var vb=(board.getAttribute('viewBox')||'0 0 420 300').split(/\s+/).map(Number);
-  var w=vb[2]>0?vb[2]:420,h=vb[3]>0?vb[3]:300;
-  var clone=board.cloneNode(true);
-  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
-  clone.setAttribute('width',w); clone.setAttribute('height',h);
-  var ph=clone.querySelector('#photoImg'); if(ph)ph.remove();
-  var bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
-  bg.setAttribute('x',vb[0]||0);bg.setAttribute('y',vb[1]||0);
-  bg.setAttribute('width',w);bg.setAttribute('height',h);
-  bg.setAttribute('fill','#0b1c3e'); clone.insertBefore(bg,clone.firstChild);
-  var css=document.createElementNS('http://www.w3.org/2000/svg','style');
-  css.textContent=ZP_SVG_CSS+'.lbl,.lbl2,.node-letter{font-family:sans-serif}';
-  clone.insertBefore(css,clone.firstChild);
-  return URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],
-    {type:'image/svg+xml;charset=utf-8'}));
-}
-var zpRecording=false,zpVideoURL=null;
 $('zpVideoBtn').onclick=function(){
-  var board=$('board'),btn=$('zpVideoBtn');
-  if(zpRecording)return;
-  if(!board||!window.MediaRecorder||!document.createElement('canvas').captureStream){
-    show('🎬 تسجيل الفيديو مش مدعوم في المتصفح ده — جرّب كروم، أو استخدم «صورة الحل».');return;}
-  var mime='';
-  if(MediaRecorder.isTypeSupported){
-    var cands=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4',
-      'video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
-    for(var i=0;i<cands.length;i++)if(MediaRecorder.isTypeSupported(cands[i])){mime=cands[i];break;}
-  }
+  var board=$('board');
+  if(!board||!window.MediaRecorder){show('🎬 تسجيل الفيديو مش مدعوم في المتصفح ده — جرّب كروم، أو استخدم «صورة الحل».');return;}
+  show('<b>🎬 بسجّل فيديو التجربة…</b> ٤ ثواني من حركة التيار.');
   var canvas=document.createElement('canvas');canvas.width=840;canvas.height=600;
   var cx=canvas.getContext('2d');
-  if(!cx){show('🎬 مش قادر أجهز لوحة التسجيل في المتصفح ده.');return;}
-  var rec;
-  try{rec=new MediaRecorder(canvas.captureStream(30),mime?{mimeType:mime}:undefined);}
-  catch(e){try{rec=new MediaRecorder(canvas.captureStream(30));}catch(e2){
-    show('🎬 تسجيل الفيديو مش مدعوم في المتصفح ده — جرّب كروم، أو استخدم «صورة الحل».');return;}}
-  zpRecording=true; btn.disabled=true;
-  show('<b>🎬 بسجّل فيديو التجربة…</b> ٤ ثواني من حركة التيار.');
-  var chunks=[],frames=0,errors=0,stopped=false;
-  function cleanup(){zpRecording=false;btn.disabled=false;}
-  rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
-  rec.onerror=function(){cleanup();show('🎬 التسجيل وقف بخطأ — جرّب تاني، أو استخدم «صورة الحل».');};
+  var stream=canvas.captureStream(30);
+  var rec; try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){rec=new MediaRecorder(stream);}
+  var chunks=[];rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
   rec.onstop=function(){
-    cleanup();
-    var type=rec.mimeType||mime||'video/webm';
-    var blob=new Blob(chunks,{type:type});
-    if(!blob.size||!frames){show('🎬 الفيديو طلع فاضي — جرّب تاني وخلي الدائرة شغالة.');return;}
-    var ext=type.indexOf('mp4')>=0?'mp4':'webm';
-    var file=null;
-    try{file=new File([blob],'zlab-circuit.'+ext,{type:type});}catch(e){}
-    if(zpVideoURL)URL.revokeObjectURL(zpVideoURL);
-    zpVideoURL=URL.createObjectURL(blob);
-    /* share needs a FRESH tap (user activation expires during recording) */
-    show('<b>🎬 الفيديو جاهز ('+ext.toUpperCase()+')</b><br>'
-      +'<video src="'+zpVideoURL+'" controls playsinline style="width:100%;border-radius:12px;margin:8px 0"></video>'
-      +'<div class="zp-grid"><button id="zpVidShare">📤 شارك الفيديو</button>'
-      +'<button id="zpVidDl">⬇️ نزّل الفيديو</button></div><p id="zpVidMsg"></p>');
-    function download(){
-      var a=document.createElement('a');a.href=zpVideoURL;a.download='zlab-circuit.'+ext;
-      document.body.appendChild(a);a.click();a.remove();
-      $('zpVidMsg').textContent='✅ اتنزّل — ابعته واتساب أو ارفعه على قناتك.';
+    var blob=new Blob(chunks,{type:'video/webm'});
+    var file=new File([blob],'zlab-circuit.webm',{type:'video/webm'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({title:'تجربة Z LAB',files:[file]}).catch(function(){});
+      show('<b>🎬 الفيديو جاهز</b> — اختار تبعته فين من قائمة المشاركة.');
+    }else{
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zlab-circuit.webm';a.click();
+      show('<b>🎬 الفيديو اتنزّل ✅</b> ابعته واتساب أو ارفعه على قناتك.');
     }
-    $('zpVidDl').onclick=download;
-    $('zpVidShare').onclick=function(){
-      if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
-        navigator.share({title:'تجربة Z LAB',files:[file]}).then(function(){
-          $('zpVidMsg').textContent='✅ اتشارك!';
-        },function(e){if(!e||e.name!=='AbortError')download();});
-      }else download();
-    };
   };
-  try{rec.start(200);}catch(e){cleanup();show('🎬 مش قادر أبدأ التسجيل — جرّب تاني.');return;}
-  var deadline=Date.now()+4000;
+  rec.start();
+  var start=Date.now();
   (function frame(){
-    if(stopped)return;
-    if(Date.now()>=deadline||errors>10){
-      stopped=true;
-      try{if(rec.state!=='inactive')rec.stop();}catch(e){cleanup();}
-      return;
-    }
-    var url;
-    try{url=boardFrameURL(board);}catch(e){errors++;requestAnimationFrame(frame);return;}
+    var xml=new XMLSerializer().serializeToString(board);
     var img=new Image();
     img.onload=function(){
-      URL.revokeObjectURL(url);frames++;
       cx.fillStyle='#0a1730';cx.fillRect(0,0,840,600);
       cx.drawImage(img,0,0,840,600);
       cx.fillStyle='#e9c25e';cx.font='bold 30px sans-serif';cx.textAlign='center';
       cx.fillText('Z LAB · MR. Z KEY',420,575);
-      requestAnimationFrame(frame);
+      if(Date.now()-start<4000)requestAnimationFrame(frame);else rec.stop();
     };
-    img.onerror=function(){URL.revokeObjectURL(url);errors++;requestAnimationFrame(frame);};
-    img.src=url;
+    img.onerror=function(){if(Date.now()-start<4000)requestAnimationFrame(frame);else rec.stop();};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
   })();
 };
 
 /* 11) sound + vibration */
 wireSound($('zpSoundBtn'),function(){
-  var I=(LS()&&!LS().error)?Math.abs(LS().batteryI):0;
-  return Math.log1p(I)/Math.log1p(5); /* 0A->0, ~5A->1, clamped in wireSound */
+  return (LS()&&!LS().error)?Math.abs(LS().batteryI):1;
 });
 
 /* 12) adaptive generator (verified templates) */
@@ -2557,41 +1913,33 @@ var TEMPLATES={
    return{q:'جهد '+V+'V على مقاومة '+R+'Ω. التيار بالملي أمبير؟',ans:V/R*1000,unit:'mA',why:'I=V/R='+(V/R)+'A = '+(V/R*1000)+'mA.'};},
  'branch':function(r){var V=pick(r,[12,24]),a=pick(r,[3,4,6]),b=pick(r,[6,12]);
    return{q:'فرعان توازي '+a+'Ω و'+b+'Ω على بطارية '+V+'V. تيار فرع الـ'+a+'Ω؟',ans:V/a,unit:'A',why:'جهد الفرع = جهد البطارية، I=V/R='+V+'/'+a+'.'};},
- 'sign':function(r){var V=pick(r,[12,18,24]),R=pick(r,[3,4,6]);
-   return{q:'بطارية '+V+'V ومقاومة '+R+'Ω. التيار الكلي الخارج من القطب الموجب (بالمقدار والإشارة الموجبة)؟',ans:V/R,unit:'A',why:'I=V/R='+V+'/'+R+' وموجب في اتجاه خروجه من القطب الموجب.'};},
- 'swap':function(r){var V=pick(r,[12,20,24]),R=pick(r,[4,5,6]);
-   return{q:'المقاومة المكافئة لدائرة '+R+'Ω على بطارية '+V+'V. التيار الكلي (مش المقاومة!)؟',ans:V/R,unit:'A',why:'رتّب: Req معطاة، وI=V/Req='+V+'/'+R+'.'};},
  'calc':function(r){var V=pick(r,[12,20,24]),s=pick(r,[2,4]),a=pick(r,[6,12]),b=pick(r,[3,6]);
    var req=s+a*b/(a+b);return{q:'بطارية '+V+'V، مقاومة '+s+'Ω توالي مع توازي '+a+'Ω و'+b+'Ω. التيار الكلي؟',ans:V/req,unit:'A',why:'اختزل التوازي الأول ثم ضيف التوالي: Req='+req.toFixed(2)+'Ω.'};}
 };
 function pick(r,arr){return arr[Math.floor(r()*arr.length)];}
 $('zpAdaptiveBtn').onclick=function(){
-  var list=mistakes().filter(function(m){return !m.done;}),kind='calc';
+  var list=mistakes(),kind='calc';
   if(list.length){
-    var counts={};list.forEach(function(m){var t=m.type==='arithmetic'?'calc':m.type;counts[t]=(counts[t]||0)+1;});
+    var counts={};list.forEach(function(m){counts[m.type]=(counts[m.type]||0)+1;});
     kind=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];})[0];
     if(!TEMPLATES[kind])kind='calc';
   }
-  var KIND_AR={'series-mixup':'توالي/توازي','parallel-mixup':'توالي/توازي','internal':'مقاومة داخلية','units':'وحدات','branch':'تيار فرع','sign':'إشارة','swap':'تبديل التيار والمقاومة','calc':'حساب واختزال'};
   var item=TEMPLATES[kind](Math.random);
-  show('<b>🧠 مسألة على قد غلطتك</b> <span class="zp-tag">'+esc(KIND_AR[kind]||kind)+'</span><br>'+esc(item.q)
+  show('<b>🧠 مسألة على قد غلطتك</b> <span class="zp-tag">'+esc(kind)+'</span><br>'+esc(item.q)
     +'<div style="margin-top:10px"><input type="number" step="any" inputmode="decimal" id="zpAdAns" placeholder="؟"> '+esc(item.unit)
     +' <button id="zpAdCheck">صحّح</button></div><p id="zpAdMsg"></p>'
     +'<button id="zpAdNext" style="width:100%">مسألة تانية 🔄</button>');
-  var checked=false;
   $('zpAdCheck').onclick=function(){
-    if(checked)return;
     var v=parseFloat($('zpAdAns').value);
-    if(isNaN(v)){$('zpAdMsg').innerHTML='✏️ اكتب رقم الأول وبعدين صحّح.';return;}
-    checked=true;
     var ok=!isNaN(v)&&Math.abs(v-item.ans)/Math.max(Math.abs(item.ans),1e-9)<=0.03;
     $('zpAdMsg').innerHTML=ok?'🎉 <b>صح!</b> '+esc(item.why)
       :'❌ الصح <b>'+item.ans.toFixed(2)+' '+esc(item.unit)+'</b> — '+esc(item.why);
-    if(!ok)logMistake({lesson:'٣ث كهربية — تدريب متكيف',type:kind,title:'غلطة '+(KIND_AR[kind]||kind),detail:item.q+' إجابتك '+v+' والصح '+item.ans.toFixed(2)+item.unit+'. '+item.why,preset:null});
+    if(!ok)logMistake({lesson:'٣ث كهربية — تدريب متكيف',type:kind,title:'غلطة '+kind,detail:item.q+' إجابتك '+v+' والصح '+item.ans.toFixed(2)+item.unit+'. '+item.why,preset:null});
   };
   $('zpAdNext').onclick=function(){$('zpAdaptiveBtn').click();};
 };
 })();
+
 </script>
 <!-- /ZLAB-PLUS -->
 <!-- ZLAB-RULES -->
@@ -3088,28 +2436,27 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
   var css = document.createElement("style");
   css.textContent =
-    "html,body{overflow-x:clip!important}" +
     ".zln-bar{position:sticky;top:0;z-index:99990;display:flex;align-items:center;gap:10px;" +
     "padding:8px 12px;background:rgba(7,17,38,.96);backdrop-filter:blur(8px);" +
     "border-bottom:1px solid rgba(212,175,55,.45);font-family:inherit;direction:rtl}" +
     ".zln-btn{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f3d27a,#d4af37);" +
-    "color:#1a1405;border:0;border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px;font-weight:800;" +
+    "color:#1a1405;border:0;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;" +
     "cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(212,175,55,.35)}" +
     ".zln-btn:active{transform:scale(.97)}" +
     ".zln-cur{color:#f3d27a;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     ".zln-brand{margin-inline-start:auto;color:#9fb6dd;font-size:12px;font-weight:700;letter-spacing:1px;white-space:nowrap}" +
-    ".zln-back{position:fixed;inset:0;background:rgba(3,8,20,.62);z-index:99991;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s linear .22s}" +
-    ".zln-back.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}" +
+    ".zln-back{position:fixed;inset:0;background:rgba(3,8,20,.62);z-index:99991;opacity:0;pointer-events:none;transition:opacity .22s}" +
+    ".zln-back.on{opacity:1;pointer-events:auto}" +
     ".zln-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(86vw,340px);z-index:99992;" +
     "background:linear-gradient(180deg,#0a1a3a,#071126);border-left:1px solid rgba(212,175,55,.5);" +
-    "transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;direction:rtl;overflow-y:auto;" +
+    "transform:translateX(105%);transition:transform .25s ease;direction:rtl;overflow-y:auto;" +
     "padding:16px 14px 28px;box-sizing:border-box;font-family:inherit}" +
-    ".zln-drawer.on{transform:translateX(0);visibility:visible;transition:transform .25s ease}" +
+    ".zln-drawer.on{transform:translateX(0)}" +
     ".zln-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}" +
     ".zln-title{color:#f3d27a;font-size:19px;font-weight:900}" +
     ".zln-sub{color:#9fb6dd;font-size:13px;margin:0 0 14px}" +
     ".zln-x{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(212,175,55,.4);" +
-    "border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;font-size:17px;cursor:pointer}" +
+    "border-radius:999px;width:36px;height:36px;font-size:17px;cursor:pointer}" +
     ".zln-item{display:flex;gap:11px;align-items:flex-start;text-decoration:none;padding:12px 12px;" +
     "border:1px solid rgba(120,160,230,.22);border-radius:14px;margin-bottom:9px;background:rgba(255,255,255,.035)}" +
     ".zln-item:active{background:rgba(212,175,55,.16)}" +
@@ -3125,7 +2472,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   var bar = document.createElement("div");
   bar.className = "zln-bar";
   bar.innerHTML =
-    '<button class="zln-btn" id="zlnOpen" aria-label="فتح قائمة المعامل" aria-expanded="false" aria-controls="zlnDrawer">☰ القائمة</button>' +
+    '<button class="zln-btn" id="zlnOpen" aria-label="فتح قائمة المعامل">☰ القائمة</button>' +
     '<span class="zln-cur">' + curName + "</span>" +
     '<span class="zln-brand">Z LAB · MR. Z KEY</span>';
 
@@ -3133,7 +2480,6 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   var drawer = document.createElement("nav");
   drawer.className = "zln-drawer"; drawer.id = "zlnDrawer";
   drawer.setAttribute("aria-label", "قائمة معامل Z LAB");
-  drawer.inert = true;
   var html =
     '<div class="zln-head"><span class="zln-title">☰ معامل Z LAB</span>' +
     '<button class="zln-x" id="zlnClose" aria-label="إغلاق القائمة">✕</button></div>' +
@@ -3153,15 +2499,10 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.appendChild(back);
     document.body.appendChild(drawer);
-    var btn = document.getElementById("zlnOpen");
     function open(v) {
       drawer.classList.toggle("on", v);
       back.classList.toggle("on", v);
-      drawer.inert = !v;
-      btn.setAttribute("aria-expanded", v ? "true" : "false");
       document.body.style.overflow = v ? "hidden" : "";
-      if (v) document.getElementById("zlnClose").focus();
-      else if (drawer.contains(document.activeElement)) btn.focus();
     }
     document.getElementById("zlnOpen").addEventListener("click", function () { open(true); });
     document.getElementById("zlnClose").addEventListener("click", function () { open(false); });
@@ -3177,9 +2518,10 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 <!-- /ZLAB-NAV -->
 <!-- ZLAB-STEPS -->
 <script>
-/* Z LAB — compact premium layout + steps carousel (all labs)
-   Saleh «التنسيق 0»: ONE step visible at a time, sticky stage, compact
-   sliders, duplicated law/why blocks removed (steps contain them). */
+/* Z LAB — الخطوات تحت بتحصل مع الحركة (كل المعامل)
+   Steps below the drawing advance in sync with the experiment animation:
+   play auto-advances, prev/next + click-a-step sync both ways, the matching
+   part of the page (stage/controls/law/subs/result/why/trap) lights up. */
 (function () {
   'use strict';
   if (window.__zlabSteps) return; window.__zlabSteps = true;
@@ -3190,61 +2532,28 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
   var css = document.createElement('style');
   css.textContent = [
-    /* ---- compact page: kill duplicated blocks, shrink everything ---- */
-    '#panel .law,#panel .why{display:none!important}',
-    '#panel .exp-idea{display:none}',
-    '#panel .exp-title{font-size:20px;line-height:1.35;margin-top:2px}',
-    '#panel .grade-badge,#panel .exp-grade{margin-bottom:4px;padding:2px 10px;font-size:11.5px}',
-    '#panel .stage{position:sticky;top:52px;z-index:15;margin-top:10px;border-radius:20px}',
-    '#panel .stage canvas{height:196px!important}',
-    '.top{padding:8px 0 2px!important}.top img{width:34px!important;height:34px!important}.top .tt h1{font-size:15px!important}.top .tt .sig{font-size:13px!important}',
-    '#panel .controls{margin-top:10px;border-radius:20px;padding:2px 14px 8px}',
-    '#panel .ctl{padding:7px 0 5px}',
-    '#panel .ctl-head{margin-bottom:0}',
-    '#panel .ctl-head label{font-size:14px}',
-    '#panel .val{min-width:74px;padding:3px 9px;font-size:14px;border-radius:10px}',
-    '#panel input[type=range]{height:34px;min-height:34px!important}',
-    '#panel .ends{display:none}',
-    '#panel .seg{padding:8px 0 6px;gap:6px}',
-    '#panel .seg button{min-height:42px;font-size:14px;border-radius:12px}',
-    '#panel .ideas{margin-top:10px;border-radius:20px;padding:12px 14px}',
-    '#panel .ideas h3{font-size:15px}',
-    '#panel .ideas .src{display:none}',
-    '#panel .idea-btns{margin-top:9px;gap:7px}',
-    '#panel .idea-btn{min-height:40px;padding:7px 12px;font-size:13.5px;border-radius:11px}',
-    '#panel .idea-box{margin-top:10px;padding:12px 14px;line-height:1.85;font-size:14.5px}',
-    '.chips{position:static!important;padding:8px 2px 6px!important}.chip{min-height:38px!important;padding:0 13px!important;font-size:13.5px!important}',
-    '#zlab-playback{margin:8px 0 0!important;padding:8px!important;border-radius:16px!important}',
-    '#zlab-playback button{min-height:42px!important;padding:5px 6px!important;font-size:12.5px!important;border-radius:11px!important}',
-    /* ---- steps carousel: one step at a time ---- */
-    '.zst{margin:10px 0 0;padding:12px 14px;border-radius:20px;background:linear-gradient(165deg,rgba(56,189,248,.10),rgba(255,255,255,.03));border:1.5px solid rgba(56,189,248,.4);box-shadow:0 16px 36px rgba(0,0,0,.35)}',
-    '.zst-head{display:flex;align-items:center;gap:8px}',
-    '.zst-head b{font-size:15px}',
-    '.zst-prog{margin-inline-start:auto;font-weight:900;color:#7dd3fc;font-size:12.5px;white-space:nowrap}',
-    '.zst-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin:8px 0 10px;overflow:hidden}',
+    '.zst{margin:14px 0;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1.5px solid rgba(56,189,248,.35)}',
+    '.zst-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+    '.zst-head b{font-size:16px}',
+    '.zst-prog{margin-inline-start:auto;font-weight:900;color:#7dd3fc;font-size:13.5px}',
+    '.zst-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin:10px 0;overflow:hidden}',
     '.zst-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#e9c25e)}',
     '.zst-bar.run i{animation:zstfill linear forwards}',
     '@keyframes zstfill{from{width:0}to{width:100%}}',
-    '.zst ol{list-style:none;margin:0;padding:0}',
-    '.zst li{display:none;gap:10px;align-items:flex-start;min-height:104px;padding:12px;border-radius:16px;background:rgba(6,13,31,.45);border:1.5px solid transparent;line-height:1.8}',
-    '.zst li.on{display:flex;animation:zstin .32s cubic-bezier(.22,.9,.3,1)}',
-    '@keyframes zstin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
-    '.zst li .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;margin-top:2px}',
-    '.zst li .t{font-weight:900;display:block;font-size:15.5px}',
+    '.zst-ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}',
+    '.zst-ctl button{min-height:48px;flex:1;border-radius:14px;border:1.5px solid rgba(233,194,94,.5);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;padding:8px}',
+    '.zst-ctl button.zst-play{background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;border:none}',
+    '.zst ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}',
+    '.zst li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1.5px solid transparent;cursor:pointer;opacity:.55;transition:opacity .3s,border-color .3s,background .3s;line-height:1.85}',
+    '.zst li .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:rgba(255,255,255,.12);font-size:14px;margin-top:2px}',
+    '.zst li.on{opacity:1;background:rgba(56,189,248,.10)}',
+    '.zst li .t{font-weight:900;display:block}',
     '.zst li .b{font-size:15px;overflow-wrap:anywhere}',
     '.zst li .b .fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px}',
-    '.zst li .b .fr .t{border-bottom:2px solid currentColor;padding:0 6px;font-weight:800;font-size:15px}',
+    '.zst li .b .fr .t{border-bottom:2px solid currentColor;padding:0 6px;font-weight:800}',
     '.zst li .b .fr .b{padding:0 6px;font-size:14px}',
-    '.zst-dots{display:flex;justify-content:center;gap:7px;margin:11px 0 9px}',
-    '.zst-dots button{width:26px;height:26px;min-height:26px!important;border-radius:50%;border:none;padding:0;cursor:pointer;background:rgba(255,255,255,.16);color:#dbe7ff;font-family:inherit;font-size:11.5px;font-weight:900;transition:all .2s}',
-    '.zst-dots button.on{transform:scale(1.22);color:#101a30}',
-    '.zst-ctl{display:flex;gap:8px}',
-    '.zst-ctl button{min-height:44px;border-radius:13px;border:1.5px solid rgba(233,194,94,.5);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;padding:7px 10px}',
-    '.zst-ctl .zst-prev,.zst-ctl .zst-next{flex:0 0 64px;font-size:18px}',
-    '.zst-ctl button.zst-play{flex:1;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;border:none}',
-    '.zst .guess-btn{width:100%;margin-top:10px;min-height:44px}',
-    '.zst-hl{outline:2.5px solid var(--zst-c,#38bdf8)!important;outline-offset:3px;box-shadow:0 0 26px -4px var(--zst-c,#38bdf8);border-radius:16px;transition:box-shadow .3s}',
-    '@media (prefers-reduced-motion:reduce){.zst-bar.run i{animation:none;width:100%}.zst li.on{animation:none}}'
+    '.zst-hl{outline:2.5px solid var(--zst-c,#38bdf8)!important;outline-offset:3px;box-shadow:0 0 26px -4px var(--zst-c,#38bdf8);border-radius:14px;transition:box-shadow .3s}',
+    '@media (prefers-reduced-motion:reduce){.zst-bar.run i{animation:none;width:100%}}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -3257,7 +2566,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     var law = q('#law', panel), hidden = law && law.classList.contains('hidden-ans');
     var idea = q('.exp-idea', panel), formula = q('.formula', panel), subs = q('#subs', panel),
         result = q('#result', panel), runit = q('#runit', panel), friendly = q('#friendly', panel),
-        why = q('.why p', panel), trap = q('.trap', panel);
+        why = q('.why p', panel), trap = q('.trap', panel), controls = q('.controls', panel);
     var givens = qa('.ctl', panel).map(function (c) {
       var lab = txt(q('label', c)), val = txt(q('.val', c));
       return lab && val ? '<b>' + esc(lab) + '</b> = ' + esc(val) : '';
@@ -3265,38 +2574,35 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     var mask = 'خمّن الأول… وبعدين دوس «أظهر النتيجة» عشان الخطوة دي تظهر.';
     var out = [];
     out.push({ t: '👀 بص على الحركة', b: idea ? idea.innerHTML : '', target: '.stage' });
-    if (givens) out.push({ t: '🎚️ المعطيات اللي في إيدك', b: givens + '<br>حرّك السلايدرات تحت وشوف الحركة والقيم بتتغير معاك لحظة بلحظة.', target: '.controls' });
-    out.push({ t: '📐 القانون', b: hidden ? mask : (formula ? formula.innerHTML : ''), target: '.stage' });
-    out.push({ t: '✍️ التعويض خطوة بخطوة', b: hidden ? mask : (subs ? subs.innerHTML : ''), target: '.stage' });
-    out.push({ t: '✅ النتيجة', b: hidden ? mask : ('<b style="font-size:19px">' + (result ? result.innerHTML : '') + '</b> ' + esc(txt(runit)) + (txt(friendly) ? '<br>' + esc(txt(friendly)) : '')), target: '.stage' });
-    if (why) out.push({ t: '💡 ليه بيحصل كده؟', b: why.innerHTML, target: '.stage' });
-    if (trap) out.push({ t: '⚠️ فخ الامتحان', b: trap.innerHTML.replace(/^\s*<b>فخ الامتحان:<\/b>\s*/, ''), target: '.stage' });
+    if (givens) out.push({ t: '🎚️ المعطيات اللي في إيدك', b: givens + '<br>حرّك السلايدرات وشوف الحركة والقيم بتتغير معاك لحظة بلحظة.', target: '.controls' });
+    out.push({ t: '📐 القانون', b: hidden ? mask : (formula ? formula.innerHTML : ''), target: '.formula' });
+    out.push({ t: '✍️ التعويض خطوة بخطوة', b: hidden ? mask : (subs ? subs.innerHTML : ''), target: '#subs' });
+    out.push({ t: '✅ النتيجة', b: hidden ? mask : ('<b>' + (result ? result.innerHTML : '') + '</b> ' + esc(txt(runit)) + (txt(friendly) ? '<br>' + esc(txt(friendly)) : '')), target: '#result' });
+    if (why) out.push({ t: '💡 ليه بيحصل كده؟', b: why.innerHTML, target: '.why' });
+    if (trap) out.push({ t: '⚠️ فخ الامتحان', b: trap.innerHTML.replace(/^\s*<b>فخ الامتحان:<\/b>\s*/, ''), target: '.trap' });
     return out;
   }
 
   function clearHl(panel) { qa('.zst-hl', panel).forEach(function (el) { el.classList.remove('zst-hl'); }); }
 
-  function show(i) {
+  function show(i, scroll) {
     var panel = q('#panel'); if (!panel || !card || !steps.length) return;
     idx = Math.max(0, Math.min(steps.length - 1, i));
     qa('li', card).forEach(function (li, j) {
       li.classList.toggle('on', j === idx);
       li.style.borderColor = j === idx ? COLORS[j % COLORS.length] : 'transparent';
-      var n = q('.n', li); if (n) { n.style.background = COLORS[j % COLORS.length]; n.style.color = '#101a30'; }
-    });
-    qa('.zst-dots button', card).forEach(function (d, j) {
-      d.classList.toggle('on', j === idx);
-      d.style.background = j === idx ? COLORS[j % COLORS.length] : 'rgba(255,255,255,.16)';
+      var n = q('.n', li); if (n) { n.style.background = j === idx ? COLORS[j % COLORS.length] : 'rgba(255,255,255,.12)'; n.style.color = j === idx ? '#101a30' : ''; }
     });
     q('.zst-prog', card).textContent = 'خطوة ' + (idx + 1) + ' من ' + steps.length;
-    q('.zst-prev', card).style.opacity = idx === 0 ? .35 : 1;
-    q('.zst-next', card).style.opacity = idx === steps.length - 1 ? .35 : 1;
     clearHl(panel);
     var target = q(steps[idx].target, panel);
     if (target) { target.style.setProperty('--zst-c', COLORS[idx % COLORS.length]); target.classList.add('zst-hl'); }
+    var stage = q('.stage', panel);
+    if (stage && steps[idx].target !== '.stage') { stage.style.setProperty('--zst-c', COLORS[idx % COLORS.length]); stage.classList.add('zst-hl'); }
     var bar = q('.zst-bar', card);
     bar.classList.remove('run'); void bar.offsetWidth;
     if (playing) { bar.querySelector('i').style.animationDuration = DUR + 'ms'; bar.classList.add('run'); }
+    if (scroll) { var li = qa('li', card)[idx]; if (li) li.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }
 
   function stop() {
@@ -3306,7 +2612,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   function tick() {
     if (!playing) return;
     if (idx >= steps.length - 1) { stop(); return; }
-    show(idx + 1);
+    show(idx + 1, true);
     timer = setTimeout(tick, DUR);
   }
   function play() {
@@ -3314,11 +2620,11 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     if (idx >= steps.length - 1) idx = 0;
     playing = true;
     q('.zst-play', card).textContent = '⏸ وقّف';
-    show(idx);
+    show(idx, true);
     timer = setTimeout(tick, DUR);
   }
 
-  function render() {
+  function render(keepIdx) {
     var panel = q('#panel'); if (!panel) return;
     var stage = q('.stage', panel); if (!stage) return;
     var title = txt(q('.exp-title', panel));
@@ -3327,50 +2633,35 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     if (!card || !document.contains(card)) {
       card = document.createElement('section');
       card.className = 'zst'; card.setAttribute('aria-label', 'خطوات الحل مع الحركة');
-      card.innerHTML = '<div class="zst-head"><b>🎬 الخطوات مع الحركة</b><span class="zst-prog"></span></div>' +
-        '<div class="zst-bar"><i></i></div><ol></ol><div class="zst-dots"></div>' +
-        '<div class="zst-ctl"><button type="button" class="zst-prev" aria-label="الخطوة اللي فاتت">⏮</button>' +
+      card.innerHTML = '<div class="zst-head"><b>🎬 الخطوات تحت… مع الحركة</b><span class="zst-prog"></span></div>' +
+        '<div class="zst-bar"><i></i></div>' +
+        '<div class="zst-ctl"><button type="button" class="zst-prev">⏮ اللي فاتت</button>' +
         '<button type="button" class="zst-play">▶ شغّل الخطوات مع الحركة</button>' +
-        '<button type="button" class="zst-next" aria-label="الخطوة الجاية">⏭</button></div>' +
-        '<div class="zst-guess"></div>';
-      q('.zst-prev', card).onclick = function () { stop(); show(idx - 1); };
-      q('.zst-next', card).onclick = function () { stop(); show(idx + 1); };
+        '<button type="button" class="zst-next">الجاية ⏭</button></div><ol></ol>';
+      q('.zst-prev', card).onclick = function () { stop(); show(idx - 1, true); };
+      q('.zst-next', card).onclick = function () { stop(); show(idx + 1, true); };
       q('.zst-play', card).onclick = play;
-      var tx = null;
-      card.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
-      card.addEventListener('touchend', function (e) {
-        if (tx == null) return;
-        var dx = e.changedTouches[0].clientX - tx; tx = null;
-        if (Math.abs(dx) < 42) return;
-        stop(); show(idx + (dx > 0 ? 1 : -1)); /* RTL: swipe right = next */
-      }, { passive: true });
     }
     if (card.previousElementSibling !== stage) stage.insertAdjacentElement('afterend', card);
-    /* guess button lives in the hidden .law block — rescue it into the card */
-    var gb = q('#guessBtn', panel), slot = q('.zst-guess', card);
-    if (gb && gb.parentNode !== slot) slot.appendChild(gb);
     var ol = q('ol', card);
     ol.innerHTML = steps.map(function (s, j) {
       return '<li data-j="' + j + '"><span class="n">' + (j + 1) + '</span><span><span class="t">' + s.t + '</span><span class="b">' + s.b + '</span></span></li>';
     }).join('');
-    q('.zst-dots', card).innerHTML = steps.map(function (s, j) {
-      return '<button type="button" data-j="' + j + '" aria-label="خطوة ' + (j + 1) + '">' + (j + 1) + '</button>';
-    }).join('');
-    qa('.zst-dots button', card).forEach(function (d) {
-      d.onclick = function () { stop(); show(+d.dataset.j); };
+    qa('li', card).forEach(function (li) {
+      li.onclick = function () { stop(); show(+li.dataset.j, false); };
     });
-    show(idx);
+    show(keepIdx ? idx : idx, false);
   }
 
   var debounce = null, rendering = false;
   function schedule() {
     if (rendering) return;
     clearTimeout(debounce);
-    debounce = setTimeout(function () { rendering = true; try { render(); } finally { rendering = false; } }, 120);
+    debounce = setTimeout(function () { rendering = true; try { render(true); } finally { rendering = false; } }, 120);
   }
   function init() {
     var panel = q('#panel'); if (!panel) { setTimeout(init, 300); return; }
-    render();
+    render(false);
     new MutationObserver(function (muts) {
       var relevant = muts.some(function (m) {
         if (card && (m.target === card || card.contains(m.target))) return false;
@@ -3386,5 +2677,5 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
 </script>
 <!-- /ZLAB-STEPS -->
-</body>
+<!-- ZLAB-IMPROVE --><script src="../zlab-ux.js?v=1" defer></script><script src="../zlab-learn2.js?v=1" defer></script><script src="../zlab-welcome.js?v=1" defer></script><script src="../zlab-share.js?v=1" defer></script><div dir="rtl" style="max-width:880px;margin:14px auto;padding:0 16px"><a href="laws.html" style="display:block;text-align:center;padding:14px;border:1.5px solid rgba(233,194,94,.55);border-radius:16px;color:#e9c25e;font-weight:900;text-decoration:none">📄 ورقة قوانين المعمل — اطبعها أو احفظها PDF</a></div></body>
 </html>
