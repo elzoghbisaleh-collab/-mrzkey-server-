@@ -603,6 +603,7 @@ function loop(t){
 }
 render(); requestAnimationFrame(loop);
 </script>
+
 <!-- ZLAB-PLUS -->
 <script>
 /* Z LAB Plus — ideas 2,3,4,8,10,11,12 (Saleh approved) */
@@ -642,6 +643,9 @@ css.textContent=[
 ].join('');
 document.head.appendChild(css);
 
+function ST(){return (window.CS&&CS.getState)?CS.getState():{};}
+function LS(){return ST().lastSolve;}
+function CMPS(){return ST().comps||[];}
 var isCircuit=!!$('board'), isHub=!isCircuit&&!!document.querySelector('a[href*="circuit-solver"]'), isMag=!!$('law')||/magnetism/.test(location.pathname);
 
 /* ---------- 2+3: notebook & spaced repetition (hub card) ---------- */
@@ -737,14 +741,15 @@ function show(html){panel.innerHTML=html;panel.classList.add('open');panel.scrol
 var reveal=$('revealBtn');
 if(reveal)reveal.addEventListener('click',function(){
   try{
-    if(!window.lastSolve||lastSolve.error)return;
+    var lastSolve=LS(),comps=CMPS(); if(!lastSolve||lastSolve.error)return;
     var gi=parseFloat($('guessI').value),gr=parseFloat($('guessR').value);
     var It=Math.abs(lastSolve.batteryI),Rt=lastSolve.req;
-    var diag=(typeof diagnoseGuess==='function')?diagnoseGuess(gi,gr,lastSolve,comps):[];
+    var diag=(window.CS&&CS.diagnoseGuess)?CS.diagnoseGuess(gi,gr,lastSolve,comps):[];
     var wrongI=!isNaN(gi)&&Math.abs(gi-It)/Math.max(It,1e-9)>0.1;
     var wrongR=Rt&&!isNaN(gr)&&Math.abs(gr-Rt)/Math.max(Rt,1e-9)>0.1;
     if(wrongI||wrongR){
-      var p=(typeof PRESETS!=='undefined')?PRESETS.filter(function(x){return x.id===activePreset;})[0]:null;
+      var ap=document.querySelector('#presets .chip.active');var apId=ap?ap.getAttribute('data-preset'):null;
+      var p=(window.CS&&CS.PRESETS)?CS.PRESETS.filter(function(x){return x.id===apId;})[0]:null;
       logMistake({
         lesson:p?p.book:'٣ث كهربية — دائرة خاصة',
         type:diag.length?diag[0].kind:'calc',
@@ -752,7 +757,7 @@ if(reveal)reveal.addEventListener('click',function(){
         detail:(wrongI?('التيار: خمّنت '+gi+'A والصح '+It.toFixed(2)+'A. '):'')
               +(wrongR?('المكافئة: خمّنت '+gr+'Ω والصح '+Rt.toFixed(2)+'Ω. '):'')
               +(diag.length?diag[0].text:''),
-        preset:activePreset||null
+        preset:apId||null
       });
     }
   }catch(e){}
@@ -804,7 +809,7 @@ $('zpReviewBtn').onclick=function(){
     +'<div class="zp-grid"><button id="zpRevGo">▶ افتح المثال وخمّن</button><button id="zpRevOk">✅ حليتها صح</button><button id="zpRevNo" style="grid-column:1/-1">❌ لسه بغلط فيها</button></div>');
   $('zpRevGo').onclick=function(){
     if(m.preset){var chip=document.querySelector('[data-preset="'+m.preset+'"]');if(chip)chip.click();}
-    var gb=$('guessBtn'); if(gb&&!window.guessMode)gb.click();
+    var gb=$('guessBtn'); if(gb&&!ST().guessMode)gb.click();
     window.scrollTo({top:0,behavior:'smooth'});
   };
   $('zpRevOk').onclick=function(){advance(m.id,true);show('<b>✅ برافو!</b> الغلطة دي هترجع بعد فترة أطول (٣ ثم ٧ أيام) لحد ما تثبت، وبعدها تتشال من المراجعة.');};
@@ -815,7 +820,7 @@ $('zpReviewBtn').onclick=function(){
 $('zpDiscoverBtn').onclick=function(){
   var sol=$('solutionCard'),tab=$('tableCard');
   if(sol)sol.style.display='none'; if(tab)tab.style.display='none';
-  var firstR=(window.comps||[]).filter(function(c){return c.type==='R'||c.type==='VR';})[0];
+  var firstR=CMPS().filter(function(c){return c.type==='R'||c.type==='VR';})[0];
   show('<b>🔍 جرّب بنفسك قبل القانون</b><br>الحل والقانون مستخبيين. حرّك مقاومة أول فرع وشوف التيار الكلي بيتحرك إزاي:'
     +'<p style="font-size:20px;font-weight:900;text-align:center" id="zpDiscI">I = …</p>'
     +(firstR?'<label>المقاومة: <b id="zpDiscRV">'+firstR.value+'Ω</b></label><input type="range" id="zpDiscRange" min="1" max="30" step="1" value="'+firstR.value+'">':'')
@@ -823,19 +828,19 @@ $('zpDiscoverBtn').onclick=function(){
     +'<button data-a="inv">المقاومة تكبر ← التيار يقل</button><button data-a="dir">المقاومة تكبر ← التيار يكبر</button></div>'
     +'<p id="zpDiscMsg"></p><button id="zpDiscReveal" style="width:100%">اكشف القانون والحل 👀</button>');
   function upd(){
-    try{var s=solveCircuit(comps);$('zpDiscI').textContent='I = '+(s&&!s.error?Math.abs(s.batteryI).toFixed(2):'…')+' A';}catch(e){}
+    try{var s=CS.solveCircuit(CMPS());$('zpDiscI').textContent='I = '+(s&&!s.error?Math.abs(s.batteryI).toFixed(2):'…')+' A';}catch(e){}
   }
   upd();
   var rg=$('zpDiscRange');
-  if(rg)rg.oninput=function(){firstR.value=parseFloat(rg.value);$('zpDiscRV').textContent=rg.value+'Ω';if(typeof update==='function')update();upd();};
+  if(rg)rg.oninput=function(){firstR.value=parseFloat(rg.value);$('zpDiscRV').textContent=rg.value+'Ω';if(CS.update)CS.update();upd();};
   panel.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){
     $('zpDiscMsg').innerHTML=b.getAttribute('data-a')==='inv'
       ?'🎉 <b>صح!</b> دي العلاقة العكسية في قانون أوم: I = V/R — اكشف الحل وشوف التعويض.'
       :'👀 بص تاني على الأرقام وانت بتحرك المنزلق… التيار بيحصل له إيه؟';
   };});
   $('zpDiscReveal').onclick=function(){
-    if(sol)sol.style.display=''; if(tab&&window.lastSolve&&!lastSolve.error)tab.style.display='';
-    if(typeof update==='function')update();
+    if(sol)sol.style.display=''; if(tab&&LS()&&!LS().error)tab.style.display='';
+    if(CS.update)CS.update();
     show('<b>القانون:</b> I = V / R<sub>eq</sub> — كل ما المقاومة المكافئة تكبر، التيار الكلي يقل بنفس النسبة. الحل الكامل ظهر تحت خطوة بخطوة.');
   };
 };
@@ -843,7 +848,7 @@ $('zpDiscoverBtn').onclick=function(){
 /* 8) challenge */
 $('zpChallengeBtn').onclick=function(){
   try{
-    var link=location.origin+location.pathname+'#challenge='+encodeComps(comps);
+    var link=location.origin+location.pathname+'#challenge='+CS.encodeComps(CMPS());
     var text='⚔️ تحدي Z LAB: حل الدائرة دي في دقيقتين! خمّن التيار الكلي والمقاومة المكافئة.\n'+link;
     if(navigator.share)navigator.share({title:'تحدي Z LAB',text:text,url:link}).catch(function(){});
     else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){show('<b>⚔️ لينك التحدي اتنسخ ✅</b><br>ابعته لصاحبك — هيفتح الدائرة دي بمؤقت دقيقتين، ونتيجته هتظهر باسم Z LAB.');});
@@ -851,13 +856,13 @@ $('zpChallengeBtn').onclick=function(){
 };
 if(location.hash.indexOf('#challenge=')===0){
   try{
-    var ch=decodeComps(location.hash.slice(11));
+    var ch=CS.decodeComps(location.hash.slice(11));
     setTimeout(function(){
-      comps=ch; activePreset=null; if(typeof syncPresets==='function')syncPresets();
-      revealed=false; guessMode=true;
+      CS.loadComps(ch);
+      var gb2=$('guessBtn'); if(gb2&&!ST().guessMode)gb2.click();
       $('guessBox').classList.add('open');
       $('guessTitle').textContent='⚔️ تحدي Z LAB: حلها في دقيقتين!';
-      if(typeof update==='function')update();
+      if(CS.update)CS.update();
       var left=120,info=$('examInfo'),t0=Date.now();
       var iv=setInterval(function(){
         left--; info.textContent='⏱ وقت التحدي: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
@@ -869,7 +874,7 @@ if(location.hash.indexOf('#challenge=')===0){
         setTimeout(function(){
           show('<div style="text-align:center"><div style="font-size:30px;font-weight:900" dir="ltr">Z LAB ⚔️</div>'
             +'<b>نتيجة التحدي:</b> خلصت في '+secs+' ثانية من ١٢٠<br>'
-            +'التيار الكلي الصح: '+(lastSolve&&!lastSolve.error?Math.abs(lastSolve.batteryI).toFixed(2):'…')+'A'
+            +'التيار الكلي الصح: '+(LS()&&!LS().error?Math.abs(LS().batteryI).toFixed(2):'…')+'A'
             +'<br><button id="zpChShare" style="margin-top:10px">📤 شارك نتيجتك</button></div>');
           $('zpChShare').onclick=function(){
             var text='⚔️ تحدي Z LAB: خلصت الدائرة في '+secs+' ثانية! تقدر تكسر رقمي؟ '+location.href;
@@ -922,7 +927,7 @@ $('zpVideoBtn').onclick=function(){
 
 /* 11) sound + vibration */
 wireSound($('zpSoundBtn'),function(){
-  return (window.lastSolve&&!lastSolve.error)?Math.abs(lastSolve.batteryI):1;
+  return (LS()&&!LS().error)?Math.abs(LS().batteryI):1;
 });
 
 /* 12) adaptive generator (verified templates) */

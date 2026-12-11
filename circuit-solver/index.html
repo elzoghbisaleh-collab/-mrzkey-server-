@@ -317,7 +317,11 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
 
     <div id="photoPanel">
       <h3>📷 ارسم فوق صورة الدائرة</h3>
-      <p class="privacy">🔒 الصورة بتفضل على جهازك — مش بتتبعت لأي مكان.</p>
+      <p class="privacy">🔒 الرسم فوق الصورة بيخلي الصورة على جهازك. أما قراءة الذكاء الاصطناعي فبتبعت الصورة للخدمة عشان تترسم الدائرة تلقائيًا ⭐</p>
+      <div class="minirow" style="margin:0 0 8px">
+        <button class="mini" id="aiPhotoBtn" style="border-color:rgba(233,194,94,.65);color:#f5d76e">🤖 اقرأ الدائرة بالذكاء الاصطناعي ⭐</button>
+      </div>
+      <input type="file" id="aiPhotoFile" accept="image/*" capture="environment" hidden>
       <div class="minirow" style="margin:0 0 6px">
         <button class="mini" id="photoPick">🖼 اختار صورة</button>
         <button class="mini" id="photoDrag">✋ حرّك الصورة بالسحب</button>
@@ -340,7 +344,7 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
 
   <section class="card" id="premiumCard">
     <h2>⭐ Z LAB Premium</h2>
-    <p class="sub" id="premiumStatus">المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة بالذكاء الاصطناعي.</p>
+    <p class="sub" id="premiumStatus">المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة وتصحيح الحل بخط اليد بالذكاء الاصطناعي.</p>
     <div id="premiumForm" style="display:flex;gap:8px;flex-wrap:wrap">
       <input id="premiumCode" dir="ltr" placeholder="ZLAB-XXXX-XXXX-XX" autocomplete="off"
         style="flex:1;min-width:190px;font-size:16px;font-weight:800;text-align:center;padding:11px;border-radius:13px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:inherit">
@@ -351,6 +355,19 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
       <button class="action" id="genBtn"><span class="ic">🎟️</span>ولّد ١٠ أكواد (للمعلم)</button>
       <pre id="genOut" dir="ltr" style="white-space:pre-wrap;font-size:15px;line-height:1.9"></pre>
     </div>
+  </section>
+
+  <section class="card" id="correctCard">
+    <h2>📷 صحّح حلي ⭐</h2>
+    <p class="sub">صوّر حلك المكتوب بخط إيدك، والذكاء الاصطناعي هيراجعه خطوة خطوة ويقولك أول غلطة وقعت فيها وليه — من غير ما يديك الحل جاهز، عشان تصلّحها بنفسك.</p>
+    <textarea id="correctProblem" rows="2" placeholder="اكتب نص المسألة هنا (اختياري — بيساعد التصحيح يكون أدق)"
+      style="width:100%;box-sizing:border-box;font-size:15px;font-weight:600;padding:11px;border-radius:13px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:inherit;resize:vertical"></textarea>
+    <div class="minirow" style="margin-top:8px">
+      <button class="mini" id="correctBtn" style="border-color:rgba(233,194,94,.65);color:#f5d76e">📷 صوّر حلك وصحّحه</button>
+    </div>
+    <input type="file" id="correctFile" accept="image/*" capture="environment" hidden>
+    <img id="correctPreview" alt="صورة الحل" style="display:none;max-width:100%;border-radius:14px;margin-top:10px;border:1.5px solid var(--line)">
+    <div id="correctResult" aria-live="polite"></div>
   </section>
 
   <section class="card" id="guessBox">
@@ -386,6 +403,7 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
       <button class="action" id="guessBtn"><span class="ic">🎯</span>خمّن الأول</button>
       <button class="action" id="examBtn"><span class="ic">📝</span>وضع الامتحان</button>
       <button class="action" id="photoBtn"><span class="ic">📷</span>صورة الدائرة</button>
+      <button class="action" id="correctGoBtn"><span class="ic">✍️</span>صحّح حلي ⭐</button>
       <button class="action" id="voiceBtn"><span class="ic">🔊</span>اسمع الشرح</button>
       <button class="action" id="saveBtn"><span class="ic">💾</span>احفظ الدائرة</button>
       <button class="action" id="shareBtn"><span class="ic">🔗</span>رابط مشاركة</button>
@@ -1574,7 +1592,7 @@ function requirePremium(what){
 function syncPremium(){
   var on=premiumOn();
   $('premiumStatus').textContent=on?'⭐ البريميوم مفعّل على الجهاز ده — كل الأمثلة ووضع الامتحان مفتوحين.':
-    'المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة بالذكاء الاصطناعي.';
+    'المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة وتصحيح الحل بخط اليد بالذكاء الاصطناعي.';
   $('premiumForm').style.display=on?'none':'flex';
   document.querySelectorAll('#presets .chip').forEach(function(ch){
     var id=ch.getAttribute('data-preset');
@@ -1709,6 +1727,118 @@ $('phOpacity').addEventListener('input',function(){setPhotoOpacity(this.value/10
 $('phScale').addEventListener('input',function(){setPhotoScale(this.value/100);applyPhoto();syncPhotoSliders();});
 $('phX').addEventListener('input',function(){setPhotoOffset(+this.value,photo.y);applyPhoto();syncPhotoSliders();});
 $('phY').addEventListener('input',function(){setPhotoOffset(photo.x,+this.value);applyPhoto();syncPhotoSliders();});
+
+
+/* ---------- 🤖 ذكاء اصطناعي: قراءة الدائرة + تصحيح الحل بخط اليد ---------- */
+var AI_WORKER_URL='https://mrzkey-circuit-ai.mrzkey.workers.dev';
+function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function shrinkImage(file,cb){
+  var img=new Image();
+  img.onload=function(){
+    var scale=Math.min(1,1280/Math.max(img.width,img.height));
+    var cv=document.createElement('canvas');
+    cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    var url=cv.toDataURL('image/jpeg',0.85);
+    URL.revokeObjectURL(img.src);
+    cb(url.split(',')[1],url);
+  };
+  img.onerror=function(){cb(null,null);};
+  img.src=URL.createObjectURL(file);
+}
+function aiPost(payload){
+  return fetch(AI_WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)}).then(function(r){return r.json();});
+}
+/* قراءة الدائرة من صورة — عند الفشل: رسم فوق الصورة */
+$('aiPhotoBtn').addEventListener('click',function(){
+  if(!requirePremium('قراءة الدائرة بالذكاء الاصطناعي'))return;
+  $('aiPhotoFile').click();
+});
+$('aiPhotoFile').addEventListener('change',function(){
+  var file=this.files&&this.files[0]; this.value=''; if(!file)return;
+  var btn=$('aiPhotoBtn'),old=btn.textContent;
+  btn.disabled=true; btn.textContent='⏳ بنقرأ الدائرة…';
+  shrinkImage(file,function(b64,dataUrl){
+    if(!b64){btn.disabled=false;btn.textContent=old;showStatus('الصورة دي مش بتتفتح — جرّب صورة تانية.','err');return;}
+    aiPost({mode:'circuit',image:b64,mimeType:'image/jpeg'})
+      .then(function(d){
+        if(!d.ok)throw new Error(d.error||'حصلت مشكلة في قراءة الصورة.');
+        pushHistory(); comps=d.comps; pendingNode=null; closeEdit();
+        activePreset=null; syncPresets(); revealed=true; update();
+        var msg='اتقرت الدائرة من الصورة واتحلت ✅ راجع القيم والتوصيلات وعدّل أي حاجة بدوسة عليها.';
+        if(d.warnings&&d.warnings.length)msg+=' '+d.warnings.join(' ');
+        if(d.notes)msg+=' ملحوظة: '+d.notes;
+        showStatus(msg,'ok'); buzz(20);
+      })
+      .catch(function(e){
+        showStatus(e.message+' حطينالك الصورة تحت الشبكة عشان ترسم فوقها بنفسك 📷','err');
+        setPhoto(dataUrl); setPhotoOpacity(0.45); setPhotoScale(1); setPhotoOffset(0,0);
+        syncPhotoSliders(); render();
+        var p=$('photoPanel'); p.classList.add('open');
+        $('buildCard').scrollIntoView({behavior:'smooth',block:'start'});
+      })
+      .finally(function(){btn.disabled=false;btn.textContent=old;});
+  });
+});
+/* تصحيح الحل بخط اليد */
+function renderCorrection(d){
+  var box=$('correctResult'),h='';
+  var card=function(bg,bd,inner){return '<div style="margin-top:10px;padding:13px;border-radius:14px;background:'+bg+';border:1.5px solid '+bd+';text-align:right;line-height:1.9">'+inner+'</div>';};
+  if(d.readable===false){
+    h+=card('rgba(233,194,94,.10)','rgba(233,194,94,.45)',
+      '<b>👀 الخط مش واضح كفاية</b><br>'+escHtml(d.encouragement||'صوّر الحل بإضاءة أحسن وقرّب الكاميرا وحاول تاني.'));
+  }else if(d.all_correct){
+    h+=card('rgba(52,211,153,.12)','rgba(52,211,153,.5)',
+      '<b>🎉 حلك صح من أوله لآخره!</b>'+(d.encouragement?'<br>'+escHtml(d.encouragement):''));
+  }else if(d.first_error){
+    h+=card('rgba(248,113,113,.10)','rgba(248,113,113,.5)',
+      '<b>🔍 أول غلطة'+(d.first_error.step?' — عند الخطوة '+escHtml(d.first_error.step):'')+'</b>'+
+      (d.first_error.what?'<br><b>الغلطة:</b> '+escHtml(d.first_error.what):'')+
+      (d.first_error.cause?'<br><b>ليه غلط؟</b> '+escHtml(d.first_error.cause):'')+
+      (d.first_error.hint?'<br><b>💡 تلميح:</b> '+escHtml(d.first_error.hint):'')+
+      '<br><span style="font-weight:600">صلّح الخطوة دي وكمل بنفسك — وبعدين صوّر الحل تاني نتأكد مع بعض.</span>');
+  }
+  if(d.problem)h+=card('rgba(56,189,248,.08)','rgba(56,189,248,.35)','<b>المسألة زي ما فهمناها:</b> '+escHtml(d.problem));
+  if(d.steps&&d.steps.length){
+    var icon={ok:'✅',error:'❌',unclear:'⏸'};
+    h+=card('rgba(255,255,255,.04)','var(--line)','<b>مراجعة خطوة خطوة:</b>'+d.steps.map(function(s){
+      return '<div style="margin-top:7px">'+(icon[s.verdict]||'⏸')+' <b>خطوة '+escHtml(s.n)+':</b> '+escHtml(s.text)+
+        (s.note?'<br><span style="font-weight:500;opacity:.85">'+escHtml(s.note)+'</span>':'')+'</div>';}).join(''));
+  }
+  if(d.encouragement&&d.readable!==false&&!d.all_correct)
+    h+='<p style="margin-top:10px;font-weight:800">'+escHtml(d.encouragement)+'</p>';
+  box.innerHTML=h;
+}
+$('correctGoBtn').addEventListener('click',function(){
+  $('correctCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('correctBtn').addEventListener('click',function(){
+  if(!requirePremium('تصحيح الحل بخط اليد'))return;
+  $('correctFile').click();
+});
+$('correctFile').addEventListener('change',function(){
+  var file=this.files&&this.files[0]; this.value=''; if(!file)return;
+  var btn=$('correctBtn'),old=btn.textContent;
+  btn.disabled=true; btn.textContent='⏳ بنراجع حلك خطوة خطوة…';
+  $('correctResult').innerHTML='<p style="margin-top:10px;font-weight:800">⏳ لحظات… بنقرأ خطك ونراجع كل خطوة.</p>';
+  shrinkImage(file,function(b64,dataUrl){
+    if(!b64){btn.disabled=false;btn.textContent=old;
+      $('correctResult').innerHTML='<p style="margin-top:10px;font-weight:800">الصورة دي مش بتتفتح — جرّب صورة تانية.</p>';return;}
+    var pv=$('correctPreview'); pv.src=dataUrl; pv.style.display='block';
+    aiPost({mode:'correct',image:b64,mimeType:'image/jpeg',
+        problem:($('correctProblem').value||'').trim()})
+      .then(function(d){
+        if(!d.ok)throw new Error(d.error||'حصلت مشكلة في تصحيح الحل.');
+        renderCorrection(d); buzz(20);
+      })
+      .catch(function(e){
+        $('correctResult').innerHTML='<p style="margin-top:10px;font-weight:800">⚠️ '+escHtml(e.message)+'</p>';
+      })
+      .finally(function(){btn.disabled=false;btn.textContent=old;});
+  });
+});
 
 /* ---------- حفظ / مشاركة / صورة الحل / صوت ---------- */
 function refreshSaved(){
@@ -1924,6 +2054,7 @@ CS.setTool=setTool; CS.update=update; CS.flowPlay=flowPlay; CS.flowStop=flowStop
 CS.loadComps=function(c){comps=JSON.parse(JSON.stringify(c));update();};
 })();
 </script>
+
 <!-- ZLAB-PLUS -->
 <script>
 /* Z LAB Plus — ideas 2,3,4,8,10,11,12 (Saleh approved) */
@@ -1963,6 +2094,9 @@ css.textContent=[
 ].join('');
 document.head.appendChild(css);
 
+function ST(){return (window.CS&&CS.getState)?CS.getState():{};}
+function LS(){return ST().lastSolve;}
+function CMPS(){return ST().comps||[];}
 var isCircuit=!!$('board'), isHub=!isCircuit&&!!document.querySelector('a[href*="circuit-solver"]'), isMag=!!$('law')||/magnetism/.test(location.pathname);
 
 /* ---------- 2+3: notebook & spaced repetition (hub card) ---------- */
@@ -2058,14 +2192,15 @@ function show(html){panel.innerHTML=html;panel.classList.add('open');panel.scrol
 var reveal=$('revealBtn');
 if(reveal)reveal.addEventListener('click',function(){
   try{
-    if(!window.lastSolve||lastSolve.error)return;
+    var lastSolve=LS(),comps=CMPS(); if(!lastSolve||lastSolve.error)return;
     var gi=parseFloat($('guessI').value),gr=parseFloat($('guessR').value);
     var It=Math.abs(lastSolve.batteryI),Rt=lastSolve.req;
-    var diag=(typeof diagnoseGuess==='function')?diagnoseGuess(gi,gr,lastSolve,comps):[];
+    var diag=(window.CS&&CS.diagnoseGuess)?CS.diagnoseGuess(gi,gr,lastSolve,comps):[];
     var wrongI=!isNaN(gi)&&Math.abs(gi-It)/Math.max(It,1e-9)>0.1;
     var wrongR=Rt&&!isNaN(gr)&&Math.abs(gr-Rt)/Math.max(Rt,1e-9)>0.1;
     if(wrongI||wrongR){
-      var p=(typeof PRESETS!=='undefined')?PRESETS.filter(function(x){return x.id===activePreset;})[0]:null;
+      var ap=document.querySelector('#presets .chip.active');var apId=ap?ap.getAttribute('data-preset'):null;
+      var p=(window.CS&&CS.PRESETS)?CS.PRESETS.filter(function(x){return x.id===apId;})[0]:null;
       logMistake({
         lesson:p?p.book:'٣ث كهربية — دائرة خاصة',
         type:diag.length?diag[0].kind:'calc',
@@ -2073,7 +2208,7 @@ if(reveal)reveal.addEventListener('click',function(){
         detail:(wrongI?('التيار: خمّنت '+gi+'A والصح '+It.toFixed(2)+'A. '):'')
               +(wrongR?('المكافئة: خمّنت '+gr+'Ω والصح '+Rt.toFixed(2)+'Ω. '):'')
               +(diag.length?diag[0].text:''),
-        preset:activePreset||null
+        preset:apId||null
       });
     }
   }catch(e){}
@@ -2125,7 +2260,7 @@ $('zpReviewBtn').onclick=function(){
     +'<div class="zp-grid"><button id="zpRevGo">▶ افتح المثال وخمّن</button><button id="zpRevOk">✅ حليتها صح</button><button id="zpRevNo" style="grid-column:1/-1">❌ لسه بغلط فيها</button></div>');
   $('zpRevGo').onclick=function(){
     if(m.preset){var chip=document.querySelector('[data-preset="'+m.preset+'"]');if(chip)chip.click();}
-    var gb=$('guessBtn'); if(gb&&!window.guessMode)gb.click();
+    var gb=$('guessBtn'); if(gb&&!ST().guessMode)gb.click();
     window.scrollTo({top:0,behavior:'smooth'});
   };
   $('zpRevOk').onclick=function(){advance(m.id,true);show('<b>✅ برافو!</b> الغلطة دي هترجع بعد فترة أطول (٣ ثم ٧ أيام) لحد ما تثبت، وبعدها تتشال من المراجعة.');};
@@ -2136,7 +2271,7 @@ $('zpReviewBtn').onclick=function(){
 $('zpDiscoverBtn').onclick=function(){
   var sol=$('solutionCard'),tab=$('tableCard');
   if(sol)sol.style.display='none'; if(tab)tab.style.display='none';
-  var firstR=(window.comps||[]).filter(function(c){return c.type==='R'||c.type==='VR';})[0];
+  var firstR=CMPS().filter(function(c){return c.type==='R'||c.type==='VR';})[0];
   show('<b>🔍 جرّب بنفسك قبل القانون</b><br>الحل والقانون مستخبيين. حرّك مقاومة أول فرع وشوف التيار الكلي بيتحرك إزاي:'
     +'<p style="font-size:20px;font-weight:900;text-align:center" id="zpDiscI">I = …</p>'
     +(firstR?'<label>المقاومة: <b id="zpDiscRV">'+firstR.value+'Ω</b></label><input type="range" id="zpDiscRange" min="1" max="30" step="1" value="'+firstR.value+'">':'')
@@ -2144,19 +2279,19 @@ $('zpDiscoverBtn').onclick=function(){
     +'<button data-a="inv">المقاومة تكبر ← التيار يقل</button><button data-a="dir">المقاومة تكبر ← التيار يكبر</button></div>'
     +'<p id="zpDiscMsg"></p><button id="zpDiscReveal" style="width:100%">اكشف القانون والحل 👀</button>');
   function upd(){
-    try{var s=solveCircuit(comps);$('zpDiscI').textContent='I = '+(s&&!s.error?Math.abs(s.batteryI).toFixed(2):'…')+' A';}catch(e){}
+    try{var s=CS.solveCircuit(CMPS());$('zpDiscI').textContent='I = '+(s&&!s.error?Math.abs(s.batteryI).toFixed(2):'…')+' A';}catch(e){}
   }
   upd();
   var rg=$('zpDiscRange');
-  if(rg)rg.oninput=function(){firstR.value=parseFloat(rg.value);$('zpDiscRV').textContent=rg.value+'Ω';if(typeof update==='function')update();upd();};
+  if(rg)rg.oninput=function(){firstR.value=parseFloat(rg.value);$('zpDiscRV').textContent=rg.value+'Ω';if(CS.update)CS.update();upd();};
   panel.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){
     $('zpDiscMsg').innerHTML=b.getAttribute('data-a')==='inv'
       ?'🎉 <b>صح!</b> دي العلاقة العكسية في قانون أوم: I = V/R — اكشف الحل وشوف التعويض.'
       :'👀 بص تاني على الأرقام وانت بتحرك المنزلق… التيار بيحصل له إيه؟';
   };});
   $('zpDiscReveal').onclick=function(){
-    if(sol)sol.style.display=''; if(tab&&window.lastSolve&&!lastSolve.error)tab.style.display='';
-    if(typeof update==='function')update();
+    if(sol)sol.style.display=''; if(tab&&LS()&&!LS().error)tab.style.display='';
+    if(CS.update)CS.update();
     show('<b>القانون:</b> I = V / R<sub>eq</sub> — كل ما المقاومة المكافئة تكبر، التيار الكلي يقل بنفس النسبة. الحل الكامل ظهر تحت خطوة بخطوة.');
   };
 };
@@ -2164,7 +2299,7 @@ $('zpDiscoverBtn').onclick=function(){
 /* 8) challenge */
 $('zpChallengeBtn').onclick=function(){
   try{
-    var link=location.origin+location.pathname+'#challenge='+encodeComps(comps);
+    var link=location.origin+location.pathname+'#challenge='+CS.encodeComps(CMPS());
     var text='⚔️ تحدي Z LAB: حل الدائرة دي في دقيقتين! خمّن التيار الكلي والمقاومة المكافئة.\n'+link;
     if(navigator.share)navigator.share({title:'تحدي Z LAB',text:text,url:link}).catch(function(){});
     else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){show('<b>⚔️ لينك التحدي اتنسخ ✅</b><br>ابعته لصاحبك — هيفتح الدائرة دي بمؤقت دقيقتين، ونتيجته هتظهر باسم Z LAB.');});
@@ -2172,13 +2307,13 @@ $('zpChallengeBtn').onclick=function(){
 };
 if(location.hash.indexOf('#challenge=')===0){
   try{
-    var ch=decodeComps(location.hash.slice(11));
+    var ch=CS.decodeComps(location.hash.slice(11));
     setTimeout(function(){
-      comps=ch; activePreset=null; if(typeof syncPresets==='function')syncPresets();
-      revealed=false; guessMode=true;
+      CS.loadComps(ch);
+      var gb2=$('guessBtn'); if(gb2&&!ST().guessMode)gb2.click();
       $('guessBox').classList.add('open');
       $('guessTitle').textContent='⚔️ تحدي Z LAB: حلها في دقيقتين!';
-      if(typeof update==='function')update();
+      if(CS.update)CS.update();
       var left=120,info=$('examInfo'),t0=Date.now();
       var iv=setInterval(function(){
         left--; info.textContent='⏱ وقت التحدي: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
@@ -2190,7 +2325,7 @@ if(location.hash.indexOf('#challenge=')===0){
         setTimeout(function(){
           show('<div style="text-align:center"><div style="font-size:30px;font-weight:900" dir="ltr">Z LAB ⚔️</div>'
             +'<b>نتيجة التحدي:</b> خلصت في '+secs+' ثانية من ١٢٠<br>'
-            +'التيار الكلي الصح: '+(lastSolve&&!lastSolve.error?Math.abs(lastSolve.batteryI).toFixed(2):'…')+'A'
+            +'التيار الكلي الصح: '+(LS()&&!LS().error?Math.abs(LS().batteryI).toFixed(2):'…')+'A'
             +'<br><button id="zpChShare" style="margin-top:10px">📤 شارك نتيجتك</button></div>');
           $('zpChShare').onclick=function(){
             var text='⚔️ تحدي Z LAB: خلصت الدائرة في '+secs+' ثانية! تقدر تكسر رقمي؟ '+location.href;
@@ -2243,7 +2378,7 @@ $('zpVideoBtn').onclick=function(){
 
 /* 11) sound + vibration */
 wireSound($('zpSoundBtn'),function(){
-  return (window.lastSolve&&!lastSolve.error)?Math.abs(lastSolve.batteryI):1;
+  return (LS()&&!LS().error)?Math.abs(LS().batteryI):1;
 });
 
 /* 12) adaptive generator (verified templates) */
