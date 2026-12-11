@@ -20,6 +20,7 @@
 <meta property="og:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Z LAB — معامل الفيزياء التفاعلية | MR. Z KEY">
 <meta name="twitter:image" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/og-zlab.svg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="حلّال الدوائر الكهربائية — Z LAB | MR. Z KEY">
@@ -100,9 +101,13 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 8px;display:flex;flex-direc
 
 /* ===== board ===== */
 .boardwrap{margin-top:10px;border-radius:16px;padding:6px;
-  background:radial-gradient(120% 130% at 50% 0%,#12295a,#0a1836 70%);
+  background:radial-gradient(120% 130% at 50% 0%,#0a0a12,#000 70%);
   border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -18px 34px rgba(0,0,0,.35)}
-#board{width:100%;height:auto;display:block;touch-action:pan-y;border-radius:12px}
+#board{width:100%;height:auto;display:block;touch-action:none;border-radius:12px;background:#000}
+/* DRAG-BUILDER */
+.tool{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#dragGhostEl{position:fixed;z-index:90;pointer-events:none;transform:translate(-50%,-130%);background:rgba(10,24,54,.95);border:2px solid #f5d76e;color:#ffe9a8;font-weight:900;padding:8px 14px;border-radius:14px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#board.dragging{outline:2px dashed rgba(245,215,110,.55);outline-offset:-6px}
 #board.arming .gdot{fill:#5b86c9}
 #board.delmode .comp{opacity:.92}
 /* ===== branch colours legend ===== */
@@ -257,7 +262,9 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;line-height:1.9;pad
 .pal.on{color:#0a1730;background:linear-gradient(180deg,#f3da8f,#d9b45b);border-color:#f3da8f;
   box-shadow:0 4px 16px rgba(217,180,91,.4)}
 .pal:active{transform:scale(.96)}
-.steps li.flowstep .body{outline:2px solid rgba(56,189,248,.85);box-shadow:0 0 26px rgba(56,189,248,.35)}
+.steps li{cursor:pointer}
+.steps li.flowstep .body{outline:2.5px solid rgba(56,189,248,.95);box-shadow:0 0 30px rgba(56,189,248,.45);background:rgba(56,189,248,.10)}
+.steps li.flowstep .num{background:#38bdf8;color:#06283d;box-shadow:0 0 18px rgba(56,189,248,.8)}
 #tbody tr.flowstep td{background:rgba(56,189,248,.14)}
 
 /* ===== نموذج ٤: معمل هولوجرام ===== */
@@ -319,6 +326,7 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
       <button class="tool" data-tool="F"><svg viewBox="0 0 40 20"><path d="M1 10h9M30 10h9" stroke="#d7e5f7" stroke-width="2.4" stroke-linecap="round"/><rect x="10" y="4" width="20" height="12" rx="3" fill="none" stroke="#f5d76e" stroke-width="2.4"/><path d="M13 10h14" stroke="#f5d76e" stroke-width="2.2"/></svg>فيوز</button>
       <button class="tool active" data-tool="sel"><svg viewBox="0 0 40 20"><path d="M14 3l12 7-6 1.5L17 18z" fill="none" stroke="#82d8ff" stroke-width="2.2" stroke-linejoin="round"/></svg>تعديل</button>
     </div>
+    <p class="sub" style="margin:8px 2px 0">🖐️ <b>كون دايرتك بالسحب:</b> اسحب أي عنصر من فوق وارميه على الشبكة، واسحب أي عنصر أو سلك موجود عشان تنقله، ودوس عليه عشان تعدّل أو تدوّر أو تحذف.</p>
     <p id="hint"></p>
     <div id="status" role="alert"></div>
     <div class="boardwrap"><svg id="board" viewBox="0 0 420 300" role="img" aria-label="لوحة بناء الدائرة"></svg></div>
@@ -336,6 +344,9 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
       <button class="mini" id="delBtn">🧹 وضع الحذف</button>
       <button class="mini" id="playBtn">⏸ إيقاف الحركة</button>
       <button class="mini" id="flowBtn" style="border-color:rgba(56,189,248,.6);color:#7dd3fc">▶ شغّل التيار</button>
+      <button class="mini" id="flowPrev" aria-label="الخطوة اللي فاتت">⏮ اللي فاتت</button>
+      <span id="flowProg" style="align-self:center;font-weight:900;color:#7dd3fc;font-size:13.5px">الخطوات مع الحركة</span>
+      <button class="mini" id="flowNext" aria-label="الخطوة الجاية">الجاية ⏭</button>
       <button class="mini" id="flowSpeed">سرعة: عادية</button>
       <button class="mini danger" id="clearBtn">🗑 امسح الكل</button>
     </div>
@@ -524,6 +535,8 @@ try{
   </div>
   <div class="sheetrow">
     <button class="bigbtn" id="editApply">✔ طبّق</button>
+    <button class="del" id="editRotate" style="color:#82d8ff;border-color:rgba(130,216,255,.55);background:rgba(20,42,84,.6)">🔄 دوّر</button>
+    <button class="del" id="editDup" style="color:#6fe3a5;border-color:rgba(111,227,165,.55);background:rgba(20,42,84,.6)">⧉ كرّر</button>
     <button class="del" id="editDelete">🗑 احذف</button>
     <button class="del" id="editClose" style="color:var(--muted);border-color:var(--line2);background:rgba(20,42,84,.6)">إغلاق</button>
   </div>
@@ -661,7 +674,7 @@ function solveCircuit(comps){
 
 /* اختزال توالي/توازي خطوة بخطوة إن أمكن — خطوات منظمة للعرض والصوت */
 function reduceSeriesParallel(ress,grp,P,N){
-  var edges=ress.map(function(c){return{u:grp(c.a),v:grp(c.b),R:c.value};})
+  var edges=ress.map(function(c){return{u:grp(c.a),v:grp(c.b),R:c.value,members:[c]};})
                 .filter(function(e){return e.u!==e.v;});
   var steps=[],guard=0;
   function pairKey(e){return [e.u,e.v].sort().join('|');}
@@ -674,13 +687,13 @@ function reduceSeriesParallel(ress,grp,P,N){
       if(byPair[pk].length>1){
         var grpIdx=byPair[pk],vals=grpIdx.map(function(i){return edges[i].R;});
         var inv=vals.reduce(function(s,v){return s+1/v;},0),eq=1/inv;
-        steps.push({kind:'parallel',vals:vals.slice(),eq:eq,
+        steps.push({kind:'parallel',vals:vals.slice(),eq:eq,members:grpIdx.reduce(function(a,i){return a.concat(edges[i].members);},[]),
           title:'مقاومات على التوازي: '+vals.map(function(v){return fmt(v)+'Ω';}).join(' و'),
           law:'في التوازي الجهد واحد على الكل، وبنجمع مقلوبات المقاومات',
           sub:'1/Req = '+vals.map(function(v){return '1/'+fmt(v);}).join(' + '),
           result:'Req = '+fmt(eq)+' Ω',
           text:'توازي: مقاومات '+vals.map(fmt).join(' و')+' أوم على التوازي، مكافئتها '+fmt(eq)+' أوم'});
-        var keep={u:edges[grpIdx[0]].u,v:edges[grpIdx[0]].v,R:eq};
+        var keep={u:edges[grpIdx[0]].u,v:edges[grpIdx[0]].v,R:eq,members:steps[steps.length-1].members};
         edges=edges.filter(function(_,i){return grpIdx.indexOf(i)<0;}); edges.push(keep);
         done=true;break;
       }
@@ -696,14 +709,14 @@ function reduceSeriesParallel(ress,grp,P,N){
         var o1=e1.u===node?e1.v:e1.u, o2=e2.u===node?e2.v:e2.u;
         if(o1===o2)continue;
         var eq2=e1.R+e2.R;
-        steps.push({kind:'series',vals:[e1.R,e2.R],eq:eq2,
+        steps.push({kind:'series',vals:[e1.R,e2.R],eq:eq2,members:e1.members.concat(e2.members),
           title:'مقاومتان على التوالي: '+fmt(e1.R)+'Ω و'+fmt(e2.R)+'Ω',
           law:'في التوالي التيار واحد، وبنجمع المقاومات جمع عادي',
           sub:'Req = '+fmt(e1.R)+' + '+fmt(e2.R),
           result:'Req = '+fmt(eq2)+' Ω',
           text:'توالي: مقاومتا '+fmt(e1.R)+' و'+fmt(e2.R)+' أوم على التوالي، مكافئتهما '+fmt(eq2)+' أوم'});
         edges=edges.filter(function(_,i){return i!==i1&&i!==i2;});
-        edges.push({u:o1,v:o2,R:eq2});
+        edges.push({u:o1,v:o2,R:eq2,members:e1.members.concat(e2.members)});
         done=true;break;
       }
     }
@@ -768,6 +781,12 @@ var PRESETS=[
    Rc([0,1],[2,1],3), Rc([2,1],[4,1],3), Rc([2,1],[4,1],3), Rc([2,1],[4,1],3),
    Rc([4,1],[6,1],6), Rc([4,1],[6,1],3),
    Wc([0,1],[0,2]), Rc([0,2],[3,2],6), Wc([3,2],[3,3]) ]},
+ {id:'currsplit',chip:'⭐ تقسيم التيار',name:'تقسيم التيار — إزاي التيار بيتقسم؟ (١٢ فولت)',book:'٣ث كهربية — درس توصيل المقاومات',comps:[
+   Vc([0,1],[0,3],12), Wc([0,1],[1,1]),
+   Rc([1,1],[3,1],4), Wc([1,1],[1,2]), Rc([1,2],[3,2],4), Wc([3,2],[3,1]),
+   Wc([3,1],[4,1]),
+   Rc([4,1],[6,1],6), Wc([4,1],[4,2]), Rc([4,2],[6,2],12), Wc([6,2],[6,1]),
+   Wc([6,1],[6,3]), Wc([6,3],[0,3]) ]},
  {id:'series',chip:'توالي',name:'توالي بسيط',book:'٣ث كهربية — درس توصيل المقاومات',comps:[
    Vc([0,1],[0,3],12), Rc([0,1],[2,1],2), Rc([2,1],[4,1],4), Rc([4,1],[6,1],6),
    Wc([6,1],[6,3]), Wc([6,3],[0,3]) ]},
@@ -780,7 +799,7 @@ var PRESETS=[
  {id:'bridge',chip:'جسر',name:'جسر (كيرشوف)',book:'٣ث كهربية — درس قوانين كيرشوف',comps:[
    Vc([6,1],[6,3],12), Wc([6,3],[0,3]), Wc([0,3],[0,1]), Wc([0,1],[1,1]), Wc([5,1],[6,1]),
    Rc([1,1],[3,0],2), Rc([3,0],[5,1],4), Rc([1,1],[3,2],4), Rc([3,2],[5,1],2), Rc([3,0],[3,2],5) ]},
- {id:'division',chip:'تقسيم التيار',name:'تقسيم التيار (١٦٥ فولت)',book:'٣ث كهربية — درس توصيل المقاومات',comps:[
+ {id:'division',chip:'تقسيم ١٦٥V',name:'تقسيم التيار (١٦٥ فولت)',book:'٣ث كهربية — درس توصيل المقاومات',comps:[
    Vc([0,1],[0,3],165), Rc([0,1],[2,1],5), Wc([2,1],[6,1]),
    Rc([3,1],[3,3],30), Rc([5,1],[5,2],4), Rc([5,2],[5,3],20),
    Wc([0,3],[6,3]) ]},
@@ -1066,14 +1085,14 @@ function resistorCompIndex(ri){var k=-1;
   return ri;}
 
 var SVG_CSS=
- '.gdot{fill:#33507f}'+
- '.gridline{stroke:rgba(90,130,200,.13);stroke-width:1}'+
+ '.gdot{fill:#1c2436}'+
+ '.gridline{stroke:rgba(120,140,180,.07);stroke-width:1}'+
  '.wire{stroke:#d7e5f7;stroke-width:3.4;stroke-linecap:round;fill:none}'+
- '.wireglow{stroke:rgba(130,180,255,.16);stroke-width:8;stroke-linecap:round;fill:none}'+
+ '.wireglow{stroke:rgba(130,180,255,.16);stroke-width:11;stroke-linecap:round;fill:none}'+
  '.zig{stroke:#f5d76e;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;fill:none}'+
  '.bat-long{stroke:#f5d76e;stroke-width:3.6;stroke-linecap:round}'+
  '.bat-short{stroke:#eaf2ff;stroke-width:8;stroke-linecap:round}'+
- '.pill{fill:rgba(8,20,46,.94);stroke:rgba(233,194,94,.65);stroke-width:1.2}'+
+ '.pill{fill:rgba(0,0,0,.92);stroke:rgba(233,194,94,.65);stroke-width:1.2}'+
  '.pill.sel{stroke:#ffe9a8;stroke-width:2.2}'+
  '.lbl{fill:#f7e7b0;font-size:12px;font-weight:800;text-anchor:middle;font-family:inherit}'+
  '.lbl2{fill:#82d8ff;font-size:10px;font-weight:700;text-anchor:middle;font-family:inherit}'+
@@ -1101,7 +1120,7 @@ var HINTS={
   L:'💡 دوس نقطتين عشان تحط المصباح بينهم — إضاءته على قد قدرته الفعلية.',
   VR:'🎚️ دوس نقطتين عشان تحط الريوستات — وبعدين حرّك السلايدر تحت اللوحة.',
   F:'🧯 دوس نقطتين عشان تحط الفيوز على التوالي — لو التيار عدى حدّه هيضرب ويقطع الدائرة.',
-  sel:'✏️ دوس أي عنصر عشان تعدّل قيمته أو تحذفه — واسحب أي عقدة عشان تنقلها.',
+  sel:'✏️ اسحب أي عنصر أو سلك عشان تنقله، ودوس عليه عشان تعدّل قيمته أو تدوّره أو تحذفه — واسحب أي عقدة عشان تنقلها.',
   del:'🧹 وضع الحذف: دوس أي عنصر وهيتمسح فورًا (وفيه تراجع لو غلطت).',
   pendingR:'تمام! 👆 دلوقتي دوس نقطة النهاية للمقاومة.',
   pendingV:'تمام! 👆 دلوقتي دوس نقطة السالب (−) للبطارية.',
@@ -1582,10 +1601,17 @@ svg.addEventListener('pointerdown',function(ev){
   press={pt:pt,moved:false,node:null,comp:-1,photoStart:null};
   if(photo.drag&&photo.url){press.photoStart={x:photo.x,y:photo.y,pt:pt};return;}
   if(tool==='sel'){
-    var nd=nearestNode(pt,24);
+    var nd=nearestNode(pt,20);
     if(nd&&comps.some(function(c){return key(c.a)===key(nd)||key(c.b)===key(nd);})){
       press.node=nd;
-    }else press.comp=nearestComp(pt,30);
+    }else{
+      press.comp=nearestComp(pt,34);
+      if(press.comp>=0){ /* DRAG-BUILDER: drag component/wire to move */
+        var cc=comps[press.comp];
+        press.compDrag={ci:press.comp,a0:cc.a.slice(),b0:cc.b.slice(),
+                        orig:JSON.stringify(comps),dx:0,dy:0};
+      }
+    }
   }
 });
 svg.addEventListener('pointermove',function(ev){
@@ -1601,14 +1627,26 @@ svg.addEventListener('pointermove',function(ev){
     var nd=nearestNode(pt,44);
     if(nd&&key(nd)!==key(dragGhost||[-9,-9])){dragGhost=nd;render();}
   }
+  if(press.compDrag&&press.moved){ /* DRAG-BUILDER live move, snap to cells */
+    var cd=press.compDrag;
+    var dx=Math.round((pt[0]-press.pt[0])/GX), dy=Math.round((pt[1]-press.pt[1])/GY);
+    dx=clamp(dx,-Math.min(cd.a0[0],cd.b0[0]),COLS-1-Math.max(cd.a0[0],cd.b0[0]));
+    dy=clamp(dy,-Math.min(cd.a0[1],cd.b0[1]),ROWS-1-Math.max(cd.a0[1],cd.b0[1]));
+    if(dx!==cd.dx||dy!==cd.dy){
+      cd.dx=dx;cd.dy=dy;
+      comps[cd.ci].a=[cd.a0[0]+dx,cd.a0[1]+dy];
+      comps[cd.ci].b=[cd.b0[0]+dx,cd.b0[1]+dy];
+      selected=cd.ci; buzz(4); render();
+    }
+  }
 });
 svg.addEventListener('pointerup',function(ev){
   if(!press)return;
   var pt=svgPoint(ev), pr=press; press=null;
   if(pr.photoStart){dragGhost=null;return;}
   if(photo.drag)return;
-  if(tool==='R'||tool==='V'||tool==='W'){
-    var nd=nearestNode(pt,40);
+  if(tool!=='sel'&&tool!=='del'){ /* DRAG-BUILDER: every tool places on two taps */
+    var nd=nearestNode(pt,44);
     if(nd)onNodeTap(nd);
     return;
   }
@@ -1625,13 +1663,22 @@ svg.addEventListener('pointerup',function(ev){
     return;
   }
   dragGhost=null;
+  if(pr.compDrag&&pr.moved&&(pr.compDrag.dx||pr.compDrag.dy)){ /* DRAG-BUILDER commit move */
+    history.push(pr.compDrag.orig); if(history.length>60)history.shift();
+    $('undoBtn').disabled=false;
+    activePreset=null;syncPresets();buzz(16);closeEdit();update();
+    if(!lastSolve.error)showStatus('اتنقل العنصر ✅ دوس عليه لو عايز تعدّل أو تدوّر.','ok');
+    return;
+  }
   if(!pr.moved){
     var ci2=pr.comp>=0?pr.comp:nearestComp(pt,30);
     if(ci2>=0)openEdit(ci2);
     else{closeEdit();render();}
   }
 });
-svg.addEventListener('pointercancel',function(){press=null;dragGhost=null;});
+svg.addEventListener('pointercancel',function(){
+  if(press&&press.compDrag){comps=JSON.parse(press.compDrag.orig);render();}
+  press=null;dragGhost=null;});
 
 function onNodeTap(p){
   if(!pendingNode){pendingNode=p;buzz(8);render();return;}
@@ -1741,6 +1788,100 @@ $('tools').addEventListener('click',function(ev){
   setTool(b.getAttribute('data-tool'));
 });
 $('delBtn').addEventListener('click',function(){setTool(tool==='del'?'sel':'del');});
+/* ===== DRAG-BUILDER: اسحب العنصر من الأدوات وارميه على الشبكة ===== */
+var COMP_NAMES={R:'مقاومة',V:'بطارية',W:'سلك',S:'مفتاح',A:'أميتر',VM:'فولتميتر',L:'مصباح',VR:'ريوستات',F:'فيوز'};
+var COMP_ICONS={R:'〰️ مقاومة',V:'🔋 بطارية',W:'➖ سلك',S:'🔑 مفتاح',A:'🅰️ أميتر',VM:'🅥 فولتميتر',L:'💡 مصباح',VR:'🎚️ ريوستات',F:'🧯 فيوز'};
+function placeDropped(type,pt){
+  if(comps.length>=24){showStatus('وصلنا لحد ٢٤ عنصر — احذف حاجة الأول.','err');return;}
+  var n=nearestNode(pt,999); if(!n)return;
+  var ax=clamp(n[0]-1,0,COLS-3); /* span of 2 cells, snapped, always inside */
+  var a=[ax,n[1]], b=[ax+2,n[1]];
+  if(type==='W'&&comps.some(function(c){return c.type==='W'&&((key(c.a)===key(a)&&key(c.b)===key(b))||(key(c.a)===key(b)&&key(c.b)===key(a)))})){
+    showStatus('السلك ده موجود أصلًا هنا — اسحبه لمكان تاني.','err');return;}
+  pushHistory();
+  comps.push({type:type,a:a,b:b,
+    value:type==='R'?10:type==='V'?12:type==='S'?1:type==='L'?6:type==='VR'?10:type==='F'?2:0,
+    rated:type==='L'?12:undefined,blown:type==='F'?false:undefined});
+  activePreset=null;syncPresets();setTool('sel');buzz(20);update();
+  showStatus('اتحطت '+COMP_NAMES[type]+' ✅ اسحبها تنقلها، ودوس عليها تعدّل أو تدوّر.','ok');
+  if(type==='R'||type==='V'||type==='S'||type==='L'||type==='VR'||type==='F')openEdit(comps.length-1);
+}
+(function(){
+  var drag=null, suppressClick=false;
+  $('tools').addEventListener('click',function(ev){
+    if(suppressClick){suppressClick=false;ev.stopPropagation();ev.preventDefault();}
+  },true);
+  document.querySelectorAll('#tools .tool').forEach(function(btn){
+    btn.addEventListener('pointerdown',function(ev){
+      var t=btn.getAttribute('data-tool'); if(t==='sel')return;
+      drag={type:t,x0:ev.clientX,y0:ev.clientY,moved:false,ghost:null};
+    });
+  });
+  window.addEventListener('pointermove',function(ev){
+    if(!drag)return;
+    if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)>14){
+      drag.moved=true;buzz(8);
+      drag.ghost=document.createElement('div');drag.ghost.id='dragGhostEl';
+      drag.ghost.textContent=COMP_ICONS[drag.type];document.body.appendChild(drag.ghost);
+      svg.classList.add('dragging');
+    }
+    if(drag.moved&&drag.ghost){
+      drag.ghost.style.left=ev.clientX+'px';drag.ghost.style.top=ev.clientY+'px';
+      var r=svg.getBoundingClientRect();
+      if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
+        var nd=nearestNode(svgPoint(ev),999);
+        if(nd&&key(nd)!==key(dragGhost||[-9,-9])){dragGhost=nd;render();}
+      }else if(dragGhost){dragGhost=null;render();}
+    }
+  },{passive:true});
+  function endDrag(ev,cancelled){
+    if(!drag)return;
+    var d=drag;drag=null;
+    if(d.ghost)d.ghost.remove();
+    svg.classList.remove('dragging');dragGhost=null;
+    if(!d.moved)return; /* plain tap: normal click selects the tool */
+    suppressClick=true;
+    if(cancelled){render();return;}
+    var r=svg.getBoundingClientRect();
+    if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
+      placeDropped(d.type,svgPoint(ev));
+    }else{render();showStatus('ارمي العنصر جوه اللوحة عشان يتحط على الشبكة.','info');}
+  }
+  window.addEventListener('pointerup',function(ev){endDrag(ev,false);});
+  window.addEventListener('pointercancel',function(ev){endDrag(ev,true);});
+})();
+/* ===== DRAG-BUILDER: تدوير + تكرار من ورقة التعديل ===== */
+function inGrid(p){return p[0]>=0&&p[0]<COLS&&p[1]>=0&&p[1]<ROWS;}
+$('editRotate').addEventListener('click',function(){
+  if(selected===null)return;
+  var c=comps[selected],vx=c.b[0]-c.a[0],vy=c.b[1]-c.a[1];
+  var tries=[[c.a,[c.a[0]-vy,c.a[1]+vx]],[c.a,[c.a[0]+vy,c.a[1]-vx]],
+             [c.b,[c.b[0]+vy,c.b[1]-vx]],[c.b,[c.b[0]-vy,c.b[1]+vx]]];
+  for(var i=0;i<tries.length;i++){
+    var na=tries[i][0],nb=tries[i][1];
+    if(inGrid(na)&&inGrid(nb)&&key(na)!==key(nb)){
+      pushHistory();c.a=na.slice();c.b=nb.slice();
+      activePreset=null;syncPresets();buzz(14);update();openEdit(selected);
+      showStatus('اتدوّر العنصر 🔄','ok');return;
+    }
+  }
+  showStatus('مفيش مكان للتدوير هنا — اسحب العنصر لمكان أوسع الأول.','err');
+});
+$('editDup').addEventListener('click',function(){
+  if(selected===null)return;
+  if(comps.length>=24){showStatus('وصلنا لحد ٢٤ عنصر — احذف حاجة الأول.','err');return;}
+  var c=JSON.parse(JSON.stringify(comps[selected]));
+  var offs=[[0,1],[0,-1],[1,0],[-1,0],[0,2],[2,0]];
+  for(var i=0;i<offs.length;i++){
+    var na=[c.a[0]+offs[i][0],c.a[1]+offs[i][1]],nb=[c.b[0]+offs[i][0],c.b[1]+offs[i][1]];
+    if(inGrid(na)&&inGrid(nb)){
+      pushHistory();c.a=na;c.b=nb;comps.push(c);
+      activePreset=null;syncPresets();buzz(14);update();openEdit(comps.length-1);
+      showStatus('اتكرّر العنصر ⧉ اسحبه لمكانه.','ok');return;
+    }
+  }
+  showStatus('مفيش مكان فاضي للتكرار — وسّع مكان الأول.','err');
+});
 $('playBtn').addEventListener('click',function(){
   playing=!playing; this.textContent=playing?'⏸ إيقاف الحركة':'▶ تشغيل الحركة';
 });
@@ -1812,7 +1953,27 @@ function update(){
     '<div class="val">'+fmt(Math.abs(lastSolve.batteryI))+' <small>A</small></div>'+
     '<div class="note">خارج من الطرف الموجب (+)</div></div></div>';
 
-  if(lastSolve.reducible){
+  if(activePreset==='currsplit'&&lastSolve.reducible&&Math.abs(lastSolve.req-6)<1e-9){
+    /* currsplit v1: 5 خطوات الريل بالظبط */
+    html+='<p class="idea"><b>فكرة الحل:</b> مجموعتان توازي ورا بعض على التوالي — بنحسب مكافئة كل مجموعة، وبعدين التيار الكلي، وبعدين جهد كل مجموعة، وفي الآخر التيار بيتقسم على الفروع.</p>';
+    html+='<ol class="steps">'
+    +'<li><div class="num">1</div><div class="body"><div class="kind">🔀 المجموعة الأولى توازي</div>'
+    +'<div class="law"><b>4Ω و4Ω على التوازي</b> — الجهد واحد على الفرعين</div>'
+    +'<div class="sub">1/Req = 1/4 + 1/4 = 1/2</div><div class="res">Req₁ = 2 Ω</div></div></li>'
+    +'<li><div class="num">2</div><div class="body"><div class="kind">🔀 المجموعة الثانية توازي</div>'
+    +'<div class="law"><b>6Ω و12Ω على التوازي</b> — الفرع الأسهل (6Ω) هياخد تيار أكبر</div>'
+    +'<div class="sub">1/Req = 1/6 + 1/12 = 3/12 = 1/4</div><div class="res">Req₂ = 4 Ω</div></div></li>'
+    +'<li><div class="num">3</div><div class="body"><div class="kind">➡️ المجموعتان توالي + قانون أوم</div>'
+    +'<div class="law">المكافئتان على التوالي فبيتجمعوا، والتيار الكلي خارج من البطارية</div>'
+    +'<div class="sub">Req = 2 + 4 = 6 Ω · I = V/Req = 12/6</div><div class="res">I الكلي = 2 A</div></div></li>'
+    +'<li><div class="num">4</div><div class="body"><div class="kind">🔋 جهد كل مجموعة</div>'
+    +'<div class="law">التيار الكلي 2A بيعدي في المجموعتين، فجهد كل مجموعة = I × مكافئتها</div>'
+    +'<div class="sub">V₁ = 2×2 = 4 V · V₂ = 2×4 = 8 V · والمجموع 4+8 = 12 V ✓</div><div class="res">V₁ = 4 V · V₂ = 8 V</div></div></li>'
+    +'<li><div class="num">5</div><div class="body"><div class="kind">⚡ تقسيم التيار على الفروع</div>'
+    +'<div class="law">كل فرع: التيار = جهد مجموعته ÷ مقاومته — وبص على النقط وهي بتتقسم في الرسم فوق</div>'
+    +'<div class="sub">الأولى: 4/4 = 1 A و4/4 = 1 A · الثانية: 8/6 = 1.33 A و8/12 = 0.67 A</div>'
+    +'<div class="res">1+1 = 2 A ✓ · 1.33+0.67 = 2 A ✓</div></div></li></ol>';
+  }else if(lastSolve.reducible){
     html+='<p class="idea"><b>فكرة الحل:</b> بنبسّط الدائرة حتة حتة — كل مجموعة توازي أو توالي بتتحول لمقاومة واحدة، لحد ما تفضل مقاومة واحدة قصاد البطارية.</p>';
     html+='<ol class="steps">'+lastSolve.steps.map(function(st,i){
       return '<li><div class="num">'+(i+1)+'</div><div class="body">'+
@@ -2214,26 +2375,81 @@ $('voiceBtn').addEventListener('click',function(){
   speechSynthesis.speak(u);
 });
 
-/* ---------- ▶ شغّل التيار: تتبّع التيار زي الريلز ---------- */
-var flow={on:false,speed:1,raf:null,timers:[],pulses:[]};
+/* ---------- ▶ شغّل التيار: الخطوات تحت بتحصل مع الحركة ---------- */ /* flow-steps v1 */
+var flow={on:false,auto:false,idx:0,phases:[],speed:1,raf:null,timers:[],pulses:[]};
 var FLOW_SPEEDS=[{v:.6,t:'بطيئة'},{v:1,t:'عادية'},{v:1.7,t:'سريعة'}],flowSpeedIdx=1;
 function flowCurrents(){
   return segCurrents().map(function(sg){return{ci:sg.ci,I:sg.I};});
 }
+function flowBuild(){
+  var all=flowCurrents(),Itot=Math.abs(lastSolve.batteryI);
+  var main=all.filter(function(o){return Math.abs(Math.abs(o.I)-Itot)<1e-6;});
+  var byCi={}; all.forEach(function(o){byCi[o.ci]=o;});
+  var phases=[];
+  function itemsFor(members){
+    var out=[];
+    (members||[]).forEach(function(c){var ci=comps.indexOf(c);
+      if(byCi[ci]&&Math.abs(byCi[ci].I)>1e-9&&out.indexOf(byCi[ci])<0)out.push(byCi[ci]);});
+    return out.length?out:(main.length?main:all);
+  }
+  function rowsFor(members){
+    var rows=[],rIdx=0,map={};
+    comps.forEach(function(c){if(c.type==='R'||c.type==='L'||c.type==='VR')map[comps.indexOf(c)]=rIdx++;});
+    (members||[]).forEach(function(c){var r=map[comps.indexOf(c)];if(r!==undefined&&rows.indexOf(r)<0)rows.push(r);});
+    return rows;
+  }
+  if(activePreset==='currsplit'&&lastSolve.reducible&&Math.abs(lastSolve.req-6)<1e-9){
+    /* currsplit v1 phases: 5 phases == 5 step cards */
+    var mA=comps.filter(function(c){return c.type==='R'&&c.value===4;});
+    var mB=comps.filter(function(c){return c.type==='R'&&(c.value===6||c.value===12);});
+    phases.push({items:itemsFor(mA),rows:rowsFor(mA),step:0,dur:3.2,
+      cap:'👇 خطوة ١ تحت: 4Ω و4Ω توازي، مكافئتهما 2Ω — التيار 2A بيتقسم 1A و1A.'});
+    phases.push({items:itemsFor(mB),rows:rowsFor(mB),step:1,dur:3.2,
+      cap:'👇 خطوة ٢ تحت: 6Ω و12Ω توازي، مكافئتهما 4Ω — الفرع الأسهل ياخد أكتر.'});
+    phases.push({items:main.length?main:all,rows:[],step:2,dur:3.4,
+      cap:'👇 خطوة ٣ تحت: Req = 2+4 = 6Ω، والتيار الكلي I = 12/6 = 2A خارج من البطارية.'});
+    phases.push({items:all,rows:rowsFor(mA.concat(mB)),step:3,dur:3.4,
+      cap:'👇 خطوة ٤ تحت: جهد الأولى 4V وجهد الثانية 8V — مجموعهم 12V جهد البطارية.'});
+    phases.push({items:all,rows:rowsFor(mA.concat(mB)),step:4,dur:4.2,
+      cap:'⚡ خطوة ٥ تحت: التقسيم — 1+1A فوق، و1.33+0.67A تحت، وكل مجموعة مجموعها 2A ويرجع للبطارية.'});
+    return phases;
+  }
+  if(lastSolve.reducible){
+    lastSolve.steps.forEach(function(st,i){
+      phases.push({items:itemsFor(st.members),rows:rowsFor(st.members),step:i,
+        cap:'👇 خطوة '+(i+1)+' تحت: '+st.text+' — بص على الفروع المضيئة في الرسم.',
+        dur:Math.min(4.2,2.5+0.45*(st.members?st.members.length:1))});
+    });
+    phases.push({items:all,rows:rowsFor(comps.filter(function(c){return c.type==='R'||c.type==='L'||c.type==='VR';})),
+      step:lastSolve.steps.length,
+      cap:'⚡ خطوة '+(lastSolve.steps.length+1)+' تحت: التيار الكلي '+fmt(Itot)+'A خارج من البطارية، بيتقسم في الفروع، ويرجع يتجمع ويرجع للبطارية — دورة كاملة.',
+      dur:3.4});
+  }else{
+    phases.push({items:all,rows:rowsFor(comps.filter(function(c){return c.type==='R'||c.type==='L'||c.type==='VR';})),step:0,
+      cap:'👇 خطوة ١ تحت: جهود العقد بكيرشوف — التيار ماشي في كل فرع بقيمته المكتوبة عليه.',dur:3.4});
+    phases.push({items:main.length?main:all,rows:[],step:1,
+      cap:'⚡ خطوة ٢ تحت: التيار الكلي '+fmt(Itot)+'A خارج من البطارية ويرجع لها — والمقاومة المكافئة '+fmt(lastSolve.req)+'Ω.',dur:3.2});
+  }
+  return phases;
+}
 function flowStop(){
-  flow.on=false;flow.timers.forEach(clearTimeout);flow.timers=[];
+  flow.on=false;flow.auto=false;flow.timers.forEach(clearTimeout);flow.timers=[];
   if(flow.raf)cancelAnimationFrame(flow.raf);flow.raf=null;flow.pulses=[];
   var fx=svg.querySelector('#flowFx');if(fx)fx.remove();
   document.querySelectorAll('.steps li.flowstep,#tbody tr.flowstep').forEach(function(e){e.classList.remove('flowstep');});
   svg.querySelectorAll('#dots .flowlbl').forEach(function(e){e.style.display='';});
   $('flowCap').style.display='none';
   $('flowBtn').textContent='▶ شغّل التيار';
+  var pr=$('flowProg'); if(pr)pr.textContent='الخطوات مع الحركة';
 }
-function flowPhase(items,cap,stepSel,dur,done){
+function flowPhase(items,cap,stepIdx,rows,dur,done){
   svg.querySelectorAll('#dots .flowlbl').forEach(function(e){e.style.display='none';});
   var capEl=$('flowCap');capEl.style.display='block';capEl.textContent=cap;
-  document.querySelectorAll('.steps li.flowstep').forEach(function(e){e.classList.remove('flowstep');});
-  if(stepSel)document.querySelectorAll(stepSel).forEach(function(e){e.classList.add('flowstep');});
+  document.querySelectorAll('.steps li.flowstep,#tbody tr.flowstep').forEach(function(e){e.classList.remove('flowstep');});
+  var cards=document.querySelectorAll('.steps li');
+  if(cards[stepIdx])cards[stepIdx].classList.add('flowstep');
+  var trs=document.querySelectorAll('#tbody tr');
+  (rows||[]).forEach(function(r){if(trs[r])trs[r].classList.add('flowstep');});
   var fx=svg.querySelector('#flowFx');
   if(!fx){fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('id','flowFx');svg.appendChild(fx);}
   var html='';
@@ -2271,6 +2487,7 @@ function flowPhase(items,cap,stepSel,dur,done){
       el:fx.children[base+pulseSpec.length*2+i],
       speed:(0.30+0.17*Math.pow(Math.min(Math.abs(ls.it.I),12),0.72))*flow.speed};
   });
+  if(flow.raf)cancelAnimationFrame(flow.raf);
   var t0=performance.now();
   function tick(ts){
     if(!flow.on)return;
@@ -2298,45 +2515,60 @@ function flowPhase(items,cap,stepSel,dur,done){
     });
     if(el<dur/flow.speed){flow.raf=requestAnimationFrame(tick);}
     else if(done)done();
+    else flow.raf=requestAnimationFrame(tick);
   }
   flow.raf=requestAnimationFrame(tick);
 }
-function flowPlay(){
-  if(flow.on){flowStop();return;}
-  if(!lastSolve||lastSolve.error||!revealed){
-    showStatus('اكشف الحل الأول عشان التيار يمشي قدامك ▶','err');return;}
-  if(lastSolve.openCircuit||Math.abs(lastSolve.batteryI)<1e-9){
-    showStatus('مفيش تيار يمشي — الدائرة مفتوحة والتيار = صفر 🔓','info');return;}
-  flow.on=true;$('flowBtn').textContent='⏹ وقّف التيار';buzz(12);
-  var all=flowCurrents(),Itot=Math.abs(lastSolve.batteryI);
-  var main=all.filter(function(o){return Math.abs(Math.abs(o.I)-Itot)<1e-6;});
-  var branch=all.filter(function(o){return main.indexOf(o)<0;});
-  var steps=document.querySelectorAll('.steps li');
-  flowPhase(main,'⚡ التيار الكلي '+fmt(Itot)+'A خارج من البطارية وبيمشي في المسار الرئيسي…',
-    steps.length?'.steps li:last-child':null,2.6,function(){
-    if(!flow.on)return;
-    if(branch.length){
-      var rNames=[],rIdx=0;
-      comps.forEach(function(c,ci){if(c.type==='R'||c.type==='L'||c.type==='VR'){rIdx++;
-        var hit=branch.filter(function(o){return o.ci===ci;})[0];
-        if(hit)rNames.push('R'+rIdx+' بياخد '+fmt(Math.abs(hit.I))+'A');}});
-      flowPhase(branch,'🔀 وهنا التيار بيتقسم على الفروع: '+rNames.join('، ')+' — كل فرع على قد مقاومته.',
-        '.steps li:not(:last-child)',3.2,function(){
-        if(!flow.on)return;
-        flowPhase(all,'✅ كده التيار كمّل دورته: اتقسم في الفروع ورجع اتجمع '+fmt(Itot)+'A ورجع للبطارية.',
-          null,2.6,function(){if(flow.on)flowStop();});
-        document.querySelectorAll('#tbody tr').forEach(function(e){e.classList.add('flowstep');});
-      });
-    }else{
-      flowPhase(all,'✅ التيار كمّل دورته ورجع للبطارية '+fmt(Itot)+'A.',null,2.4,function(){if(flow.on)flowStop();});
-    }
+function flowShow(idx,auto,scroll){
+  if(!flow.phases.length)flow.phases=flowBuild();
+  flow.idx=Math.max(0,Math.min(flow.phases.length-1,idx));
+  flow.on=true;flow.auto=!!auto;
+  var ph=flow.phases[flow.idx];
+  $('flowBtn').textContent=auto?'⏹ وقّف التيار':'▶ كمّل تلقائي';
+  $('flowProg').textContent='خطوة '+(flow.idx+1)+' من '+flow.phases.length;
+  $('flowPrev').disabled=flow.idx===0;
+  $('flowNext').disabled=flow.idx===flow.phases.length-1;
+  flowPhase(ph.items,ph.cap,ph.step,ph.rows,auto?ph.dur:Infinity,function(){
+    if(!flow.on||!flow.auto)return;
+    if(flow.idx<flow.phases.length-1)flowShow(flow.idx+1,true,false);
+    else flowShow(flow.idx,false,false);
   });
+  if(scroll){var cards=document.querySelectorAll('.steps li');
+    if(cards[ph.step]&&cards[ph.step].scrollIntoView)cards[ph.step].scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+function flowReady(){
+  if(!lastSolve||lastSolve.error||!revealed){
+    showStatus('اكشف الحل الأول عشان التيار يمشي قدامك ▶','err');return false;}
+  if(lastSolve.openCircuit||Math.abs(lastSolve.batteryI)<1e-9){
+    showStatus('مفيش تيار يمشي — الدائرة مفتوحة والتيار = صفر 🔓','info');return false;}
+  return true;
+}
+function flowPlay(){
+  if(flow.on&&flow.auto){flowStop();return;}
+  if(!flowReady())return;
+  if(flow.on&&!flow.auto){flowShow(flow.idx,true,false);buzz(8);return;}
+  flow.phases=flowBuild();buzz(12);flowShow(0,true,false);
+}
+function flowStep(d){
+  if(!flowReady())return;
+  if(!flow.on||!flow.phases.length)flow.phases=flowBuild();
+  buzz(8);flowShow((flow.on?flow.idx:0)+d,false,true);
 }
 $('flowBtn').addEventListener('click',flowPlay);
+$('flowPrev').addEventListener('click',function(){flowStep(-1);});
+$('flowNext').addEventListener('click',function(){flowStep(1);});
+$('solution').addEventListener('click',function(ev){
+  var li=ev.target.closest?ev.target.closest('.steps li'):null; if(!li)return;
+  if(!flowReady())return;
+  var cards=Array.prototype.slice.call(document.querySelectorAll('.steps li'));
+  var i=cards.indexOf(li); if(i<0)return;
+  flow.phases=flowBuild();buzz(8);flowShow(Math.min(i,flow.phases.length-1),false,false);
+});
 $('flowSpeed').addEventListener('click',function(){
   flowSpeedIdx=(flowSpeedIdx+1)%FLOW_SPEEDS.length;
   flow.speed=FLOW_SPEEDS[flowSpeedIdx].v;
   this.textContent='سرعة: '+FLOW_SPEEDS[flowSpeedIdx].t;buzz(6);
+  if(flow.on)flowShow(flow.idx,flow.auto,false);
 });
 
 /* ---------- بداية: مثال الريل / رابط مشاركة / ?preset= ---------- */
@@ -2358,7 +2590,8 @@ try{
 /* واجهة للاختبار */
 CS.getState=function(){return{comps:comps,tool:tool,revealed:revealed,guessMode:guessMode,
   examMode:examMode,lastSolve:lastSolve,historyLen:history.length};};
-CS.setTool=setTool; CS.update=update; CS.flowPlay=flowPlay; CS.flowStop=flowStop; CS.flowState=function(){return{on:flow.on,pulses:flow.pulses.length};};
+CS.setTool=setTool; CS.update=update; CS.flowPlay=flowPlay; CS.flowStop=flowStop; CS.flowState=function(){return{on:flow.on,auto:flow.auto,idx:flow.idx,phases:flow.phases.length,pulses:flow.pulses.length};};
+CS.flowStep=flowStep; CS.flowShow=function(i){flow.phases=flowBuild();flowShow(i,false,false);};
 CS.loadComps=function(c){comps=JSON.parse(JSON.stringify(c));update();};
 })();
 </script>
@@ -3049,7 +3282,7 @@ junction:function(st,p){var a=st===0?10:6,b=st===0?6:2,c=a-b;
  var s='<circle cx="160" cy="90" r="9" fill="'+C.gold+'"/>'
  +arrow(25,90,148,90,C.cyan,4)+T(80,72,a+" A داخل",C.cyan,14)
  +arrow(172,58,290,30,C.green,4)+T(252,24,b+" A",C.green,14)
- +arrow(172,122,290,152,C.pink,4)+T(243,130,c+" A",C.pink,14)
+ +arrow(172,122,290,152,C.pink,4)+T(252,168,c+" A",C.pink,14)
  +T(160,178,"اللي يدخل = اللي يخرج: "+a+" = "+b+" + "+c,C.white,13);
  return s;},
 loop:function(st,p){var v=st===0?p.v1:p.v2,r=p.r,i=(v/r);
@@ -3062,7 +3295,7 @@ loop:function(st,p){var v=st===0?p.v1:p.v2,r=p.r,i=(v/r);
  +T(160,170,"النقط سرعتها على قد التيار.. والقيمة مكتوبة على الحركة",C.white,12.5);
  return s;},
 bars:function(st,p){var a=st===0?p.a1:p.a2,b=st===0?p.b1:p.b2,mx=Math.max(a,b,p.a1,p.b1,p.a2,p.b2);
- function bar(x,val,label,color){var h=86*val/mx;return '<rect x="'+x+'" y="'+(145-h)+'" width="56" height="'+h+'" rx="6" fill="'+color+'"><animate attributeName="height" values="'+(h*0.92)+';'+h+';'+(h*0.92)+'" dur="2.4s" repeatCount="indefinite"/></rect>'+T(x+28,138-h,val,color,15)+T(x+28,164,label,C.white,12.5);}
+ function bar(x,val,label,color){var h=105*val/mx;return '<rect x="'+x+'" y="'+(145-h)+'" width="56" height="'+h+'" rx="6" fill="'+color+'"><animate attributeName="height" values="'+(h*0.92)+';'+h+';'+(h*0.92)+'" dur="2.4s" repeatCount="indefinite"/></rect>'+T(x+28,138-h,val,color,15)+T(x+28,164,label,C.white,12.5);}
  return bar(70,a,p.la,C.cyan)+bar(195,b,p.lb,C.pink)+T(160,26,p.title||"",C.gold,14);},
 graph:function(st,p){var hyp=p.kind==="hyp";
  var d=hyp?"M55,35 Q70,120 265,132":"M55,140 L265,35";
@@ -3113,15 +3346,15 @@ pendulum:function(st,p){var s='<line x1="70" y1="18" x2="250" y2="18" stroke="'+
 photon:function(st,p){var strong=st===1;
  var s='<rect x="215" y="35" width="18" height="110" fill="'+C.dim+'"/>'+T(262,95,"معدن",C.white,13)
  +'<path d="M15,60 q14,-22 28,0 q14,22 28,0 q14,-22 28,0 q14,22 28,0 q14,-22 28,0 q14,22 28,0" fill="none" stroke="'+C.gold+'" stroke-width="3"><animateTransform attributeName="transform" type="translate" values="-14 0;14 0" dur="0.9s" repeatCount="indefinite"/></path>'
- +T(42,38,"فوتون hf",C.gold,13.5);
- if(strong){s+='<circle r="6" fill="'+C.green+'"><animateMotion dur="1.6s" repeatCount="indefinite" path="M225,80 Q170,40 120,25"/></circle>'+T(190,20,"إلكترون انطلق ⚡",C.green,13);}
- else{s+=T(185,20,"تردد ضعيف: مفيش إلكترون يطلع",C.pink,12.5);}
+ +T(95,38,"فوتون hf",C.gold,13.5);
+ if(strong){s+='<circle r="6" fill="'+C.green+'"><animateMotion dur="1.6s" repeatCount="indefinite" path="M225,80 Q170,40 120,25"/></circle>'+T(120,20,"إلكترون انطلق ⚡",C.green,13);}
+ else{s+=T(120,20,"تردد ضعيف: مفيش إلكترون يطلع مهما زادت الشدة",C.pink,12.5);}
  s+=T(160,168,"اللي يطلّع الإلكترون هو التردد.. مش شدة الضوء",C.white,12.5);
  return s;},
-levels:function(st,p){var s="";var ys=[144,110,78,48];
+levels:function(st,p){var s="";var ys=[140,105,78,58];
  ys.forEach(function(y,i){s+='<line x1="70" y1="'+y+'" x2="250" y2="'+y+'" stroke="'+C.cyan+'" stroke-width="3"/>'+T(272,y+4,"n="+(i+1),C.white,12.5);});
- if(st===0){s+=arrow(130,110,130,144,C.green,3.5)+T(105,132,"انبعاث",C.green,12.5)+T(160,26,"نزول الإلكترون = فوتون طاقته الفرق",C.gold,13.5);}
- else{s+=arrow(195,144,195,78,C.pink,3.5)+T(222,112,"امتصاص",C.pink,12.5)+T(160,26,"طلوع الإلكترون = امتص فوتون بنفس الفرق بالظبط",C.gold,13.5);}
+ if(st===0){s+=arrow(130,105,130,140,C.green,3.5)+T(105,128,"انبعاث",C.green,12.5)+T(160,26,"نزول الإلكترون = فوتون طاقته الفرق",C.gold,13.5);}
+ else{s+=arrow(195,140,195,78,C.pink,3.5)+T(222,112,"امتصاص",C.pink,12.5)+T(160,26,"طلوع الإلكترون = امتص فوتون بنفس الفرق بالظبط",C.gold,13.5);}
  s+=T(160,170,"E فوتون = |E₂ − E₁|",C.white,13);
  return s;},
 transformer:function(st,p){var up=st===0;var s='<rect x="138" y="30" width="44" height="115" fill="none" stroke="'+C.dim+'" stroke-width="7"/>';
@@ -3404,5 +3637,110 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 
 </script>
 <!-- /ZLAB-RULES -->
+<!-- ZLAB-NAV -->
+<script>window.ZLAB_NAV_LAB="circuit";</script>
+<script>
+/* Z LAB — sticky navigation menu (☰ القائمة) injected into hub + all labs.
+   Saleh's order: clear menu in every lab to jump anywhere / back home. */
+(function () {
+  if (window.__zlabNav) return; window.__zlabNav = true;
+  var cur = window.ZLAB_NAV_LAB || "";
+  var path = location.pathname;
+  var prefix = /\/labs\/[^\/]+\//.test(path) ? "../../" : "../";
+  var ITEMS = [
+    ["hub", "🏠", "الرئيسية", "كل المعامل", "بوابة Z LAB — كل المعامل في مكان واحد", "labs/"],
+    ["circuit", "⚡", "الدوائر الكهربية", "٣ث", "ابنِ أي دائرة وحلّها خطوة بخطوة", "circuit-solver/"],
+    ["magnetism", "🧲", "المغناطيسية", "٣ث", "المجال والقوة وأجهزة القياس والموتور", "labs/magnetism/"],
+    ["induction-ac", "🔁", "الحث والتيار المتردد", "٣ث", "فاراداي ولنز والمولد والمحول والرنين", "labs/induction-ac/"],
+    ["modern", "✨", "الفيزياء الحديثة", "٣ث", "فوتونات وبور وليزر ودايود", "labs/modern/"],
+    ["mechanics", "🚀", "الميكانيكا والموائع", "٢ث · ترم أول", "حركة وقوى وطاقة وضغط وطفو", "labs/mechanics/"],
+    ["waves-optics", "🌊", "الموجات والبصريات", "٢ث · ترم أول", "انعكاس وانكسار وعدسات وتداخل", "labs/waves-optics/"],
+    ["heat-gases", "🌡️", "الحرارة والغازات", "٢ث · ترم ثاني", "قوانين الغازات والتمدد والخلط", "labs/heat-gases/"]
+  ];
+  var curName = "Z LAB";
+  ITEMS.forEach(function (it) { if (it[0] === cur) curName = it[2]; });
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".zln-bar{position:sticky;top:0;z-index:99990;display:flex;align-items:center;gap:10px;" +
+    "padding:8px 12px;background:rgba(7,17,38,.96);backdrop-filter:blur(8px);" +
+    "border-bottom:1px solid rgba(212,175,55,.45);font-family:inherit;direction:rtl}" +
+    ".zln-btn{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#f3d27a,#d4af37);" +
+    "color:#1a1405;border:0;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;" +
+    "cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(212,175,55,.35)}" +
+    ".zln-btn:active{transform:scale(.97)}" +
+    ".zln-cur{color:#f3d27a;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".zln-brand{margin-inline-start:auto;color:#9fb6dd;font-size:12px;font-weight:700;letter-spacing:1px;white-space:nowrap}" +
+    ".zln-back{position:fixed;inset:0;background:rgba(3,8,20,.62);z-index:99991;opacity:0;pointer-events:none;transition:opacity .22s}" +
+    ".zln-back.on{opacity:1;pointer-events:auto}" +
+    ".zln-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(86vw,340px);z-index:99992;" +
+    "background:linear-gradient(180deg,#0a1a3a,#071126);border-left:1px solid rgba(212,175,55,.5);" +
+    "transform:translateX(105%);transition:transform .25s ease;direction:rtl;overflow-y:auto;" +
+    "padding:16px 14px 28px;box-sizing:border-box;font-family:inherit}" +
+    ".zln-drawer.on{transform:translateX(0)}" +
+    ".zln-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}" +
+    ".zln-title{color:#f3d27a;font-size:19px;font-weight:900}" +
+    ".zln-sub{color:#9fb6dd;font-size:13px;margin:0 0 14px}" +
+    ".zln-x{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(212,175,55,.4);" +
+    "border-radius:999px;width:36px;height:36px;font-size:17px;cursor:pointer}" +
+    ".zln-item{display:flex;gap:11px;align-items:flex-start;text-decoration:none;padding:12px 12px;" +
+    "border:1px solid rgba(120,160,230,.22);border-radius:14px;margin-bottom:9px;background:rgba(255,255,255,.035)}" +
+    ".zln-item:active{background:rgba(212,175,55,.16)}" +
+    ".zln-item.cur{border-color:#d4af37;background:rgba(212,175,55,.14)}" +
+    ".zln-ico{font-size:23px;line-height:1.25;flex:0 0 auto}" +
+    ".zln-name{color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}" +
+    ".zln-chip{color:#1a1405;background:#f3d27a;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800}" +
+    ".zln-here{color:#7ee2a0;font-size:12px;font-weight:800}" +
+    ".zln-desc{color:#b9c9e8;font-size:13px;margin-top:3px;line-height:1.55}" +
+    ".zln-foot{color:#7d93bd;font-size:12px;text-align:center;margin-top:16px}";
+  document.head.appendChild(css);
+
+  var bar = document.createElement("div");
+  bar.className = "zln-bar";
+  bar.innerHTML =
+    '<button class="zln-btn" id="zlnOpen" aria-label="فتح قائمة المعامل">☰ القائمة</button>' +
+    '<span class="zln-cur">' + curName + "</span>" +
+    '<span class="zln-brand">Z LAB · MR. Z KEY</span>';
+
+  var back = document.createElement("div"); back.className = "zln-back"; back.id = "zlnBack";
+  var drawer = document.createElement("nav");
+  drawer.className = "zln-drawer"; drawer.id = "zlnDrawer";
+  drawer.setAttribute("aria-label", "قائمة معامل Z LAB");
+  var html =
+    '<div class="zln-head"><span class="zln-title">☰ معامل Z LAB</span>' +
+    '<button class="zln-x" id="zlnClose" aria-label="إغلاق القائمة">✕</button></div>' +
+    '<p class="zln-sub">اختار المعمل اللي عاوزه — أو ارجع للرئيسية.</p>';
+  ITEMS.forEach(function (it) {
+    var isCur = it[0] === cur;
+    html += '<a class="zln-item' + (isCur ? " cur" : "") + '" href="' + prefix + it[5] + '">' +
+      '<span class="zln-ico">' + it[1] + "</span><span>" +
+      '<span class="zln-name">' + it[2] + '<span class="zln-chip">' + it[3] + "</span>" +
+      (isCur ? '<span class="zln-here">● أنت هنا</span>' : "") + "</span>" +
+      '<span class="zln-desc">' + it[4] + "</span></span></a>";
+  });
+  html += '<div class="zln-foot">MR. Z KEY · Mr. Saleh El-Zoghby</div>';
+  drawer.innerHTML = html;
+
+  function mount() {
+    document.body.insertBefore(bar, document.body.firstChild);
+    document.body.appendChild(back);
+    document.body.appendChild(drawer);
+    function open(v) {
+      drawer.classList.toggle("on", v);
+      back.classList.toggle("on", v);
+      document.body.style.overflow = v ? "hidden" : "";
+    }
+    document.getElementById("zlnOpen").addEventListener("click", function () { open(true); });
+    document.getElementById("zlnClose").addEventListener("click", function () { open(false); });
+    back.addEventListener("click", function () { open(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });
+    if (location.hash === "#menu") open(true);
+  }
+  if (document.body) mount();
+  else document.addEventListener("DOMContentLoaded", mount);
+})();
+
+</script>
+<!-- /ZLAB-NAV -->
 </body>
 </html>
