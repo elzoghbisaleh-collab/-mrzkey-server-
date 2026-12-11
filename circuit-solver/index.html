@@ -84,6 +84,15 @@ main{max-width:760px;margin:0 auto;padding:14px 12px 8px;display:flex;flex-direc
 #board{width:100%;height:auto;display:block;touch-action:pan-y;border-radius:12px}
 #board.arming .gdot{fill:#5b86c9}
 #board.delmode .comp{opacity:.92}
+/* ===== branch colours legend ===== */
+#legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#legend:empty{display:none}
+#legend .lg{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:rgba(10,24,54,.72);border:1.5px solid;font-size:12.5px;font-weight:800;direction:ltr}
+#legend .lg i{width:11px;height:11px;border-radius:50%;flex:0 0 11px;box-shadow:0 0 7px currentColor}
+#legend .lg small{font-weight:700;opacity:.92}
+.cchip{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;
+  vertical-align:-1px;box-shadow:0 0 7px currentColor}
 @keyframes pulse{0%{r:11;opacity:.95}100%{r:24;opacity:0}}
 .pulse{fill:none;stroke:var(--gold2);stroke-width:2.5;animation:pulse 1s ease-out infinite}
 @keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:scale(1);opacity:1}}
@@ -231,6 +240,7 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;line-height:1.9;pad
     <p id="hint"></p>
     <div id="status" role="alert"></div>
     <div class="boardwrap"><svg id="board" viewBox="0 0 420 300" role="img" aria-label="لوحة بناء الدائرة"></svg></div>
+    <div id="legend" aria-label="دليل ألوان الفروع"></div>
     <div class="minirow">
       <button class="mini" id="undoBtn">↩ تراجع</button>
       <button class="mini" id="delBtn">🧹 وضع الحذف</button>
@@ -303,7 +313,7 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;line-height:1.9;pad
     <div id="savedList"></div>
   </section>
 </main>
-<footer>MR. Z KEY — حلّال الدوائر<br>النقط الصفراء المتحركة = اتجاه التيار، وسرعتها على قد شدته</footer>
+<footer>MR. Z KEY — حلّال الدوائر<br>كل فرع له لون خاص: السلك ونقط التيار وقيم الجهد والتيار بنفس اللون — وسرعة النقط على قد شدة التيار</footer>
 
 <div id="editSheet" role="dialog" aria-label="تعديل العنصر">
   <h3 id="editTitle"></h3>
@@ -566,6 +576,17 @@ var comps=[], tool='sel', pendingNode=null, selected=null, playing=true, lastSol
 var guessMode=false, revealed=true, examMode=false, examTimer=null, examLeft=0;
 var history=[], activePreset='reel', dots=[], rafId=null, lastFrame=0, speaking=false;
 
+/* ===== ألوان الفروع: كل سلك/تيار/جهد بلون مختلف (لوحة متناسقة على الكحلي،
+   مميزة حتى لعمى الألوان الشائع — مستوحاة من Okabe-Ito ومضيئة للخلفية الداكنة) ===== */
+var BRANCH_COLORS=['#f5d76e','#4cc9f0','#ff8a75','#6fe3a5','#c792ff','#ffb35c',
+  '#5eead4','#ff8fd1','#a3d97e','#82aaff','#f9a8d4','#7dd3fc','#fda4af','#bef264'];
+function compColor(ci){return BRANCH_COLORS[((ci%BRANCH_COLORS.length)+BRANCH_COLORS.length)%BRANCH_COLORS.length];}
+function hexA(hex,a){var n=parseInt(hex.slice(1),16);
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+function resistorCompIndex(ri){var k=-1;
+  for(var i=0;i<comps.length;i++)if(comps[i].type==='R'){k++;if(k===ri)return i;}
+  return ri;}
+
 var SVG_CSS=
  '.gdot{fill:#33507f}'+
  '.gridline{stroke:rgba(90,130,200,.13);stroke-width:1}'+
@@ -656,13 +677,14 @@ function zigzagPath(g){
      ' L'+g.B2[0].toFixed(1)+' '+g.B2[1].toFixed(1);
   return d;
 }
-function pill(cx,cy,text,sub,sel){
+function pill(cx,cy,text,sub,sel,col){
   cx=clamp(cx,40,BW-40); cy=clamp(cy,20,BH-20);
   var w=Math.max(text.length*7.6,(sub?sub.length*6.2:0))+18, h=sub?35:21;
-  var s='<rect class="pill'+(sel?' sel':'')+'" x="'+(cx-w/2).toFixed(1)+'" y="'+(cy-h/2).toFixed(1)+
+  var s='<rect class="pill'+(sel?' sel':'')+'"'+(col?' style="stroke:'+col+'"':'')+
+        ' x="'+(cx-w/2).toFixed(1)+'" y="'+(cy-h/2).toFixed(1)+
         '" width="'+w.toFixed(1)+'" height="'+h+'" rx="'+(h/2)+'"/>';
-  s+='<text class="lbl" x="'+cx.toFixed(1)+'" y="'+(cy+(sub?-1.5:4.5)).toFixed(1)+'">'+esc(text)+'</text>';
-  if(sub)s+='<text class="lbl2" x="'+cx.toFixed(1)+'" y="'+(cy+12.5).toFixed(1)+'">'+esc(sub)+'</text>';
+  s+='<text class="lbl"'+(col?' style="fill:'+col+'"':'')+' x="'+cx.toFixed(1)+'" y="'+(cy+(sub?-1.5:4.5)).toFixed(1)+'">'+esc(text)+'</text>';
+  if(sub)s+='<text class="lbl2"'+(col?' style="fill:'+col+'"':'')+' x="'+cx.toFixed(1)+'" y="'+(cy+12.5).toFixed(1)+'">'+esc(sub)+'</text>';
   return s;
 }
 
@@ -687,20 +709,20 @@ function render(){
     var t=clamp(((pt[0]-gg.A2[0])*vx+(pt[1]-gg.A2[1])*vy)/((vx*vx+vy*vy)||1),0,1);
     return Math.hypot(pt[0]-(gg.A2[0]+vx*t),pt[1]-(gg.A2[1]+vy*t));}
   comps.forEach(function(c,ci){
-    var g=compGeom(c), sel=(ci===selected);
+    var g=compGeom(c), sel=(ci===selected), col=compColor(ci);
     s+='<g class="comp">';
     if(sel)s+='<line class="selglow" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
     if(g.off!==0){
-      s+='<line class="wire" x1="'+g.A[0]+'" y1="'+g.A[1]+'" x2="'+g.A2[0]+'" y2="'+g.A2[1]+'"/>';
-      s+='<line class="wire" x1="'+g.B[0]+'" y1="'+g.B[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
+      s+='<line class="wire" style="stroke:'+col+'" x1="'+g.A[0]+'" y1="'+g.A[1]+'" x2="'+g.A2[0]+'" y2="'+g.A2[1]+'"/>';
+      s+='<line class="wire" style="stroke:'+col+'" x1="'+g.B[0]+'" y1="'+g.B[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
     }
     if(c.type==='W'){
-      s+='<line class="wireglow" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
-      s+='<line class="wire" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
+      s+='<line class="wireglow" style="stroke:'+hexA(col,.20)+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
+      s+='<line class="wire" style="stroke:'+col+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
     }else if(c.type==='R'){
       rIdx++;
-      s+='<path class="wireglow" d="'+zigzagPath(g)+'"/>';
-      s+='<path class="zig" d="'+zigzagPath(g)+'"/>';
+      s+='<path class="wireglow" style="stroke:'+hexA(col,.20)+'" d="'+zigzagPath(g)+'"/>';
+      s+='<path class="zig" style="stroke:'+col+'" d="'+zigzagPath(g)+'"/>';
       var br=showVals?lastSolve.branches[rIdx-1]:null;
       var sub=(br&&!br.dead)?fmt(br.V)+'V · '+fmt(Math.abs(br.I))+'A':null;
       /* الليبل: نختار أنضف مكان (برّه/جوّه/مزاح) من غير ما يخبط في ليبل أو عنصر تاني */
@@ -721,19 +743,19 @@ function render(){
         if(score<bs){bs=score;best=[cx,cy];}
       });});
       placed.push([best[0],best[1],pw,ph]);
-      labels+=pill(best[0],best[1],'R'+rIdx+' · '+fmt(c.value)+'Ω',sub,sel);
+      labels+=pill(best[0],best[1],'R'+rIdx+' · '+fmt(c.value)+'Ω',sub,sel,col);
     }else if(c.type==='V'){
       var mx=g.mid[0],my=g.mid[1],gap=9;
-      s+='<line class="wire" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+(mx-g.ux*gap)+'" y2="'+(my-g.uy*gap)+'"/>';
-      s+='<line class="wire" x1="'+(mx+g.ux*gap)+'" y1="'+(my+g.uy*gap)+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
+      s+='<line class="wire" style="stroke:'+col+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+(mx-g.ux*gap)+'" y2="'+(my-g.uy*gap)+'"/>';
+      s+='<line class="wire" style="stroke:'+col+'" x1="'+(mx+g.ux*gap)+'" y1="'+(my+g.uy*gap)+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
       /* اللوح الطويل ناحية الموجب (a) والقصير السميك ناحية السالب */
       var lx1=mx-g.ux*5,ly1=my-g.uy*5,sx1=mx+g.ux*5,sy1=my+g.uy*5;
-      s+='<line class="bat-long" x1="'+(lx1-g.nx*23)+'" y1="'+(ly1-g.ny*23)+'" x2="'+(lx1+g.nx*23)+'" y2="'+(ly1+g.ny*23)+'"/>';
-      s+='<line class="bat-short" x1="'+(sx1-g.nx*12)+'" y1="'+(sy1-g.ny*12)+'" x2="'+(sx1+g.nx*12)+'" y2="'+(sy1+g.ny*12)+'"/>';
+      s+='<line class="bat-long" style="stroke:'+col+'" x1="'+(lx1-g.nx*23)+'" y1="'+(ly1-g.ny*23)+'" x2="'+(lx1+g.nx*23)+'" y2="'+(ly1+g.ny*23)+'"/>';
+      s+='<line class="bat-short" style="stroke:'+col+'" x1="'+(sx1-g.nx*12)+'" y1="'+(sy1-g.ny*12)+'" x2="'+(sx1+g.nx*12)+'" y2="'+(sy1+g.ny*12)+'"/>';
       labels+='<text class="plus" x="'+(g.A[0]-g.nx*17)+'" y="'+(g.A[1]-g.ny*17+6)+'">+</text>';
       labels+='<text class="minus" x="'+(g.B[0]-g.nx*17)+'" y="'+(g.B[1]-g.ny*17+6)+'">−</text>';
       placed.push([clamp(mx+g.nx*34,40,BW-40),clamp(my+g.ny*34,20,BH-20),52,23]);
-      labels+=pill(mx+g.nx*34,my+g.ny*34,fmt(c.value)+'V',null,sel);
+      labels+=pill(mx+g.nx*34,my+g.ny*34,fmt(c.value)+'V',null,sel,col);
     }
     s+='</g>';
   });
@@ -769,7 +791,28 @@ function render(){
   svg.classList.toggle('arming',tool==='R'||tool==='V'||tool==='W');
   svg.classList.toggle('delmode',tool==='del');
   buildDots();
+  renderLegend(showVals);
   setHint();
+}
+
+/* ---------- دليل ألوان الفروع ---------- */
+function renderLegend(showVals){
+  var el=$('legend'); if(!el)return;
+  if(!comps.length){el.innerHTML='';return;}
+  var rIdx=0,wIdx=0,html='';
+  comps.forEach(function(c,ci){
+    var col=compColor(ci),name,vals='';
+    if(c.type==='R'){rIdx++;name='R'+rIdx+' · '+fmt(c.value)+'Ω';
+      var br=showVals?lastSolve.branches[rIdx-1]:null;
+      if(br&&!br.dead)vals=fmt(Math.abs(br.I))+'A · '+fmt(br.V)+'V';}
+    else if(c.type==='V'){name='🔋 '+fmt(c.value)+'V';
+      if(showVals&&lastSolve.batteryI!==null)vals=fmt(Math.abs(lastSolve.batteryI))+'A';}
+    else{wIdx++;name='سلك '+wIdx;}
+    html+='<span class="lg" style="border-color:'+col+';color:'+col+'">'+
+      '<i style="background:'+col+'"></i>'+esc(name)+
+      (vals?'<small>'+esc(vals)+'</small>':'')+'</span>';
+  });
+  el.innerHTML=html;
 }
 
 /* ---------- نقط التيار المتحركة ---------- */
@@ -778,7 +821,7 @@ function buildDots(){
   var g=svg.querySelector('#dots'); if(!g)return;
   if(!revealed||!lastSolve||lastSolve.error)return;
   var rIdx=0, html='';
-  comps.forEach(function(c){
+  comps.forEach(function(c,ci){
     var I=null;
     if(c.type==='R'){rIdx++;var br=lastSolve.branches[rIdx-1]; if(br&&!br.dead)I=br.I;}
     else if(c.type==='V'&&lastSolve.batteryI!==null)I=-lastSolve.batteryI;
@@ -788,7 +831,9 @@ function buildDots(){
     var speed=30+42*Math.pow(Math.min(Math.abs(I),9),0.55); /* وحدة/ثانية */
     for(var k=0;k<count;k++){
       dots.push({A:gm.A2,B:gm.B2,len:gm.len,frac:k/count,dir:I>0?1:-1,speed:speed});
-      html+='<circle class="dothalo" r="8"/><circle class="dot" r="3.6"/>';
+      var dc=compColor(ci);
+      html+='<circle class="dothalo" r="8" style="fill:'+hexA(dc,.30)+'"/>'+
+            '<circle class="dot" r="3.6" style="fill:'+dc+'"/>';
     }
   });
   g.innerHTML=html;
@@ -1084,9 +1129,12 @@ function update(){
   var tbody=$('tbody'); tbody.innerHTML='';
   lastSolve.branches.forEach(function(br,i){
     var tr=document.createElement('tr');
-    tr.innerHTML='<td class="rname">R'+(i+1)+'</td><td>'+fmt(br.R)+'</td>'+
-      '<td class="'+(br.dead?'dim':'')+'">'+fmt(br.V)+'</td>'+
-      '<td class="'+(br.dead?'dim':'')+'">'+fmt(Math.abs(br.I))+'</td>'+
+    var col=compColor(resistorCompIndex(i));
+    var vc=br.dead?' class="dim"':' style="color:'+col+'"';
+    tr.innerHTML='<td class="rname" style="color:'+col+'">'+
+      '<span class="cchip" style="background:'+col+';color:'+col+'"></span>R'+(i+1)+'</td><td>'+fmt(br.R)+'</td>'+
+      '<td'+vc+'>'+fmt(br.V)+'</td>'+
+      '<td'+vc+'>'+fmt(Math.abs(br.I))+'</td>'+
       '<td class="'+(br.dead?'dim':'')+'">'+fmt(br.P)+'</td>';
     tbody.appendChild(tr);
   });
