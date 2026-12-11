@@ -3137,6 +3137,65 @@ window.addEventListener(ev,function(){setTimeout(go,300);},{once:true,passive:tr
 
 </script>
 <!-- /ZLAB-DETAIL -->
+
+<!-- ZLAB-QA1140 -->
+<style>#panel .stage canvas{height:330px!important}</style>
+<script>
+(function(){
+if(window.__zqa1140)return;window.__zqa1140=1;
+var P=CanvasRenderingContext2D.prototype;
+var _ft=P.fillText,_cr=P.clearRect;
+P.clearRect=function(){this.__zqaBoxes=[];return _cr.apply(this,arguments)};
+P.fillText=function(txt,x,y,maxW){
+  try{
+    var s=String(txt);
+    if(!s.trim())return _ft.apply(this,arguments);
+    var fs=parseFloat((this.font.match(/([\d.]+)px/)||[0,14])[1]);
+    var w=this.measureText(s).width;
+    if(maxW&&w>maxW)w=maxW;
+    var H=this.canvas.clientHeight||this.canvas.height||300;
+    var W=this.canvas.clientWidth||this.canvas.width||350;
+    var boxes=this.__zqaBoxes||(this.__zqaBoxes=[]);
+    function box(cx,cy){
+      var x0=cx;if(this.textAlign==='center')x0=cx-w/2;
+      else if(this.textAlign==='right'||this.textAlign==='end')x0=cx-w;
+      return{x0:x0,y0:cy-fs/2,x1:x0+w,y1:cy+fs/2};
+    }
+    var self=this;
+    function collides(b){
+      for(var i=0;i<boxes.length;i++){var o=boxes[i];
+        var ox=Math.min(b.x1,o.x1)-Math.max(b.x0,o.x0);
+        var oy=Math.min(b.y1,o.y1)-Math.max(b.y0,o.y0);
+        if(ox>4&&oy>4)return true;}
+      return false;
+    }
+    // clamp x inside canvas
+    if(this.textAlign==='center')x=Math.max(w/2+3,Math.min(W-w/2-3,x));
+    else if(this.textAlign==='right'||this.textAlign==='end')x=Math.max(w+3,Math.min(W-3,x));
+    else x=Math.max(3,Math.min(W-w-3,x));
+    for(var q=0;q<boxes.length;q++){if(boxes[q].t===s){var bb=box.call(self,x,y);
+      if(Math.abs(bb.x0-boxes[q].x0)<3&&Math.abs(bb.y0-boxes[q].y0)<3)
+        return maxW?_ft.call(this,txt,x,y,maxW):_ft.call(this,txt,x,y);}}
+    var offs=[0,fs+5,-(fs+5),2*(fs+5),-2*(fs+5),3*(fs+5),-3*(fs+5)];
+    var chosen=null;
+    for(var k=0;k<offs.length;k++){
+      var cy=y+offs[k];
+      if(cy<fs*0.62||cy>H-fs*0.4)continue;
+      var b=box.call(self,x,cy);
+      if(!collides(b)){chosen={y:cy,b:b};break;}
+    }
+    if(!chosen){
+      var cy2=Math.max(fs*0.62,Math.min(H-fs*0.4,y));
+      chosen={y:cy2,b:box.call(self,x,cy2)};
+    }
+    chosen.b.t=s;boxes.push(chosen.b);
+    if(maxW)return _ft.call(this,txt,x,chosen.y,maxW);
+    return _ft.call(this,txt,x,chosen.y);
+  }catch(e){return _ft.apply(this,arguments);}
+};
+})();
+</script>
+<!-- /ZLAB-QA1140 -->
 <!-- ZLAB-CALM -->
 <style>
 /* ZLAB-CALM premium black+blue */
@@ -3730,63 +3789,124 @@ render();
 
 </script><!--/ZLAB-EASE-->
 
-<!-- ZLAB-QA1140 -->
-<style>#panel .stage canvas{height:330px!important}</style>
-<script>
+<!-- ZLAB-SIMPLE -->
+<style id="zlab-simple-css">
+body.zsimple{background:#000!important}
+body.zsimple .zln-bar{min-height:52px!important;padding:6px 12px!important}
+body.zsimple .zln-brand{display:none!important}
+body.zsimple #zoNav,body.zsimple #zhud,body.zsimple #zhud4,body.zsimple .zg-wrap,
+body.zsimple .zholobadge{display:none!important}
+/* ---------- hub ---------- */
+body.zsimple .hero{padding:10px 16px 4px!important;text-align:center}
+body.zsimple .hero .logo-wrap{height:72px!important;margin:0 auto!important}
+body.zsimple .hero .logo-wrap img,body.zsimple .hero .logo-wrap svg{height:72px!important;width:auto!important}
+body.zsimple .hero h1{font-size:30px!important;margin:4px 0 0!important;line-height:1.15!important}
+body.zsimple .hero h1 .ar,body.zsimple .hero .sig,body.zsimple .hero .tagline{display:none!important}
+body.zsimple #zlFind{padding:8px 16px 0!important;min-height:0!important;height:auto!important}
+body.zsimple .zl-box{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body.zsimple .sec{padding:0!important;min-height:0!important;margin:0!important}
+body.zsimple #zlFind h2,body.zsimple #zlFind .zl-sub,body.zsimple #zlFind .zl-chips,
+body.zsimple #zlFind .zl-count{display:none!important}
+body.zsimple .sec-head{display:none!important}
+body.zsimple a.card{display:flex!important;align-items:center;gap:14px;min-height:76px!important;
+  padding:14px 18px!important;margin:10px 16px!important;border-radius:18px!important}
+body.zsimple a.card .art{display:none!important}
+body.zsimple a.card .body{padding:0!important;flex:1}
+body.zsimple a.card h3{font-size:20px!important;margin:0!important}
+body.zsimple a.card p,body.zsimple a.card .zfc-tabs-wrap,body.zsimple a.card .chips,
+body.zsimple a.card .badge{display:none!important}
+body.zsimple a.card .cta{font-size:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+body.zsimple a.card .cta .arr{font-size:22px!important}
+/* ---------- lab pages ---------- */
+body.zsimple .wrap .top,body.zsimple #zeFilter{display:none!important}
+body.zsimple .chips{padding:8px 12px 2px!important}
+body.zsimple .panel{display:flex!important;flex-direction:column}
+body.zsimple .grade-badge{display:none!important}
+body.zsimple .exp-title{order:1;font-size:24px!important;margin:10px 16px 6px!important;line-height:1.3!important}
+body.zsimple .zpb-wrap{order:2}
+body.zsimple .zs-result{order:3;text-align:center;font-size:34px;font-weight:800;color:#30d158;
+  padding:10px 12px 2px;direction:ltr;unicode-bidi:isolate;min-height:52px}
+body.zsimple .zs-result .result{display:inline!important;font-size:34px!important}
+body.zsimple .zs-result .result-unit{display:block!important;font-size:15px!important;color:#aeaeb2;font-weight:600}
+body.zsimple .zs-result.zs-hide{visibility:hidden}
+body.zsimple .exp-idea{order:4;display:block!important;margin:2px 16px 8px!important;font-size:15px!important;
+  color:#aeaeb2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.zsimple .controls{order:5}
+body.zsimple .zs-actions{order:6;display:flex;gap:10px;padding:12px 16px 18px}
+body.zsimple .zs-btn{flex:1;min-height:52px;border:0;border-radius:16px;font-size:17px;font-weight:700;
+  background:#0a84ff;color:#fff;cursor:pointer;font-family:inherit}
+body.zsimple .zs-btn.zs-more{background:#1c1c1e;color:#f5f5f7}
+body.zsimple .panel>*{order:8}
+body.zsimple .panel>.exp-title{order:1}body.zsimple .panel>.zpb-wrap{order:2}
+body.zsimple .panel>.zs-result{order:3}body.zsimple .panel>.exp-idea{order:4}
+body.zsimple .panel>.controls{order:5}body.zsimple .panel>.zs-actions{order:6}
+body.zsimple:not(.zs-steps) .zst{display:none!important}
+body.zsimple .panel>.zst{order:7}
+body.zsimple:not(.zs-open) .panel .law,body.zsimple:not(.zs-open) .panel .why,
+body.zsimple:not(.zs-open) .panel .ideas,body.zsimple:not(.zs-open) #znative,
+body.zsimple:not(.zs-open) .zs-hidden{display:none!important}
+/* ---------- circuit ---------- */
+body.zsimple header .sig,body.zsimple header p,body.zsimple header .brand{display:none!important}
+body.zsimple main .sub,body.zsimple #hint,body.zsimple main section.card>h2{display:none!important}
+body.zsimple #presetCaption,body.zsimple #zfcObjective{display:none!important}
+body.zsimple:not(.zs-open) #ideaLibrary,body.zsimple:not(.zs-open) #tableCard,
+body.zsimple:not(.zs-open) #trapBox,body.zsimple:not(.zs-open) .palrow{display:none!important}
+body.zsimple:not(.zs-steps) #solutionCard{display:none!important}
+body.zsimple .zs-actions-c{padding:4px 16px 18px}
+</style>
+<script id="zlab-simple-js">
 (function(){
-if(window.__zqa1140)return;window.__zqa1140=1;
-var P=CanvasRenderingContext2D.prototype;
-var _ft=P.fillText,_cr=P.clearRect;
-P.clearRect=function(){this.__zqaBoxes=[];return _cr.apply(this,arguments)};
-P.fillText=function(txt,x,y,maxW){
-  try{
-    var s=String(txt);
-    if(!s.trim())return _ft.apply(this,arguments);
-    var fs=parseFloat((this.font.match(/([\d.]+)px/)||[0,14])[1]);
-    var w=this.measureText(s).width;
-    if(maxW&&w>maxW)w=maxW;
-    var H=this.canvas.clientHeight||this.canvas.height||300;
-    var W=this.canvas.clientWidth||this.canvas.width||350;
-    var boxes=this.__zqaBoxes||(this.__zqaBoxes=[]);
-    function box(cx,cy){
-      var x0=cx;if(this.textAlign==='center')x0=cx-w/2;
-      else if(this.textAlign==='right'||this.textAlign==='end')x0=cx-w;
-      return{x0:x0,y0:cy-fs/2,x1:x0+w,y1:cy+fs/2};
-    }
-    var self=this;
-    function collides(b){
-      for(var i=0;i<boxes.length;i++){var o=boxes[i];
-        var ox=Math.min(b.x1,o.x1)-Math.max(b.x0,o.x0);
-        var oy=Math.min(b.y1,o.y1)-Math.max(b.y0,o.y0);
-        if(ox>4&&oy>4)return true;}
-      return false;
-    }
-    // clamp x inside canvas
-    if(this.textAlign==='center')x=Math.max(w/2+3,Math.min(W-w/2-3,x));
-    else if(this.textAlign==='right'||this.textAlign==='end')x=Math.max(w+3,Math.min(W-3,x));
-    else x=Math.max(3,Math.min(W-w-3,x));
-    for(var q=0;q<boxes.length;q++){if(boxes[q].t===s){var bb=box.call(self,x,y);
-      if(Math.abs(bb.x0-boxes[q].x0)<3&&Math.abs(bb.y0-boxes[q].y0)<3)
-        return maxW?_ft.call(this,txt,x,y,maxW):_ft.call(this,txt,x,y);}}
-    var offs=[0,fs+5,-(fs+5),2*(fs+5),-2*(fs+5),3*(fs+5),-3*(fs+5)];
-    var chosen=null;
-    for(var k=0;k<offs.length;k++){
-      var cy=y+offs[k];
-      if(cy<fs*0.62||cy>H-fs*0.4)continue;
-      var b=box.call(self,x,cy);
-      if(!collides(b)){chosen={y:cy,b:b};break;}
-    }
-    if(!chosen){
-      var cy2=Math.max(fs*0.62,Math.min(H-fs*0.4,y));
-      chosen={y:cy2,b:box.call(self,x,cy2)};
-    }
-    chosen.b.t=s;boxes.push(chosen.b);
-    if(maxW)return _ft.call(this,txt,x,chosen.y,maxW);
-    return _ft.call(this,txt,x,chosen.y);
-  }catch(e){return _ft.apply(this,arguments);}
-};
+ if(window.__zsimple) return; window.__zsimple=1;
+ document.body.classList.add('zsimple');
+ function actions(){
+   var d=document.createElement('div'); d.className='zs-actions';
+   d.innerHTML='<button type="button" class="zs-btn zs-steps-btn">▶ الخطوات</button>'+
+               '<button type="button" class="zs-btn zs-more">المزيد</button>';
+   d.querySelector('.zs-steps-btn').onclick=function(){
+     var on=document.body.classList.toggle('zs-steps');
+     this.textContent=on?'✕ إخفاء الخطوات':'▶ الخطوات';
+     if(on){var s=document.querySelector('.zst,#solutionCard');
+       if(s) s.scrollIntoView({behavior:'smooth',block:'start'});} };
+   d.querySelector('.zs-more').onclick=function(){
+     var on=document.body.classList.toggle('zs-open');
+     this.textContent=on?'أقل':'المزيد'; };
+   return d;
+ }
+ function apply(){
+   var panel=document.querySelector('#panel .panel');
+   if(panel && !panel.querySelector('.zs-actions')){
+     var res=document.createElement('div'); res.className='zs-result';
+     var r=panel.querySelector('#result'), u=panel.querySelector('#runit');
+     if(r) res.appendChild(r); if(u) res.appendChild(u);
+     panel.appendChild(res); panel.appendChild(actions());
+     var law=panel.querySelector('#law');
+     if(law && law.classList.contains('hidden-ans')) res.classList.add('zs-hide');
+   }
+   var main=document.querySelector('main');
+   if(main && document.querySelector('#buildCard') && !main.querySelector('.zs-actions-c')){
+     var a=actions(); a.classList.add('zs-actions-c');
+     var bc=document.querySelector('#buildCard');
+     bc.parentNode.insertBefore(a, bc.nextSibling);
+   }
+   /* hub: hide wrap children that are not hero/search/cards */
+   var wrap=document.querySelector('.wrap');
+   if(wrap && document.querySelector('#zlSearch')){
+     [].forEach.call(wrap.children,function(c){
+       if(c.classList.contains('hero')||c.classList.contains('zs-actions')||c.id==='zlFind'||c.querySelector('a.card')) return;
+       c.classList.add('zs-hidden');
+     });
+     if(!wrap.querySelector('.zs-actions')){
+       var a2=actions(); a2.querySelector('.zs-steps-btn').remove();
+       wrap.appendChild(a2);
+     }
+   }
+ }
+ apply();
+ var t=null;
+ new MutationObserver(function(){ clearTimeout(t); t=setTimeout(apply,120); })
+   .observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<!-- /ZLAB-QA1140 -->
+<!-- /ZLAB-SIMPLE -->
 </body>
 </html>
