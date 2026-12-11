@@ -1237,8 +1237,8 @@ ready(function(){try{
   </section>
 
   <section class="card" id="premiumCard">
-    <h2>⭐ Z LAB Premium</h2>
-    <p class="sub" id="premiumStatus">المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة وتصحيح الحل بخط اليد بالذكاء الاصطناعي. أكواد اللعبة MRZ2 بتشتغل هنا كمان.</p>
+    <h2>🎁 Z LAB مجاني بالكامل</h2>
+    <p class="sub" id="premiumStatus">كل حاجة مفتوحة مجانًا بالكامل لكل الطلبة: الأمثلة المعقدة، وضع الامتحان، وتصوير الدائرة وتصحيح الحل بخط اليد بالذكاء الاصطناعي — من غير اشتراك ومن غير كود تفعيل.</p>
     <div id="premiumForm" style="display:flex;gap:8px;flex-wrap:wrap">
       <input id="premiumCode" dir="ltr" placeholder="ZLAB-XXXX-XXXX-XX أو MRZ2-XXXX-XXXX-XX" autocomplete="off"
         style="flex:1;min-width:190px;font-size:16px;font-weight:800;text-align:center;padding:11px;border-radius:13px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:inherit">
@@ -1328,7 +1328,7 @@ ready(function(){try{
 <button type="button" id="zgShare">📤 شارك المعمل ده</button>
 <a id="zgWa" href="#" target="_blank" rel="noopener">💬 تحدّى صاحبك على واتساب</a>
 <a href="https://www.youtube.com/@Mrzkey-t6r" target="_blank" rel="noopener">▶️ ريل Z LAB اليومي على يوتيوب</a>
-<a href="#premiumCard">⭐ Z LAB Premium</a>
+<a href="#premiumCard">🎁 Z LAB مجاني بالكامل</a>
 </div>
 <nav class="zg-chips" aria-label="كل معامل Z LAB"><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/">الدوائر الكهربائية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/magnetism/">المغناطيسية</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/induction-ac/">الحث والتيار المتردد</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/mechanics/">الميكانيكا</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/waves-optics/">الموجات والبصريات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/heat-gases/">الحرارة والغازات</a><a class="zg-chip" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/">الفيزياء الحديثة</a></nav>
 <p class="zg-visit" id="zgVisit" hidden></p>
@@ -3001,7 +3001,7 @@ function update(){
 
 /* ---------- Z LAB Premium ---------- */
 var pendingPremium=null; /* نية المستخدم قبل التفعيل — نكملها بعده على طول */
-function premiumOn(){try{return localStorage.getItem('zlabPremium')==='1';}catch(e){return false;}}
+function premiumOn(){return true;} /* Z LAB مجاني بالكامل */
 function isPremiumPreset(id){return PREMIUM_PRESETS.indexOf(id)>=0;}
 function requirePremium(what){
   if(premiumOn())return true;
@@ -3012,7 +3012,7 @@ function requirePremium(what){
 }
 function syncPremium(){
   var on=premiumOn();
-  $('premiumStatus').textContent=on?'⭐ البريميوم مفعّل على الجهاز ده — كل الأمثلة ووضع الامتحان مفتوحين.':
+  $('premiumStatus').textContent=on?'🎁 Z LAB مجاني بالكامل — كل الأمثلة ووضع الامتحان وكل المزايا مفتوحين لكل الطلبة من غير اشتراك ولا كود.':
     'المجاني: المعامل الأساسية والأمثلة البسيطة وبناء أي دائرة وحلها. البريميوم بيفتح: أمثلة الأفخاخ المعقدة، وضع الامتحان، وتصوير الدائرة وتصحيح الحل بخط اليد بالذكاء الاصطناعي. أكواد اللعبة MRZ2 بتشتغل هنا كمان.';
   $('premiumForm').style.display=on?'none':'flex';
   document.querySelectorAll('#presets .chip').forEach(function(ch){
@@ -3031,7 +3031,7 @@ function activatePremium(){
     $('premiumMsg').textContent='⚠️ الكود سليم، بس المتصفح منع الحفظ على الجهاز ده (وضع خاص أو التخزين مقفول) — افتح الصفحة في متصفح عادي ودخّل الكود تاني عشان التفعيل يثبت.';
     return;
   }
-  $('premiumMsg').textContent='🎉 اتفعّل البريميوم! كل المزايا مفتوحة على الجهاز ده.';
+  $('premiumMsg').textContent='🎁 كل المزايا مفتوحة مجانًا بالكامل — مش محتاج كود أصلًا.';
   buzz(30); syncPremium();
   if(pendingPremium){ /* كمّل اللي كان عاوزه قبل التفعيل */
     var pp=pendingPremium; pendingPremium=null;
@@ -5556,11 +5556,11 @@ function validCode(code){var c=String(code||'').trim().toUpperCase()
   .replace(/[\s\-_]+/g,'');
   var m=c.match(/^(ZLAB|MRZ2)([A-Z2-9]{4})([A-Z2-9]{4})([A-Z2-9]{2})$/);
   return !!m&&seal(m[1],m[2]+'-'+m[3])===m[4];}
-function premiumOn(){try{return localStorage.getItem('zlabPremium')==='1';}catch(e){return false;}}
+function premiumOn(){return true;} /* Z LAB مجاني بالكامل */
 function unlockUI(){qa('#presets .chip').forEach(function(ch){
     ch.textContent=ch.textContent.replace(/\s*🔒\s*$/,'');});
   var st=$('premiumStatus');
-  if(st&&premiumOn())st.textContent='⭐ البريميوم مفعّل على الجهاز ده — كل الأمثلة ووضع الامتحان مفتوحين.';
+  if(st&&premiumOn())st.textContent='🎁 Z LAB مجاني بالكامل — كل الأمثلة ووضع الامتحان وكل المزايا مفتوحين لكل الطلبة من غير اشتراك ولا كود.';
   var f=$('premiumForm');if(f&&premiumOn())f.style.display='none';}
 function initPremium(){
   var btn=$('premiumBtn');
@@ -5580,22 +5580,22 @@ function initPremium(){
     a.addEventListener('click',function(e){e.preventDefault();
       var box=a.parentNode.querySelector(':scope > .zfb-prem');
       if(!box){box=document.createElement('div');box.className='zfb-prem';
-        box.innerHTML='<b>⭐ فعّل Z LAB Premium هنا</b><br>دخّل كود التفعيل وهيتفتح على طول من غير ما تسيب الصفحة:'
+        box.innerHTML='<b>🎁 Z LAB مجاني بالكامل</b><br>كل المزايا مفتوحة أصلًا — مش محتاج أي كود:'
          +'<div class="row"><input dir="ltr" placeholder="ZLAB-XXXX-XXXX-XX" autocomplete="off" aria-label="كود تفعيل البريميوم">'
          +'<button type="button">🔓 فعّل البريميوم</button></div><p class="zfb-fb"></p>';
         a.insertAdjacentElement('afterend',box);
         var inp=box.querySelector('input'),msg=box.querySelector('.zfb-fb');
-        function go(){if(premiumOn()){msg.textContent='⭐ البريميوم مفعّل أصلًا على الجهاز ده.';return;}
+        function go(){if(premiumOn()){msg.textContent='🎁 كله مفتوح مجانًا أصلًا.';return;}
           if(!validCode(inp.value)){msg.textContent='❌ الكود مش سليم — راجع الحروف أو اطلب كود جديد من مستر صالح.';
             inp.focus();inp.select();return;}
           try{localStorage.setItem('zlabPremium','1');}catch(err){}
-          if(premiumOn()){msg.textContent='🎉 اتفعّل البريميوم! كل المزايا مفتوحة على الجهاز ده.';
-            a.textContent='⭐ البريميوم مفعّل';}
+          if(premiumOn()){msg.textContent='🎁 كل المزايا مفتوحة مجانًا بالكامل.';
+            a.textContent='🎁 مجاني بالكامل';}
           else msg.textContent='⚠️ المتصفح منع الحفظ على الجهاز ده — جرّب متصفح عادي.';}
         box.querySelector('button').onclick=go;
         inp.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();go();}});}
       box.style.display='';scrollToEl(box);
-      if(premiumOn())box.querySelector('.zfb-fb').textContent='⭐ البريميوم مفعّل على الجهاز ده.';
+      if(premiumOn())box.querySelector('.zfb-fb').textContent='🎁 كله مفتوح مجانًا بالكامل.';
     });});
 }
 
