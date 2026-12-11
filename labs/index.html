@@ -319,7 +319,7 @@ input[type=range]{accent-color:var(--hud)}
 /* compact: one step at a time */
 .zst li{display:none!important}.zst li.on{display:flex!important}
 ol.steps:has(li.flowstep) li:not(.flowstep){display:none!important}
-#zhud{display:flex;width:100%;grid-column:1/-1;box-sizing:border-box;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 2px;max-width:760px;margin:0 auto}
+#zhud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 2px;max-width:760px;margin:0 auto}
 #zhud .zh{border:1px solid rgba(34,211,238,.6);border-radius:999px;padding:5px 12px;font-size:13px;
 font-weight:700;color:#a5f3fc;background:var(--hudbg);white-space:nowrap}
 #zhud .zh b{color:#fff}
@@ -345,11 +345,10 @@ ready(function(){try{
   if(k&&prog.indexOf(k)<0){prog.push(k);save();setTimeout(paint,50)}});
  var grade=(document.title.match(/[٢٣]ث[^—|]*/)||[''])[0].trim();
  var bar=document.createElement('div');bar.id='zhud';bar.setAttribute('aria-label','لوحة تقدم المعمل');
- function place(){var nav=document.querySelector('.zln-bar');
-  if(nav&&nav.parentNode){if(bar.previousSibling!==nav)nav.parentNode.insertBefore(bar,nav.nextSibling)}
-  else if(bar.parentNode!==document.body)document.body.insertBefore(bar,document.body.firstChild)}
- place();
- function paint(){place();
+ var anchor=document.querySelector('header,.zln-bar,nav')||document.body.firstChild;
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor.nextSibling);
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function paint(){
   var seen={},total=0;
   document.querySelectorAll('#chips button,#chips a,#presets button,#presets a,[data-exp]')
    .forEach(function(t){var k=t.getAttribute('data-exp')||t.textContent.trim();
