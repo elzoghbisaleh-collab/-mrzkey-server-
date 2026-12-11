@@ -2761,314 +2761,6 @@ P.fillText=function(txt,x,y,maxW){
 </script>
 <!-- /ZLAB-QA1140 -->
 
-<!-- ZLAB-CALM -->
-<style>
-/* ZLAB-CALM premium black+blue */
-:root{--bg:#000;--ink:#f5f5f7;--sub:#a1a1a6;--card:#1c1c1e;--card2:#2c2c2e;
- --bd:#38383a;--acc:#0a84ff;--stage:#111113}
-html{background:#000!important}
-body{background:#000!important;color:#f5f5f7!important;font-size:17px!important;
- line-height:1.75!important;padding-bottom:104px!important;
- font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif!important}
-*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
-.wrap{max-width:760px!important;margin:0 auto!important;padding:0 18px!important}
-section,.sec{margin:34px 0!important}
-h1,h2,h3,.exp-title,.sec-head h2{color:#f5f5f7!important;font-weight:900!important;
- letter-spacing:0!important;background:none!important;-webkit-text-fill-color:#f5f5f7!important}
-h2,.sec-head h2{font-size:28px!important;line-height:1.35!important;margin-bottom:14px!important}
-.exp-title{font-size:26px!important;line-height:1.4!important}
-.sub,.lead,.mut,.src,.mini,.zl-sub,.zln-desc,.zln-sub{color:#a1a1a6!important}
-.sig,.signature{color:#c9a86a!important}
-a{color:#0a84ff}
-/* hero — striking, calm */
-.hero{background:#000!important;border:0!important;box-shadow:none!important;
- padding:44px 6px 30px!important;text-align:center}
-.cine-bg,.cine-dust,.zholobadge,.orn{display:none!important}
-.hero .logo{width:104px!important;height:auto!important;filter:none!important}
-.eyebrow{color:#0a84ff!important;font-size:12px!important;font-weight:800!important;
- letter-spacing:3px!important;margin-top:20px!important}
-.hero h1 .zlab{display:block;font-size:64px!important;font-weight:900!important;
- line-height:1.05!important;letter-spacing:2px!important;color:#f5f5f7!important;
- background:none!important;-webkit-text-fill-color:#f5f5f7!important}
-.hero h1 .ar{display:block;font-size:30px!important;font-weight:900!important;
- color:#f5f5f7!important;margin-top:8px!important}
-.hero .tagline{font-size:20px!important;font-weight:600!important;line-height:1.8!important;
- color:#a1a1a6!important;max-width:34ch;margin:20px auto 0!important}
-.hero .tagline b{color:#f5f5f7!important}
-.stats{gap:10px!important;margin-top:24px!important}
-.stat{background:#1c1c1e!important;border:1px solid #2c2c2e!important;color:#a1a1a6!important;
- border-radius:999px!important;padding:8px 16px!important;font-size:14px!important;box-shadow:none!important}
-.stat b{color:#f5f5f7!important}.stat .dot{background:#0a84ff!important;box-shadow:none!important}
-.cine-panel{background:#111113!important;border:1px solid #2c2c2e!important;
- border-radius:24px!important;box-shadow:none!important;margin-top:28px!important;padding:18px!important}
-.cine-live,.cine-read{color:#a1a1a6!important}
-/* top menu bar + drawer */
-.zln-bar,.top,.topbar,header.topbar{background:#000!important;
- border-bottom:1px solid #2c2c2e!important;padding:12px 16px!important}
-.zln-btn,.menuBtn{background:#0a84ff!important;color:#fff!important;box-shadow:none!important;
- border:0!important;border-radius:999px!important;font-weight:800!important;min-height:46px!important}
-.zln-cur{color:#f5f5f7!important;font-weight:800!important}
-.zln-brand{color:#a1a1a6!important}
-.zln-drawer{background:#1c1c1e!important;border-color:#38383a!important}
-.zln-title{color:#f5f5f7!important}.zln-name{color:#f5f5f7!important}
-.zln-item{background:#2c2c2e!important;border:1px solid #38383a!important;border-radius:18px!important}
-.zln-item.cur{border-color:#0a84ff!important;background:#2c2c2e!important}
-.zln-chip{background:#0a84ff!important;color:#fff!important}
-.zln-here{color:#30d158!important}
-.zln-x{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
-.zln-foot{color:#a1a1a6!important}
-.back{background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important;
- border-radius:999px!important;box-shadow:none!important}
-/* HUD — subtle strip, not game cards */
-#zhud4{display:flex!important;flex-wrap:wrap;gap:6px 14px!important;align-items:center;
- max-width:760px;margin:14px auto 4px!important;padding:0 18px!important;background:transparent!important}
-#zhud4 .h4{background:transparent!important;border:0!important;border-radius:0!important;
- padding:0!important;text-align:start!important;display:flex;gap:6px;align-items:baseline}
-#zhud4 .h4 small{display:inline!important;font-size:12px!important;color:#a1a1a6!important}
-#zhud4 .h4 b{font-size:13px!important;color:#f5f5f7!important;font-weight:800!important}
-#zhud4 .e4{flex:1 1 100%;display:flex;align-items:center;gap:10px;
- font-size:12px!important;color:#a1a1a6!important;font-weight:600!important}
-#zhud4 .ebar{flex:1;height:5px!important;background:#2c2c2e!important;border:0!important;
- border-radius:999px;overflow:hidden;position:relative}
-#zhud4 .ebar i{display:block;height:100%;background:#0a84ff!important;border-radius:999px}
-#zhud4 .ebar span{position:static!important;display:inline!important;font-size:12px!important;
- font-weight:700!important;color:#a1a1a6!important}
-#zhud .zh{background:transparent!important;border:0!important;color:#a1a1a6!important}
-#zhud .zh b{color:#f5f5f7!important}
-#zhud .zenergy{height:5px!important;border:0!important;background:#2c2c2e!important}
-#zhud .zenergy i{background:#0a84ff!important}
-/* cards / panels — flat, roomy */
-.card,section.card,.panel,.zp-panel,.zp-item,.zr-card,.idea,.idea-box,.faq,.final,
-.results,.result,.zg-wrap,.zl-box{background:#1c1c1e!important;border:1px solid #2c2c2e!important;
- border-radius:24px!important;box-shadow:none!important;color:#f5f5f7!important}
-.card{padding:24px!important;margin:18px 0!important}
-.card .name{font-size:25px!important;font-weight:900!important;color:#f5f5f7!important}
-.card .sub,.card p{font-size:16px!important;line-height:1.75!important;color:#a1a1a6!important}
-.card .art{border-radius:18px!important;overflow:hidden}
-.badge,.chip,.zg-chip,.zp-tag,.gradeChip,.sval,.bval,.stageTag{background:#2c2c2e!important;
- color:#f5f5f7!important;border:1px solid #38383a!important;box-shadow:none!important}
-.cta,button.cta,.bigbtn,.gold,.dirBtn{background:#0a84ff!important;color:#fff!important;
- border:0!important;border-radius:16px!important;font-weight:900!important;box-shadow:none!important;
- min-height:54px!important}
-.ghost{background:transparent!important;color:#0a84ff!important;border:1px solid #0a84ff!important}
-button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;
- box-shadow:none!important}
-button.on,button.active,.chip.on,#chips .chip.on,#presets button.on,.pdot.on,
-.zst-dots button.on{background:#0a84ff!important;color:#fff!important;border-color:#0a84ff!important}
-#chips,#presets{gap:10px!important;padding:10px 2px!important}
-#chips .chip,#presets .chip,#presets button{min-height:52px!important;padding:10px 20px!important;
- font-size:16px!important;font-weight:800!important;border-radius:16px!important}
-#zoExpNav button{background:#1c1c1e!important;color:#f5f5f7!important;
- border:1px solid #38383a!important;border-radius:16px!important;min-height:54px!important}
-#zoExpCount{color:#a1a1a6!important}
-.zo-flash{outline:2px solid #0a84ff!important;outline-offset:4px}
-/* stage — pure, quiet frame; physics colours inside untouched */
-.stage,.boardwrap{background:#111113!important;border:1px solid #2c2c2e!important;
- border-radius:24px!important;box-shadow:none!important}
-.stage::before,.stage::after,.boardwrap::before,.boardwrap::after{display:none!important}
-.stage canvas,.stage svg,.boardwrap svg{filter:none!important}
-/* vertical playback bar beside stage */
-.zpb-wrap{display:flex!important;gap:10px!important;align-items:stretch;margin:14px 0!important}
-#zlab-playback.zpb{flex:0 0 58px!important;width:58px!important;background:#1c1c1e!important;
- border:1px solid #2c2c2e!important;border-radius:20px!important;padding:8px 5px!important;
- display:flex!important;flex-direction:column!important;box-shadow:none!important}
-.zpb-row{display:flex!important;flex-direction:column!important;gap:6px!important;flex:1}
-#zlab-playback.zpb button{flex:1 1 0;min-height:42px!important;background:#2c2c2e!important;
- color:#f5f5f7!important;border:1px solid #38383a!important;border-radius:14px!important;
- font-size:17px!important;padding:4px 1px!important}
-#zlab-playback.zpb button span{color:#a1a1a6!important;font-size:9.5px!important}
-#zlab-playback.zpb button.zpb-on{background:#0a84ff!important;color:#fff!important;
- border-color:#0a84ff!important}
-#zlab-playback.zpb button.zpb-on span{color:#fff!important}
-.zpb-status{color:#a1a1a6!important}
-.zpb-sheet{background:#1c1c1e!important;color:#f5f5f7!important;border-color:#38383a!important;
- box-shadow:none!important}
-.zpb-opt{color:#f5f5f7!important;border-top-color:#2c2c2e!important;background:transparent!important}
-.zpb-opt .zpb-tick{color:#0a84ff!important}
-.zpb-opt.zpb-on{color:#0a84ff!important;font-weight:900!important}
-.zpb-sheet-head button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
-.stage:fullscreen,.boardwrap:fullscreen,.zpb-fakefs{background:#000!important}
-/* steps — one at a time, calm */
-.zst li.on{display:flex!important;background:#1c1c1e!important;border:1px solid #2c2c2e!important;
- border-radius:20px!important;padding:20px!important}
-.zst .n,.step .sn,.zst li.on .n{background:#0a84ff!important;color:#fff!important}
-.zst-bar{background:#2c2c2e!important}.zst-bar i{background:#0a84ff!important}
-input,select,textarea{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
-input[type=range]{accent-color:#0a84ff!important;background:transparent!important;height:36px!important}
-.zg-wrap a,.growth a,.growth button,.zr-btns button,.zr-apply{background:#1c1c1e!important;
- color:#f5f5f7!important;border:1px solid #38383a!important;border-radius:999px!important}
-/* world FAB + bottom nav — quiet Apple tab bar */
-#zwFab,#zwPanel{display:none!important}
-#zoNav{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:flex;gap:4px;
- background:#1c1c1e!important;border-top:1px solid #2c2c2e!important;
- padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
-#zoNav button{flex:1;background:transparent!important;border:0!important;color:#a1a1a6!important;
- font-size:13px!important;font-weight:700!important;min-height:56px!important;border-radius:16px!important;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#zoNav button .zi{font-size:22px!important;line-height:1.1}
-#zoNav button.zo-on{background:#2c2c2e!important;color:#0a84ff!important}
-
-/* ruthless declutter: keep experiment/values/steps/sliders/ideas/notebook only */
-.zg-wrap,.zg-prem,#premiumCard,#correctCard,#zlab-rules,#zoExpNav,.cine-panel,
-.hero .stats,footer,.back{display:none!important}
-#zhud4 .h4:first-child{display:none!important}
-.hero{padding:36px 6px 10px!important}
-#znative{background:#1c1c1e;border:1px solid #2c2c2e;border-radius:24px;
- padding:22px;margin:26px 0;color:#f5f5f7}
-#znative h2{font-size:24px!important;margin:0 0 6px!important}
-#znative .zn-sub{color:#a1a1a6;font-size:15px;line-height:1.8;margin:0 0 14px}
-#znative .zn-voc{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
-#znative .zn-voc span{background:#2c2c2e;border:1px solid #38383a;border-radius:999px;
- padding:5px 12px;font-size:13px;color:#f5f5f7}
-#znative .zn-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-#znative button{background:#2c2c2e!important;color:#f5f5f7!important;
- border:1px solid #38383a!important;border-radius:14px!important;min-height:50px;
- padding:9px 16px;font:800 15px inherit;cursor:pointer}
-#znative button.zn-main{background:#0a84ff!important;color:#fff!important;border-color:#0a84ff!important}
-#znative table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
-#znative td,#znative th{border:1px solid #38383a;padding:7px 5px;text-align:center;color:#f5f5f7}
-#znative .zn-note{color:#a1a1a6;font-size:14px;line-height:1.8}
-#znative img.zn-snap{width:100%;border-radius:16px;border:1px solid #38383a;margin:8px 0}
-#znative svg.zn-graph{width:100%;background:#111113;border-radius:16px;margin:10px 0}
-.zwTool{position:fixed;z-index:99979;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#zwRuler{width:230px;height:38px;background:rgba(245,245,247,.92);color:#1c1c1e;border-radius:8px;
- font:700 10px system-ui;padding:3px 6px;box-sizing:border-box;
- background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.55) 22px 23px)}
-#zwProt{width:170px;height:92px;border:2px solid #0a84ff;border-bottom:none;
- border-radius:170px 170px 0 0;color:#f5f5f7;font:700 11px system-ui;text-align:center;
- background:rgba(10,132,255,.14)}
-
-#zhud4 .h4{display:none!important}
-#zhud4{margin:10px auto 0!important}
-.logo-wrap::before,.logo-wrap::after,.hero::before,.hero::after{display:none!important}
-.hero,.logo-wrap{background-image:none!important;box-shadow:none!important}
-.grade-badge{background:#2c2c2e!important;color:#f5f5f7!important;
- border:1px solid #38383a!important;box-shadow:none!important}
-.zst-hl{outline:none!important;box-shadow:none!important}
-#zwRuler{background-color:rgba(245,245,247,.94)!important;color:#1c1c1e!important}
-#zwProt{border-color:#0a84ff!important;color:#f5f5f7!important;
- background-color:rgba(10,132,255,.14)!important}
-::selection{background:#0a84ff;color:#fff}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-<script>
-/* Native world-lab features in page flow (no FAB/panel/branding):
-   mission+warmup+vocab, ruler/protractor, data table+graph, freeze-compare.
-   Same localStorage key (zlabWorld) so existing rows/points carry over. */
-(function(){'use strict';if(window.__znative)return;window.__znative=1;
-function kill(){['zwFab','zwPanel'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});
- document.querySelectorAll('#zoNav button').forEach(function(b){
-  if(/القواعد/.test(b.textContent))b.remove();
-  else if(/تقدمي/.test(b.textContent)){var c=b.cloneNode(true);
-   c.innerHTML='<span class="zi">📓</span><span>دفتري</span>';
-   c.addEventListener('click',function(){var t=document.getElementById('znative')||
-     document.getElementById('zplusCard')||document.getElementById('notebook');
-    if(t)t.scrollIntoView({behavior:'smooth'})});b.replaceWith(c)}});
- document.querySelectorAll('section.card').forEach(function(sec){
-  if(/اتدرّب وشارك/.test(sec.textContent.slice(0,40)))sec.remove()});
- document.querySelectorAll('.zplus button').forEach(function(b){
-  if(/الصوت والاهتزاز/.test(b.textContent))b.remove()});}
-kill();setTimeout(kill,800);
-var path=location.pathname;
-var LABS={
-circuit:{story:'انقطعت الكهرباء عن ورشة صغيرة، ومهمتك ترجع تشغّلها بأقل مقاومة مكافئة من غير ما تحرق الفيوز.',warm:'لو زوّدت مقاومة على التوازي، المقاومة المكافئة تزيد ولا تقل؟ خمّن قبل ما تجرّب.',vocab:[['المقاومة المكافئة','Req'],['فرق الجهد','V'],['شدة التيار','I'],['قانون أوم','V=IR'],['التوصيل على التوازي','نفس الجهد'],['القدرة','P=VI']]},
-magnetism:{story:'بوصلة فريق إنقاذ اتلخبطت جنب سلك شايل تيار، ومهمتك تحدد اتجاه المجال وقيمته.',warm:'لو عكست اتجاه التيار، إيه اللي يحصل لاتجاه المجال المغناطيسي؟',vocab:[['كثافة الفيض','B'],['الفيض المغناطيسي','Φ'],['قاعدة اليد اليمنى','الاتجاه'],['العزم المغناطيسي','τ'],['نقطة التعادل','B=0'],['النفاذية','μ']]},
-'induction-ac':{story:'مولّد محطة صغيرة وقف، ومهمتك ترجع تولّد قوة دافعة مستحثة وتظبط ترددها.',warm:'المغناطيس ثابت جوه الملف: فيه تيار مستحث ولا لأ؟ وليه؟',vocab:[['القوة الدافعة المستحثة','ε'],['قانون فاراداي','ε=-NΔΦ/Δt'],['قانون لنز','يعاكس التغير'],['القيمة الفعالة','Irms'],['الرنين','XL=XC'],['المحول','Np/Ns']]},
-modern:{story:'حساس ضوئي في قمر صناعي مش بيستجيب، ومهمتك تختار فوتونات طاقتها كافية لتحرير الإلكترونات.',warm:'تزود شدة الضوء ولا تردده عشان تطلّع إلكترونات أسرع؟',vocab:[['الفوتون','E=hf'],['دالة الشغل','φ'],['طاقة الحركة العظمى','Kmax'],['مستويات الطاقة','بور'],['الطيف','λ'],['الثنائي','Diode']]},
-mechanics:{story:'مهندس ملاهي بيصمم لعبة آمنة، ومهمتك تتحقق من السرعات والشد قبل الافتتاح.',warm:'عند أعلى نقطة في المقذوف، السرعة صفر ولا المركبة الرأسية بس؟',vocab:[['الإزاحة','x'],['العجلة','a'],['كمية التحرك','p=mv'],['الشغل','W'],['طاقة الحركة','½mv²'],['الشد','T']]},
-'waves-optics':{story:'فريق تصوير عاوز صورة واضحة بعدسة واحدة، ومهمتك تظبط مكان الصورة وحجمها.',warm:'الجسم قرب من العدسة المحدبة: الصورة تكبر ولا تصغر؟',vocab:[['الطول الموجي','λ'],['التردد','f'],['الانكسار','سنل'],['البعد البؤري','f'],['التكبير','m'],['الحيود','شقا يونج']]},
-'heat-gases':{story:'أسطوانة غاز في مصنع سخنت فجأة، ومهمتك تتوقع الضغط قبل ما الصمام يفتح.',warm:'في قانون شارل بنستخدم درجة الحرارة بالمئوي ولا بالكلفن؟ وليه؟',vocab:[['الضغط','P'],['الحجم','V'],['درجة الحرارة المطلقة','K'],['قانون بويل','PV=ثابت'],['القانون الأول','ΔU=Q-W'],['الحرارة النوعية','c']]}};
-var isHub=/\/labs\/?(index\.html)?$/.test(path);if(isHub)return;
-var key='circuit';for(var k in LABS)if(path.indexOf('/'+k+'/')>=0)key=k;
-var L=LABS[key];
-function load(d){try{var v=JSON.parse(localStorage.getItem('zlabWorld')||'null');return v==null?d:v}catch(e){return d}}
-function save(){try{localStorage.setItem('zlabWorld',JSON.stringify(st))}catch(e){}}
-var st=load({points:0,done:{},rows:{}});st.rows[key]=st.rows[key]||[];st.done[key]=st.done[key]||{};
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function sliders(){return[].slice.call(document.querySelectorAll('input[type=range]')).filter(function(s){return s.offsetParent!==null}).slice(0,6)}
-function labelOf(s){var p=s.closest('label,div');var t=p?(p.innerText||'').split('\n')[0].slice(0,26):'';return t||s.id||'متغير'}
-function resultText(){var els=document.querySelectorAll('[class*=result],[id*=result],[class*=readout],[class*=output],.hud-val');
- for(var i=0;i<els.length;i++){var t=(els[i].innerText||'').trim();
-  if(t&&/\d/.test(t)&&t.length<90)return t.replace(/\n/g,' ')}return ''}
-function num(t){var m=String(t).replace(/[٠-٩]/g,function(d){return'٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/-?\d+(\.\d+)?([eE][-+]?\d+)?/);return m?parseFloat(m[0]):null}
-function award(task,pts){if(st.done[key][task])return;st.done[key][task]=1;st.points+=pts;save();paintPts()}
-var sec=document.createElement('section');sec.id='znative';sec.setAttribute('aria-label','دفتر التجربة');
-sec.innerHTML='<h2>📓 دفتر التجربة</h2>'+
- '<p class="zn-sub">🎯 '+esc(L.story)+'<br>🔥 '+esc(L.warm)+'</p>'+
- '<div class="zn-voc">'+L.vocab.map(function(v){return '<span>'+esc(v[0])+' · <b dir="ltr">'+esc(v[1])+'</b></span>'}).join('')+'</div>'+
- '<div class="zn-row"><button id="znRuler" type="button">📏 مسطرة</button>'+
- '<button id="znProt" type="button">📐 منقلة</button>'+
- '<button id="znRot" type="button">↻ دوّر ١٥°</button>'+
- '<button id="znHide" type="button">إخفاء الأدوات</button></div>'+
- '<div class="zn-row"><button id="znRec" type="button" class="zn-main">➕ سجّل قراءة</button>'+
- '<button id="znSnap" type="button">📸 جمّد وقارن</button>'+
- '<button id="znCopy" type="button">📋 انسخ الجدول</button>'+
- '<button id="znClear" type="button">🗑️ امسح</button></div>'+
- '<div id="znData"></div><div id="znCmp"></div>'+
- '<p class="zn-note" id="znPts"></p>';
-var anchor=document.getElementById('zlab-rules')||document.querySelector('.zg-wrap');
-var nb=document.getElementById('notebook');
-if(nb&&nb.parentNode)nb.parentNode.insertBefore(sec,nb.nextSibling);
-else if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);
-else (document.querySelector('.wrap')||document.body).appendChild(sec);
-function paintPts(){var done=Object.keys(st.done[key]).length;
- sec.querySelector('#znPts').textContent='⭐ نقاطك '+st.points+' · أنجزت '+done+' من ٤ مهام: سجّل قراءة، قِس بالمسطرة أو المنقلة، جمّد وقارن، وارسم العلاقة من قراءتين.'}
-function graph(rows){var pts=rows.map(function(r){return[num(r.vars[0]&&r.vars[0][1]),num(r.res)]}).filter(function(p){return p[0]!=null&&p[1]!=null});
- if(pts.length<2)return '<p class="zn-note">سجّل قراءتين بنتيجة رقمية عشان الرسم يظهر.</p>';
- var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
- var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
- if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
- var P=pts.map(function(p){return(30+(p[0]-x0)/(x1-x0)*300)+','+(150-(p[1]-y0)/(y1-y0)*125)}).join(' ');
- setTimeout(function(){award('graph',15)},50);
- return '<svg class="zn-graph" viewBox="0 0 350 175" dir="ltr">'+
- '<line x1="30" y1="150" x2="340" y2="150" stroke="#38383a"/><line x1="30" y1="150" x2="30" y2="15" stroke="#38383a"/>'+
- '<polyline points="'+P+'" fill="none" stroke="#0a84ff" stroke-width="3"/>'+
- pts.map(function(p){var cx=30+(p[0]-x0)/(x1-x0)*300,cy=150-(p[1]-y0)/(y1-y0)*125;
-  return '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#f5f5f7"/>'}).join('')+'</svg>'+
- '<p class="zn-note">الرسم من أول متغير مقابل النتيجة. العلاقة طردية ولا عكسية؟</p>'}
-function renderData(){var rows=st.rows[key],box=sec.querySelector('#znData');
- if(!rows.length){box.innerHTML='<p class="zn-note">لسه مفيش قراءات. ظبط السلايدرات ودوس «سجّل قراءة» — غيّر متغيرًا واحدًا بس في كل مرة.</p>';return}
- box.innerHTML='<table><tr><th>#</th>'+rows[0].vars.map(function(v){return '<th>'+esc(v[0])+'</th>'}).join('')+
- '<th>النتيجة</th></tr>'+rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+
- r.vars.map(function(v){return '<td dir="ltr">'+esc(v[1])+'</td>'}).join('')+
- '<td dir="ltr">'+esc(r.res||'—')+'</td></tr>'}).join('')+'</table>'+graph(rows)}
-function currentTxt(){return sliders().map(function(s){return labelOf(s)+'='+s.value}).join(' · ')+(resultText()?' → '+resultText():'')}
-var rot=0;
-function drag(el){el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);
- var dx=e.clientX-el.offsetLeft,dy=e.clientY-el.offsetTop;
- function mv(ev){el.style.left=(ev.clientX-dx)+'px';el.style.top=(ev.clientY-dy)+'px'}
- function up(){el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)}
- el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
-function tool(id,html,top){var el=document.getElementById(id);
- if(el){el.style.display='block';return}
- el=document.createElement('div');el.id=id;el.className='zwTool';el.innerHTML=html;
- el.style.left='60px';el.style.top=top+'px';document.body.appendChild(el);drag(el);award('measure',10)}
-sec.querySelector('#znRuler').onclick=function(){tool('zwRuler','0&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;10 cm',150)};
-sec.querySelector('#znProt').onclick=function(){tool('zwProt','90°<br>135° &nbsp;&nbsp;&nbsp; 45°<br>180° &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0°',230)};
-sec.querySelector('#znRot').onclick=function(){rot+=15;['zwRuler','zwProt'].forEach(function(id){
- var e=document.getElementById(id);if(e)e.style.transform='rotate('+rot+'deg)'})};
-sec.querySelector('#znHide').onclick=function(){['zwRuler','zwProt'].forEach(function(id){
- var e=document.getElementById(id);if(e)e.style.display='none'})};
-sec.querySelector('#znRec').onclick=function(){
- st.rows[key].push({vars:sliders().map(function(s){return[labelOf(s),s.value]}),res:resultText()});
- save();award('record',10);renderData()};
-sec.querySelector('#znClear').onclick=function(){st.rows[key]=[];save();renderData()};
-sec.querySelector('#znCopy').onclick=function(){var b=this;
- var t=st.rows[key].map(function(r,i){return(i+1)+'\t'+r.vars.map(function(v){return v[0]+'='+v[1]}).join('\t')+'\t'+r.res}).join('\n');
- if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent='✅ اتنسخ'};
-sec.querySelector('#znSnap').onclick=function(){
- var cs=[].slice.call(document.querySelectorAll('canvas')).filter(function(c){return c.width>80});
- cs.sort(function(a,b){return b.width*b.height-a.width*a.height});
- var img='';try{if(cs[0])img=cs[0].toDataURL('image/png')}catch(e){}
- sec.querySelector('#znCmp').innerHTML='<p class="zn-note"><b>قبل (A):</b> <span dir="ltr">'+esc(currentTxt())+'</span></p>'+
-  (img?'<img class="zn-snap" src="'+img+'" alt="لقطة قبل">':'')+
-  '<p class="zn-note">غيّر متغيرًا واحدًا بس، وبعدين قارن النتيجة دلوقتي باللقطة دي.</p>';
- award('compare',15)};
-renderData();paintPts();
-})();
-</script>
-
-<!-- /ZLAB-CALM -->
 <!--ZLAB-EASE--><style>
 /* ZLAB-EASE declutter: keep experiment/values/steps/sliders/ideas/notebook */
 body{padding-bottom:28px!important}
@@ -3473,5 +3165,313 @@ body.zsimple .zs-actions-c{padding:4px 16px 18px}
 })();
 </script>
 <!-- /ZLAB-SIMPLE -->
+<!-- ZLAB-CALM -->
+<style>
+/* ZLAB-CALM premium black+blue */
+:root{--bg:#000;--ink:#f5f5f7;--sub:#a1a1a6;--card:#1c1c1e;--card2:#2c2c2e;
+ --bd:#38383a;--acc:#0a84ff;--stage:#111113}
+html{background:#000!important}
+body{background:#000!important;color:#f5f5f7!important;font-size:17px!important;
+ line-height:1.75!important;padding-bottom:104px!important;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif!important}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+.wrap{max-width:760px!important;margin:0 auto!important;padding:0 18px!important}
+section,.sec{margin:34px 0!important}
+h1,h2,h3,.exp-title,.sec-head h2{color:#f5f5f7!important;font-weight:900!important;
+ letter-spacing:0!important;background:none!important;-webkit-text-fill-color:#f5f5f7!important}
+h2,.sec-head h2{font-size:28px!important;line-height:1.35!important;margin-bottom:14px!important}
+.exp-title{font-size:26px!important;line-height:1.4!important}
+.sub,.lead,.mut,.src,.mini,.zl-sub,.zln-desc,.zln-sub{color:#a1a1a6!important}
+.sig,.signature{color:#c9a86a!important}
+a{color:#0a84ff}
+/* hero — striking, calm */
+.hero{background:#000!important;border:0!important;box-shadow:none!important;
+ padding:44px 6px 30px!important;text-align:center}
+.cine-bg,.cine-dust,.zholobadge,.orn{display:none!important}
+.hero .logo{width:104px!important;height:auto!important;filter:none!important}
+.eyebrow{color:#0a84ff!important;font-size:12px!important;font-weight:800!important;
+ letter-spacing:3px!important;margin-top:20px!important}
+.hero h1 .zlab{display:block;font-size:64px!important;font-weight:900!important;
+ line-height:1.05!important;letter-spacing:2px!important;color:#f5f5f7!important;
+ background:none!important;-webkit-text-fill-color:#f5f5f7!important}
+.hero h1 .ar{display:block;font-size:30px!important;font-weight:900!important;
+ color:#f5f5f7!important;margin-top:8px!important}
+.hero .tagline{font-size:20px!important;font-weight:600!important;line-height:1.8!important;
+ color:#a1a1a6!important;max-width:34ch;margin:20px auto 0!important}
+.hero .tagline b{color:#f5f5f7!important}
+.stats{gap:10px!important;margin-top:24px!important}
+.stat{background:#1c1c1e!important;border:1px solid #2c2c2e!important;color:#a1a1a6!important;
+ border-radius:999px!important;padding:8px 16px!important;font-size:14px!important;box-shadow:none!important}
+.stat b{color:#f5f5f7!important}.stat .dot{background:#0a84ff!important;box-shadow:none!important}
+.cine-panel{background:#111113!important;border:1px solid #2c2c2e!important;
+ border-radius:24px!important;box-shadow:none!important;margin-top:28px!important;padding:18px!important}
+.cine-live,.cine-read{color:#a1a1a6!important}
+/* top menu bar + drawer */
+.zln-bar,.top,.topbar,header.topbar{background:#000!important;
+ border-bottom:1px solid #2c2c2e!important;padding:12px 16px!important}
+.zln-btn,.menuBtn{background:#0a84ff!important;color:#fff!important;box-shadow:none!important;
+ border:0!important;border-radius:999px!important;font-weight:800!important;min-height:46px!important}
+.zln-cur{color:#f5f5f7!important;font-weight:800!important}
+.zln-brand{color:#a1a1a6!important}
+.zln-drawer{background:#1c1c1e!important;border-color:#38383a!important}
+.zln-title{color:#f5f5f7!important}.zln-name{color:#f5f5f7!important}
+.zln-item{background:#2c2c2e!important;border:1px solid #38383a!important;border-radius:18px!important}
+.zln-item.cur{border-color:#0a84ff!important;background:#2c2c2e!important}
+.zln-chip{background:#0a84ff!important;color:#fff!important}
+.zln-here{color:#30d158!important}
+.zln-x{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
+.zln-foot{color:#a1a1a6!important}
+.back{background:#2c2c2e!important;color:#f5f5f7!important;border:1px solid #38383a!important;
+ border-radius:999px!important;box-shadow:none!important}
+/* HUD — subtle strip, not game cards */
+#zhud4{display:flex!important;flex-wrap:wrap;gap:6px 14px!important;align-items:center;
+ max-width:760px;margin:14px auto 4px!important;padding:0 18px!important;background:transparent!important}
+#zhud4 .h4{background:transparent!important;border:0!important;border-radius:0!important;
+ padding:0!important;text-align:start!important;display:flex;gap:6px;align-items:baseline}
+#zhud4 .h4 small{display:inline!important;font-size:12px!important;color:#a1a1a6!important}
+#zhud4 .h4 b{font-size:13px!important;color:#f5f5f7!important;font-weight:800!important}
+#zhud4 .e4{flex:1 1 100%;display:flex;align-items:center;gap:10px;
+ font-size:12px!important;color:#a1a1a6!important;font-weight:600!important}
+#zhud4 .ebar{flex:1;height:5px!important;background:#2c2c2e!important;border:0!important;
+ border-radius:999px;overflow:hidden;position:relative}
+#zhud4 .ebar i{display:block;height:100%;background:#0a84ff!important;border-radius:999px}
+#zhud4 .ebar span{position:static!important;display:inline!important;font-size:12px!important;
+ font-weight:700!important;color:#a1a1a6!important}
+#zhud .zh{background:transparent!important;border:0!important;color:#a1a1a6!important}
+#zhud .zh b{color:#f5f5f7!important}
+#zhud .zenergy{height:5px!important;border:0!important;background:#2c2c2e!important}
+#zhud .zenergy i{background:#0a84ff!important}
+/* cards / panels — flat, roomy */
+.card,section.card,.panel,.zp-panel,.zp-item,.zr-card,.idea,.idea-box,.faq,.final,
+.results,.result,.zg-wrap,.zl-box{background:#1c1c1e!important;border:1px solid #2c2c2e!important;
+ border-radius:24px!important;box-shadow:none!important;color:#f5f5f7!important}
+.card{padding:24px!important;margin:18px 0!important}
+.card .name{font-size:25px!important;font-weight:900!important;color:#f5f5f7!important}
+.card .sub,.card p{font-size:16px!important;line-height:1.75!important;color:#a1a1a6!important}
+.card .art{border-radius:18px!important;overflow:hidden}
+.badge,.chip,.zg-chip,.zp-tag,.gradeChip,.sval,.bval,.stageTag{background:#2c2c2e!important;
+ color:#f5f5f7!important;border:1px solid #38383a!important;box-shadow:none!important}
+.cta,button.cta,.bigbtn,.gold,.dirBtn{background:#0a84ff!important;color:#fff!important;
+ border:0!important;border-radius:16px!important;font-weight:900!important;box-shadow:none!important;
+ min-height:54px!important}
+.ghost{background:transparent!important;color:#0a84ff!important;border:1px solid #0a84ff!important}
+button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;
+ box-shadow:none!important}
+button.on,button.active,.chip.on,#chips .chip.on,#presets button.on,.pdot.on,
+.zst-dots button.on{background:#0a84ff!important;color:#fff!important;border-color:#0a84ff!important}
+#chips,#presets{gap:10px!important;padding:10px 2px!important}
+#chips .chip,#presets .chip,#presets button{min-height:52px!important;padding:10px 20px!important;
+ font-size:16px!important;font-weight:800!important;border-radius:16px!important}
+#zoExpNav button{background:#1c1c1e!important;color:#f5f5f7!important;
+ border:1px solid #38383a!important;border-radius:16px!important;min-height:54px!important}
+#zoExpCount{color:#a1a1a6!important}
+.zo-flash{outline:2px solid #0a84ff!important;outline-offset:4px}
+/* stage — pure, quiet frame; physics colours inside untouched */
+.stage,.boardwrap{background:#111113!important;border:1px solid #2c2c2e!important;
+ border-radius:24px!important;box-shadow:none!important}
+.stage::before,.stage::after,.boardwrap::before,.boardwrap::after{display:none!important}
+.stage canvas,.stage svg,.boardwrap svg{filter:none!important}
+/* vertical playback bar beside stage */
+.zpb-wrap{display:flex!important;gap:10px!important;align-items:stretch;margin:14px 0!important}
+#zlab-playback.zpb{flex:0 0 58px!important;width:58px!important;background:#1c1c1e!important;
+ border:1px solid #2c2c2e!important;border-radius:20px!important;padding:8px 5px!important;
+ display:flex!important;flex-direction:column!important;box-shadow:none!important}
+.zpb-row{display:flex!important;flex-direction:column!important;gap:6px!important;flex:1}
+#zlab-playback.zpb button{flex:1 1 0;min-height:42px!important;background:#2c2c2e!important;
+ color:#f5f5f7!important;border:1px solid #38383a!important;border-radius:14px!important;
+ font-size:17px!important;padding:4px 1px!important}
+#zlab-playback.zpb button span{color:#a1a1a6!important;font-size:9.5px!important}
+#zlab-playback.zpb button.zpb-on{background:#0a84ff!important;color:#fff!important;
+ border-color:#0a84ff!important}
+#zlab-playback.zpb button.zpb-on span{color:#fff!important}
+.zpb-status{color:#a1a1a6!important}
+.zpb-sheet{background:#1c1c1e!important;color:#f5f5f7!important;border-color:#38383a!important;
+ box-shadow:none!important}
+.zpb-opt{color:#f5f5f7!important;border-top-color:#2c2c2e!important;background:transparent!important}
+.zpb-opt .zpb-tick{color:#0a84ff!important}
+.zpb-opt.zpb-on{color:#0a84ff!important;font-weight:900!important}
+.zpb-sheet-head button{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
+.stage:fullscreen,.boardwrap:fullscreen,.zpb-fakefs{background:#000!important}
+/* steps — one at a time, calm */
+.zst li.on{display:flex!important;background:#1c1c1e!important;border:1px solid #2c2c2e!important;
+ border-radius:20px!important;padding:20px!important}
+.zst .n,.step .sn,.zst li.on .n{background:#0a84ff!important;color:#fff!important}
+.zst-bar{background:#2c2c2e!important}.zst-bar i{background:#0a84ff!important}
+input,select,textarea{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important}
+input[type=range]{accent-color:#0a84ff!important;background:transparent!important;height:36px!important}
+.zg-wrap a,.growth a,.growth button,.zr-btns button,.zr-apply{background:#1c1c1e!important;
+ color:#f5f5f7!important;border:1px solid #38383a!important;border-radius:999px!important}
+/* world FAB + bottom nav — quiet Apple tab bar */
+#zwFab,#zwPanel{display:none!important}
+#zoNav{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:flex;gap:4px;
+ background:#1c1c1e!important;border-top:1px solid #2c2c2e!important;
+ padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
+#zoNav button{flex:1;background:transparent!important;border:0!important;color:#a1a1a6!important;
+ font-size:13px!important;font-weight:700!important;min-height:56px!important;border-radius:16px!important;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#zoNav button .zi{font-size:22px!important;line-height:1.1}
+#zoNav button.zo-on{background:#2c2c2e!important;color:#0a84ff!important}
+
+/* ruthless declutter: keep experiment/values/steps/sliders/ideas/notebook only */
+.zg-wrap,.zg-prem,#premiumCard,#correctCard,#zlab-rules,#zoExpNav,.cine-panel,
+.hero .stats,footer,.back{display:none!important}
+#zhud4 .h4:first-child{display:none!important}
+.hero{padding:36px 6px 10px!important}
+#znative{background:#1c1c1e;border:1px solid #2c2c2e;border-radius:24px;
+ padding:22px;margin:26px 0;color:#f5f5f7}
+#znative h2{font-size:24px!important;margin:0 0 6px!important}
+#znative .zn-sub{color:#a1a1a6;font-size:15px;line-height:1.8;margin:0 0 14px}
+#znative .zn-voc{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+#znative .zn-voc span{background:#2c2c2e;border:1px solid #38383a;border-radius:999px;
+ padding:5px 12px;font-size:13px;color:#f5f5f7}
+#znative .zn-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+#znative button{background:#2c2c2e!important;color:#f5f5f7!important;
+ border:1px solid #38383a!important;border-radius:14px!important;min-height:50px;
+ padding:9px 16px;font:800 15px inherit;cursor:pointer}
+#znative button.zn-main{background:#0a84ff!important;color:#fff!important;border-color:#0a84ff!important}
+#znative table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+#znative td,#znative th{border:1px solid #38383a;padding:7px 5px;text-align:center;color:#f5f5f7}
+#znative .zn-note{color:#a1a1a6;font-size:14px;line-height:1.8}
+#znative img.zn-snap{width:100%;border-radius:16px;border:1px solid #38383a;margin:8px 0}
+#znative svg.zn-graph{width:100%;background:#111113;border-radius:16px;margin:10px 0}
+.zwTool{position:fixed;z-index:99979;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#zwRuler{width:230px;height:38px;background:rgba(245,245,247,.92);color:#1c1c1e;border-radius:8px;
+ font:700 10px system-ui;padding:3px 6px;box-sizing:border-box;
+ background-image:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.55) 22px 23px)}
+#zwProt{width:170px;height:92px;border:2px solid #0a84ff;border-bottom:none;
+ border-radius:170px 170px 0 0;color:#f5f5f7;font:700 11px system-ui;text-align:center;
+ background:rgba(10,132,255,.14)}
+
+#zhud4 .h4{display:none!important}
+#zhud4{margin:10px auto 0!important}
+.logo-wrap::before,.logo-wrap::after,.hero::before,.hero::after{display:none!important}
+.hero,.logo-wrap{background-image:none!important;box-shadow:none!important}
+.grade-badge{background:#2c2c2e!important;color:#f5f5f7!important;
+ border:1px solid #38383a!important;box-shadow:none!important}
+.zst-hl{outline:none!important;box-shadow:none!important}
+#zwRuler{background-color:rgba(245,245,247,.94)!important;color:#1c1c1e!important}
+#zwProt{border-color:#0a84ff!important;color:#f5f5f7!important;
+ background-color:rgba(10,132,255,.14)!important}
+::selection{background:#0a84ff;color:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>
+/* Native world-lab features in page flow (no FAB/panel/branding):
+   mission+warmup+vocab, ruler/protractor, data table+graph, freeze-compare.
+   Same localStorage key (zlabWorld) so existing rows/points carry over. */
+(function(){'use strict';if(window.__znative)return;window.__znative=1;
+function kill(){['zwFab','zwPanel'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove()});
+ document.querySelectorAll('#zoNav button').forEach(function(b){
+  if(/القواعد/.test(b.textContent))b.remove();
+  else if(/تقدمي/.test(b.textContent)){var c=b.cloneNode(true);
+   c.innerHTML='<span class="zi">📓</span><span>دفتري</span>';
+   c.addEventListener('click',function(){var t=document.getElementById('znative')||
+     document.getElementById('zplusCard')||document.getElementById('notebook');
+    if(t)t.scrollIntoView({behavior:'smooth'})});b.replaceWith(c)}});
+ document.querySelectorAll('section.card').forEach(function(sec){
+  if(/اتدرّب وشارك/.test(sec.textContent.slice(0,40)))sec.remove()});
+ document.querySelectorAll('.zplus button').forEach(function(b){
+  if(/الصوت والاهتزاز/.test(b.textContent))b.remove()});}
+kill();setTimeout(kill,800);
+var path=location.pathname;
+var LABS={
+circuit:{story:'انقطعت الكهرباء عن ورشة صغيرة، ومهمتك ترجع تشغّلها بأقل مقاومة مكافئة من غير ما تحرق الفيوز.',warm:'لو زوّدت مقاومة على التوازي، المقاومة المكافئة تزيد ولا تقل؟ خمّن قبل ما تجرّب.',vocab:[['المقاومة المكافئة','Req'],['فرق الجهد','V'],['شدة التيار','I'],['قانون أوم','V=IR'],['التوصيل على التوازي','نفس الجهد'],['القدرة','P=VI']]},
+magnetism:{story:'بوصلة فريق إنقاذ اتلخبطت جنب سلك شايل تيار، ومهمتك تحدد اتجاه المجال وقيمته.',warm:'لو عكست اتجاه التيار، إيه اللي يحصل لاتجاه المجال المغناطيسي؟',vocab:[['كثافة الفيض','B'],['الفيض المغناطيسي','Φ'],['قاعدة اليد اليمنى','الاتجاه'],['العزم المغناطيسي','τ'],['نقطة التعادل','B=0'],['النفاذية','μ']]},
+'induction-ac':{story:'مولّد محطة صغيرة وقف، ومهمتك ترجع تولّد قوة دافعة مستحثة وتظبط ترددها.',warm:'المغناطيس ثابت جوه الملف: فيه تيار مستحث ولا لأ؟ وليه؟',vocab:[['القوة الدافعة المستحثة','ε'],['قانون فاراداي','ε=-NΔΦ/Δt'],['قانون لنز','يعاكس التغير'],['القيمة الفعالة','Irms'],['الرنين','XL=XC'],['المحول','Np/Ns']]},
+modern:{story:'حساس ضوئي في قمر صناعي مش بيستجيب، ومهمتك تختار فوتونات طاقتها كافية لتحرير الإلكترونات.',warm:'تزود شدة الضوء ولا تردده عشان تطلّع إلكترونات أسرع؟',vocab:[['الفوتون','E=hf'],['دالة الشغل','φ'],['طاقة الحركة العظمى','Kmax'],['مستويات الطاقة','بور'],['الطيف','λ'],['الثنائي','Diode']]},
+mechanics:{story:'مهندس ملاهي بيصمم لعبة آمنة، ومهمتك تتحقق من السرعات والشد قبل الافتتاح.',warm:'عند أعلى نقطة في المقذوف، السرعة صفر ولا المركبة الرأسية بس؟',vocab:[['الإزاحة','x'],['العجلة','a'],['كمية التحرك','p=mv'],['الشغل','W'],['طاقة الحركة','½mv²'],['الشد','T']]},
+'waves-optics':{story:'فريق تصوير عاوز صورة واضحة بعدسة واحدة، ومهمتك تظبط مكان الصورة وحجمها.',warm:'الجسم قرب من العدسة المحدبة: الصورة تكبر ولا تصغر؟',vocab:[['الطول الموجي','λ'],['التردد','f'],['الانكسار','سنل'],['البعد البؤري','f'],['التكبير','m'],['الحيود','شقا يونج']]},
+'heat-gases':{story:'أسطوانة غاز في مصنع سخنت فجأة، ومهمتك تتوقع الضغط قبل ما الصمام يفتح.',warm:'في قانون شارل بنستخدم درجة الحرارة بالمئوي ولا بالكلفن؟ وليه؟',vocab:[['الضغط','P'],['الحجم','V'],['درجة الحرارة المطلقة','K'],['قانون بويل','PV=ثابت'],['القانون الأول','ΔU=Q-W'],['الحرارة النوعية','c']]}};
+var isHub=/\/labs\/?(index\.html)?$/.test(path);if(isHub)return;
+var key='circuit';for(var k in LABS)if(path.indexOf('/'+k+'/')>=0)key=k;
+var L=LABS[key];
+function load(d){try{var v=JSON.parse(localStorage.getItem('zlabWorld')||'null');return v==null?d:v}catch(e){return d}}
+function save(){try{localStorage.setItem('zlabWorld',JSON.stringify(st))}catch(e){}}
+var st=load({points:0,done:{},rows:{}});st.rows[key]=st.rows[key]||[];st.done[key]=st.done[key]||{};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sliders(){return[].slice.call(document.querySelectorAll('input[type=range]')).filter(function(s){return s.offsetParent!==null}).slice(0,6)}
+function labelOf(s){var p=s.closest('label,div');var t=p?(p.innerText||'').split('\n')[0].slice(0,26):'';return t||s.id||'متغير'}
+function resultText(){var els=document.querySelectorAll('[class*=result],[id*=result],[class*=readout],[class*=output],.hud-val');
+ for(var i=0;i<els.length;i++){var t=(els[i].innerText||'').trim();
+  if(t&&/\d/.test(t)&&t.length<90)return t.replace(/\n/g,' ')}return ''}
+function num(t){var m=String(t).replace(/[٠-٩]/g,function(d){return'٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).match(/-?\d+(\.\d+)?([eE][-+]?\d+)?/);return m?parseFloat(m[0]):null}
+function award(task,pts){if(st.done[key][task])return;st.done[key][task]=1;st.points+=pts;save();paintPts()}
+var sec=document.createElement('section');sec.id='znative';sec.setAttribute('aria-label','دفتر التجربة');
+sec.innerHTML='<h2>📓 دفتر التجربة</h2>'+
+ '<p class="zn-sub">🎯 '+esc(L.story)+'<br>🔥 '+esc(L.warm)+'</p>'+
+ '<div class="zn-voc">'+L.vocab.map(function(v){return '<span>'+esc(v[0])+' · <b dir="ltr">'+esc(v[1])+'</b></span>'}).join('')+'</div>'+
+ '<div class="zn-row"><button id="znRuler" type="button">📏 مسطرة</button>'+
+ '<button id="znProt" type="button">📐 منقلة</button>'+
+ '<button id="znRot" type="button">↻ دوّر ١٥°</button>'+
+ '<button id="znHide" type="button">إخفاء الأدوات</button></div>'+
+ '<div class="zn-row"><button id="znRec" type="button" class="zn-main">➕ سجّل قراءة</button>'+
+ '<button id="znSnap" type="button">📸 جمّد وقارن</button>'+
+ '<button id="znCopy" type="button">📋 انسخ الجدول</button>'+
+ '<button id="znClear" type="button">🗑️ امسح</button></div>'+
+ '<div id="znData"></div><div id="znCmp"></div>'+
+ '<p class="zn-note" id="znPts"></p>';
+var anchor=document.getElementById('zlab-rules')||document.querySelector('.zg-wrap');
+var nb=document.getElementById('notebook');
+if(nb&&nb.parentNode)nb.parentNode.insertBefore(sec,nb.nextSibling);
+else if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);
+else (document.querySelector('.wrap')||document.body).appendChild(sec);
+function paintPts(){var done=Object.keys(st.done[key]).length;
+ sec.querySelector('#znPts').textContent='⭐ نقاطك '+st.points+' · أنجزت '+done+' من ٤ مهام: سجّل قراءة، قِس بالمسطرة أو المنقلة، جمّد وقارن، وارسم العلاقة من قراءتين.'}
+function graph(rows){var pts=rows.map(function(r){return[num(r.vars[0]&&r.vars[0][1]),num(r.res)]}).filter(function(p){return p[0]!=null&&p[1]!=null});
+ if(pts.length<2)return '<p class="zn-note">سجّل قراءتين بنتيجة رقمية عشان الرسم يظهر.</p>';
+ var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
+ var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+ if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;
+ var P=pts.map(function(p){return(30+(p[0]-x0)/(x1-x0)*300)+','+(150-(p[1]-y0)/(y1-y0)*125)}).join(' ');
+ setTimeout(function(){award('graph',15)},50);
+ return '<svg class="zn-graph" viewBox="0 0 350 175" dir="ltr">'+
+ '<line x1="30" y1="150" x2="340" y2="150" stroke="#38383a"/><line x1="30" y1="150" x2="30" y2="15" stroke="#38383a"/>'+
+ '<polyline points="'+P+'" fill="none" stroke="#0a84ff" stroke-width="3"/>'+
+ pts.map(function(p){var cx=30+(p[0]-x0)/(x1-x0)*300,cy=150-(p[1]-y0)/(y1-y0)*125;
+  return '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#f5f5f7"/>'}).join('')+'</svg>'+
+ '<p class="zn-note">الرسم من أول متغير مقابل النتيجة. العلاقة طردية ولا عكسية؟</p>'}
+function renderData(){var rows=st.rows[key],box=sec.querySelector('#znData');
+ if(!rows.length){box.innerHTML='<p class="zn-note">لسه مفيش قراءات. ظبط السلايدرات ودوس «سجّل قراءة» — غيّر متغيرًا واحدًا بس في كل مرة.</p>';return}
+ box.innerHTML='<table><tr><th>#</th>'+rows[0].vars.map(function(v){return '<th>'+esc(v[0])+'</th>'}).join('')+
+ '<th>النتيجة</th></tr>'+rows.map(function(r,i){return '<tr><td>'+(i+1)+'</td>'+
+ r.vars.map(function(v){return '<td dir="ltr">'+esc(v[1])+'</td>'}).join('')+
+ '<td dir="ltr">'+esc(r.res||'—')+'</td></tr>'}).join('')+'</table>'+graph(rows)}
+function currentTxt(){return sliders().map(function(s){return labelOf(s)+'='+s.value}).join(' · ')+(resultText()?' → '+resultText():'')}
+var rot=0;
+function drag(el){el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);
+ var dx=e.clientX-el.offsetLeft,dy=e.clientY-el.offsetTop;
+ function mv(ev){el.style.left=(ev.clientX-dx)+'px';el.style.top=(ev.clientY-dy)+'px'}
+ function up(){el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)}
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
+function tool(id,html,top){var el=document.getElementById(id);
+ if(el){el.style.display='block';return}
+ el=document.createElement('div');el.id=id;el.className='zwTool';el.innerHTML=html;
+ el.style.left='60px';el.style.top=top+'px';document.body.appendChild(el);drag(el);award('measure',10)}
+sec.querySelector('#znRuler').onclick=function(){tool('zwRuler','0&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;10 cm',150)};
+sec.querySelector('#znProt').onclick=function(){tool('zwProt','90°<br>135° &nbsp;&nbsp;&nbsp; 45°<br>180° &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0°',230)};
+sec.querySelector('#znRot').onclick=function(){rot+=15;['zwRuler','zwProt'].forEach(function(id){
+ var e=document.getElementById(id);if(e)e.style.transform='rotate('+rot+'deg)'})};
+sec.querySelector('#znHide').onclick=function(){['zwRuler','zwProt'].forEach(function(id){
+ var e=document.getElementById(id);if(e)e.style.display='none'})};
+sec.querySelector('#znRec').onclick=function(){
+ st.rows[key].push({vars:sliders().map(function(s){return[labelOf(s),s.value]}),res:resultText()});
+ save();award('record',10);renderData()};
+sec.querySelector('#znClear').onclick=function(){st.rows[key]=[];save();renderData()};
+sec.querySelector('#znCopy').onclick=function(){var b=this;
+ var t=st.rows[key].map(function(r,i){return(i+1)+'\t'+r.vars.map(function(v){return v[0]+'='+v[1]}).join('\t')+'\t'+r.res}).join('\n');
+ if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent='✅ اتنسخ'};
+sec.querySelector('#znSnap').onclick=function(){
+ var cs=[].slice.call(document.querySelectorAll('canvas')).filter(function(c){return c.width>80});
+ cs.sort(function(a,b){return b.width*b.height-a.width*a.height});
+ var img='';try{if(cs[0])img=cs[0].toDataURL('image/png')}catch(e){}
+ sec.querySelector('#znCmp').innerHTML='<p class="zn-note"><b>قبل (A):</b> <span dir="ltr">'+esc(currentTxt())+'</span></p>'+
+  (img?'<img class="zn-snap" src="'+img+'" alt="لقطة قبل">':'')+
+  '<p class="zn-note">غيّر متغيرًا واحدًا بس، وبعدين قارن النتيجة دلوقتي باللقطة دي.</p>';
+ award('compare',15)};
+renderData();paintPts();
+})();
+</script>
+
+<!-- /ZLAB-CALM -->
 </body>
 </html>
