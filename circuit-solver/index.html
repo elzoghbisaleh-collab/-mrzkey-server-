@@ -270,6 +270,7 @@ header{box-shadow:0 10px 34px rgba(0,0,0,.42),0 1px 0 rgba(56,189,248,.20)}
       <button class="tool" data-tool="S"><svg viewBox="0 0 40 20"><path d="M1 14h10M29 14h10" stroke="#d7e5f7" stroke-width="2.4" stroke-linecap="round"/><path d="M11 14L27 4" stroke="#f5d76e" stroke-width="2.6" stroke-linecap="round"/><circle cx="11" cy="14" r="2.6" fill="#f5d76e"/><circle cx="29" cy="14" r="2.6" fill="#f5d76e"/></svg>مفتاح</button>
       <button class="tool" data-tool="A"><svg viewBox="0 0 40 20"><path d="M1 10h8M31 10h8" stroke="#d7e5f7" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="10" r="8" fill="none" stroke="#f5d76e" stroke-width="2.4"/><text x="20" y="14" text-anchor="middle" font-size="10" font-weight="900" fill="#f5d76e">A</text></svg>أميتر</button>
       <button class="tool" data-tool="VM"><svg viewBox="0 0 40 20"><path d="M1 10h8M31 10h8" stroke="#d7e5f7" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="10" r="8" fill="none" stroke="#82d8ff" stroke-width="2.4"/><text x="20" y="14" text-anchor="middle" font-size="10" font-weight="900" fill="#82d8ff">V</text></svg>فولتميتر</button>
+      <button class="tool" data-tool="L"><svg viewBox="0 0 40 20"><path d="M1 10h7M32 10h7" stroke="#d7e5f7" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="10" r="8" fill="rgba(245,215,110,.25)" stroke="#f5d76e" stroke-width="2.4"/><path d="M16 13l3-6 3 6 3-6" fill="none" stroke="#f5d76e" stroke-width="1.8" stroke-linejoin="round"/></svg>مصباح</button>
       <button class="tool active" data-tool="sel"><svg viewBox="0 0 40 20"><path d="M14 3l12 7-6 1.5L17 18z" fill="none" stroke="#82d8ff" stroke-width="2.2" stroke-linejoin="round"/></svg>تعديل</button>
     </div>
     <p id="hint"></p>
@@ -391,7 +392,7 @@ function fmt(n){ if(n===null||n===undefined||!isFinite(n)) return '∞';
 function solveCircuit(comps){
   var res={error:null,nodeV:{},branches:[],batteryI:null,req:null,steps:[],reducible:false,letters:{},warn:null};
   var bats=comps.filter(function(c){return c.type==='V';});
-  var ress=comps.filter(function(c){return c.type==='R';});
+  var ress=comps.filter(function(c){return c.type==='R'||c.type==='L';});
   if(!bats.length){res.error='لسه مفيش بطارية في الدائرة — اختار «بطارية» ودوس نقطتين عشان توصّلها، وبعدين ضيف المقاومات.';return res;}
   for(var i=0;i<ress.length;i++){ if(!(ress[i].value>0)){res.error='في مقاومة قيمتها صفر أو سالبة — ده قصر! خلي قيمة كل مقاومة أكبر من صفر.';return res;} }
   for(i=0;i<bats.length;i++){ if(!(bats[i].value>0)){res.error='جهد البطارية لازم يكون أكبر من صفر.';return res;} }
@@ -415,15 +416,15 @@ function solveCircuit(comps){
   var ground=grp(bats[0].b);
   /* الجزء المتصل بالبطارية فقط */
   var adj={};
-  comps.filter(function(c){return c.type==='R'||c.type==='V';}).forEach(function(c){
+  comps.filter(function(c){return c.type==='R'||c.type==='L'||c.type==='V';}).forEach(function(c){
     var ga=grp(c.a),gb=grp(c.b);
     (adj[ga]=adj[ga]||[]).push(gb); (adj[gb]=adj[gb]||[]).push(ga);
   });
   var seen={}; seen[ground]=1; var q=[ground];
   while(q.length){var cur=q.pop(); (adj[cur]||[]).forEach(function(n){if(!seen[n]){seen[n]=1;q.push(n);}});}
-  var live=comps.filter(function(c){return c.type!=='R'&&c.type!=='V'||seen[grp(c.a)];});
+  var live=comps.filter(function(c){return (c.type!=='R'&&c.type!=='L'&&c.type!=='V')||seen[grp(c.a)];});
   if(live.length<comps.length) res.warn='في جزء من الدائرة مش متوصل بالبطارية، فمش هيمر فيه تيار (اتجاهل في الحل). وصّله بالدائرة لو كان مقصود.';
-  var liveR=live.filter(function(c){return c.type==='R';});
+  var liveR=live.filter(function(c){return c.type==='R'||c.type==='L';});
   var liveV=live.filter(function(c){return c.type==='V';});
   /* فهرسة العقد */
   var idx={},nodes=[];
@@ -463,7 +464,7 @@ function solveCircuit(comps){
   ress.forEach(function(c,ri){
     if(!seen[grp(c.a)]){res.branches.push({index:ri,R:c.value,V:0,I:0,P:0,dead:true,shorted:grp(c.a)===grp(c.b)});return;}
     var va=volt(grp(c.a)),vb=volt(grp(c.b)),dv=va-vb,I=dv/c.value;
-    res.branches.push({index:ri,R:c.value,V:Math.abs(dv),I:I,P:Math.abs(dv*I),shorted:grp(c.a)===grp(c.b),
+    res.branches.push({index:ri,R:c.value,V:Math.abs(dv),I:I,P:Math.abs(dv*I),isLamp:c.type==='L',rated:c.rated||12,shorted:grp(c.a)===grp(c.b),
       acrossBattery:bats.length===1&&((grp(c.a)===grp(bats[0].a)&&grp(c.b)===ground)||(grp(c.b)===grp(bats[0].a)&&grp(c.a)===ground))});
   });
   /* تيار البطارية الأولى: سالب قيمة MNA = خارج من الموجب */
@@ -555,6 +556,12 @@ function detectTraps(solve){
     else if(!br.dead&&Math.abs(br.I)<1e-9)out.push('<b>⚠️ انتبه!</b> المقاومة R'+(i+1)+' مش بيمر فيها تيار خالص، لأن جهد طرفيها متساوي (زي جسر متزن) — فهي كأنها مش موجودة في الحل.');
     else if(br.acrossBattery)out.push('<b>💡 ملحوظة ذكية:</b> المقاومة R'+(i+1)+' متوصل مباشرة على طرفي البطارية، فجهدها = جهد البطارية كامل مهما حصل في باقي الدائرة.');
   });
+  solve.branches.forEach(function(br,i){
+    if(!br.isLamp||br.dead)return;
+    if(br.P>br.rated*1.2)out.push('<b>💥 المصباح هيتحرق!</b> قدرته الفعلية '+fmt(br.P)+'W أكبر من قدرته المقننة '+fmt(br.rated)+'W — التيار زيادة عن تحمّله.');
+    else if(br.P<br.rated*0.35)out.push('<b>💡 مصباح خافت:</b> قدرته الفعلية '+fmt(br.P)+'W بس من '+fmt(br.rated)+'W مقننة، عشان الجهد اللي واصله قليل — الإضاءة على قد القدرة الفعلية مش المقننة.');
+    else out.push('<b>💡 مصباح منوّر:</b> قدرته الفعلية '+fmt(br.P)+'W من '+fmt(br.rated)+'W مقننة.');
+  });
   (solve.switches||[]).forEach(function(sw){
     if(!sw.closed)out.push('<b>🔓 مفتاح مفتوح!</b> الفرع اللي فيه المفتاح مش بيمر فيه تيار خالص، وجهد طرفي المفتاح المفتوح = '+fmt(sw.Vgap)+'V — الفولتميتر لو اتوصل على طرفيه هيقرا القيمة دي. ولو المفتاح في الطريق الرئيسي، التيار الكلي = صفر وجهد المفتاح = قوة البطارية كاملة.');
   });
@@ -581,6 +588,7 @@ function Wc(a,b){return{type:'W',a:a,b:b,value:0};}
 function Sc(a,b,closed){return{type:'S',a:a,b:b,value:closed?1:0};}
 function Ac(a,b){return{type:'A',a:a,b:b,value:0};}
 function VMc(a,b){return{type:'VM',a:a,b:b,value:0};}
+function Lc(a,b,v,rated){return{type:'L',a:a,b:b,value:v,rated:rated||12};}
 var PRESETS=[
  {id:'reel',chip:'⭐ مثال الريل',name:'مثال الريل (٢٠ فولت)',book:'٣ث كهربية — درس توصيل المقاومات',comps:[
    Vc([0,1],[0,3],20), Wc([0,3],[6,3]), Wc([6,3],[6,1]),
@@ -627,7 +635,14 @@ var PRESETS=[
    Wc([6,1],[6,3]), Wc([6,3],[0,3]), VMc([4,1],[6,1]) ]},
  {id:'ammeterpar',chip:'فخ: أميتر توازي',name:'فخ: أميتر على التوازي',book:'٣ث كهربية — أجهزة القياس',comps:[
    Vc([0,1],[0,3],12), Wc([0,1],[6,1]), Rc([3,1],[3,3],6), Ac([5,1],[5,3]),
-   Wc([0,3],[6,3]) ]}
+   Wc([0,3],[6,3]) ]},
+ {id:'lamps',chip:'مصابيح: مين أنور؟',name:'مصابيح: مين أنور؟',book:'٣ث كهربية — القدرة والإضاءة',comps:[
+   Vc([0,1],[0,3],12), Wc([0,1],[6,1]),
+   Lc([2,1],[2,3],6,24), Lc([4,1],[4,2],6,24), Lc([4,2],[4,3],6,24),
+   Wc([0,3],[6,3]) ]},
+ {id:'lampswitch',chip:'مصباح ومفتاح',name:'مصباح ومفتاح',book:'٣ث كهربية — القدرة والإضاءة',comps:[
+   Vc([0,1],[0,3],12), Sc([0,1],[2,1],true), Lc([2,1],[4,1],6,24), Rc([4,1],[6,1],2),
+   Wc([6,1],[6,3]), Wc([6,3],[0,3]) ]}
 ];
 
 /* وضع الامتحان: دائرة عشوائية من قوالب الكتاب */
@@ -699,7 +714,7 @@ function compCurrent(ci){
   var c=comps[ci]; if(!c||!lastSolve||lastSolve.error)return null;
   if(c.type==='V')return lastSolve.batteryI===null?null:Math.abs(lastSolve.batteryI);
   if(c.type==='R'){
-    var ri=-1;for(var j=0;j<=ci;j++)if(comps[j].type==='R')ri++;
+    var ri=-1;for(var j=0;j<=ci;j++)if(comps[j].type==='R'||comps[j].type==='L')ri++;
     var br=lastSolve.branches[ri];return (br&&!br.dead)?Math.abs(br.I):0;}
   if(c.type==='A')return lastSolve.batteryI===null?null:Math.abs(lastSolve.batteryI);
   if(c.type==='VM'||(c.type==='S'&&!c.value))return 0;
@@ -722,7 +737,7 @@ function syncPaletteChips(){
 function hexA(hex,a){var n=parseInt(hex.slice(1),16);
   return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
 function resistorCompIndex(ri){var k=-1;
-  for(var i=0;i<comps.length;i++)if(comps[i].type==='R'){k++;if(k===ri)return i;}
+  for(var i=0;i<comps.length;i++)if(comps[i].type==='R'||comps[i].type==='L'){k++;if(k===ri)return i;}
   return ri;}
 
 var SVG_CSS=
@@ -735,8 +750,8 @@ var SVG_CSS=
  '.bat-short{stroke:#eaf2ff;stroke-width:8;stroke-linecap:round}'+
  '.pill{fill:rgba(8,20,46,.94);stroke:rgba(233,194,94,.65);stroke-width:1.2}'+
  '.pill.sel{stroke:#ffe9a8;stroke-width:2.2}'+
- '.lbl{fill:#f7e7b0;font-size:13px;font-weight:800;text-anchor:middle;font-family:inherit}'+
- '.lbl2{fill:#82d8ff;font-size:10.5px;font-weight:700;text-anchor:middle;font-family:inherit}'+
+ '.lbl{fill:#f7e7b0;font-size:12px;font-weight:800;text-anchor:middle;font-family:inherit}'+
+ '.lbl2{fill:#82d8ff;font-size:10px;font-weight:700;text-anchor:middle;font-family:inherit}'+
  '.plus{fill:#6fe3a5;font-size:16px;font-weight:900;text-anchor:middle}'+
  '.minus{fill:#ff9d97;font-size:16px;font-weight:900;text-anchor:middle}'+
  '.junction{fill:#ffe9a8;stroke:#0a1836;stroke-width:1.6}'+
@@ -758,6 +773,7 @@ var HINTS={
   S:'🔑 دوس نقطتين عشان تحط مفتاح بينهم — وبعدين دوس عليه عشان تفتحه وتقفله.',
   A:'🅰️ دوس نقطتين عشان تحط الأميتر على التوالي في الفرع.',
   VM:'🅥 دوس نقطتين عشان تحط الفولتميتر على التوازي مع العنصر.',
+  L:'💡 دوس نقطتين عشان تحط المصباح بينهم — إضاءته على قد قدرته الفعلية.',
   sel:'✏️ دوس أي عنصر عشان تعدّل قيمته أو تحذفه — واسحب أي عقدة عشان تنقلها.',
   del:'🧹 وضع الحذف: دوس أي عنصر وهيتمسح فورًا (وفيه تراجع لو غلطت).',
   pendingR:'تمام! 👆 دلوقتي دوس نقطة النهاية للمقاومة.',
@@ -766,6 +782,7 @@ var HINTS={
   pendingS:'تمام! 👆 دلوقتي دوس نقطة النهاية للمفتاح.',
   pendingA:'تمام! 👆 دلوقتي دوس نقطة النهاية للأميتر.',
   pendingVM:'تمام! 👆 دلوقتي دوس نقطة النهاية للفولتميتر.',
+  pendingL:'تمام! 👆 دلوقتي دوس نقطة النهاية للمصباح.',
   photoDrag:'✋ اسحب الصورة بإصبعك عشان تظبطها تحت الشبكة.'
 };
 function setHint(){
@@ -823,7 +840,7 @@ function zigzagPath(g){
 }
 function pill(cx,cy,text,sub,sel,col){
   cx=clamp(cx,40,BW-40); cy=clamp(cy,20,BH-20);
-  var w=Math.max(text.length*7.6,(sub?sub.length*6.2:0))+18, h=sub?35:21;
+  var w=Math.max(text.length*7.0,(sub?sub.length*5.8:0))+16, h=sub?32:20;
   var s='<rect class="pill'+(sel?' sel':'')+'"'+(col?' style="stroke:'+col+'"':'')+
         ' x="'+(cx-w/2).toFixed(1)+'" y="'+(cy-h/2).toFixed(1)+
         '" width="'+w.toFixed(1)+'" height="'+h+'" rx="'+(h/2)+'"/>';
@@ -848,7 +865,11 @@ function render(){
   for(var y=0;y<ROWS;y++){var q1=px([0,y]),q2=px([COLS-1,y]);
     s+='<line class="gridline" x1="'+(q1[0]-16)+'" y1="'+q1[1]+'" x2="'+(q2[0]+16)+'" y2="'+q2[1]+'"/>';}
 
-  var rIdx=0, labels='', placed=[];
+  var rIdx=0, labels='', placed=[], labelReqs=[];
+  function addLabel(text,sub,sel,col,ax,ay){
+    labelReqs.push({text:text,sub:sub,sel:sel,col:col,ax:ax,ay:ay,
+      w:Math.max(text.length*7.0,(sub?sub.length*5.8:0))+16,h:sub?32:20});
+  }
   function segDist(pt,gg){var vx=gg.B2[0]-gg.A2[0],vy=gg.B2[1]-gg.A2[1];
     var t=clamp(((pt[0]-gg.A2[0])*vx+(pt[1]-gg.A2[1])*vy)/((vx*vx+vy*vy)||1),0,1);
     return Math.hypot(pt[0]-(gg.A2[0]+vx*t),pt[1]-(gg.A2[1]+vy*t));}
@@ -863,31 +884,26 @@ function render(){
     if(c.type==='W'){
       s+='<line class="wireglow" style="stroke:'+hexA(col,.20)+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
       s+='<line class="wire" style="stroke:'+col+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
-    }else if(c.type==='R'){
+    }else if(c.type==='R'||c.type==='L'){
       rIdx++;
-      s+='<path class="wireglow" style="stroke:'+hexA(col,.20)+'" d="'+zigzagPath(g)+'"/>';
-      s+='<path class="zig" style="stroke:'+col+'" d="'+zigzagPath(g)+'"/>';
       var br=showVals?lastSolve.branches[rIdx-1]:null;
-      var sub=(br&&!br.dead)?fmt(br.V)+'V · '+fmt(Math.abs(br.I))+'A':null;
-      /* الليبل: نختار أنضف مكان (برّه/جوّه/مزاح) من غير ما يخبط في ليبل أو عنصر تاني */
-      var pref=g.off<0?-1:g.off>0?1:(g.count>1?0:-1);
-      var dist=Math.abs(g.uy)>0.7?54:(sub?27:23);
-      var pw=88,ph=sub?37:23,best=null,bs=1e18;
-      [pref,-pref,0].forEach(function(sd){[0,38,-38].forEach(function(sh){
-        var cx=g.mid[0]+g.nx*sd*dist+g.ux*sh, cy=g.mid[1]+g.ny*sd*dist+g.uy*sh;
-        var score=(sd!==pref?6:0)+(sh?4:0);
-        score+=Math.abs(clamp(cx,40,BW-40)-cx)*2+Math.abs(clamp(cy,20,BH-20)-cy)*2;
-        placed.forEach(function(r){
-          var ox=Math.max(0,Math.min(cx+pw/2,r[0]+r[2]/2)-Math.max(cx-pw/2,r[0]-r[2]/2));
-          var oy=Math.max(0,Math.min(cy+ph/2,r[1]+r[3]/2)-Math.max(cy-ph/2,r[1]-r[3]/2));
-          score+=ox*oy/60;
-        });
-        if(sd!==0)comps.forEach(function(o,oi){
-          if(oi!==ci&&segDist([cx,cy],compGeom(o))<22)score+=45;});
-        if(score<bs){bs=score;best=[cx,cy];}
-      });});
-      placed.push([best[0],best[1],pw,ph]);
-      labels+=pill(best[0],best[1],'R'+rIdx+' · '+fmt(c.value)+'Ω',sub,sel,col);
+      if(c.type==='L'){
+        var mx3=g.mid[0],my3=g.mid[1];
+        var bright=br&&!br.dead?Math.min(1,br.P/(c.rated||12)):0;
+        var burnt=br&&!br.dead&&br.P>(c.rated||12)*1.2;
+        s+='<line class="wire" style="stroke:'+col+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+(mx3-g.ux*15)+'" y2="'+(my3-g.uy*15)+'"/>';
+        s+='<line class="wire" style="stroke:'+col+'" x1="'+(mx3+g.ux*15)+'" y1="'+(my3+g.uy*15)+'" x2="'+g.B2[0]+'" y2="'+g.B2[1]+'"/>';
+        if(bright>0.02&&!burnt)s+='<circle cx="'+mx3+'" cy="'+my3+'" r="'+(20+22*bright)+'" fill="rgba(245,215,110,'+(0.10+0.30*bright).toFixed(2)+')"/>';
+        s+='<circle cx="'+mx3+'" cy="'+my3+'" r="14.5" fill="'+(burnt?'rgba(60,20,20,.95)':'rgba(245,215,110,'+(0.12+0.55*bright).toFixed(2)+')')+'" style="stroke:'+(burnt?'#f87171':col)+';stroke-width:2.6"/>';
+        s+='<path d="M'+(mx3-6)+' '+(my3+5)+' l3-10 3 10 3-10 3 10" fill="none" style="stroke:'+(burnt?'#f87171':'#fff3c4')+';stroke-width:1.9;stroke-linejoin:round"/>';
+        addLabel('💡 '+fmt(c.value)+'Ω'+(burnt?' 💥':''),
+          br&&!br.dead?fmt(br.V)+'V · '+fmt(Math.abs(br.I))+'A · '+fmt(br.P)+'W':null,sel,burnt?'#f87171':col,mx3,my3);
+      }else{
+        s+='<path class="wireglow" style="stroke:'+hexA(col,.20)+'" d="'+zigzagPath(g)+'"/>';
+        s+='<path class="zig" style="stroke:'+col+'" d="'+zigzagPath(g)+'"/>';
+        addLabel('R'+rIdx+' · '+fmt(c.value)+'Ω',
+          (br&&!br.dead)?fmt(br.V)+'V · '+fmt(Math.abs(br.I))+'A':null,sel,col,g.mid[0],g.mid[1]);
+      }
     }else if(c.type==='V'){
       var mx=g.mid[0],my=g.mid[1],gap=9;
       s+='<line class="wire" style="stroke:'+col+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+(mx-g.ux*gap)+'" y2="'+(my-g.uy*gap)+'"/>';
@@ -898,8 +914,7 @@ function render(){
       s+='<line class="bat-short" style="stroke:'+col+'" x1="'+(sx1-g.nx*12)+'" y1="'+(sy1-g.ny*12)+'" x2="'+(sx1+g.nx*12)+'" y2="'+(sy1+g.ny*12)+'"/>';
       labels+='<text class="plus" x="'+(g.A[0]-g.nx*17)+'" y="'+(g.A[1]-g.ny*17+6)+'">+</text>';
       labels+='<text class="minus" x="'+(g.B[0]-g.nx*17)+'" y="'+(g.B[1]-g.ny*17+6)+'">−</text>';
-      placed.push([clamp(mx+g.nx*34,40,BW-40),clamp(my+g.ny*34,20,BH-20),52,23]);
-      labels+=pill(mx+g.nx*34,my+g.ny*34,fmt(c.value)+'V',null,sel,col);
+      addLabel(fmt(c.value)+'V',null,sel,col,mx,my);
     }else if(c.type==='S'||c.type==='A'||c.type==='VM'){
       var mx2=g.mid[0],my2=g.mid[1],gap2=c.type==='S'?16:15;
       s+='<line class="wire" style="stroke:'+col+'" x1="'+g.A2[0]+'" y1="'+g.A2[1]+'" x2="'+(mx2-g.ux*gap2)+'" y2="'+(my2-g.uy*gap2)+'"/>';
@@ -911,14 +926,14 @@ function render(){
         s+='<line style="stroke:'+col+';stroke-width:3.6;stroke-linecap:round" x1="'+hx+'" y1="'+hy+'" x2="'+tx+'" y2="'+ty+'"/>';
         s+='<circle cx="'+hx+'" cy="'+hy+'" r="3.6" fill="'+col+'"/><circle cx="'+(mx2+g.ux*gap2)+'" cy="'+(my2+g.uy*gap2)+'" r="3.6" fill="'+col+'"/>';
         var sw=showVals?(lastSolve.switches||[]).filter(function(o){return o.index===ci;})[0]:null;
-        labels+=pill(mx2+g.nx*36,my2+g.ny*36,c.value?'مفتاح مقفول':'مفتاح مفتوح',
-          (sw&&!sw.closed)?fmt(sw.Vgap)+'V على طرفيه':(sw?'بيمرر التيار':null),sel,col);
+        addLabel(c.value?'مفتاح مقفول':'مفتاح مفتوح',
+          (sw&&!sw.closed)?fmt(sw.Vgap)+'V على طرفيه':(sw?'بيمرر التيار':null),sel,col,mx2,my2);
       }else{
         s+='<circle cx="'+mx2+'" cy="'+my2+'" r="14.5" fill="rgba(8,20,46,.95)" style="stroke:'+col+';stroke-width:2.6"/>';
         s+='<text x="'+mx2+'" y="'+(my2+5)+'" text-anchor="middle" font-size="15" font-weight="900" style="fill:'+col+'">'+(c.type==='A'?'A':'V')+'</text>';
         var mt=showVals?(lastSolve.meters||[]).filter(function(o){return o.index===ci;})[0]:null;
-        labels+=pill(mx2+g.nx*38,my2+g.ny*38,c.type==='A'?'أميتر':'فولتميتر',
-          mt?(c.type==='A'?fmt(Math.abs(mt.I))+'A':fmt(mt.V)+'V'):null,sel,col);
+        addLabel(c.type==='A'?'أميتر':'فولتميتر',
+          mt?(c.type==='A'?fmt(Math.abs(mt.I))+'A':fmt(mt.V)+'V'):null,sel,col,mx2,my2);
       }
     }
     s+='</g>';
@@ -939,6 +954,39 @@ function render(){
     if(lastSolve&&!lastSolve.error&&lastSolve.letters[x+','+y]&&endpointSet[x+','+y])
       s+='<text class="node-letter" x="'+(p[0]-14)+'" y="'+(p[1]-11)+'">'+lastSolve.letters[x+','+y]+'</text>';
   }
+  /* توزيع الليبلات: منع تصادم + دفع للخارج + خط إرشادي */
+  (function layoutLabels(){
+    var cx0=BW/2,cy0=BH/2;
+    labelReqs.forEach(function(L){
+      var best=null,bs=1e18;
+      var outx=L.ax-cx0,outy=L.ay-cy0,ol=Math.hypot(outx,outy)||1;outx/=ol;outy/=ol;
+      for(var ai=0;ai<16;ai++){
+        var ang=ai*Math.PI/8,dx=Math.cos(ang),dy=Math.sin(ang);
+        [30,46,64,86,112,142].forEach(function(dist){
+          var cx=L.ax+dx*dist,cy=L.ay+dy*dist;
+          var ccx=clamp(cx,L.w/2+3,BW-L.w/2-3),ccy=clamp(cy,L.h/2+3,BH-L.h/2-3);
+          var score=Math.abs(ccx-cx)*6+Math.abs(ccy-cy)*6+dist*0.55-(dx*outx+dy*outy)*9;
+          placed.forEach(function(r){
+            var ox=Math.max(0,Math.min(ccx+L.w/2,r[0]+r[2]/2)-Math.max(ccx-L.w/2,r[0]-r[2]/2));
+            var oy=Math.max(0,Math.min(ccy+L.h/2,r[1]+r[3]/2)-Math.max(ccy-L.h/2,r[1]-r[3]/2));
+            score+=ox*oy*22;
+          });
+          comps.forEach(function(o){
+            if(segDist([ccx,ccy],compGeom(o))<19)score+=55;});
+          if(score<bs){bs=score;best=[ccx,ccy];}
+        });
+      }
+      L.x=best[0];L.y=best[1];
+      placed.push([L.x,L.y,L.w,L.h]);
+    });
+    labelReqs.forEach(function(L){
+      var d=Math.hypot(L.x-L.ax,L.y-L.ay);
+      if(d>36)labels+='<line x1="'+L.ax+'" y1="'+L.ay+'" x2="'+L.x+'" y2="'+L.y+
+        '" style="stroke:'+L.col+';stroke-width:1.3;stroke-dasharray:3 3;opacity:.75"/>'+
+        '<circle cx="'+L.ax+'" cy="'+L.ay+'" r="2.6" style="fill:'+L.col+'"/>';
+    });
+    labelReqs.forEach(function(L){labels+=pill(L.x,L.y,L.text,L.sub,L.sel,L.col);});
+  })();
   s+=labels;
   if(pendingNode){
     var pp=px(pendingNode);
@@ -966,9 +1014,9 @@ function renderLegend(showVals){
   var rIdx=0,wIdx=0,html='';
   comps.forEach(function(c,ci){
     var col=compColor(ci),name,vals='';
-    if(c.type==='R'){rIdx++;name='R'+rIdx+' · '+fmt(c.value)+'Ω';
+    if(c.type==='R'||c.type==='L'){rIdx++;name=(c.type==='L'?'💡 مصباح ':'R'+rIdx+' · ')+fmt(c.value)+'Ω';
       var br=showVals?lastSolve.branches[rIdx-1]:null;
-      if(br&&!br.dead)vals=fmt(Math.abs(br.I))+'A · '+fmt(br.V)+'V';}
+      if(br&&!br.dead)vals=fmt(Math.abs(br.I))+'A · '+fmt(br.V)+'V'+(c.type==='L'?' · '+fmt(br.P)+'W':'');}
     else if(c.type==='V'){name='🔋 '+fmt(c.value)+'V';
       if(showVals&&lastSolve.batteryI!==null)vals=fmt(Math.abs(lastSolve.batteryI))+'A';}
     else if(c.type==='S'){name=c.value?'🔑 مفتاح مقفول':'🔓 مفتاح مفتوح';
@@ -993,7 +1041,7 @@ function buildDots(){
   var rIdx=0, html='';
   comps.forEach(function(c,ci){
     var I=null;
-    if(c.type==='R'){rIdx++;var br=lastSolve.branches[rIdx-1]; if(br&&!br.dead)I=br.I;}
+    if(c.type==='R'||c.type==='L'){rIdx++;var br=lastSolve.branches[rIdx-1]; if(br&&!br.dead)I=br.I;}
     else if(c.type==='V'&&lastSolve.batteryI!==null)I=-lastSolve.batteryI;
     else if(c.type==='A'&&lastSolve.batteryI!==null)I=lastSolve.batteryI;
     if(I===null||Math.abs(I)<1e-9)return;
@@ -1119,16 +1167,16 @@ function onNodeTap(p){
     showStatus('السلك ده موجود أصلًا بين النقطتين دول.','err');render();return;
   }
   pushHistory();
-  comps.push({type:tool,a:a,b:b,value:tool==='R'?10:tool==='V'?12:tool==='S'?1:0});
+  comps.push({type:tool,a:a,b:b,value:tool==='R'?10:tool==='V'?12:tool==='S'?1:tool==='L'?6:0,rated:tool==='L'?12:undefined});
   activePreset=null;syncPresets();buzz(18);
   update();
-  if(tool==='R'||tool==='V'||tool==='S')openEdit(comps.length-1);
+  if(tool==='R'||tool==='V'||tool==='S'||tool==='L')openEdit(comps.length-1);
 }
 function deleteComp(ci){
   pushHistory();
   var c=comps[ci];
   comps.splice(ci,1); closeEdit(); activePreset=null;syncPresets();buzz(20);update();
-  if(!lastSolve.error)showStatus('اتمسح '+({R:'المقاومة',V:'البطارية',W:'السلك',S:'المفتاح',A:'الأميتر',VM:'الفولتميتر'}[c.type]||'العنصر')+' — «تراجع» بيرجّعه لو غلطت.','ok');
+  if(!lastSolve.error)showStatus('اتمسح '+({R:'المقاومة',L:'المصباح',V:'البطارية',W:'السلك',S:'المفتاح',A:'الأميتر',VM:'الفولتميتر'}[c.type]||'العنصر')+' — «تراجع» بيرجّعه لو غلطت.','ok');
 }
 function moveJunction(from,to){
   var bad=comps.some(function(c){
@@ -1149,15 +1197,15 @@ function moveJunction(from,to){
 function openEdit(ci){
   selected=ci; var c=comps[ci]; if(!c)return;
   $('editSheet').classList.add('open');
-  $('editTitle').textContent=c.type==='R'?'✏️ قيمة المقاومة':c.type==='V'?'✏️ جهد البطارية':
+  $('editTitle').textContent=c.type==='R'?'✏️ قيمة المقاومة':c.type==='L'?'💡 مقاومة المصباح (قدرته المقننة '+(c.rated||12)+'W)':c.type==='V'?'✏️ جهد البطارية':
     c.type==='S'?(c.value?'🔑 مفتاح مقفول — بيمرر التيار':'🔓 مفتاح مفتوح — قاطع التيار'):
     c.type==='A'?'🅰️ أميتر مثالي (مقاومته صفر)':c.type==='VM'?'🅥 فولتميتر مثالي (مقاومته لا نهائية)':'✏️ سلك توصيل';
-  $('editValueWrap').style.display=(c.type==='R'||c.type==='V')?'':'none';
-  $('editApply').style.display=(c.type==='R'||c.type==='V'||c.type==='S')?'':'none';
+  $('editValueWrap').style.display=(c.type==='R'||c.type==='L'||c.type==='V')?'':'none';
+  $('editApply').style.display=(c.type==='R'||c.type==='L'||c.type==='V'||c.type==='S')?'':'none';
   $('editApply').textContent=c.type==='S'?(c.value?'🔓 افتح المفتاح':'🔑 اقفل المفتاح'):'✔ طبّق';
-  $('editUnit').textContent=c.type==='R'?'Ω':'V';
+  $('editUnit').textContent=(c.type==='R'||c.type==='L')?'Ω':'V';
   $('editInput').value=c.value;
-  var quick=c.type==='R'?[1,2,3,4,5,6,8,10,12,20]:[3,6,9,12,18,20,24];
+  var quick=(c.type==='R'||c.type==='L')?[1,2,3,4,5,6,8,10,12,20]:[3,6,9,12,18,20,24];
   $('editQuick').innerHTML=quick.map(function(v){
     return '<button data-v="'+v+'" class="'+(v===c.value?'sel':'')+'">'+v+'</button>';
   }).join('');
@@ -1184,7 +1232,7 @@ function applyEdit(){
     activePreset=null;syncPresets();buzz(16);closeEdit();update();
     showStatus(comps[selected]&&comps[selected].value?'المفتاح اتقفل 🔑 التيار هيمر':'المفتاح اتفتح 🔓 الفرع اتقطع','info');return;}
   var v=parseFloat($('editInput').value), c=comps[selected];
-  if(!(v>0)){showStatus(c.type==='R'?'قيمة المقاومة لازم تكون أكبر من صفر — الصفر يعني قصر!':'جهد البطارية لازم يكون أكبر من صفر.','err');return;}
+  if(!(v>0)){showStatus((c.type==='R'||c.type==='L')?'القيمة لازم تكون أكبر من صفر — الصفر يعني قصر!':'جهد البطارية لازم يكون أكبر من صفر.','err');return;}
   if(v!==c.value){pushHistory();c.value=v;activePreset=null;syncPresets();}
   buzz(14); closeEdit(); update();
 }
@@ -1247,6 +1295,7 @@ function syncPresets(){
 
 /* ---------- الحل والعرض ---------- */
 function update(){
+  if(typeof flow!=='undefined'&&flow&&flow.on)flowStop();
   lastSolve=solveCircuit(comps);
   render();
   var sol=$('solution'),card=$('tableCard');
@@ -1532,7 +1581,7 @@ function flowCurrents(){
   var out=[],rIdx=0;
   comps.forEach(function(c,ci){
     var I=null;
-    if(c.type==='R'){rIdx++;var br=lastSolve.branches[rIdx-1];if(br&&!br.dead)I=br.I;}
+    if(c.type==='R'||c.type==='L'){rIdx++;var br=lastSolve.branches[rIdx-1];if(br&&!br.dead)I=br.I;}
     else if(c.type==='V')I=-lastSolve.batteryI;
     else if(c.type==='A')I=lastSolve.batteryI;
     if(I!==null&&Math.abs(I)>1e-9)out.push({ci:ci,I:I});
@@ -1601,7 +1650,7 @@ function flowPlay(){
     if(!flow.on)return;
     if(branch.length){
       var rNames=[],rIdx=0;
-      comps.forEach(function(c,ci){if(c.type==='R'){rIdx++;
+      comps.forEach(function(c,ci){if(c.type==='R'||c.type==='L'){rIdx++;
         var hit=branch.filter(function(o){return o.ci===ci;})[0];
         if(hit)rNames.push('R'+rIdx+' بياخد '+fmt(Math.abs(hit.I))+'A');}});
       flowPhase(branch,'🔀 وهنا التيار بيتقسم على الفروع: '+rNames.join('، ')+' — كل فرع على قد مقاومته.',
