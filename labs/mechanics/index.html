@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060d1f">
+<title>معمل الميكانيكا — ٢ث ترم أول | MR. Z KEY</title>
+<!-- SEO:ZLAB -->
+<meta name="description" content="معمل ميكانيكا تفاعلي للصف الثاني الثانوي: مقذوفات وحركة دائرية وبندول وقوانين نيوتن وتصادمات وشغل وطاقة، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي.">
+<meta name="keywords" content="ميكانيكا ٢ث, مقذوفات, حركة دائرية, بندول بسيط, قوانين نيوتن, معمل ميكانيكا تفاعلي, Z LAB">
+<meta name="author" content="Mr. Saleh El-Zoghby — MR. Z KEY">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/mechanics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Z LAB — MR. Z KEY">
+<meta property="og:title" content="معمل الميكانيكا — ٢ث ترم أول | Z LAB">
+<meta property="og:description" content="معمل ميكانيكا تفاعلي للصف الثاني الثانوي: مقذوفات وحركة دائرية وبندول وقوانين نيوتن وتصادمات وشغل وطاقة، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي.">
+<meta property="og:url" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/mechanics/">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="معمل الميكانيكا — ٢ث ترم أول | Z LAB">
+<meta name="twitter:description" content="معمل ميكانيكا تفاعلي للصف الثاني الثانوي: مقذوفات وحركة دائرية وبندول وقوانين نيوتن وتصادمات وشغل وطاقة، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "معمل الميكانيكا — ٢ث ترم أول | Z LAB", "description": "معمل ميكانيكا تفاعلي للصف الثاني الثانوي: مقذوفات وحركة دائرية وبندول وقوانين نيوتن وتصادمات وشغل وطاقة، بسلايدرز ورسم متحرك وقانون مكتوب بالتعويض مع مستر صالح الزغبي.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/mechanics/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
+<!-- /SEO:ZLAB -->
+<style>
+:root{--bg:#060d1f;--bg2:#0a1730;--gold:#d9b45b;--gold2:#f3da8f;--ink:#f6f0dd;--muted:#a7b6d4;--faint:#7286ab;--line:rgba(217,180,91,.22);--line2:rgba(255,255,255,.09)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100dvh;overflow-x:hidden;background:radial-gradient(1000px 520px at 50% -160px,rgba(217,180,91,.15),transparent 62%),radial-gradient(760px 480px at 112% 26%,rgba(56,60,180,.20),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 360px)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 90% 340px at 50% -60px,rgba(56,189,248,.16),transparent 70%),radial-gradient(ellipse 70% 300px at 85% 240px,rgba(217,180,91,.10),transparent 70%)}
+.wrap{position:relative;max-width:560px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;padding:20px 0 6px}
+.back{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:14px;text-decoration:none;color:var(--gold2);font-weight:800;font-size:13.5px;white-space:nowrap;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.back:active{transform:scale(.95)}
+.top img{width:42px;height:42px;flex:0 0 auto;border-radius:50%;object-fit:cover;margin-inline-start:auto;box-shadow:0 0 0 2px rgba(217,180,91,.55),0 0 30px rgba(56,189,248,.35)}
+.top .tt h1{font-size:17.5px;white-space:nowrap;font-weight:900;line-height:1.3}
+.top .tt p{color:var(--faint);font-size:12.5px;white-space:nowrap;margin-top:1px}
+.grade{display:inline-block;margin-top:5px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:900;color:#241a04;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.chips{position:sticky;top:0;z-index:20;display:flex;gap:9px;overflow-x:auto;padding:16px 2px 14px;scrollbar-width:none;background:linear-gradient(180deg,rgba(8,18,40,.96) 72%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);cursor:pointer;font-family:inherit;background:rgba(255,255,255,.05);color:var(--muted);font-size:15px;font-weight:800;transition:all .2s}
+.chip .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;background:rgba(255,255,255,.09);color:var(--muted)}
+.chip.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a04;border-color:transparent;box-shadow:0 10px 24px rgba(217,180,91,.35)}
+.chip.on .num{background:rgba(36,26,4,.16);color:#241a04}
+.panel{animation:fade .38s cubic-bezier(.22,.9,.3,1)}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.exp-grade{font-size:12.5px;font-weight:900;color:var(--gold);letter-spacing:.02em}
+.exp-title{font-size:25px;font-weight:900;line-height:1.45;margin-top:3px}
+.exp-idea{color:var(--muted);font-size:15.5px;line-height:1.85;margin-top:6px}
+.exp-idea b{color:var(--gold2)}
+.stage{position:relative;margin-top:18px;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(420px 240px at 50% 42%,rgba(217,180,91,.10),transparent 70%),linear-gradient(165deg,#101f45,#081228 70%);box-shadow:0 26px 54px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09)}
+.stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:30px 30px}
+canvas{position:relative;display:block;width:100%;height:300px}
+.stage .tag{position:absolute;top:13px;inset-inline-start:13px;z-index:2;font-size:12px;font-weight:800;color:var(--gold2);background:rgba(6,13,31,.62);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+.controls{margin-top:16px;border-radius:26px;padding:8px 20px 14px;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.026));border:1px solid var(--line2)}
+.ctl{padding:15px 0 13px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ctl:last-child{border-bottom:none}
+.ctl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.ctl-head label{font-size:15.5px;font-weight:800}
+.ctl-head label .sym{color:var(--gold2);font-style:italic}
+.val{min-width:92px;text-align:center;padding:6px 12px;border-radius:12px;direction:ltr;background:rgba(217,180,91,.13);border:1px solid rgba(217,180,91,.35);color:var(--gold2);font-size:15.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;direction:ltr}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--gold) var(--fill,50%),rgba(255,255,255,.13) var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:31px;height:31px;margin-top:-10.5px;border-radius:50%;border:2px solid #fff3c4;background:radial-gradient(120% 120% at 32% 26%,#fff3c4,var(--gold) 58%,#a97e2f);box-shadow:0 6px 18px rgba(217,180,91,.55)}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:rgba(255,255,255,.13)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:99px;background:var(--gold)}
+input[type=range]::-moz-range-thumb{width:29px;height:29px;border-radius:50%;border:2px solid #fff3c4;background:radial-gradient(120% 120% at 32% 26%,#fff3c4,var(--gold) 58%,#a97e2f)}
+.ends{display:flex;justify-content:space-between;color:var(--faint);font-size:11.5px;direction:ltr;font-variant-numeric:tabular-nums;margin-top:-4px}
+.seg{display:flex;gap:8px;padding:15px 0 13px;border-bottom:1px solid rgba(255,255,255,.06)}
+.seg button{flex:1;min-height:52px;border-radius:15px;border:1px solid var(--line2);cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.04);padding:4px 6px}
+.seg button.on{background:linear-gradient(180deg,rgba(243,218,143,.24),rgba(217,180,91,.14));color:var(--gold2);border-color:rgba(217,180,91,.55)}
+.law{margin-top:16px;border-radius:26px;padding:22px 20px 20px;text-align:center;position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(217,180,91,.14),rgba(217,180,91,.04) 60%);border:1px solid rgba(217,180,91,.4);box-shadow:0 22px 46px rgba(0,0,0,.4)}
+.law .cap{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
+.formula{direction:ltr;font-size:clamp(19px,5.6vw,26px);font-weight:900;margin-top:10px;line-height:1.6;word-break:break-word}
+.formula .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em}
+.formula .fr .t{border-bottom:2.5px solid var(--ink);padding:0 .3em .06em}
+.formula .fr .b{padding:.06em .3em 0}
+.formula sup{font-size:.58em;color:var(--gold2)}
+.subs{direction:ltr;color:var(--muted);font-size:15px;margin-top:13px;line-height:1.95;font-variant-numeric:tabular-nums;word-break:break-word}
+.subs b{color:var(--ink)}
+.result{margin-top:8px;direction:ltr;font-size:clamp(34px,10vw,46px);font-weight:900;line-height:1.25;background:linear-gradient(180deg,#fff8e6,#f3da8f 60%,#c99b3f);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.result-unit{color:var(--muted);font-size:15px;font-weight:700;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:9px;margin-top:16px}
+.stat{background:rgba(6,13,31,.42);border:1px solid var(--line);border-radius:16px;padding:11px 8px}
+.stat .k{font-size:12.5px;color:var(--muted);font-weight:800;line-height:1.5}
+.stat .v{direction:ltr;font-size:19px;font-weight:900;color:var(--gold2);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.friendly{color:var(--faint);font-size:13.5px;margin-top:10px;line-height:1.8}
+.guess-btn{margin-top:16px;min-height:48px;padding:0 22px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:800;color:var(--gold2);background:rgba(6,13,31,.4);border:1px dashed rgba(217,180,91,.55)}
+.hidden-ans .subs,.hidden-ans .result,.hidden-ans .result-unit,.hidden-ans .stats,.hidden-ans .friendly{filter:blur(11px);user-select:none;pointer-events:none}
+.why{margin-top:16px;border-radius:26px;padding:20px 22px;background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.024));border:1px solid var(--line2)}
+.why h3{font-size:16.5px;font-weight:900;color:var(--gold2);display:flex;align-items:center;gap:9px}
+.why h3::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 10px rgba(217,180,91,.8)}
+.why p{color:#d7dfef;font-size:15.5px;line-height:2;margin-top:9px}
+.why p b{color:var(--gold2)}
+.why .trap{margin-top:13px;padding:13px 16px;border-radius:16px;font-size:14.5px;line-height:1.9;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28);color:#fecaca}
+.why .trap b{color:#fca5a5}
+footer{margin-top:44px;text-align:center}
+footer .name{letter-spacing:.3em;font-size:11.5px;font-weight:800;color:var(--gold);direction:ltr}
+footer .sub{color:var(--faint);font-size:13px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@font-face{font-family:'Gochi Hand';src:url(data:font/woff2;base64,d09GMgABAAAAAAvwABEAAAAAEfQAAAuWAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbEBwaBmAAgRQIBgmCYREICpYok3sBNgIkA0QLJAAEIAWDdgcgDAcbeA9RVLCCKH4kxjZqtgOVSifYYjlzmOCxpuFpm/+OiFaPtEBnNlgN2qgzG23YGra20F5pj0WH+iuCh97bv+020UAiC6TAA4kTS8Mk0oQS6tX/AOGw/9xPbYHUCM6jYw9qxs+YJD/XBgopvw9ihCR7M3LCfTc6P0kg9ZQX2/bTvzDbHetRXgzjFBFH+/daB0AAIBHUESAtaX0dAALppkSAFzh49xZrcWs9wAGPI+vz2AcNoI/mBQA0ODdCPkIKwI6QWxu35hYQDtbZXf+5AsAtg4xiViK++mwUhgBuTiRnCQnZQhSjLkLzfwUJzI1Gkgy5SpSpVKtBs85fAMBUHGdxq4q/2a265rxTls066ogZUyYMB8HncvHAk5tysuFTs09A0J7lPPT/1qntTuCR+kKVDVLCsKZKLesXqWwIpQ1yETMkwaIfS+TR6dnSHNh8UnGlsCoariwutaHkDv7bpsyc4w7bQMZcdVucOYtt4TnCN0NlOTmBqhCSzI1CgGQark7jrsaK/csEtDIBnohUpGanZQ+tzagW2sLVOUKxGNbYrqdm266rheKcnGsMUyh2rN4qXskOrMK4qDAuD8swLFz1gRyz2dclFduMZlBolubc27l+7XkI6DbhXTakXGOTxlSaGV+FUKI7srfmCMU5apUNr0zIyNaohWIhVLtx5H+AClDSQUp2QQFAUS30HiDyUOAopL0IB0T7T+PSjClJu3y5btxwlj/TF3ZgBCXlma9CpvWs2XVRn2i5AoyZA7dfL7u90fzw4gpkIuDBhWXb9TzLPCAEIaLrmt/wcL9rTTI0KupBpsPXHhEtR4uIlnWVNftcNm+dAMbL3q9hfebACADGCat1EDL1l/nGQWC87j2ART3ZkQFgvfJgFdGYd/e9S5BpFDIdv3SJaLlwZRkYNRDMazhLN9pt5r32uR6yBYfZYBkwrgLj3PnTAw3I9PYYU1a1J1ZXr8hll26tZx2/de2SnyBordbhrqWeY4KhNUhWGEeGc5cWTXhNFEGmdRLILsR0jfBGzmu2dp59+/QcMD5ZxeC0qITDxxdN71H50SsLCcNc4ZkYW4vc4poxPAaZFhRmSWknkRQ0HHB0nj2o7+SNXL9+2WkAGI/KV1e1Ry/4lw8MsGwE8xDhLiDHxuny6/CBEWC8IC+2wnLPcZ3UpB5ckb1Ll+/LJrNKd3bt4U1701D5ynXxMXqMkNltKbZgae68GiB0Ujvb5OzsBoevB7PRV8lyoy/nPpRzfNFx9g6chauUeI0AjFfilq5nrb2lGzJBJg4750t6WNtpEi3cGZEloUmdQ4GR08KQADYMDOgk+0KL5boR3a0S/G244nR5U+XogQKucIqDtHAvJJh62vPX6iLz3ENLhBByhxeHGwsX75bHLhuNILWyO64xtnipuqJNb7xBNkYc35VD88snrjywGb2pWt8ay08hso6wuLjQ2mxhtdtkjQv8mQqVcVAfFU7IHJ87XapcizEzR+a8Q/Zrb721Fsue6YEz8xP8/WFNz92OoKjnmaamTr6jnOOuz/IGmyCK5xJML8CBtAzmx83HXPbc9Bw7tiDIltQNfRXi0Q5X1kEjHSZJDwNML80Bu4jR4n3JXpmUdrX94D48Bkgnxqa2L3FheQJdtmnRazSnp42jkq/CcbtoRTD5XxUTZBoimI+wzr+uLRCFqpxiHLXYk7mEQkImlie3+Ac2Ez88FodPxcdh74AUup24MI7nEunlJ0Ck5HCVH4CpX5E3PnyBEk06ChzCjjwmwYhYGD9zd4zNnHb5xot9Lh6Lp+mJ29iHhLPwlDic6k1lb7okoQqUPSWi+y6PJE+EZeQXzynOdGbdSQKvlNknMku6RQVMpuh+MpqLtoMfnYqhFXOa+HW8Qs7asVkMe+v3yfxMWhpeSvWPRESjzeEk4ucUls7tJtfuN5k7P7JIPxZ6y35j6zX74ai6WknSWRDxUkzaJI/LNGgzMpRy2dNobe5wROfhEjxZRy3BmTM9CRt9GKGYJ3xPV8OWWRlNfbOwOsi7sN13i9azwFP9G5MJ3w+uU+b163X7BA5BEf51Pvs9pzYc4cRpw0n0cP5xtugbYyw3Ca5WGBSl0kggsAYHlusTu10iWEP0fI5LYJo+tTu1P6U7VZ8amO7i5KSO8stxLbYroajEyQg15V0RPve9dxLtnHMZbnzZ+AiT2ZAb0KLuSG7Jzi3xrQuKjairiOuVBYf0iFq8S+Pj8l1qgvglnD/4OM/t9++CHZ9JjQ4YJVdLUcci4qD9UJwk4ke5deK7JxTm/P6Fr5ChieEYO24mNSYhEbIikxPaEIXEBLZk947e2BIys2WHdPoJk44i/DUTi95NicF/5MZnHpUncC76I5vQhm0kI74aLXLosEQmwxOzZDblppZwFlEs2n8jCa1i4WBOFOXdRyKO9QCvVUv/hGUomCdE4L3jKN++qESz0Q4O8R4JgbHLSCqpj/MBCihbqv3KxElBbhlebMU/Rg4CRtAQyBTkntjNQWzsw2Ey11EkmtUos4Sq5DYjryeDQLKU9LzfU+eVZrfNPtlDEzxccXDH1qGysSB5Dv290+lEXLbzkFRR4FoUm58fU+yqV0g0cPqNZdD1GePLDU/cPuWSMVzxbxZuSOU4q4azmz2Hz3YiE6/uv3Y/wRShb/Idy8303ltQYQxMLDwVmxKynUBe/jFQkIJgOCXLNFGBhQEMIYp+PjTRJ8ExjgPHxmekhgor3RMjXUBg0dv3RbSpHz57TLF/6/eG0E5XEyc8bbdTfUJCNTXS8gFd3iKhMJlRzxyoLhh7tb7JkLpDGRNvdNEn+JYFOTtEncx0yMyVsDbTBQ3hsky2yjWXlu2Qobxg/5GOTs3JFIqctVyN4iqXK6InYPMIBWSgiCJt0FI0NHsi/qe2ZrHirF29x38NYSf29gf2eFWkRharqL+v8hnMybr2kFDHt+RWezqlt6Dvrz5rjMFFl+heHR6m7EqtbcjbHHlANqXd+fFS6hE2B0UYjKLqCMqYze5lKSFlfkE6DUC23KrdxQtQ7CIbSAOkm9htFAsGbxLHZ7Tr06td/OMNGRlW1Vvb5Stjb0ncNysKecdcewPjJEkjf6b/3R4yoxP43LNDL9sHw4B3EkCvW7wvaXgB7Z8lkbIFN3nX2Wdp47gOqezGtySZdLNcQexjjvGOCxZ5k8wuYjLQJ9A7+fQbPjdg7u7mxT5Nn3s3P6BoLrqnK/ZIYX7iEVP3SmyxfiasrTFi9OmwS444PnxDQVCwa0ViYqVrSENbsyFCUa9JLVSBxq/l7Y5qfj61Dm0ISSWNRrr+EEQ8ZZFBuCzxOc+z0adU2r55EvXQbgRXEVDJa47So4liYmHADl12o7PaMYX8t4HP+KDnOxqDVXEE/CwINgTWlRWYNdOOx7PVXWEpuHD6zrB3dWPVGcGuCS5nJ2voqGjSDrTa7kxbhb3kp7dIai8lKRz3GQ2Vju1AaVU0pcAdW48rwyZRmU2dhfaCj0RyZC2yC/RBtekMRh8R43tPFkP/bXBAb/buza379dTgX3F2ODQAAAAPrzMAAAAejXlv/ffuP1ew490VAIAzWhz9sVDYlxP4H4XvOyDQ41Mgz0rETvVbd/Ifzm03dT0rqKlASDYBhwwAmBQDYe7GyETgF7fYpSMglFWs+gMMKN86wwDlFtRIDoILIZFeAyvXjSfelv4EQBWE5acqBEpgqpASg3UUxaxCE0TRs2FIogtEadCoU7MqFSq1gjnZyBnM0wYeOq4UdrHalGnWqtjaZarSqEGFZsvLQW4kTSeGLtdNZdTprYa59TFRWMfNbOY8FsAMHHxzVo6mK9OSibf3eank0ULWl8mTI2UdC0FtiRgNNuJ4LjG8mHlCKUmqoLAXI9N/6nibdRSHRiMObyZlWUO4mwVYIOyeh9LciwkqAb1QA6WuDrNFVWYG+7VshBG6hcxJqmKSSNjZ/+WgnPaPMYHaDQA=) format('woff2');font-display:swap}
+.sig{font-family:'Gochi Hand','Segoe Script',cursive;direction:ltr;color:var(--gold2);text-shadow:0 2px 14px rgba(217,180,91,.35);line-height:1.2}
+.foot-credit{margin-top:10px;color:var(--muted);font-size:13.5px;line-height:1.9}
+.foot-credit b{color:var(--gold2)}
+.top .tt .sig{font-size:16px;margin-top:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../">&#8594; كل المعامل</a>
+    <div class="tt">
+      <h1>معمل الميكانيكا</h1>
+      <p>٦ تجارب حية — حرّك وشوف</p>
+      <span class="grade">٢ث • ترم أول</span>
+      <div class="sig">Mr. Saleh El-Zoghby</div>
+    </div>
+    <img src="data:image/webp;base64,UklGRmAjAABXRUJQVlA4IFQjAABQaACdASrAAMAAPlUijkQjoiEXyqZQOAVEswRhWwLYFUf9B1jX0Pa+cDZv9N/eeAzrPzSebv+z/ifcj/sP1e90H6J/7HuAfrT56fqR8wH7W/up7zX+1/Zn3ff6X1AP7b/r+sy/cz2FP209aP/1+y5/ff+16XPqAf/n2y83f/HeGvlS9U/un7b+vLmr9I/jfMf+T/d39X/eP3Q9jP9x/c/HH5cf5fqEfln88/035n/3z4z/tOz82v/Vfsj7AXup9k/0Xhlf1/oX9gv9n9xf2Afz/+u/6n1u/4HhQfg/+P/wv8Z8AP9B/t3/F/yf5W/TT/Rf9//Rf679u/an9F/9b/MfAT/NP65/v/8F+Tnzq///26fuF///dT/Zj//uV1WAIrxsRJ1Uqi5PtEhlY53GFlDvkV5ss7LBoURuZ6LwXJ4wfdF9W9fEYh3dur/AEcMZ8BYLG8dtdXRH5wlKU1r2aEqYckcVujswNBBA5gZ/KVFDibvw/mcY7Nur9RlTEJSbv8ltv//bN3RDemWwXvwlWwfwjdBoDEJO6VxcBgZSIqKP4amXUM2PJKLha6ThegT6G6iT7mR2FLIqGrZ5AItft0y7zSNo0f3R/LfuWy5OCEf983kC8WSvSGRZaXTi7g96/3LGkIVKwaP5K6cTvZ3hhWaoOzKJxw1wrLfYcjDvD20ECi6pYsGEnELsT0XLrvaErgfoVua6YEIyRvC8xoJ4TuVBgTLX56mw7rU5+8OmGxcljZ9NTriMNf80oxZZsDRdiWHIWO47/X1phuBzmU2kRuHSrJZD4WkDQaASMXfBR54X0KA/u16OR+Dq4RBL7x2LhV58bn3irOvIUOtO/nkSKAh293IFvtwh2etFzdKcHbKA3CbZNXBt09sTpvXqQLMqg5LiZSYxcr0JkwbofzL7W7wGuvCNm4sL7Lhrhn8edyVNLlajZTIzQbL9JL8Jec+aYMStGcM78IK6e1cNc76awoY3HpmFFAoNAbi1gPv3npf4Zt4vm9L5Y8j1RG2bIF20AGxRORSrSGxsA5OPaBxuXWXPYyh/Ays3unNm8RK0kdX3wPOQwdPkkYwwa/QxA+c4PTMdJis0Q+V4yfJb0zI4+dJ64WOK/q97azxka0AA/vvaFaKT+bgT0oAP/IydpsV7db/YgxLEElLNmkBEVYgpH6ju8k1CDzNkRlnDo/B2MpQ0Nj0gRa7VnAly6jD/AdG+d+HvsNCTijawdMSFIjxx4IK0Ms+louYQtOAS4ChyCkCA+iwZyw1pndTq1d3VD4IqHP4jnOEWu+YTxm3+dQ8A1eTkcTftGDphS4puVA/mFeapPHvwLOuEZ5tPP2BOiEKOlaFwFlZ9jdN+Um67yhlkxqHk7oYk+/6OLfudzD2xn/zl+uGPnsDyGZMOfQusoTg7UNWSxQiIojygWkQwSHqSleAYST8GOFBr5AWT2F5gXQOpMUfbo4b6uUdOA/EXcKQuGdP3F8fWzGZvEuJXJSJYCoIiAP2npVk//i4jf9D6gz3q3wuaMOi9tYEPPvOGkpEcY125YfSrLe38b+nfFFJ+r9DFcQNBcMW9axi9zbnJN61tFmLItO+1f7fsUsVcSPGYuB9OS73t9RJPJMrR/hlVX9D7ipUhorHU+2S5jucLECjqP222nJcX2ZpGkeyeyTBgp42GD4iNbOO/iV4HKWy/5n//UVAH4vmrEniOvlXzlA9sW5oXblKloJqoG+NuNrnL8UnlT4yQFRnAjBRmF55cNCTt5gErEk2DFpbvtzVbsSJCoE1hy62TyxHnkqmy6hGXz6/3YFYpBBqIp8SL9zqdoy6+46HdQU79qj5OrbN6kfAIKmgDfR6XzRIenMGq14X6VwYZHtrXc3wj8tqB+G/4GdesRLu6kBLBI4jsfjS7xm1H3UjYtSDCxYMK8Zs2IXi+n+l8dO9v8Kn3Ycf/6orH41tGc+CiSulxz17qfTCwdmajHOQV0pXPvSbdB9eSDM1WcHhFUqbsrwcHSz7CHtDibw5nF6P8doNLBG7YEjOvuGsBRo7URuz37P3AlPsmO+OvqliUxH65gXPqrceaIMPEDGM2TGPg+8djiVEJPjoF2mvWxqdJX98uLEvpriDZxodFCVx46kYG7lwuB9BefqPQoHnjU9A+9ZEknV9Rcrkf/GBid5eX5u3yUFd6gkzrsreOlypt9+jfC4qLpvR1TtYzB88HRtQsMcwafwRfuBP+A9curfTk5wUm0iYcjwJrcC+0I8Zw4+jo8RX/LgwyABQ0rgZh7p3+mW/Y4JxDnn4X/f7dDqvDI7jsvkc/0HDLUO0whSAnCreVEHFKnCypYbJ0SbwZRncCm3eIudI0ps3+FueF/vt6zH2wwmXg9TqzvGoj63fUJgDnpa439fr2+raIGwHWtx6Ym3b69wUwV6Qmr1iVE7ToegGymOxzm1jS5K9AZPnyfLLtN82LbqR3U7wSB4/7dOIpf3H+LZs/uOXndfVPxLdbylJ09nlS60FhfvcvnYAbWiEsyp2qALnXhEiORLZM/+5T+DAWR7CDXR+DXu2OKfHOgtb5TAV0bCEnbfGtazzRKXuOVfnQA0IUG6drmWraNm4lvC2lHliKYdVJtt1L+m4s/E0Ral+ohLHp4ci4kc/1f1tZfwYG+ULllv6WPDpsOn4CWelgqWVgBzptD2hatUvecNuKPvV7mdrSnRd0mLc0hV4lPsqmhLHbNl+cJ2ba9BGMM5Sznb4Fxl8kyHjnefIyy1fzsli4w/TpD8gt4Eul3fMufyzw+Qu8RliZnGwVpx77JU+NAWUsjJZLwXdh0WMdPnLTrJ/heYteUQvwffLep2r8+q/LOA6V06xLUd/7EqXdu6kiPqaYs6u6z/mx/UHIC0w6QAfWn7S0hBKNy/SBoN5g112k6+J6QRxgDn39l/Q5toG6FeAeiJKSj7NB9cgwZhmWIHD/Oc81PvG78qF+mWGhzFfuYCJb+LjHrP6NglSm5xToONkq+CiB3xDJMq4C4rv5gvszxMcKD8hlOP4YA7k6Rj3TuhhzLL+aV4WUBybQKjg5c2JWks5IF3HMi+XD1X6xWdjOscdc8MHsX7ocKGbUtUqxH62bp3eeiyGSFclSvF7oCceYzBQLG+Cw4lULwVY6GLF3Jg3vBgiRMrwm2pNdQ1OIdT7SodpfHUz++GKUYiztXSoAr28XrKJBnlfTUj12T6y1fbxZmle7tJ4/c2Te7THec//BPVb8r1XtivqjW6Lt6SzdDkpDUHCeJSrxvdyVCo0b+1BsKD2YqJjy4bGUNS3KKUbLX5qFL8n8SsdiTwcNt893hSs7V4HrLrnDmz6vaviZr6/6j1LQ+71zcEAL8/zINzHvZtSO2Lk7wN6WanXxMRP7XdR+UG8CBFP7DSlQc1P7/+Dz6DX/CnSlTu6L4xVTFEmJwat9tWFPCCCMtgp9XP8FCbe9lIWcV5QiJ23QnPBlq8g2oPvAOZuB+HlQz8mysvby3Nw7UghF69mt0EcyqgUY19udsxT9lKBQP9/9X7mAtZHXSAtQ59KSweuG9y6B+x7LEXK4jWWEkrOIDj0lIvySzqsOBmeR9yVWRNiui/k4ZqJa/iCg6RANVeuQWGm+Z05KoZitNhri5vZ9qhzUtE4p+CF6k3AmHRQQO8MWhJdW9pzLSDjfQS2SloAUnN+2pjywMqbHoyo3rIU4M6LHfBqA3QiNqor/vqAIZTVcyATEEhOaMuFlJaKKbmfDP4UoYNeFGN47SSPZSZTLKhVINo4s828qxtuE8Ul7g/6cpUSPAkBH5YmZgmdJuwIXmZ996qX7HMIoYcWyOOAcJACIs+qKs0aJ4OEy+5AsQ5S6ZvNVUl7HbyyGGDPTRy05pvz5aLkLxXHi0oTXA3LjFkSnUExVcAAHLUPXcQ3N71Sxavwrq5F3tJtCHv1KNgu4+CZvAdcstPNi6Asxuub3f8dirW1EKvyyLB6rqfB2yG/nfg5HDepB8Xlzgbn+ZJXmcCVMFBJGqOreF0CIeEWzxomgg82zAOrQd7wYKjzGEbu4ldtdAgWglQzqaSwHZwOOV0M+AnX54D6MvEv3arwkEivi/ZFGBnharPVzQi1PToeZLND5pZSfdlfN2j6kWbv9CQy4c+aavB+nuqp4qn67tA9zX22Vi2N21t8Fbok7Nbb/5gRiExKkehKZYbznweeqtgPafTwV/IoqV8Sxvq9ZQvQGuhc6HD0Rn+N8P5x0xe20/TLDN3PKJuVo4HCoIFux1QaD5GzgTX6UfZoa3aQEsS5OPyVPWFqPLyCjPKloibkmHL7tiC/PLeZf+spq1jTznGLPwQ6f8LyrMGRjhX8AUjsW+RjgcEUNN9tNfIUuqivYVr/V6RyPb8D7+IWx5eeqNNY/02C3w1AUZCto/lsVJJyX+IXTmppczoBiIvH47aKSuKfwydyJ4D+pbQtzmu8llie0ZJbgPlslE4tIal6ly5CFUyso9rDExlphh27v95Hn0rXS94JAII86K+LrS5gMy0ka6btONRiiiXTmzHiH7SDvJyWS6EdI3KWNTrMbEMaLsuoPfT6+ZnZU5FVIhlpKWEdBVasEc1aElkMi+vgvwnk/yIUzkLB4yeUAZJ3u6Gpj8kAlUvuU2H1es46FNn8pnvmoWbHOVRF632RBxLmlsM+Or6V1AmoicT4cePOQjeTukH82PZn1ax3M6lzUseAYXzebLek5+WHUSPSDdtuBzsel2VbKYzp1IQ1s8XhowIdYe7vTCcriSA8mCmmxndcSkGwLNaGw75WUQyg8KZVqbx/LtVK2xdhZAxKneZJILEHiaf3UbHU6UAx1cXv3ekozi3UKlaERxdtTDkYlkidC/D/gluxtfK3/AKMpG8dDo+Mh2nIkrqErpz0mNEDjqmBJDfsahDBBsC8BFMXAJxKzQB/0YEWDX87n3dhqliMnrBKa68bAF6QNNAszsHGccCAv+/Hhhnzbt9GMbt3Klo4LvhOBmy4Q8RF2r9AEQKNVtXNRcutTMz3VcL2RMd2BTILvJa5Vdo9USmgncRenXGXuQJKNu9Q1/Tl2dXsNekkx94nwadHzbq9XlNpw8YUC+WsEYDHKuUw3dxhEz6b6sW+JMPQQJl1itq9MwjVxTIdfCC5wdB1yuWOq6P9TsB//kWU8oDoi2b2ix9w396jrGtOEz1z+mC04fDo318WbpePP44n62NpY2g0NDYUbO4R3JJ3DrgfeJ6+5s1BDTEQHdF55bDfhJNCLhc68pHJDA3hl5aol7Vc01U7tsVxvZKpxbGB3FzWG73fDQr+jbEyUcI6zLlbraeWjxpZesNnWKFF3IWwf2RNiH7sDT+pJqxkdssM/fkIDIaHTbNGLvzcAXI0ki49ovO2bM27UsFzyeF7UfaXgyrVm1r5aaHysZfCwG/G11OPzixPn4yZriku/CBazLJN3fB5w+PRdHnF7P0mzja+TNKd1+c2kyCdewxoAB89XXj+uug4FBXa4fT53t43ej1JIsySin1CZDXcPkZRF6JpbKS5p4TSs+VnbL0NayKeiDhwaGza9jLqGp8OLwNlhR6mRc5MnWjpH9AJukxg8fdTxlZbgUuR6DH2Bx4fvUqgI+w59OF8h3XX2HUC/Bma0HCyb6KIj3zMvLnvFR0f2lth1zJHdkibiHoj7kPnZvHUls+S+d4kYpBa9Qiu/cJpQCt4zFeVpDHWadoK0UHdEyOxL9Nr8iZEahkqcI2z8ydgglsNjSXBP+xuiE8azZE9XK6uFE/9wLETVfVVG30EGt/rWf7EcZmJxbU3jQlv8RHdFC022Giab3RKlidI15txuFhZdu4fbxwmyvVi3dC3MjdqksYFiYLlTRqKvrnw8FePjm5g2A4X+sZrDuJgua0EnlmUvVVCGPgPRL68dKPioshv/OrHt+z/lxM198/Vpjjut873YNNt7Zzf2O6eM/FgoRumJ77ARyxKMUy5En/EfAl5SiEtvUBnACqSFjO75XpOtFOwH5w4qsZKO5BD9sqp/g6IJyd+C7+bLJ4ZOgRZIVhlzdG7MGyl0jStM37HqP1TTOdejKK2fBtjvFRP0rPrpYmCTObrDlvD4AOZb8NuCR3dY/7zoFANFatyqm/DGlYY3zbEhsI5NS+kpk8pfvgX6ox+Oc3o96gu4h8lMqN8PszSTM8mBpGaJpTwf3GTW7C4rtu2R+V+rddIMoq+jQN8VTQZRmrwvBLgBoLSFn5FxUo6ho9ohcUPzWH7+mXyMUbyIrDAgIdorRauk0O6uTO5PxHFAtW4Rtshr4zOPWyrVLpZlqMwsh8Wm8eNbsjIv+wxfypbv4K+qF24ertNA2UkAEnBbQDXB6xepeJfohV/W2EXscZZXtfH/aKVJWzYnnpm/vgtr3eLRHiWgT/Qbf1DIuj7zr/zmkzz/6GJ7aTjTs1aZyks0qYn/G+eeF1hUdCzJyzUUmX2D25UcQEeuDAHq2hMgfAxK+ZSnM2vlN6IF5SjeTS8Y7V6Nj/9QkL0EDIF/5I5Nu3yUFolt/mc5IA7ZQ0hEJd35mtiOdsGU4j7h8GcLWkvFLU/Eknj1twd+fkms7JELepUPMryDerp0NHq+6bXG0CwXQApDf2Es/2OtQ6RzTT6hGCN21ULyTOyUnyYBVuUg1rzLwVRvjJ3BlqcT4YsIBclnc09K0/HkS6/fAZVHGNXhoOP5IW8JrIIyqdpQLn7jcNfaleZSmtzka9ndQj8jwY/u48QMRnfvEq4lWO/SKNg6d0mvDz/XFXjhcH8QfbFmdIu4w4XIi1OA2HDFTkP66YdWm0PaJPDuRuGLQVYqsESeKK94csZPO8tC6UtXAiwjUDJyF4yIVDKxApigShDnijai1vi2eFE7yVAW/2XnroL+9ZYbIzDlQ2eWvAclEFEYA74vJ4ffnt0fczG9di0HGqqwgksZU0Vo5lXhoFrJBlApCduPubKh1chRt/VVLGxKXxbuUanoxm4jteHdGK3iNmBKU4wFpgwYC2LC+ne3ONXMOYZxMlL98mGTGVmslWYrU2Su8TBPKEA+KQt732MYdMfBTJ/l4ZSRqoYcLJn+edu/zP+PmwNYUmQhMMyO/3tr+a363V4aSDpLFL3sBe4j3N+WZVGEblGsMwp2BWT/g0+OZjuB/B4fDRE7ByRLfaaMHkDF8/znvZ9abnV5ZLg6aJ3U9ANBrmoTxjbukfRyy/Jid5v2JSnou2o1EzSwbUO03eicb8lbG6oeDphoHz1JL513D1j2fTuL/tPqZ3MnoO4ECCv6E7thMjvsyL7RojdIQo/D5c4yHwTpUrgdw2JctvIt6kxoep7iTQTk1tPu0Bvh67PHcPYLc6znK1Tg5ZBgQy5cDodBq5NCOPs0L6GBz81e0URsC9FRWOKRt2783BrOh8EQCKEjMB4S/iN7ZvNulWBCSxKSau2pSic1obX+CFSRnfNIvmunE+bdKFIizfmiACIpGPj79MJoHRamGVlz2YTdJ2/oHBjFPCf7C2O3eDvUVi7Zki6OnvjG/dWvFAAyO8HJJS98dBraza8H5L/7vIrH2AfxKv55q3WpbOJOoDzp2ZJ5GPEZ6go82uSC8aYsC3hHpOuzd3HvZThOE2OhHIJYU2Abc/6kjBWJgCfgDzbCw2UVumwNptAQ1dpcXyWq0L1B978tsMKEuT1gmNhZXTmOufuL1d3sL/MU85qx3Br32/MU29tIRO+Izp10hWFej+/nStF15m0atigIjvf9inuSJZooztx0l6h1TUN0MziHaDSkuF2sYRZrLSw7Cr9FTjHYPRLlccExUjVHSneF/ohNBYQeud1iZT2BPqMtRlreQBNt9V10qLav9jIdIlg+AEvV3iSwQv4DyyLXiOjcJe76l4oLv5W47iAR31mkRHsSNKBserrBzuRALtU+AUNyff0uxSLCJaiU3VBYSifWU6uKyrKkD7D14S6sipFo7i27ywAGg++POaUhZXz5OhUUjLOGZtM/zI/+TI2nBISvjO6u7Buxlg5ZUUDNDO3sF5VSyt8CglI24+UnIQkobqrIUqc/UayIAiTP+iB2Uq6JnMsFYOHRi7CQadZ+H5Zk8W8tMaqn2WabElOMOcT7ggYnVd4onO4fQZCvDd5eerDf2kIx8uKl1GtX7s4QTOC78BrxsR5uwFtfHiETMTOpNoFFNvSBGTuByHQGFJxAkpBBJzmqCDhx3OpieiGUUlCVwg42ZIjOtEn7tpKhXA27GKE39W+YH3vvXSpGNGguI+b7IDY3jM4IteogJOB5/7JjLlMEptaIxx7djDZdxwF6M0YMvXFKDwntXbLbSueFQyJNWumXCyHnJecfhRr+IuwP+na59U23IVQkuppVXwsWcOYvAXHoN0pkjklkNl6gUim1CIiJas4Su7sZ5HZSeuRltlQ8uEguBMsnH5yHRXCG1kHk0133UQk8vSDdQq+qzoeO2onkATyQWMjzpekdOadBnQDoNj76GtkVXvXBicUMjYAQ9A4Mj8B9amI/swk9vSnr7cTW140gNwuKVkv79lNPiQeom/xKHSqhLVrD0rJGk5e9q1zlIrPWXNdEagkqqByvsbEFW9k+t3qtnD0ZJx1HdkceAVNAGJe2aHFL+CwBXHV0++bN8aH9Sh8/MBO5d/FNX6TGoEdvy9RyOPcKTzONim/3NCNNfUgoS0xHsdQ6NEqyUpMII0kU+gEgANQltBXfgT8Q1IWJl5iastEJqNv1GqSjpA7UdtCgcHJNAgOf4In0ch/NcyvaGySeiLyOgXHvodTFKRLui7ilcqcLDktvJzhsWmSIpWMTZdVED3+KllIIW4aE2XFiIdtgzxqxEOMaoz/HKSaKGrRW/2kNcN1Uyvx33QD5nOWtUVcsArSYLHAyc+HaYxAhRcEZsVGrGYGaElcreTlzaDLsPdYez5DIZyLhaYjPiWdHMsVyZiaBo/KgQlJ7bOWlPC+5Nm1urZ5yNr69AM5C60bGlk1BuPsrXHWBGXFn8+csmyYM7BCTialtWW4azReMMjY9Rj0l9OVCfEfaue9icBtKFX9GUdARM7mx7AWW02Cykd9QDmmcIhRZsH4Qr8ytGXukqh9GrxBNceloUbIEHfWRb/xkLg1GodSTCDP24jVOc6ub4P3YMw0gXGKJz0ZTp2QFXWlNRZLJZ2x73SCepSdPBSK6ZWt791IvikrGBwrWtJ6TFskwe+CyKujTbG1/anewDDpSjUJxFTFiCaP6/L/dmDcNPfOkYg1VVa20RZ3PpyXIhIlXtzeicSjYIhP/bKGLt4pRaspPWF8cL9GmFXEDApoAIW06+XEilxF0iEGbh01MrSOzddz63BuwUWrf49fNkr41F3or5egKliTuiforpPHgBAm6giMmOcKNPV8KKlR3V78D1rhTm+VrrvMX8Dtit1IY8sGxj5wdkmHjfOZifEDwkeTEhuJ1uGo4NUoATal5C6I9KRGuvw8Ukkcf44XKqMUfLddTHNkBO4HmEVJVd06iSiIPWzMyKvq9KBh1jsuxPqSmHg4+ibFLfrnllFBZ8SdwnODu6n5ZUTIl6t3u2XsKeSdxKBcxJ4qqyOWSAnGNyvyzXGMFN3ReP0y7iya6I/653PcWrCGx1EIKsPlSOAHR09SE6uI1paTqjjbLrqHvq1tAoMtXGZBHfeWvtPrjNMbIXJX7lZm4QPZesXThPTtRAAgIBd0I9BbkYx4L8Qn2FdMT4LddfI1diuuH16wlvZizFvKaNbl9DajynF09t1aaLJdKGFTZtxBGJ3S3RDawP0zqOz82wtHp9KCaYMYVHBBZJ+RjRTI08v8azCUS3Ks1mjM1yAnR9pZaYuGJ64uoWB4KQkCzDUSIOcBZzT1v3DdZKyiaEwJXEuZG4ly41D0no0o981YEIULqxVxgefqhkWKg02U3wbhDTFIJzT2GoGwsMPgZXxWxLH5HeG2187wo8rfg/h/m0CE4+SLL6NsUOBLl0EC1w6Hd7cMg8KbG7fjPgPpQrooQOcI+pm7bCeSOj+sTSvDKiTYV4G+y1tXNcw69HGPlenpscItllYK+rIa7Oq8cAVq2Vep7HDU3awcBDC2Yuc0BXqXaALEU5kUPNzJKpfKyH+uXniNEfEwoWodNV2UaXehy2VzXlDO/Yz2v4oKIL70/t9nmNhWQ/am0CO5DElJ9A6FjNi+Ca8ZIOkrtwKfmWABbcB7Dyt7Q/LS7UI1nB1jAf27EC2PSYhlp5d0YVKLHvoELJAI9o5ugJcn6C5AzDZqq/66DgAC5OOVFZyloFKf90sdL671HqPrIIFg9KqvjoJUZd747JimGOT61THRvrecbO8LBGPHuX+wmtoNmLcEZ2GODyQbqwt9KLtLG5dcRfzGSBBOmjW0uWmRtzmHsTKQB8fyk/woIaTvbj40Tc61E3e59klHmAN9Bd7PZ7yDj1z5lFGsbYXh40Y8ki1USpm7aNDBzZ/zy+NFm8CpyZDVeMylG4U2xlpI6fmo/4EO8zzTWFcW86aCFbltubM5YzhQJcYu5MEdyLM3QsWN/HRozf2Cmmzix5yNr99pEH42TCyF9JnGyrTwtp8WgHU06SwuQ9lWZiP4F/HwXmE1bfoN8I8F+Wr6UQr4hpfD6mjOpHieKPBagGnm2svJA0w5uxPHEpHl1TG0y4UI3jnmlJ5nPfFtMOpm+WprH4JYzD7dr+f2ntsJNY/4KB1TvoJSGZXM7WlRj9U9ZxZzxv4TYNTMkeqvwKc39V26tF6K4JN2FfXcb6uT0iMkDEFVxWhh75EqKEeeZLxhFQoA6/B1OU7TKVhxuJWpCMRZ5C1mZ2o1IKFJ3Ah33sfPFdQMpZ/vyAgI/Hb3rBFXYXv6sVKt0QddyoW0aZaaViDt1P+v/bdsVLsBfk6eH2YEBTv0B7cPVB3oTOyF8YhmIrQg0W294H8u9gcklI+L3/cxzHXzlow7KOQ8mD7r+XpO0ufNTJakniZ5ApMm7gUOkxHEo3i37YPeiwY1rRl5JHUukCKeP4+xdi2kChqlNSP0OHVCMbhJ8X7fHMmxHVYfqBSPSbSRbleNWpQyW/BkOfZa0aRZcDlTVPzRz7KmH4ulgyn/H6J8EmZUi7jXU1Y0TnHTpoedvU/0dD4zupvRJDt7XK6PbXaSBe2YBfDX0WXzxDSu1qie35Zixj3RbOCoPjD1w5XcY2NjlKDcih1ha+i46hBxcIX7caOuX2yndrXZpp4lRbJnCJnExh+LpPZ3xjIEnhDWMj1Sf24ZSg2GqnbKA932paiz2kxbJZ6wWPNU0uhKqVffTHa7gAZeppta7CojZg0YQ+nb3737JROutVMSefcDF4YKRAzV9s19eHU7HcLSbniQLLe+c/NFEUYm8YjTJHuZcx7imGpNt4AGep857nEmE99UyxpBv0YeiLdbJgifGJx3Du+wI/W0NOBwNOpog9i0NleDTouiwAMOl5LQlWhpffC2hq9YDU3eutBvqIWvN+FSklxTpoT4LUl32IRVsV3q/3ncWb8DFcAuLHIkCmPvUpmXv+ALMmH8cIJV5XeYxKiOPys2/sjFKt9xyAh1Dm2nrE1FAG52ui4KeTezAC4m91BOmWXKn9J+77i6LerEPm/lMFXaxKdwI7Ov8STwa/hbwlZ5d2SLy4SM3Ezfwi5AH2SBUflJlxrE+pel+MvVhuxDSHIRPc50QPIc+9Ux3WZKC+5XetrE2+8LGXLDYRwLUVy5DxCuNtZhkE1ynqPDI6wgUHAOvNyj28YuFo88IheE5MfTgwtMk1qchEBNlKtk7HKpATFXAS27GvF+O6q8aBX1DU3T25C66rKT1UAfEqHeNhl9MaPTMSJ33P5/nZw7wamSfll4dn9ocKATzi3ILVtDNjX92A7dV/0kh6ri6Rbgbw1WY2s5YfYdHM8EcLOWPfx5pjIcSYAYT2FY8PEqXhXaYSDoeTaDzA/rDz+bgHTWr/Uufx9Dzr38BO6cY0/69tpMN5x4Nj0vzVLEK9Y7556dazFubKQDSx2LpU+wMU6X58S5SYkkjESdDdw3svUcWJHK45U5NVG8Kln+FJFcxaDJjgIrDoljRai8AX4wMnBxRIfcaXKqt2Ka8wDXgHATVkzVPlqnALU+0FgEXDd4KIRb8d5PpF9LFgIgyfoAAAA==" alt="شعار MR. Z KEY">
+  </div>
+  <nav class="chips" id="chips" aria-label="التجارب"></nav>
+  <main id="panel"></main>
+  <footer>
+    <div class="name">MR. SALEH EL-ZOGHBY</div>
+    <p class="sub">مفتاحك لفهم فيزياء الثانوية العامة</p>
+    <div class="foot-credit">إعداد <b>مستر صالح الزغبي</b> — MR. Z KEY</div>
+  </footer>
+</div>
+<script>
+"use strict";
+/*CALC-START*/
+const G0=9.8;
+const CALC={
+  projectile:(v0,th,g)=>{const r=th*Math.PI/180,vx=v0*Math.cos(r),vy=v0*Math.sin(r);
+    return{vx,vy,R:v0*v0*Math.sin(2*r)/g,H:vy*vy/(2*g),T:2*vy/g};},
+  circular:(m,v,r)=>({ac:v*v/r,Fc:m*v*v/r,om:v/r,T:2*Math.PI*r/v}),
+  pendulum:(L,g)=>{const T=2*Math.PI*Math.sqrt(L/g);return{T,f:1/T};},
+  incline:(m,th,mu,g)=>{const r=th*Math.PI/180,N=m*g*Math.cos(r),down=m*g*Math.sin(r);
+    const slips=Math.tan(r)>mu+1e-12;
+    return{N,down,slips,f:slips?mu*N:down,fmax:mu*N,
+      a:slips?g*(Math.sin(r)-mu*Math.cos(r)):0};},
+  elastic:(m1,v1,m2,v2)=>({
+    v1p:((m1-m2)*v1+2*m2*v2)/(m1+m2),
+    v2p:((m2-m1)*v2+2*m1*v1)/(m1+m2)}),
+  inelastic:(m1,v1,m2,v2)=>({V:(m1*v1+m2*v2)/(m1+m2)}),
+  momentum:(m1,v1,m2,v2)=>m1*v1+m2*v2,
+  ke:(m,v)=>.5*m*v*v,
+  work:(F,d,th)=>F*d*Math.cos(th*Math.PI/180),
+  pe:(m,h,g)=>m*g*h
+};
+/*CALC-END*/
+const trimNum=(x,d=3)=>String(parseFloat(Number(x).toFixed(d)));
+const fmt=(x,d=2)=>trimNum(x,d);
+const GOLD='#f3da8f',GOLD2='#d9b45b',CYAN='#7dd3fc',RED='#f87171',BLUE='#93c5fd',GREEN='#4ade80',IVORY='#f6f0dd',MUT='#a7b6d4',VIO='#c4b5fd';
+function arrow(c,x1,y1,x2,y2,color,w=3){const a=Math.atan2(y2-y1,x2-x1),h=9+w*1.4;
+  c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.42),y2-h*Math.sin(a-.42));
+  c.lineTo(x2-h*Math.cos(a+.42),y2-h*Math.sin(a+.42));c.closePath();c.fill();}
+function label(c,txt,x,y,color=IVORY,size=15,align='center',weight=800){
+  c.fillStyle=color;c.font=weight+' '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
+  c.textAlign=align;c.textBaseline='middle';c.fillText(txt,x,y);}
+function ball(c,x,y,r,color,txt){c.fillStyle=color;c.shadowColor=color;c.shadowBlur=16;
+  c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0;
+  c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.arc(x-r*.35,y-r*.35,r*.22,0,7);c.fill();
+  if(txt)label(c,txt,x,y+r+15,color,14);}
+function ground(c,W,y){c.strokeStyle='rgba(217,180,91,.75)';c.lineWidth=3;c.lineCap='round';
+  c.beginPath();c.moveTo(18,y);c.lineTo(W-18,y);c.stroke();
+  c.strokeStyle='rgba(167,182,212,.45)';c.lineWidth=2;
+  for(let x=30;x<W-20;x+=24){c.beginPath();c.moveTo(x,y+3);c.lineTo(x-9,y+13);c.stroke();}}
+
+const EXPS=[
+{id:'projectile',chip:'المقذوفات',title:'حركة المقذوفات',
+ idea:'الكورة بتتحرك في اتجاهين في نفس الوقت: <b>أفقي بسرعة ثابتة</b>، و<b>رأسي بعجلة الجاذبية</b>. النتيجة مسار على شكل قطع مكافئ. (g = 9.8 m/s²)',
+ tag:'مسار قطع مكافئ',
+ formula:s=>'R = <span class="fr"><span class="t">v₀² sin 2θ</span><span class="b">g</span></span>',
+ sliders:[
+  {k:'v0',lab:'سرعة القذف الابتدائية',sym:'v₀',unit:'m/s',min:5,max:40,step:1,val:20},
+  {k:'th',lab:'زاوية القذف',sym:'θ',unit:'°',min:5,max:85,step:1,val:30}],
+ compute:s=>CALC.projectile(s.v0,s.th,G0).R,
+ subs:s=>{const p=CALC.projectile(s.v0,s.th,G0);
+   return `v<sub>x</sub> = <b>${s.v0}</b> cos <b>${s.th}°</b> = <b>${fmt(p.vx)}</b> &nbsp;•&nbsp; v<sub>y</sub> = <b>${s.v0}</b> sin <b>${s.th}°</b> = <b>${fmt(p.vy)}</b><br>R = (<b>${s.v0}</b>² × sin <b>${2*s.th}°</b>) ÷ <b>9.8</b>`;},
+ unit:'المدى الأفقي R — متر (m)',
+ stats:s=>{const p=CALC.projectile(s.v0,s.th,G0);return[
+   ['أقصى ارتفاع H',fmt(p.H)+' m'],['زمن الطيران T',fmt(p.T)+' s'],
+   ['المركبة الأفقية vx',fmt(p.vx)+' m/s'],['المركبة الرأسية vy',fmt(p.vy)+' m/s']];},
+ friendly:s=>s.th===45?'زاوية ٤٥° هي اللي بتدي أكبر مدى أفقي لنفس السرعة.':'جرّب زاوية ٤٥° وشوف المدى بيكبر إزاي.',
+ why:'الحركة الأفقية <b>مفيش عليها قوة</b> (بإهمال مقاومة الهوا) فسرعتها ثابتة، أما الرأسية فالجاذبية بتباطأها وهي طالعة وبتسرّعها وهي نازلة. عند <b>أعلى نقطة</b> المركبة الرأسية بتبقى صفر لحظيًا، لكن الأفقية شغالة زي ما هي — فالكورة عمرها ما بتقف.',
+ trap:'زاويتين متكاملتين (زي ٣٠° و٦٠°) بيدّوا <b>نفس المدى</b> لأن sin 60 = sin 120، لكن الارتفاع والزمن مختلفين تمامًا. ومتعوّضش بالسرعة الكلية في قوانين الرأسي — حلّل الأول.',
+ draw(c,W,H,t,s){const p=CALC.projectile(s.v0,s.th,G0),gy=H-42,x0=42;
+   const sx=(W-84)/Math.max(p.R,1),sy=(H-110)/Math.max(p.H,1),sc=Math.min(sx,sy);
+   ground(c,W,gy);
+   c.strokeStyle='rgba(125,211,252,.65)';c.lineWidth=2.6;c.setLineDash([7,8]);
+   c.beginPath();for(let i=0;i<=60;i++){const tt=p.T*i/60,x=x0+p.vx*tt*sc,
+     y=gy-(p.vy*tt-.5*G0*tt*tt)*sc;i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();c.setLineDash([]);
+   const ph=((t/1000)%(p.T+0.9));const tt=Math.min(ph,p.T);
+   const x=x0+p.vx*tt*sc,y=gy-(p.vy*tt-.5*G0*tt*tt)*sc;
+   const vyNow=p.vy-G0*tt;
+   arrow(c,x,y,x+44,y,CYAN,3.4);label(c,'vx',x+56,y,CYAN,15);
+   if(Math.abs(vyNow)>0.6){const dy=-Math.max(-42,Math.min(42,vyNow*4));
+     arrow(c,x,y,x,y+dy,GREEN,3.4);label(c,'vy',x-18,y+dy/2,GREEN,15);}
+   ball(c,x,y,12,GOLD2);
+   const hx=x0+p.R/2*sc,hy=gy-p.H*sc;
+   c.strokeStyle='rgba(167,182,212,.55)';c.lineWidth=1.8;c.setLineDash([4,5]);
+   c.beginPath();c.moveTo(hx,gy);c.lineTo(hx,hy);c.stroke();c.setLineDash([]);
+   label(c,'H',hx+16,(gy+hy)/2,MUT,15);
+   label(c,'R = '+fmt(p.R,1)+' m',x0+p.R*sc/2,gy+26,GOLD,15);
+   label(c,'θ = '+s.th+'°',x0+38,gy-16,MUT,14.5);}},
+
+{id:'circular',chip:'حركة دائرية',title:'الحركة الدائرية المنتظمة',
+ idea:'الجسم بيلف بسرعة <b>ثابتة المقدار</b> لكن اتجاهها بيتغير كل لحظة، ففيه عجلة وقوة <b>نحو المركز</b> طول الوقت.',
+ tag:'القوة دايمًا نحو المركز',
+ formula:s=>'F<sub>c</sub> = <span class="fr"><span class="t">m v²</span><span class="b">r</span></span>',
+ sliders:[
+  {k:'m',lab:'الكتلة',sym:'m',unit:'kg',min:.5,max:5,step:.5,val:1},
+  {k:'v',lab:'السرعة الخطية',sym:'v',unit:'m/s',min:1,max:20,step:.5,val:6},
+  {k:'r',lab:'نصف قطر المسار',sym:'r',unit:'m',min:.5,max:5,step:.5,val:2}],
+ compute:s=>CALC.circular(s.m,s.v,s.r).Fc,
+ subs:s=>`F<sub>c</sub> = (<b>${fmt(s.m,1)}</b> × <b>${fmt(s.v,1)}</b>²) ÷ <b>${fmt(s.r,1)}</b>`,
+ unit:'القوة الجاذبة المركزية Fc — نيوتن (N)',
+ stats:s=>{const q=CALC.circular(s.m,s.v,s.r);return[
+   ['العجلة المركزية ac',fmt(q.ac)+' m/s²'],['السرعة الزاوية ω',fmt(q.om)+' rad/s'],
+   ['الزمن الدوري T',fmt(q.T)+' s'],['التردد f',fmt(1/q.T)+' Hz']];},
+ friendly:()=>'ضاعف السرعة… القوة هتتضاعف أربع مرات لأنها بتتناسب مع v².',
+ why:'السرعة مماسية دايمًا، والقوة والعجلة <b>نحو المركز</b> وعموديين على السرعة، فبيغيّروا الاتجاه بس من غير ما يغيّروا مقدار السرعة. القوة دي مش قوة جديدة في الطبيعة — هي <b>محصلة</b> قوى حقيقية زي الشد أو الاحتكاك أو الجاذبية.',
+ trap:'مفيش حاجة اسمها «قوة طاردة مركزية» بتشد الجسم لبرّه في مسائلنا — اللي بيحصل إن الجسم بيحاول يكمل في خط مستقيم (قصور ذاتي) والقوة المركزية بتشدّه لجوه. ولو انقطع الخيط، الجسم بيطير <b>مماسيًا</b> مش شعاعيًا لبرّه.',
+ draw(c,W,H,t,s){const q=CALC.circular(s.m,s.v,s.r),cx=W/2,cy=H/2+4;
+   const R=52+(s.r-.5)/4.5*58;
+   c.strokeStyle='rgba(125,211,252,.5)';c.lineWidth=2.6;c.setLineDash([7,8]);
+   c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
+   c.strokeStyle='rgba(167,182,212,.6)';c.lineWidth=1.8;c.setLineDash([4,5]);
+   c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+R,cy);c.stroke();c.setLineDash([]);
+   label(c,'r',cx+R/2,cy-14,MUT,15);
+   c.fillStyle=GOLD;c.beginPath();c.arc(cx,cy,5,0,7);c.fill();
+   const a=t/1000*Math.min(q.om,3.2);
+   const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+   const tx=-Math.sin(a),ty=Math.cos(a);
+   arrow(c,x,y,x+tx*50,y+ty*50,CYAN,3.6);label(c,'v',x+tx*64,y+ty*64,CYAN,17);
+   arrow(c,x,y,cx+(x-cx)*.45,cy+(y-cy)*.45,GREEN,3.6);
+   label(c,'Fc',cx+(x-cx)*.32,cy+(y-cy)*.32,GREEN,16);
+   ball(c,x,y,13,GOLD2);
+   label(c,'ω = '+fmt(q.om)+' rad/s',cx,H-18,MUT,14.5);}},
+
+{id:'pendulum',chip:'البندول',title:'البندول البسيط',
+ idea:'كتلة معلّقة في خيط بتتأرجح رايحة جاية. الزمن الدوري بيعتمد على <b>طول الخيط والجاذبية بس</b> — لا الكتلة ولا سعة الاهتزاز (الصغيرة) بيفرقوا.',
+ tag:'الكتلة مش بتفرق!',
+ formula:s=>'T = 2π √<span class="fr"><span class="t">L</span><span class="b">g</span></span>',
+ sliders:[
+  {k:'L',lab:'طول الخيط',sym:'L',unit:'m',min:.2,max:3,step:.1,val:1},
+  {k:'g',lab:'عجلة الجاذبية',sym:'g',unit:'m/s²',min:1.6,max:25,step:.1,val:9.8},
+  {k:'amp',lab:'سعة الاهتزاز (زاوية البدء)',sym:'θ₀',unit:'°',min:5,max:45,step:5,val:30}],
+ compute:s=>CALC.pendulum(s.L,s.g).T,
+ subs:s=>`T = 2π × √(<b>${fmt(s.L,1)}</b> ÷ <b>${fmt(s.g,1)}</b>)`,
+ unit:'الزمن الدوري T — ثانية (s)',
+ stats:s=>{const q=CALC.pendulum(s.L,s.g);return[
+   ['التردد f',fmt(q.f)+' Hz'],['زمن نصف اهتزازة',fmt(q.T/2)+' s'],
+   ['طول الخيط L',fmt(s.L,1)+' m'],['الجاذبية g',fmt(s.g,1)+' m/s²']];},
+ friendly:s=>s.g<5?'جاذبية ضعيفة زي القمر… البندول بيتمختر على مهله.':'جرّب تغيّر زاوية البدء — الزمن الدوري ثابت تقريبًا.',
+ why:'القوة المرجعة هي مركبة الوزن المماسية <b>mg sin θ</b>، وللزوايا الصغيرة sin θ ≈ θ فالحركة بتبقى توافقية بسيطة. عشان كده القانون فيه <b>L وg بس</b>: كتلة أكبر وزنها أكبر لكن قصورها أكبر بنفس النسبة فبيختصروا بعض.',
+ trap:'القانون ده للزوايا <b>الصغيرة</b> بس (أقل من ~١٥° عمليًا)؛ عند الزوايا الكبيرة الزمن الحقيقي بيبقى أطول شوية. وكمان L هي المسافة ل<b>مركز</b> الكتلة مش لطرف الخيط.',
+ draw(c,W,H,t,s){const q=CALC.pendulum(s.L,s.g),px=W/2,py=36;
+   const len=90+(s.L-.2)/2.8*130;
+   const ang=s.amp*Math.PI/180*Math.cos(2*Math.PI*(t/1000)/q.T);
+   c.strokeStyle='rgba(167,182,212,.5)';c.lineWidth=2;c.setLineDash([4,6]);
+   c.beginPath();c.moveTo(px,py);c.lineTo(px,py+len+16);c.stroke();c.setLineDash([]);
+   const x=px+len*Math.sin(ang),y=py+len*Math.cos(ang);
+   c.strokeStyle=GOLD;c.lineWidth=3;c.lineCap='round';
+   c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();
+   c.fillStyle='#13264f';c.strokeStyle=GOLD;c.lineWidth=2.5;
+   c.beginPath();c.arc(px,py,7,0,7);c.fill();c.stroke();
+   label(c,'L = '+fmt(s.L,1)+' m',px+len*.32*Math.sin(ang)+44,py+len*.5,MUT,14.5);
+   ball(c,x,y,17,GOLD2);
+   arrow(c,x,y+20,x,y+58,RED,3.4);label(c,'mg',x+24,y+40,RED,15);
+   label(c,'T = '+fmt(q.T)+' s',px,H-18,GOLD,15.5);}},
+
+{id:'incline',chip:'مستوى مائل',title:'المستوى المائل والاحتكاك',
+ idea:'جسم على سطح مائل: الوزن بيتحلل لمركبة <b>نازلة على السطح</b> ومركبة <b>ضاغطة عليه</b>، والاحتكاك بيقاوم الانزلاق. (g = 9.8 m/s²)',
+ tag:'هيتزحلق ولا هيثبت؟',
+ formula:s=>'a = g (sin θ − μ cos θ)',
+ sliders:[
+  {k:'th',lab:'زاوية الميل',sym:'θ',unit:'°',min:0,max:60,step:1,val:30},
+  {k:'mu',lab:'معامل الاحتكاك',sym:'μ',unit:'',min:0,max:1,step:.05,val:.2},
+  {k:'m',lab:'الكتلة',sym:'m',unit:'kg',min:.5,max:10,step:.5,val:2}],
+ compute:s=>CALC.incline(s.m,s.th,s.mu,G0).a,
+ subs:s=>{const q=CALC.incline(s.m,s.th,s.mu,G0);
+   return q.slips?`tan <b>${s.th}°</b> = <b>${fmt(Math.tan(s.th*Math.PI/180))}</b> &gt; μ = <b>${fmt(s.mu)}</b> ← بينزلق<br>a = <b>9.8</b> × (sin <b>${s.th}°</b> − <b>${fmt(s.mu)}</b> × cos <b>${s.th}°</b>)`
+     :`tan <b>${s.th}°</b> = <b>${fmt(Math.tan(s.th*Math.PI/180))}</b> ≤ μ = <b>${fmt(s.mu)}</b> ← الجسم ثابت`;},
+ unit:'العجلة على المستوى a — m/s²',
+ stats:s=>{const q=CALC.incline(s.m,s.th,s.mu,G0);return[
+   ['رد الفعل العمودي N',fmt(q.N,1)+' N'],['قوة الاحتكاك f',fmt(q.f,1)+' N'],
+   ['المركبة النازلة mg sinθ',fmt(q.down,1)+' N'],['أقصى احتكاك μN',fmt(q.fmax,1)+' N']];},
+ friendly:s=>CALC.incline(s.m,s.th,s.mu,G0).slips?'الجسم بينزلق — الاحتكاك الحركي شغال بكامل قيمته μN.':'الجسم ثابت — الاحتكاك الساكن بيساوي المركبة النازلة بالظبط، مش μN.',
+ why:'شرط الانزلاق <b>tan θ &gt; μ</b> ومفيهوش الكتلة خالص — الجسم التقيل والخفيف بينزلقوا مع بعض. رد الفعل العمودي <b>N = mg cos θ</b> أقل من الوزن، وبيقل كل ما الزاوية تكبر.',
+ trap:'أشهر غلطة: اعتبار الاحتكاك دايمًا <b>μN</b>. دي القيمة <b>القصوى</b> بس؛ لو الجسم ثابت فالاحتكاك الفعلي = <b>mg sin θ</b> وأقل من μN. وكمان N مش بتساوي mg على المائل.',
+ draw(c,W,H,t,s){const q=CALC.incline(s.m,s.th,s.mu,G0),r=s.th*Math.PI/180;
+   const bx=34,by=H-46,len=W-90;
+   const tx=bx+len*Math.cos(r),ty=by-len*Math.sin(r);
+   c.fillStyle='rgba(56,90,180,.28)';c.strokeStyle=GOLD2;c.lineWidth=3;
+   c.beginPath();c.moveTo(bx,by);c.lineTo(tx,ty);c.lineTo(tx,by);c.closePath();c.fill();c.stroke();
+   label(c,'θ = '+s.th+'°',bx+52,by-15,MUT,14.5);
+   let d=.72;
+   if(q.slips){const ph=((t/1000)%2.6)/2.2;d=.78-.55*Math.min(ph,1)*Math.min(ph,1);}
+   const cxp=bx+len*d*Math.cos(r),cyp=by-len*d*Math.sin(r);
+   c.save();c.translate(cxp,cyp);c.rotate(-r);
+   c.fillStyle=GOLD2;c.shadowColor='rgba(217,180,91,.6)';c.shadowBlur=12;
+   c.beginPath();c.roundRect(-26,-46,52,46,7);c.fill();c.shadowBlur=0;
+   label(c,fmt(s.m,1)+' kg',0,-23,'#241a04',14.5,'center',900);
+   c.restore();
+   const ox=cxp-23*Math.sin(r),oy=cyp-23*Math.cos(r);
+   arrow(c,ox,oy,ox,oy+52,RED,3.4);label(c,'mg',ox+24,oy+38,RED,15);
+   arrow(c,ox,oy,ox-46*Math.sin(r),oy-46*Math.cos(r),GREEN,3.4);
+   label(c,'N',ox-56*Math.sin(r)-8,oy-56*Math.cos(r),GREEN,16);
+   if(q.f>0.05){const fx=cxp-6*Math.sin(r),fy=cyp-6*Math.cos(r);
+     arrow(c,fx,fy,fx+44*Math.cos(r),fy-44*Math.sin(r),VIO,3.4);
+     label(c,'f',fx+56*Math.cos(r),fy-56*Math.sin(r)-8,VIO,16);}
+   label(c,q.slips?'بينزلق ↓':'ثابت — الاحتكاك ماسكه',W/2,24,q.slips?GREEN:GOLD,15.5);}},
+
+{id:'momentum',chip:'التصادمات',title:'كمية الحركة والتصادمات',
+ idea:'في أي تصادم <b>كمية الحركة الكلية محفوظة</b>. في التصادم المرن طاقة الحركة كمان محفوظة، وفي غير المرن الجسمين بيلتحموا وجزء من الطاقة بيضيع.',
+ tag:'كمية الحركة محفوظة دايمًا',
+ formula:s=>s.mode===1?'m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′':'V = <span class="fr"><span class="t">m₁v₁ + m₂v₂</span><span class="b">m₁ + m₂</span></span>',
+ sliders:[
+  {k:'m1',lab:'كتلة الجسم الأول',sym:'m₁',unit:'kg',min:.5,max:5,step:.5,val:1},
+  {k:'v1',lab:'سرعة الأول قبل التصادم',sym:'v₁',unit:'m/s',min:-10,max:10,step:.5,val:5},
+  {k:'m2',lab:'كتلة الجسم الثاني',sym:'m₂',unit:'kg',min:.5,max:5,step:.5,val:1},
+  {k:'v2',lab:'سرعة الثاني قبل التصادم',sym:'v₂',unit:'m/s',min:-10,max:10,step:.5,val:0}],
+ toggle:{k:'mode',opts:[{v:1,t:'تصادم مرن'},{v:2,t:'غير مرن — التحام'}],val:1},
+ compute:s=>s.mode===1?CALC.elastic(s.m1,s.v1,s.m2,s.v2).v1p:CALC.inelastic(s.m1,s.v1,s.m2,s.v2).V,
+ subs:s=>{const p=CALC.momentum(s.m1,s.v1,s.m2,s.v2);
+   if(s.mode===1){const e=CALC.elastic(s.m1,s.v1,s.m2,s.v2);
+     return `p = <b>${fmt(s.m1,1)}</b>×<b>${fmt(s.v1,1)}</b> + <b>${fmt(s.m2,1)}</b>×<b>${fmt(s.v2,1)}</b> = <b>${fmt(p,1)}</b> kg·m/s<br>v₁′ = <b>${fmt(e.v1p)}</b> &nbsp;•&nbsp; v₂′ = <b>${fmt(e.v2p)}</b> m/s`;}
+   return `V = (<b>${fmt(s.m1,1)}</b>×<b>${fmt(s.v1,1)}</b> + <b>${fmt(s.m2,1)}</b>×<b>${fmt(s.v2,1)}</b>) ÷ (<b>${fmt(s.m1,1)}</b> + <b>${fmt(s.m2,1)}</b>)`;},
+ unit:s=>s.mode===1?'سرعة الجسم الأول بعد التصادم v₁′ — m/s':'سرعة الجسمين معًا بعد الالتحام V — m/s',
+ stats:s=>{const p=CALC.momentum(s.m1,s.v1,s.m2,s.v2);
+   const keB=CALC.ke(s.m1,s.v1)+CALC.ke(s.m2,s.v2);
+   let v1p,v2p;
+   if(s.mode===1){const e=CALC.elastic(s.m1,s.v1,s.m2,s.v2);v1p=e.v1p;v2p=e.v2p;}
+   else{v1p=v2p=CALC.inelastic(s.m1,s.v1,s.m2,s.v2).V;}
+   const keA=CALC.ke(s.m1,v1p)+CALC.ke(s.m2,v2p);
+   return[['كمية الحركة الكلية p',fmt(p,1)+' kg·m/s'],
+     [s.mode===1?'سرعة الثاني بعد v₂′':'السرعة المشتركة V',fmt(v2p)+' m/s'],
+     ['طاقة الحركة قبل',fmt(keB,1)+' J'],['طاقة الحركة بعد',fmt(keA,1)+' J']];},
+ friendly:s=>(s.mode===1&&s.m1===s.m2)?'كتلتين متساويتين في تصادم مرن = بيتبادلوا السرعات بالظبط.':'الإشارة السالبة معناها الاتجاه العكسي — كمية الحركة كمية متجهة.',
+ why:'كمية الحركة محفوظة في <b>كل</b> التصادمات (من غير قوى خارجية)، لكن طاقة الحركة محفوظة في <b>المرن بس</b>. في الالتحام جزء من الطاقة بيتحول لحرارة وصوت وتشوه — وعشان كده السرعة المشتركة دايمًا أقل مما تتوقع.',
+ trap:'متحفظش طاقة الحركة في التصادم غير المرن — دي أشهر غلطة. وانتبه <b>لإشارات السرعات</b>: اللي جاي من الشمال سرعته بإشارة عكس اللي جاي من اليمين.',
+ draw(c,W,H,t,s){const gy=H-70;ground(c,W,gy+34);
+   let v1p,v2p;
+   if(s.mode===1){const e=CALC.elastic(s.m1,s.v1,s.m2,s.v2);v1p=e.v1p;v2p=e.v2p;}
+   else{v1p=v2p=CALC.inelastic(s.m1,s.v1,s.m2,s.v2).V;}
+   const r1=13+Math.sqrt(s.m1)*7,r2=13+Math.sqrt(s.m2)*7,cx=W/2,cy=gy;
+   const cyc=4.4,ph=(t/1000)%cyc,hit=1.7,sc=13;
+   let x1,x2,va,vb;
+   if(ph<hit){const dt=ph-hit;x1=cx-(r1+r2)/2+s.v1*sc*dt;x2=cx+(r1+r2)/2+s.v2*sc*dt;va=s.v1;vb=s.v2;}
+   else{const dt=ph-hit;x1=cx-(r1+r2)/2+v1p*sc*dt;x2=cx+(r1+r2)/2+v2p*sc*dt;va=v1p;vb=v2p;
+     if(s.mode===2){const xm=(x1+x2)/2;x1=xm-(r1+r2)/2+2;x2=xm+(r1+r2)/2-2;}}
+   const clampX=x=>Math.max(30,Math.min(W-30,x));
+   x1=clampX(x1);x2=clampX(x2);
+   if(Math.abs(ph-hit)<.14){c.strokeStyle=GOLD;c.lineWidth=3;
+     for(let i=0;i<8;i++){const a=i*Math.PI/4;
+       c.beginPath();c.moveTo(cx+Math.cos(a)*16,cy+Math.sin(a)*16);
+       c.lineTo(cx+Math.cos(a)*30,cy+Math.sin(a)*30);c.stroke();}}
+   ball(c,x1,cy,r1,GOLD2,'m₁');
+   ball(c,x2,cy,r2,CYAN,'m₂');
+   const velArrow=(x,v,col,lab)=>{if(Math.abs(v)<.1){label(c,lab+' = 0',x,cy-52,col,14);return;}
+     const L=Math.max(-58,Math.min(58,v*9));arrow(c,x,cy-44,x+L,cy-44,col,3.4);
+     label(c,lab+' = '+fmt(v,1),x+L/2,cy-64,col,13.5);};
+   velArrow(x1,va,GOLD,ph<hit?'v₁':'v₁′');
+   velArrow(x2,vb,CYAN,ph<hit?'v₂':'v₂′');
+   label(c,ph<hit?'قبل التصادم':'بعد التصادم',cx,30,MUT,15);}},
+
+{id:'energy',chip:'الشغل والطاقة',title:'الشغل والطاقة',
+ idea:'الشغل هو الطاقة اللي القوة بتنقلها للجسم، وطاقة الوضع بتتحول لطاقة حركة وهو نازل. <b>الطاقة مش بتضيع… بتتحول</b>. (g = 9.8 m/s²)',
+ tag:'الطاقة بتتحول ومش بتضيع',
+ formula:s=>s.mode===1?'W = F d cos θ':'m g h = ½ m v²',
+ sliders:[
+  {k:'F',lab:'القوة المؤثرة',sym:'F',unit:'N',min:0,max:100,step:5,val:50,mode:1},
+  {k:'d',lab:'الإزاحة',sym:'d',unit:'m',min:1,max:20,step:1,val:10,mode:1},
+  {k:'th',lab:'الزاوية بين القوة والإزاحة',sym:'θ',unit:'°',min:0,max:180,step:5,val:0,mode:1},
+  {k:'m',lab:'الكتلة',sym:'m',unit:'kg',min:.5,max:10,step:.5,val:2},
+  {k:'h',lab:'ارتفاع السقوط',sym:'h',unit:'m',min:1,max:50,step:1,val:20,mode:2}],
+ toggle:{k:'mode',opts:[{v:1,t:'شغل قوة'},{v:2,t:'سقوط وطاقة وضع'}],val:1},
+ compute:s=>s.mode===1?CALC.work(s.F,s.d,s.th):CALC.pe(s.m,s.h,G0),
+ subs:s=>s.mode===1
+   ?`W = <b>${s.F}</b> × <b>${s.d}</b> × cos <b>${s.th}°</b>`
+   :`PE = <b>${fmt(s.m,1)}</b> × <b>9.8</b> × <b>${s.h}</b> &nbsp;•&nbsp; v = √(2 × <b>9.8</b> × <b>${s.h}</b>)`,
+ unit:s=>s.mode===1?'الشغل المبذول W — جول (J)':'طاقة الوضع عند القمة PE — جول (J)',
+ stats:s=>{
+   if(s.mode===1){const W=CALC.work(s.F,s.d,s.th);
+     return[['التغير في طاقة الحركة ΔKE',fmt(W,0)+' J'],
+       ['السرعة النهائية من السكون',W>0?fmt(Math.sqrt(2*W/s.m))+' m/s':'—'],
+       ['مركبة القوة مع الحركة',fmt(s.F*Math.cos(s.th*Math.PI/180),1)+' N'],
+       ['الكتلة m',fmt(s.m,1)+' kg']];}
+   const PE=CALC.pe(s.m,s.h,G0);
+   return[['طاقة الحركة عند الأرض KE',fmt(PE,0)+' J'],
+     ['سرعة الاصطدام v',fmt(Math.sqrt(2*G0*s.h))+' m/s'],
+     ['طاقة الوضع عند الأرض','0 J'],['الكتلة m',fmt(s.m,1)+' kg']];},
+ friendly:s=>s.mode===1
+   ?(s.th===90?'قوة عمودية على الحركة… الشغل صفر مهما كبرت القوة.':'الشغل السالب معناه القوة بتقاوم الحركة وبتسحب طاقة من الجسم.')
+   :'سرعة الاصطدام مش بتعتمد على الكتلة — الثقيل والخفيف بيوصلوا مع بعض.',
+ why:'الشغل بيعتمد على <b>مركبة القوة في اتجاه الإزاحة بس</b>، وعشان كده فيه cos θ. وفي السقوط الحر، كل جول طاقة وضع بيتحول لجول طاقة حركة، فالمجموع <b>ثابت</b> — وده قانون حفظ الطاقة الميكانيكية.',
+ trap:'القوة العمودية على الحركة (زي رد الفعل العمودي أو القوة المركزية) <b>شغلها صفر</b> دايمًا. وفي السقوط، متنساش إن v = √(2gh) جاية من حفظ الطاقة ومفيهاش الكتلة.',
+ draw(c,W,H,t,s){
+   if(s.mode===1){const gy=H-64;ground(c,W,gy+30);
+     const ph=((t/1000)%3.4)/3,xx=52+Math.min(ph,1)*(W-150);
+     c.fillStyle=GOLD2;c.shadowColor='rgba(217,180,91,.6)';c.shadowBlur=12;
+     c.beginPath();c.roundRect(xx-27,gy-27,54,54,8);c.fill();c.shadowBlur=0;
+     label(c,fmt(s.m,1)+' kg',xx,gy,'#241a04',14.5,'center',900);
+     const r=s.th*Math.PI/180,L=26+s.F*.75;
+     if(s.F>0){arrow(c,xx,gy-10,xx+L*Math.cos(r),gy-10-L*Math.sin(r),GREEN,4);
+       label(c,'F',xx+(L+18)*Math.cos(r),gy-10-(L+18)*Math.sin(r),GREEN,17);}
+     arrow(c,xx-27,gy+44,xx+70,gy+44,CYAN,3);label(c,'d',xx+24,gy+60,CYAN,15);
+     const Wv=CALC.work(s.F,s.d,s.th);
+     bar(c,W-92,54,'KE',Math.max(0,Wv),Math.max(1,Math.abs(Wv)),CYAN);
+     label(c,'W = '+fmt(Wv,0)+' J',W/2,30,GOLD,16);
+   }else{const gy=H-52;ground(c,W,gy+24);
+     const top=52,ph=((t/1000)%2.8)/2.2,fr=Math.min(ph,1);
+     const y=top+(gy-top)*fr*fr,x=W/2-56;
+     c.strokeStyle='rgba(167,182,212,.5)';c.lineWidth=2;c.setLineDash([4,6]);
+     c.beginPath();c.moveTo(x,top);c.lineTo(x,gy);c.stroke();c.setLineDash([]);
+     label(c,'h = '+s.h+' m',x-44,(top+gy)/2,MUT,14.5);
+     ball(c,x,y,16,GOLD2);
+     const PE=CALC.pe(s.m,s.h,G0),peNow=PE*(1-fr*fr),keNow=PE*fr*fr;
+     bar(c,W/2+34,54,'PE',peNow,Math.max(PE,1),VIO);
+     bar(c,W/2+92,54,'KE',keNow,Math.max(PE,1),CYAN);
+     label(c,'PE + KE = ثابت',W/2,26,GOLD,15.5);
+   }
+   function bar(c,x,yTop,name,val,max,color){const bh=150;
+     c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;
+     c.beginPath();c.roundRect(x-17,yTop,34,bh,7);c.stroke();
+     const fh=bh*Math.max(0,Math.min(1,val/max));
+     c.fillStyle=color;c.beginPath();c.roundRect(x-14,yTop+bh-fh,28,Math.max(fh,2),5);c.fill();
+     label(c,name,x,yTop+bh+18,color,14.5);
+     label(c,fmt(val,0),x,yTop-14,color,13.5);}
+ }}
+];
+
+const state={};EXPS.forEach(e=>{state[e.id]={};
+  e.sliders.forEach(sl=>state[e.id][sl.k]=sl.val);
+  if(e.toggle)state[e.id][e.toggle.k]=e.toggle.val;});
+let active=0,guess=false;
+{const q=new URLSearchParams(location.search).get('exp');
+ const i=EXPS.findIndex(e=>e.id===q); if(i>=0)active=i;}
+const chipsEl=document.getElementById('chips'),panel=document.getElementById('panel');
+EXPS.forEach((e,i)=>{const b=document.createElement('button');
+  b.className='chip'+(i===active?' on':'');
+  b.innerHTML='<span class="num">'+(i+1)+'</span>'+e.chip;
+  b.onclick=()=>{if(active!==i){active=i;guess=false;render();
+    b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}};
+  chipsEl.appendChild(b);});
+let canvas,ctx,cw=0,ch=300;
+function visibleSliders(e,s){return e.sliders.filter(sl=>!sl.mode||sl.mode===s.mode);}
+function render(){
+  [...chipsEl.children].forEach((b,i)=>b.classList.toggle('on',i===active));
+  const e=EXPS[active],s=state[e.id];
+  let controls='';
+  if(e.toggle)controls+='<div class="seg">'+e.toggle.opts.map(o=>
+    `<button data-v="${o.v}" class="${s[e.toggle.k]===o.v?'on':''}">${o.t}</button>`).join('')+'</div>';
+  visibleSliders(e,s).forEach(sl=>{
+    controls+=`<div class="ctl"><div class="ctl-head"><label>${sl.lab} <span class="sym">${sl.sym}</span></label>
+      <span class="val" id="val-${sl.k}"></span></div>
+      <input type="range" id="sl-${sl.k}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${s[sl.k]}" aria-label="${sl.lab}">
+      <div class="ends"><span>${fmt(sl.min)} ${sl.unit}</span><span>${fmt(sl.max)} ${sl.unit}</span></div></div>`;});
+  panel.innerHTML=`<div class="panel">
+    <div class="exp-grade">٢ث • ترم أول — ميكانيكا</div>
+    <h2 class="exp-title">${e.title}</h2>
+    <p class="exp-idea">${e.idea}</p>
+    <div class="stage"><span class="tag">${e.tag}</span><canvas id="cv"></canvas></div>
+    <div class="controls">${controls}</div>
+    <div class="law ${guess?'hidden-ans':''}" id="law">
+      <div class="cap">القانون والتعويض</div>
+      <div class="formula" id="formula"></div>
+      <div class="subs" id="subs"></div>
+      <div class="result" id="result"></div>
+      <div class="result-unit" id="runit"></div>
+      <div class="stats" id="stats"></div>
+      <div class="friendly" id="friendly"></div>
+      <button class="guess-btn" id="guessBtn">${guess?'أظهر النتيجة':'خمّن الأول… وبعدين شوف النتيجة'}</button>
+    </div>
+    <div class="why"><h3>إيه اللي بيحصل هنا؟</h3><p>${e.why}</p>
+      <div class="trap"><b>فخ الامتحان:</b> ${e.trap}</div></div>
+  </div>`;
+  canvas=document.getElementById('cv');ctx=canvas.getContext('2d');sizeCanvas();
+  visibleSliders(e,s).forEach(sl=>{
+    const inp=document.getElementById('sl-'+sl.k);
+    const paint=()=>inp.style.setProperty('--fill',((inp.value-sl.min)/(sl.max-sl.min)*100)+'%');
+    paint();
+    inp.addEventListener('input',()=>{s[sl.k]=parseFloat(inp.value);paint();updateTexts();});});
+  if(e.toggle)panel.querySelectorAll('.seg button').forEach(b=>{
+    b.onclick=()=>{s[e.toggle.k]=parseFloat(b.dataset.v);render();};});
+  document.getElementById('guessBtn').onclick=ev=>{
+    guess=!guess;
+    document.getElementById('law').classList.toggle('hidden-ans',guess);
+    ev.target.textContent=guess?'أظهر النتيجة':'خمّن الأول… وبعدين شوف النتيجة';};
+  updateTexts();
+}
+function updateTexts(){
+  const e=EXPS[active],s=state[e.id];
+  visibleSliders(e,s).forEach(sl=>{
+    document.getElementById('val-'+sl.k).textContent=fmt(s[sl.k])+(sl.unit?' '+sl.unit:'');});
+  document.getElementById('formula').innerHTML=typeof e.formula==='function'?e.formula(s):e.formula;
+  document.getElementById('subs').innerHTML=e.subs(s);
+  document.getElementById('result').textContent=fmt(e.compute(s));
+  document.getElementById('runit').textContent=typeof e.unit==='function'?e.unit(s):e.unit;
+  document.getElementById('stats').innerHTML=e.stats(s).map(([k,v])=>
+    `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  document.getElementById('friendly').textContent=e.friendly?e.friendly(s):'';
+}
+function sizeCanvas(){if(!canvas)return;
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  cw=r.width;ch=r.height;canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);}
+window.addEventListener('resize',sizeCanvas);
+function loop(t){if(ctx&&cw>0&&!document.hidden){ctx.clearRect(0,0,cw,ch);
+    EXPS[active].draw(ctx,cw,ch,t,state[EXPS[active].id]);}
+  requestAnimationFrame(loop);}
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

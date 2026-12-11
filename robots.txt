@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elzoghbisaleh-collab.github.io/-mrzkey-server-/sitemap.xml

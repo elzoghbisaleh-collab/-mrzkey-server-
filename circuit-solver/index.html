@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1830">
 <title>حلّال الدوائر — Z LAB | MR. Z KEY</title>
+<!-- SEO:ZLAB -->
+<meta name="description" content="ابنِ أي دائرة كهربائية براحتك وشوف التيار يمشي بالألوان ويتحل خطوة بخطوة: توالي وتوازي وجسر كيرشوف ومصباح ومفتاح وأميتر وفولتميتر وفيوز. معمل دوائر تفاعلي لفيزياء ٣ث مع مستر صالح الزغبي.">
+<meta name="keywords" content="حل الدوائر الكهربائية, دائرة كهربائية تفاعلية, قانون أوم, كيرشوف, مقاومة مكافئة, تقسيم التيار, فيزياء ٣ث كهربية, Z LAB">
+<meta name="author" content="Mr. Saleh El-Zoghby — MR. Z KEY">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Z LAB — MR. Z KEY">
+<meta property="og:title" content="حلّال الدوائر الكهربائية — Z LAB | MR. Z KEY">
+<meta property="og:description" content="ابنِ أي دائرة كهربائية براحتك وشوف التيار يمشي بالألوان ويتحل خطوة بخطوة: توالي وتوازي وجسر كيرشوف ومصباح ومفتاح وأميتر وفولتميتر وفيوز. معمل دوائر تفاعلي لفيزياء ٣ث مع مستر صالح الزغبي.">
+<meta property="og:url" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="حلّال الدوائر الكهربائية — Z LAB | MR. Z KEY">
+<meta name="twitter:description" content="ابنِ أي دائرة كهربائية براحتك وشوف التيار يمشي بالألوان ويتحل خطوة بخطوة: توالي وتوازي وجسر كيرشوف ومصباح ومفتاح وأميتر وفولتميتر وفيوز. معمل دوائر تفاعلي لفيزياء ٣ث مع مستر صالح الزغبي.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "حلّال الدوائر الكهربائية — Z LAB | MR. Z KEY", "description": "ابنِ أي دائرة كهربائية براحتك وشوف التيار يمشي بالألوان ويتحل خطوة بخطوة: توالي وتوازي وجسر كيرشوف ومصباح ومفتاح وأميتر وفولتميتر وفيوز. معمل دوائر تفاعلي لفيزياء ٣ث مع مستر صالح الزغبي.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/circuit-solver/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
+<!-- /SEO:ZLAB -->
 <style>
 :root{
   --bg:#060f22; --card1:#13264c; --card2:#0b1936; --line:#2b4676; --line2:#3a5a94;
@@ -1907,5 +1924,368 @@ CS.setTool=setTool; CS.update=update; CS.flowPlay=flowPlay; CS.flowStop=flowStop
 CS.loadComps=function(c){comps=JSON.parse(JSON.stringify(c));update();};
 })();
 </script>
+<!-- ZLAB-PLUS -->
+<script>
+/* Z LAB Plus — ideas 2,3,4,8,10,11,12 (Saleh approved) */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var DAY=864e5;
+function mistakes(){return load('zlabMistakes',[]);}
+function logMistake(m){
+  var list=mistakes();
+  m.ts=Date.now(); m.stage=0; m.nextDue=Date.now()+DAY; m.id='m'+m.ts+Math.floor(Math.random()*999);
+  list.unshift(m); save('zlabMistakes',list.slice(0,200)); return m;
+}
+function dueItems(){var now=Date.now();return mistakes().filter(function(m){return !m.done&&m.nextDue<=now;});}
+function advance(id,ok){
+  var list=mistakes(),gaps=[1,3,7];
+  list.forEach(function(m){if(m.id===id){
+    if(ok){m.stage=(m.stage||0)+1; if(m.stage>=3){m.done=true;} else m.nextDue=Date.now()+gaps[m.stage]*DAY;}
+    else{m.stage=0;m.nextDue=Date.now()+DAY;}
+  }});
+  save('zlabMistakes',list);
+}
+var css=document.createElement('style');
+css.textContent=[
+'.zplus{margin-top:14px}.zplus .zp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
+'.zplus button{min-height:52px;border-radius:14px;border:1.5px solid rgba(233,194,94,.45);background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:10px}',
+'.zplus button.on{background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30}',
+'.zp-panel{display:none;margin-top:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);line-height:1.9}',
+'.zp-panel.open{display:block}.zp-item{padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.15)}',
+'.zp-tag{display:inline-block;padding:1px 10px;border-radius:999px;background:rgba(233,194,94,.18);color:#e9c25e;font-size:12.5px;font-weight:800;margin-inline-end:6px}',
+'.zp-panel input[type=number]{width:130px;font-size:18px;font-weight:800;text-align:center;padding:9px;border-radius:12px;border:1.5px solid rgba(233,194,94,.5);background:rgba(0,0,0,.25);color:inherit}',
+'.zp-panel input[type=range]{width:100%;height:44px;accent-color:#e9c25e}',
+'@media print{body>*{display:none!important}body>.zplus-print{display:block!important;color:#000}}'
+].join('');
+document.head.appendChild(css);
+
+var isCircuit=!!$('board'), isHub=!isCircuit&&!!document.querySelector('a[href*="circuit-solver"]'), isMag=!!$('law')||/magnetism/.test(location.pathname);
+
+/* ---------- 2+3: notebook & spaced repetition (hub card) ---------- */
+if(isHub){
+  var due=dueItems(), all=mistakes();
+  var sec=document.createElement('section');
+  sec.className='zplus'; sec.style.cssText='max-width:880px;margin:18px auto;padding:0 16px';
+  sec.innerHTML='<div style="border:1.5px solid rgba(233,194,94,.5);border-radius:20px;padding:18px;background:rgba(255,255,255,.045)">'
+    +'<h2 style="margin:0 0 6px">📓 دفتر أخطائي · 🔁 مراجعة النهاردة</h2>'
+    +'<p style="margin:0 0 12px;opacity:.85;line-height:1.9">عندك <b>'+all.length+'</b> غلطة متسجلة، منهم <b>'+due.length+'</b> مستحقة للمراجعة النهاردة (بتظهر بعد يوم، ثم ٣، ثم ٧ أيام).</p>'
+    +'<a href="../circuit-solver/#notebook" style="display:inline-block;padding:12px 22px;border-radius:14px;background:linear-gradient(135deg,#e9c25e,#b98a2e);color:#101a30;font-weight:900;text-decoration:none">افتح دفتر أخطائي وراجع</a></div>';
+  var main=document.querySelector('main')||document.body; main.appendChild(sec);
+}
+
+/* ---------- magnetism: discovery + sound/vibration ---------- */
+if(isMag&&!isCircuit){
+  var bar=document.createElement('div'); bar.className='zplus';
+  bar.style.cssText='max-width:880px;margin:14px auto;padding:0 16px';
+  bar.innerHTML='<div class="zp-grid"><button id="zpDiscover">🔍 جرّب بنفسك قبل القانون</button>'
+    +'<button id="zpSound">🔇 الصوت والاهتزاز: مقفول</button></div>'
+    +'<div class="zp-panel" id="zpDiscPanel"><b>لاحظت العلاقة؟</b> حرّك المنزلقات وشوف النتيجة بتتغير إزاي قبل ما تشوف القانون.'
+    +'<div class="zp-grid" style="margin-top:10px"><button data-rel="up">كل ما أزوّد، النتيجة تكبر</button><button data-rel="down">كل ما أزوّد، النتيجة تقل</button></div>'
+    +'<p id="zpDiscMsg"></p><button id="zpRevealLaw">اكشف القانون 👀</button></div>';
+  (document.querySelector('main')||document.body).appendChild(bar);
+  $('zpDiscover').onclick=function(){
+    var law=$('law'); if(law)law.classList.add('hidden-ans');
+    $('zpDiscPanel').classList.add('open');
+    bar.scrollIntoView({behavior:'smooth'});
+  };
+  bar.querySelectorAll('[data-rel]').forEach(function(b){b.onclick=function(){
+    $('zpDiscMsg').textContent='👀 ملاحظة حلوة — دلوقتي اكشف القانون واتأكد بنفسك من العلاقة والتعويض.';
+  };});
+  $('zpRevealLaw').onclick=function(){var law=$('law');if(law)law.classList.remove('hidden-ans');};
+  wireSound($('zpSound'),function(){
+    var r=document.querySelector('input[type=range]');
+    return r?Math.abs(parseFloat(r.value)||0):1;
+  });
+}
+
+function wireSound(btn,getVal){
+  if(!btn)return;
+  var on=false,ctx=null,osc=null,gain=null;
+  btn.onclick=function(){
+    on=!on;
+    btn.textContent=on?'🔊 الصوت والاهتزاز: شغال':'🔇 الصوت والاهتزاز: مقفول';
+    btn.classList.toggle('on',on);
+    if(on){
+      try{
+        ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+        osc=ctx.createOscillator(); gain=ctx.createGain();
+        osc.type='sine'; gain.gain.value=0.04; osc.connect(gain); gain.connect(ctx.destination); osc.start();
+      }catch(e){}
+      tick();
+    }else{
+      if(osc){try{osc.stop();}catch(e){} osc=null;}
+      if(navigator.vibrate)navigator.vibrate(0);
+    }
+  };
+  function tick(){
+    if(!on)return;
+    var v=Math.abs(getVal()||0);
+    if(osc)osc.frequency.value=180+Math.min(720,v*90);
+    if(navigator.vibrate)navigator.vibrate(Math.min(120,20+v*14));
+  }
+  document.addEventListener('input',function(e){
+    if(on&&e.target&&e.target.type==='range')tick();
+  });
+  return tick;
+}
+
+if(!isCircuit)return;
+
+/* ---------- circuit page ---------- */
+var mainEl=document.querySelector('main');
+var sec=document.createElement('section');
+sec.className='card zplus'; sec.id='zplusCard';
+sec.innerHTML='<h2>⭐ أدوات Z LAB الذكية</h2>'
+ +'<p class="sub">دفتر أخطائك، مراجعتك المتباعدة، الاكتشاف قبل القانون، تحدي صاحبك، فيديو التجربة، ومسائل على قد غلطاتك.</p>'
+ +'<div class="zp-grid">'
+ +'<button id="zpNotebookBtn">📓 دفتر أخطائي</button>'
+ +'<button id="zpReviewBtn">🔁 مراجعة النهاردة</button>'
+ +'<button id="zpDiscoverBtn">🔍 جرّب قبل القانون</button>'
+ +'<button id="zpChallengeBtn">⚔️ تحدي صاحبك</button>'
+ +'<button id="zpVideoBtn">🎬 فيديو التجربة</button>'
+ +'<button id="zpSoundBtn">🔇 صوت واهتزاز</button>'
+ +'<button id="zpAdaptiveBtn" style="grid-column:1/-1">🧠 مسألة على قد غلطتي</button>'
+ +'</div><div class="zp-panel" id="zpPanel"></div>';
+mainEl.appendChild(sec);
+var panel=$('zpPanel');
+function show(html){panel.innerHTML=html;panel.classList.add('open');panel.scrollIntoView({behavior:'smooth',block:'center'});}
+
+/* log mistakes from guess/exam reveal */
+var reveal=$('revealBtn');
+if(reveal)reveal.addEventListener('click',function(){
+  try{
+    if(!window.lastSolve||lastSolve.error)return;
+    var gi=parseFloat($('guessI').value),gr=parseFloat($('guessR').value);
+    var It=Math.abs(lastSolve.batteryI),Rt=lastSolve.req;
+    var diag=(typeof diagnoseGuess==='function')?diagnoseGuess(gi,gr,lastSolve,comps):[];
+    var wrongI=!isNaN(gi)&&Math.abs(gi-It)/Math.max(It,1e-9)>0.1;
+    var wrongR=Rt&&!isNaN(gr)&&Math.abs(gr-Rt)/Math.max(Rt,1e-9)>0.1;
+    if(wrongI||wrongR){
+      var p=(typeof PRESETS!=='undefined')?PRESETS.filter(function(x){return x.id===activePreset;})[0]:null;
+      logMistake({
+        lesson:p?p.book:'٣ث كهربية — دائرة خاصة',
+        type:diag.length?diag[0].kind:'calc',
+        title:diag.length?diag[0].title:'غلطة حساب/اختزال',
+        detail:(wrongI?('التيار: خمّنت '+gi+'A والصح '+It.toFixed(2)+'A. '):'')
+              +(wrongR?('المكافئة: خمّنت '+gr+'Ω والصح '+Rt.toFixed(2)+'Ω. '):'')
+              +(diag.length?diag[0].text:''),
+        preset:activePreset||null
+      });
+    }
+  }catch(e){}
+},true);
+
+/* 2) notebook */
+function renderNotebook(){
+  var list=mistakes();
+  if(!list.length){show('<b>📓 دفتر أخطائي فاضي لسه</b><br>خمّن في أي مثال أو ادخل وضع الامتحان، وكل غلطة هتتسجل هنا لوحدها مصنفة بالدرس ونوعها — أغلى مراجعة ليلة الامتحان هي أخطاءك انت.');return;}
+  var byLesson={};
+  list.forEach(function(m){(byLesson[m.lesson]=byLesson[m.lesson]||[]).push(m);});
+  var html='<b>📓 دفتر أخطائي ('+list.length+')</b>';
+  Object.keys(byLesson).forEach(function(lesson){
+    html+='<div style="margin-top:12px"><span class="zp-tag">'+esc(lesson)+'</span></div>';
+    byLesson[lesson].forEach(function(m){
+      html+='<div class="zp-item"><b>'+esc(m.title)+'</b> <span class="zp-tag">'+esc(m.type)+'</span>'
+        +(m.done?'✅ أتقنتها':'🔁 مراجعة: '+new Date(m.nextDue).toLocaleDateString('ar-EG'))
+        +'<br>'+esc(m.detail)+'</div>';
+    });
+  });
+  html+='<div class="zp-grid" style="margin-top:12px"><button id="zpShareNb">📤 شارك الدفتر</button><button id="zpPrintNb">🖨 اطبع / PDF</button></div>';
+  show(html);
+  $('zpShareNb').onclick=function(){
+    var text='📓 دفتر أخطائي — Z LAB | MR. Z KEY\n'+list.map(function(m){return '• ['+m.lesson+'] '+m.title+': '+m.detail;}).join('\n');
+    if(navigator.share)navigator.share({title:'دفتر أخطائي — Z LAB',text:text}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){alert('اتنسخ الدفتر ✅ الصقه في أي مكان');});
+  };
+  $('zpPrintNb').onclick=function(){
+    var d=document.createElement('div');d.className='zplus-print';
+    d.innerHTML='<h1>📓 دفتر أخطائي — Z LAB | Mr. Saleh El-Zoghby</h1>'+list.map(function(m){
+      return '<p><b>'+esc(m.lesson)+'</b> — '+esc(m.title)+'<br>'+esc(m.detail)+'</p>';}).join('');
+    document.body.appendChild(d); window.print(); setTimeout(function(){d.remove();},500);
+  };
+}
+$('zpNotebookBtn').onclick=renderNotebook;
+if(location.hash==='#notebook')setTimeout(renderNotebook,600);
+
+/* 3) spaced repetition */
+$('zpReviewBtn').onclick=function(){
+  var due=dueItems();
+  if(!due.length){
+    var next=mistakes().filter(function(m){return !m.done;}).sort(function(a,b){return a.nextDue-b.nextDue;})[0];
+    show('<b>🔁 مراجعة النهاردة: مفيش حاجة مستحقة 🎉</b><br>'+(next?('أقرب مراجعة جاية: '+new Date(next.nextDue).toLocaleDateString('ar-EG')+' — الغلطات بترجع بعد يوم، ثم ٣، ثم ٧ أيام لحد ما تتقنها.'):'سجّل أول غلطة من التخمين أو الامتحان وهتظهر هنا في معادها.'));
+    return;
+  }
+  var m=due[0];
+  show('<b>🔁 مراجعة النهاردة ('+due.length+' مستحقة)</b><div class="zp-item"><span class="zp-tag">'+esc(m.lesson)+'</span><b>'+esc(m.title)+'</b><br>'+esc(m.detail)+'</div>'
+    +'<p>ارجع للمثال وحلّه من غير ما تبص على الحل، وبعدين قيّم نفسك:</p>'
+    +'<div class="zp-grid"><button id="zpRevGo">▶ افتح المثال وخمّن</button><button id="zpRevOk">✅ حليتها صح</button><button id="zpRevNo" style="grid-column:1/-1">❌ لسه بغلط فيها</button></div>');
+  $('zpRevGo').onclick=function(){
+    if(m.preset){var chip=document.querySelector('[data-preset="'+m.preset+'"]');if(chip)chip.click();}
+    var gb=$('guessBtn'); if(gb&&!window.guessMode)gb.click();
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  $('zpRevOk').onclick=function(){advance(m.id,true);show('<b>✅ برافو!</b> الغلطة دي هترجع بعد فترة أطول (٣ ثم ٧ أيام) لحد ما تثبت، وبعدها تتشال من المراجعة.');};
+  $('zpRevNo').onclick=function(){advance(m.id,false);show('<b>ولا يهمك</b> — هترجعلك بكرة تاني، وراجع شرح الغلطة في دفتر أخطائك.');};
+};
+
+/* 4) discovery before law */
+$('zpDiscoverBtn').onclick=function(){
+  var sol=$('solutionCard'),tab=$('tableCard');
+  if(sol)sol.style.display='none'; if(tab)tab.style.display='none';
+  var firstR=(window.comps||[]).filter(function(c){return c.type==='R'||c.type==='VR';})[0];
+  show('<b>🔍 جرّب بنفسك قبل القانون</b><br>الحل والقانون مستخبيين. حرّك مقاومة أول فرع وشوف التيار الكلي بيتحرك إزاي:'
+    +'<p style="font-size:20px;font-weight:900;text-align:center" id="zpDiscI">I = …</p>'
+    +(firstR?'<label>المقاومة: <b id="zpDiscRV">'+firstR.value+'Ω</b></label><input type="range" id="zpDiscRange" min="1" max="30" step="1" value="'+firstR.value+'">':'')
+    +'<p><b>لاحظت العلاقة؟</b></p><div class="zp-grid">'
+    +'<button data-a="inv">المقاومة تكبر ← التيار يقل</button><button data-a="dir">المقاومة تكبر ← التيار يكبر</button></div>'
+    +'<p id="zpDiscMsg"></p><button id="zpDiscReveal" style="width:100%">اكشف القانون والحل 👀</button>');
+  function upd(){
+    try{var s=solveCircuit(comps);$('zpDiscI').textContent='I = '+(s&&!s.error?Math.abs(s.batteryI).toFixed(2):'…')+' A';}catch(e){}
+  }
+  upd();
+  var rg=$('zpDiscRange');
+  if(rg)rg.oninput=function(){firstR.value=parseFloat(rg.value);$('zpDiscRV').textContent=rg.value+'Ω';if(typeof update==='function')update();upd();};
+  panel.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){
+    $('zpDiscMsg').innerHTML=b.getAttribute('data-a')==='inv'
+      ?'🎉 <b>صح!</b> دي العلاقة العكسية في قانون أوم: I = V/R — اكشف الحل وشوف التعويض.'
+      :'👀 بص تاني على الأرقام وانت بتحرك المنزلق… التيار بيحصل له إيه؟';
+  };});
+  $('zpDiscReveal').onclick=function(){
+    if(sol)sol.style.display=''; if(tab&&window.lastSolve&&!lastSolve.error)tab.style.display='';
+    if(typeof update==='function')update();
+    show('<b>القانون:</b> I = V / R<sub>eq</sub> — كل ما المقاومة المكافئة تكبر، التيار الكلي يقل بنفس النسبة. الحل الكامل ظهر تحت خطوة بخطوة.');
+  };
+};
+
+/* 8) challenge */
+$('zpChallengeBtn').onclick=function(){
+  try{
+    var link=location.origin+location.pathname+'#challenge='+encodeComps(comps);
+    var text='⚔️ تحدي Z LAB: حل الدائرة دي في دقيقتين! خمّن التيار الكلي والمقاومة المكافئة.\n'+link;
+    if(navigator.share)navigator.share({title:'تحدي Z LAB',text:text,url:link}).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){show('<b>⚔️ لينك التحدي اتنسخ ✅</b><br>ابعته لصاحبك — هيفتح الدائرة دي بمؤقت دقيقتين، ونتيجته هتظهر باسم Z LAB.');});
+  }catch(e){show('مش قادر أعمل لينك التحدي دلوقتي — جرّب «رابط مشاركة».');}
+};
+if(location.hash.indexOf('#challenge=')===0){
+  try{
+    var ch=decodeComps(location.hash.slice(11));
+    setTimeout(function(){
+      comps=ch; activePreset=null; if(typeof syncPresets==='function')syncPresets();
+      revealed=false; guessMode=true;
+      $('guessBox').classList.add('open');
+      $('guessTitle').textContent='⚔️ تحدي Z LAB: حلها في دقيقتين!';
+      if(typeof update==='function')update();
+      var left=120,info=$('examInfo'),t0=Date.now();
+      var iv=setInterval(function(){
+        left--; info.textContent='⏱ وقت التحدي: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+        if(left<=0){clearInterval(iv);info.textContent='⏰ الوقت خلص! دوس «اكشف الحل» وشوف نتيجتك.';}
+      },1000);
+      reveal.addEventListener('click',function(){
+        clearInterval(iv);
+        var secs=Math.round((Date.now()-t0)/1000);
+        setTimeout(function(){
+          show('<div style="text-align:center"><div style="font-size:30px;font-weight:900" dir="ltr">Z LAB ⚔️</div>'
+            +'<b>نتيجة التحدي:</b> خلصت في '+secs+' ثانية من ١٢٠<br>'
+            +'التيار الكلي الصح: '+(lastSolve&&!lastSolve.error?Math.abs(lastSolve.batteryI).toFixed(2):'…')+'A'
+            +'<br><button id="zpChShare" style="margin-top:10px">📤 شارك نتيجتك</button></div>');
+          $('zpChShare').onclick=function(){
+            var text='⚔️ تحدي Z LAB: خلصت الدائرة في '+secs+' ثانية! تقدر تكسر رقمي؟ '+location.href;
+            if(navigator.share)navigator.share({title:'تحدي Z LAB',text:text}).catch(function(){});
+            else if(navigator.clipboard)navigator.clipboard.writeText(text);
+          };
+        },300);
+      },{once:true});
+    },500);
+  }catch(e){}
+}
+
+/* 10) video */
+$('zpVideoBtn').onclick=function(){
+  var board=$('board');
+  if(!board||!window.MediaRecorder){show('🎬 تسجيل الفيديو مش مدعوم في المتصفح ده — جرّب كروم، أو استخدم «صورة الحل».');return;}
+  show('<b>🎬 بسجّل فيديو التجربة…</b> ٤ ثواني من حركة التيار.');
+  var canvas=document.createElement('canvas');canvas.width=840;canvas.height=600;
+  var cx=canvas.getContext('2d');
+  var stream=canvas.captureStream(30);
+  var rec; try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){rec=new MediaRecorder(stream);}
+  var chunks=[];rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+  rec.onstop=function(){
+    var blob=new Blob(chunks,{type:'video/webm'});
+    var file=new File([blob],'zlab-circuit.webm',{type:'video/webm'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({title:'تجربة Z LAB',files:[file]}).catch(function(){});
+      show('<b>🎬 الفيديو جاهز</b> — اختار تبعته فين من قائمة المشاركة.');
+    }else{
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zlab-circuit.webm';a.click();
+      show('<b>🎬 الفيديو اتنزّل ✅</b> ابعته واتساب أو ارفعه على قناتك.');
+    }
+  };
+  rec.start();
+  var start=Date.now();
+  (function frame(){
+    var xml=new XMLSerializer().serializeToString(board);
+    var img=new Image();
+    img.onload=function(){
+      cx.fillStyle='#0a1730';cx.fillRect(0,0,840,600);
+      cx.drawImage(img,0,0,840,600);
+      cx.fillStyle='#e9c25e';cx.font='bold 30px sans-serif';cx.textAlign='center';
+      cx.fillText('Z LAB · MR. Z KEY',420,575);
+      if(Date.now()-start<4000)requestAnimationFrame(frame);else rec.stop();
+    };
+    img.onerror=function(){if(Date.now()-start<4000)requestAnimationFrame(frame);else rec.stop();};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+  })();
+};
+
+/* 11) sound + vibration */
+wireSound($('zpSoundBtn'),function(){
+  return (window.lastSolve&&!lastSolve.error)?Math.abs(lastSolve.batteryI):1;
+});
+
+/* 12) adaptive generator (verified templates) */
+var TEMPLATES={
+ 'series-mixup':function(r){var V=pick(r,[12,18,24]),a=pick(r,[2,3,4]),b=pick(r,[4,6,8]);
+   return{q:'بطارية '+V+'V ومقاومتين '+a+'Ω و'+b+'Ω على التوالي. التيار الكلي؟',ans:V/(a+b),unit:'A',why:'توالي: Req='+a+'+'+b+'='+(a+b)+'Ω، وI=V/Req.'};},
+ 'parallel-mixup':function(r){var V=pick(r,[12,24]),a=pick(r,[3,6]),b=pick(r,[3,6,12]);
+   var req=a*b/(a+b);return{q:'بطارية '+V+'V ومقاومتين '+a+'Ω و'+b+'Ω على التوازي. المقاومة المكافئة؟',ans:req,unit:'Ω',why:'توازي: Req=('+a+'×'+b+')/('+a+'+'+b+')='+req.toFixed(2)+'Ω.'};},
+ 'internal':function(r){var E=pick(r,[9,12]),R=pick(r,[4,5,8]),ri=pick(r,[1,2]);
+   return{q:'بطارية قوتها '+E+'V ومقاومتها الداخلية '+ri+'Ω متصلة بحمل '+R+'Ω. التيار؟',ans:E/(R+ri),unit:'A',why:'I=E/(R+r)='+E+'/('+(R+ri)+').'};},
+ 'units':function(r){var V=pick(r,[6,12]),R=pick(r,[2000,3000,6000]);
+   return{q:'جهد '+V+'V على مقاومة '+R+'Ω. التيار بالملي أمبير؟',ans:V/R*1000,unit:'mA',why:'I=V/R='+(V/R)+'A = '+(V/R*1000)+'mA.'};},
+ 'branch':function(r){var V=pick(r,[12,24]),a=pick(r,[3,4,6]),b=pick(r,[6,12]);
+   return{q:'فرعان توازي '+a+'Ω و'+b+'Ω على بطارية '+V+'V. تيار فرع الـ'+a+'Ω؟',ans:V/a,unit:'A',why:'جهد الفرع = جهد البطارية، I=V/R='+V+'/'+a+'.'};},
+ 'calc':function(r){var V=pick(r,[12,20,24]),s=pick(r,[2,4]),a=pick(r,[6,12]),b=pick(r,[3,6]);
+   var req=s+a*b/(a+b);return{q:'بطارية '+V+'V، مقاومة '+s+'Ω توالي مع توازي '+a+'Ω و'+b+'Ω. التيار الكلي؟',ans:V/req,unit:'A',why:'اختزل التوازي الأول ثم ضيف التوالي: Req='+req.toFixed(2)+'Ω.'};}
+};
+function pick(r,arr){return arr[Math.floor(r()*arr.length)];}
+$('zpAdaptiveBtn').onclick=function(){
+  var list=mistakes(),kind='calc';
+  if(list.length){
+    var counts={};list.forEach(function(m){counts[m.type]=(counts[m.type]||0)+1;});
+    kind=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];})[0];
+    if(!TEMPLATES[kind])kind='calc';
+  }
+  var item=TEMPLATES[kind](Math.random);
+  show('<b>🧠 مسألة على قد غلطتك</b> <span class="zp-tag">'+esc(kind)+'</span><br>'+esc(item.q)
+    +'<div style="margin-top:10px"><input type="number" step="any" inputmode="decimal" id="zpAdAns" placeholder="؟"> '+esc(item.unit)
+    +' <button id="zpAdCheck">صحّح</button></div><p id="zpAdMsg"></p>'
+    +'<button id="zpAdNext" style="width:100%">مسألة تانية 🔄</button>');
+  $('zpAdCheck').onclick=function(){
+    var v=parseFloat($('zpAdAns').value);
+    var ok=!isNaN(v)&&Math.abs(v-item.ans)/Math.max(Math.abs(item.ans),1e-9)<=0.03;
+    $('zpAdMsg').innerHTML=ok?'🎉 <b>صح!</b> '+esc(item.why)
+      :'❌ الصح <b>'+item.ans.toFixed(2)+' '+esc(item.unit)+'</b> — '+esc(item.why);
+    if(!ok)logMistake({lesson:'٣ث كهربية — تدريب متكيف',type:kind,title:'غلطة '+kind,detail:item.q+' إجابتك '+v+' والصح '+item.ans.toFixed(2)+item.unit+'. '+item.why,preset:null});
+  };
+  $('zpAdNext').onclick=function(){$('zpAdaptiveBtn').click();};
+};
+})();
+
+</script>
+<!-- /ZLAB-PLUS -->
 </body>
 </html>

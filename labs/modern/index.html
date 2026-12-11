@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060d1f">
+<title>معمل الفيزياء الحديثة | MR. Z KEY</title>
+<!-- SEO:ZLAB -->
+<meta name="description" content="معمل فيزياء حديثة تفاعلي للصف الثالث الثانوي: التأثير الكهروضوئي وطيف الهيدروجين وأنبوبة الأشعة السينية وأشباه الموصلات، بتجارب حية وقوانين بالتعويض مع مستر صالح الزغبي.">
+<meta name="keywords" content="فيزياء حديثة ٣ث, التأثير الكهروضوئي, طيف الهيدروجين, أشعة سينية, أشباه موصلات, Z LAB">
+<meta name="author" content="Mr. Saleh El-Zoghby — MR. Z KEY">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Z LAB — MR. Z KEY">
+<meta property="og:title" content="معمل الفيزياء الحديثة | Z LAB — MR. Z KEY">
+<meta property="og:description" content="معمل فيزياء حديثة تفاعلي للصف الثالث الثانوي: التأثير الكهروضوئي وطيف الهيدروجين وأنبوبة الأشعة السينية وأشباه الموصلات، بتجارب حية وقوانين بالتعويض مع مستر صالح الزغبي.">
+<meta property="og:url" content="https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="معمل الفيزياء الحديثة | Z LAB — MR. Z KEY">
+<meta name="twitter:description" content="معمل فيزياء حديثة تفاعلي للصف الثالث الثانوي: التأثير الكهروضوئي وطيف الهيدروجين وأنبوبة الأشعة السينية وأشباه الموصلات، بتجارب حية وقوانين بالتعويض مع مستر صالح الزغبي.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "معمل الفيزياء الحديثة | Z LAB — MR. Z KEY", "description": "معمل فيزياء حديثة تفاعلي للصف الثالث الثانوي: التأثير الكهروضوئي وطيف الهيدروجين وأنبوبة الأشعة السينية وأشباه الموصلات، بتجارب حية وقوانين بالتعويض مع مستر صالح الزغبي.", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/modern/", "inLanguage": "ar", "author": {"@type": "Person", "name": "Mr. Saleh El-Zoghby"}, "publisher": {"@type": "Organization", "name": "MR. Z KEY"}, "educationalLevel": "Secondary school (Grade 2-3), Egypt", "learningResourceType": "Interactive simulation", "isPartOf": {"@type": "WebSite", "name": "Z LAB", "url": "https://elzoghbisaleh-collab.github.io/-mrzkey-server-/labs/"}}</script>
+<!-- /SEO:ZLAB -->
+<style>
+:root{
+  --bg:#060d1f; --bg2:#0a1730;
+  --gold:#d9b45b; --gold2:#f3da8f; --ink:#f6f0dd; --muted:#a7b6d4; --faint:#7286ab;
+  --line:rgba(217,180,91,.22); --line2:rgba(255,255,255,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;color:var(--ink);
+  min-height:100dvh;overflow-x:hidden;
+  background:
+    radial-gradient(1000px 520px at 50% -160px, rgba(217,180,91,.15), transparent 62%),
+    radial-gradient(760px 480px at 112% 26%, rgba(56,60,180,.20), transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 360px);}
+.wrap{position:relative;max-width:560px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom))}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;padding:20px 0 6px}
+.back{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:14px;
+  text-decoration:none;color:var(--gold2);font-weight:800;font-size:13.5px;white-space:nowrap;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);transition:transform .15s}
+.back:active{transform:scale(.95)}
+.top img{width:42px;height:42px;flex:0 0 auto;border-radius:50%;object-fit:cover;margin-inline-start:auto;
+  box-shadow:0 0 0 1.5px rgba(217,180,91,.55),0 10px 24px rgba(0,0,0,.5)}
+.top .tt h1{font-size:17.5px;white-space:nowrap;font-weight:900;line-height:1.3}
+.top .tt p{color:var(--faint);font-size:12.5px;white-space:nowrap;margin-top:1px}
+
+/* chips */
+.chips{position:sticky;top:0;z-index:20;display:flex;gap:9px;overflow-x:auto;padding:16px 2px 14px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,rgba(8,18,40,.96) 72%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;
+  border-radius:999px;border:1px solid var(--line2);cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.05);color:var(--muted);font-size:15px;font-weight:800;
+  transition:all .2s ease}
+.chip .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;
+  background:rgba(255,255,255,.09);color:var(--muted);transition:all .2s}
+.chip.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a04;border-color:transparent;
+  box-shadow:0 10px 24px rgba(217,180,91,.35)}
+.chip.on .num{background:rgba(36,26,4,.16);color:#241a04}
+.chip:active{transform:scale(.96)}
+
+/* panel */
+.panel{animation:fade .38s cubic-bezier(.22,.9,.3,1)}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.exp-title{font-size:25px;font-weight:900;line-height:1.45;margin-top:4px}
+.exp-idea{color:var(--muted);font-size:15.5px;line-height:1.85;margin-top:6px}
+.exp-idea b{color:var(--gold2)}
+
+.stage{position:relative;margin-top:18px;border-radius:26px;overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(420px 240px at 50% 42%, rgba(217,180,91,.10), transparent 70%),
+    linear-gradient(165deg,#101f45,#081228 70%);
+  box-shadow:0 26px 54px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.09)}
+.stage::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:30px 30px}
+canvas{position:relative;display:block;width:100%;height:300px}
+.stage .tag{position:absolute;top:13px;inset-inline-start:13px;z-index:2;font-size:12px;font-weight:800;
+  color:var(--gold2);background:rgba(6,13,31,.62);border:1px solid var(--line);
+  padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+
+/* controls */
+.controls{margin-top:16px;border-radius:26px;padding:8px 20px 14px;
+  background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.026));
+  border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.ctl{padding:15px 0 13px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ctl:last-child{border-bottom:none}
+.ctl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.ctl-head label{font-size:15.5px;font-weight:800}
+.ctl-head label .sym{color:var(--gold2);font-style:italic}
+.val{min-width:92px;text-align:center;padding:6px 12px;border-radius:12px;direction:ltr;
+  background:rgba(217,180,91,.13);border:1px solid rgba(217,180,91,.35);
+  color:var(--gold2);font-size:15.5px;font-weight:900;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;direction:ltr}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold) var(--fill,50%),rgba(255,255,255,.13) var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:31px;height:31px;margin-top:-10.5px;
+  border-radius:50%;border:2px solid #fff3c4;
+  background:radial-gradient(120% 120% at 32% 26%,#fff3c4,var(--gold) 58%,#a97e2f);
+  box-shadow:0 6px 18px rgba(217,180,91,.55),0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:rgba(255,255,255,.13)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:99px;background:var(--gold)}
+input[type=range]::-moz-range-thumb{width:29px;height:29px;border-radius:50%;border:2px solid #fff3c4;
+  background:radial-gradient(120% 120% at 32% 26%,#fff3c4,var(--gold) 58%,#a97e2f);
+  box-shadow:0 6px 18px rgba(217,180,91,.55)}
+.ends{display:flex;justify-content:space-between;color:var(--faint);font-size:11.5px;direction:ltr;
+  font-variant-numeric:tabular-nums;margin-top:-4px}
+
+/* segmented toggle */
+.seg{display:flex;gap:8px;padding:15px 0 13px}
+.seg button{flex:1;min-height:52px;border-radius:15px;border:1px solid var(--line2);cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:800;color:var(--muted);
+  background:rgba(255,255,255,.04);transition:all .18s}
+.seg button.on{background:linear-gradient(180deg,rgba(243,218,143,.24),rgba(217,180,91,.14));
+  color:var(--gold2);border-color:rgba(217,180,91,.55)}
+.seg button:active{transform:scale(.97)}
+
+/* law + result */
+.law{margin-top:16px;border-radius:26px;padding:22px 20px 20px;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(165deg,rgba(217,180,91,.14),rgba(217,180,91,.04) 60%);
+  border:1px solid rgba(217,180,91,.4);
+  box-shadow:0 22px 46px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,243,196,.25)}
+.law .cap{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
+.formula{direction:ltr;font-size:clamp(21px,6vw,27px);font-weight:900;margin-top:10px;line-height:1.5}
+.formula .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em}
+.formula .fr .t{border-bottom:2.5px solid var(--ink);padding:0 .3em .06em}
+.formula .fr .b{padding:.06em .3em 0}
+.formula sup{font-size:.58em;color:var(--gold2)}
+.subs{direction:ltr;color:var(--muted);font-size:15.5px;margin-top:13px;line-height:1.9;
+  font-variant-numeric:tabular-nums;word-break:break-word}
+.subs b{color:var(--ink)}
+.result{margin-top:8px;direction:ltr;font-size:clamp(34px,10vw,46px);font-weight:900;line-height:1.25;
+  background:linear-gradient(180deg,#fff8e6,#f3da8f 60%,#c99b3f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.result sup{font-size:.5em}
+.result-unit{color:var(--muted);font-size:15px;font-weight:700;margin-top:2px}
+.friendly{color:var(--faint);font-size:13.5px;margin-top:7px;direction:ltr}
+.guess-btn{margin-top:16px;min-height:48px;padding:0 22px;border-radius:14px;cursor:pointer;font-family:inherit;
+  font-size:14.5px;font-weight:800;color:var(--gold2);
+  background:rgba(6,13,31,.4);border:1px dashed rgba(217,180,91,.55);transition:transform .15s}
+.guess-btn:active{transform:scale(.96)}
+.hidden-ans .subs,.hidden-ans .result,.hidden-ans .result-unit,.hidden-ans .friendly{
+  filter:blur(11px);user-select:none;pointer-events:none}
+
+/* explain */
+.why{margin-top:16px;border-radius:26px;padding:20px 22px;
+  background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.024));
+  border:1px solid var(--line2)}
+.why h3{font-size:16.5px;font-weight:900;color:var(--gold2);display:flex;align-items:center;gap:9px}
+.why h3::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--gold);
+  transform:rotate(45deg);box-shadow:0 0 10px rgba(217,180,91,.8)}
+.why p{color:#d7dfef;font-size:15.5px;line-height:2;margin-top:9px}
+.why p b{color:var(--gold2)}
+.why .trap{margin-top:13px;padding:13px 16px;border-radius:16px;font-size:14.5px;line-height:1.9;
+  background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28);color:#fecaca}
+.why .trap b{color:#fca5a5}
+
+footer{margin-top:44px;text-align:center}
+footer .name{letter-spacing:.3em;font-size:11.5px;font-weight:800;color:var(--gold);direction:ltr}
+footer .sub{color:var(--faint);font-size:13px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Saleh name branding ===== */
+@font-face{font-family:'Gochi Hand';src:url(data:font/woff2;base64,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) format('woff2');font-display:swap}
+.sig{font-family:'Gochi Hand','Segoe Script',cursive;direction:ltr;color:var(--gold2,#f3da8f);
+  text-shadow:0 2px 14px rgba(217,180,91,.35);line-height:1.2}
+.foot-credit{margin-top:10px;color:var(--muted,#a7b6d4);font-size:13.5px;line-height:1.9}
+.foot-credit b{color:var(--gold2,#f3da8f)}
+.foot-wa{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:8px 16px;border-radius:999px;
+  border:1px solid rgba(217,180,91,.45);color:var(--gold2,#f3da8f);text-decoration:none;font-weight:800;
+  font-size:13.5px;background:rgba(217,180,91,.08)}
+.foot-wa:active{transform:scale(.97)}
+.top .tt .sig{font-size:16px;margin-top:1px}
+
+/* ===== نموذج ٤: معمل هولوجرام ===== */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+  radial-gradient(ellipse 90% 340px at 50% -60px,rgba(56,189,248,.16),transparent 70%),
+  radial-gradient(ellipse 70% 300px at 85% 240px,rgba(217,180,91,.10),transparent 70%)}
+.top img{box-shadow:0 0 0 2px rgba(217,180,91,.55),0 0 30px rgba(56,189,248,.35)}
+</style>
+<style>
+canvas{height:330px}
+.seg{flex-wrap:wrap}
+.seg button{flex:1 1 30%;min-width:96px;padding:6px 8px;line-height:1.45}
+.presets button{font-size:13.5px;min-height:48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../">&#8594; كل المعامل</a>
+    <div class="tt">
+      <h1>معمل الفيزياء الحديثة</h1>
+      <p>٥ تجارب حية — حرّك وشوف</p>
+      <div class="sig">Mr. Saleh El-Zoghby</div>
+    </div>
+    <img src="data:image/webp;base64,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" alt="شعار MR. Z KEY">
+  </div>
+  <nav class="chips" id="chips" aria-label="التجارب"></nav>
+  <main id="panel"></main>
+  <footer>
+    <div class="name">MR. SALEH EL-ZOGHBY</div>
+    <p class="sub">مفتاحك لفهم فيزياء الثانوية العامة</p>
+    <div class="foot-credit">إعداد <b>مستر صالح الزغبي</b> — MR. Z KEY</div>
+  </footer>
+</div>
+<script>
+"use strict";
+/*CALC-START*/
+const H=6.626e-34, C=3e8, ECH=1.602e-19;
+const HC_EV_NM = H*C/ECH*1e9;              // ≈1240.82 eV·nm
+const CALC = {
+  photonEV: lamNm => HC_EV_NM/lamNm,
+  photoKE:  (lamNm,phi)=> Math.max(0, HC_EV_NM/lamNm - phi),
+  thresholdNm: phi => HC_EV_NM/phi,
+  freq: lamNm => C/(lamNm*1e-9),
+  levelEV: n => -13.6/(n*n),
+  bohrEV: (ni,nf)=> Math.abs(-13.6/(nf*nf) + 13.6/(ni*ni)),
+  xrayLamMinNm: vKV => HC_EV_NM/(vKV*1000),
+  xrayFmax: vKV => ECH*vKV*1000/H,
+  diodeMA: v => v<=-5 ? -(2+(-v-5)*40)          // breakdown (illustrative)
+              : v<0   ? -0.001                    // reverse saturation (illustrative)
+              : Math.min(120, 2*Math.exp((v-0.7)/0.06))
+};
+/*CALC-END*/
+const SERIES={1:'ليمان (فوق بنفسجية)',2:'بالمر (مرئية)',3:'باشن (تحت حمراء)',4:'براكيت (تحت حمراء)',5:'بفوند (تحت حمراء)'};
+
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+function trimNum(x,d=3){return String(parseFloat(x.toFixed(d)))}
+function sciHTML(x,digits=2){
+  if(x===0)return '0';
+  const e=Math.floor(Math.log10(Math.abs(x))),m=x/Math.pow(10,e);
+  if(e>=-3&&e<=3)return trimNum(x,4);
+  return m.toFixed(digits).replace(/\.?0+$/,'')+' × 10<sup>'+e+'</sup>';
+}
+const GOLD='#f3da8f',GOLD2='#d9b45b',CYAN='#7dd3fc',RED='#f87171',BLUE='#93c5fd',
+      GREEN='#4ade80',IVORY='#f6f0dd',MUT='#a7b6d4',VIOLET='#c4b5fd',PINK='#f9a8d4';
+function arrow(c,x1,y1,x2,y2,color,w=3){
+  const a=Math.atan2(y2-y1,x2-x1),h=9+w*1.4;
+  c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);
+  c.lineTo(x2-h*Math.cos(a-.42),y2-h*Math.sin(a-.42));
+  c.lineTo(x2-h*Math.cos(a+.42),y2-h*Math.sin(a+.42));
+  c.closePath();c.fill();
+}
+function label(c,txt,x,y,color=IVORY,size=15,align='center',weight=800){
+  c.fillStyle=color;c.font=weight+' '+size+'px Cairo,"Segoe UI",Tahoma,sans-serif';
+  c.textAlign=align;c.textBaseline='middle';c.fillText(txt,x,y);
+}
+function wave(c,x,y,len,amp,waves,color,w=2.6,phase=0){
+  c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();
+  for(let i=0;i<=40;i++){const px=x+len*i/40,py=y+amp*Math.sin(phase+i/40*waves*2*Math.PI);
+    i?c.lineTo(px,py):c.moveTo(px,py);}
+  c.stroke();
+}
+function photon(c,x,y,color,dir=1,scale=1){
+  wave(c,x-16*scale*dir,y,32*scale,6*scale,2,color,2.8,x*.15);
+  arrow(c,x+14*scale*dir,y,x+24*scale*dir,y,color,2.6);
+}
+function electron(c,x,y,r=9){
+  c.fillStyle=BLUE;c.shadowColor=BLUE;c.shadowBlur=12;
+  c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0;
+  label(c,'−',x,y-1,'#0a1730',r+6,'center',900);
+}
+function lamColor(nm){ // rough visible colour; UV violet, IR deep red
+  if(nm<380)return VIOLET; if(nm<450)return '#a78bfa'; if(nm<495)return BLUE;
+  if(nm<570)return GREEN; if(nm<590)return '#facc15'; if(nm<620)return '#fb923c';
+  if(nm<=750)return RED; return '#991b1b';
+}
+function axes(c,x,y,w,h,xlab,ylab){
+  c.strokeStyle='rgba(167,182,212,.65)';c.lineWidth=2;c.lineCap='round';
+  c.beginPath();c.moveTo(x,y-h);c.lineTo(x,y);c.lineTo(x+w,y);c.stroke();
+  label(c,xlab,x+w,y+13,MUT,12,'right');label(c,ylab,x+4,y-h-2,MUT,12,'left');
+}
+function sciText(x,digits=2){
+  if(x===0)return '0';
+  const e=Math.floor(Math.log10(Math.abs(x))),m=x/Math.pow(10,e);
+  if(e>=-2&&e<=3)return trimNum(x,4);
+  return m.toFixed(digits).replace(/\.?0+$/,'')+'×10'+sup(e);
+}
+const EXPS=[
+{ id:'photo', chip:'كهروضوئي',
+  title:'التأثير الكهروضوئي',
+  idea:'الضوء مش موجة وبس… ده <b>فوتونات</b>، كل فوتون شايل طاقة على قد تردده. لو طاقة الفوتون عدّت <b>دالة الشغل</b> للمعدن، الإلكترون بيطلع والباقي بيبقى طاقة حركته.',
+  tag:'فوتون واحد يحرّر إلكترون واحد',
+  formula:'KE<sub>max</sub> = hf − φ = <span class="fr"><span class="t">hc</span><span class="b">λ</span></span> − φ',
+  sliders:[
+    {k:'lam',lab:'الطول الموجي للضوء',sym:'λ',unit:'nm',min:200,max:800,step:10,val:400,fmt:v=>v},
+    {k:'phi',lab:'دالة الشغل للمعدن',sym:'φ',unit:'eV',min:1.5,max:5,step:.1,val:2.3,fmt:v=>trimNum(v,1)},
+    {k:'inten',lab:'شدة الضوء',sym:'I',unit:'',min:1,max:10,step:1,val:5,fmt:v=>v}],
+  toggles:[{k:'metal',cls:'presets',opts:[
+    {v:1,t:'صوديوم φ=2.3',sets:{phi:2.3}},{v:2,t:'سيزيوم φ=2.1',sets:{phi:2.1}},
+    {v:3,t:'زنك φ=4.3',sets:{phi:4.3}},{v:4,t:'نحاس φ=4.7',sets:{phi:4.7}}],val:1}],
+  compute:s=>CALC.photoKE(s.lam,s.phi),
+  resultHTML:s=>trimNum(CALC.photoKE(s.lam,s.phi),2),
+  subs:s=>{const E=CALC.photonEV(s.lam),ke=CALC.photoKE(s.lam,s.phi);
+    return `E = 1240.8 ÷ <b>${s.lam}</b> = <b>${trimNum(E,2)} eV</b> &nbsp;•&nbsp; KE = ${trimNum(E,2)} − <b>${trimNum(s.phi,1)}</b>`+
+    `<br>جهد الإيقاف V<sub>s</sub> = <b>${trimNum(ke,2)} V</b> &nbsp;•&nbsp; λ₀ = 1240.8 ÷ ${trimNum(s.phi,1)} = <b>${trimNum(CALC.thresholdNm(s.phi),0)} nm</b>`;},
+  unit:'إلكترون فولت (eV) — أقصى طاقة حركة',
+  friendly:s=>CALC.photonEV(s.lam)<=s.phi?'طاقة الفوتون أقل من دالة الشغل… مفيش انبعاث مهما زوّدت الشدة':'f = '+sciText(CALC.freq(s.lam))+' Hz',
+  why:'كل إلكترون بياخد طاقة <b>فوتون واحد بس</b>. لو الفوتون أضعف من دالة الشغل φ، مفيش إلكترون هيطلع أبدًا — حتى لو الضوء شديد جدًا. ولو الفوتون أقوى، الزيادة كلها بتروح لطاقة حركة الإلكترون، و<b>جهد الإيقاف</b> اللي بيوقّف أسرع إلكترون بيساوي KE<sub>max</sub> عدديًا. بص على الرسم تحت: KE بتزيد خطيًا مع التردد وميل الخط هو ثابت بلانك h.',
+  trap:'أشهر فخ: <b>زيادة شدة الضوء</b> بتزوّد <b>عدد</b> الإلكترونات والتيار، لكن <b>مش</b> طاقة حركتها ولا جهد الإيقاف. اللي بيغيّر الطاقة هو <b>التردد</b> (أو الطول الموجي) بس.',
+  draw(c,W,H,t,s){
+    const E=CALC.photonEV(s.lam),ke=CALC.photoKE(s.lam,s.phi),col=lamColor(s.lam);
+    const plateX=W-118, top=44, bot=196;
+    /* metal plate */
+    const g=c.createLinearGradient(plateX,0,plateX+52,0);
+    g.addColorStop(0,'#8a6d2f');g.addColorStop(.35,'#e8c96a');g.addColorStop(1,'#6d551f');
+    c.fillStyle=g;c.beginPath();c.roundRect(plateX,top,52,bot-top,10);c.fill();
+    c.strokeStyle=GOLD;c.lineWidth=2;c.stroke();
+    label(c,'معدن',plateX+26,bot+16,GOLD,14);
+    label(c,'φ='+trimNum(s.phi,1),plateX+26,(top+bot)/2,'#241a04',14,'center',900);
+    /* incoming photons: count ∝ intensity */
+    const nPh=2+Math.round(s.inten*.8);
+    for(let i=0;i<nPh;i++){
+      const lane=top+18+(bot-top-36)*(nPh===1?.5:i/(nPh-1));
+      const ph=((t*.00035+i/nPh)%1+1)%1;
+      const x=26+ph*(plateX-58);
+      photon(c,x,lane-14*(1-ph),col,1,.9);
+    }
+    label(c,'فوتونات  E = '+trimNum(E,2)+' eV',86,26,col,14);
+    /* ejected electrons: count ∝ intensity, speed ∝ KE */
+    if(ke>0){
+      const nE=1+Math.round(s.inten*.7), sp=.00022+ke*.00016;
+      for(let i=0;i<nE;i++){
+        const ph=((t*sp+i/nE)%1+1)%1;
+        const y0=top+24+(bot-top-48)*((i*37%10)/10);
+        electron(c,plateX-14-ph*(plateX-70),y0-ph*34,8.5);
+      }
+      label(c,'إلكترونات KE = '+trimNum(ke,2)+' eV',92,bot+16,BLUE,14);
+    }else{
+      label(c,'مفيش انبعاث — E < φ',92,bot+16,RED,15.5);
+      label(c,'✕',plateX-26,(top+bot)/2,RED,30,'center',900);
+    }
+    /* KE vs f graph */
+    const gx=44,gy=H-30,gw=W-196,gh=64;
+    axes(c,gx,gy,gw,gh,'f','KE');
+    const fMax=1.6e15,f0=CALC.freq(CALC.thresholdNm(s.phi)),f=CALC.freq(s.lam);
+    const X=ff=>gx+Math.min(1,ff/fMax)*gw, Y=kk=>gy-Math.min(1,kk/4.5)*gh;
+    c.strokeStyle=GREEN;c.lineWidth=3;c.lineCap='round';c.beginPath();
+    c.moveTo(X(f0),gy);c.lineTo(X(fMax),Y(CALC.photoKE(C/fMax*1e9,s.phi)));c.stroke();
+    c.setLineDash([4,5]);c.strokeStyle='rgba(167,182,212,.6)';c.lineWidth=1.8;
+    c.beginPath();c.moveTo(X(f0),gy);c.lineTo(X(f0),gy-gh);c.stroke();c.setLineDash([]);
+    label(c,'f₀',X(f0),gy+13,MUT,12.5);
+    c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=10;
+    c.beginPath();c.arc(X(f),Y(ke),6,0,7);c.fill();c.shadowBlur=0;
+    label(c,'ميل الخط = h',gx+gw-6,gy-gh+4,GREEN,12.5,'right');
+  }},
+{ id:'bohr', chip:'بور والهيدروجين',
+  title:'مستويات الطاقة في ذرة الهيدروجين (بور)',
+  idea:'الإلكترون عايش في <b>مستويات طاقة محددة</b> بس. لما ينزل لمستوى أقل بيطلّع <b>فوتون</b> طاقته هي الفرق بالظبط، ولما يطلع لفوق لازم يمتص فوتون بنفس الفرق.',
+  tag:'النزول = انبعاث فوتون • الطلوع = امتصاص',
+  formula:'E<sub>n</sub> = −13.6/n² eV',
+  sliders:[
+    {k:'ni',lab:'المستوى الابتدائي',sym:'n<sub>i</sub>',unit:'',min:1,max:6,step:1,val:3,fmt:v=>v},
+    {k:'nf',lab:'المستوى النهائي',sym:'n<sub>f</sub>',unit:'',min:1,max:6,step:1,val:2,fmt:v=>v}],
+  compute:s=>CALC.bohrEV(s.ni,s.nf),
+  resultHTML:s=>trimNum(CALC.bohrEV(s.ni,s.nf),2),
+  subs:s=>{const Ei=CALC.levelEV(s.ni),Ef=CALC.levelEV(s.nf),d=CALC.bohrEV(s.ni,s.nf);
+    if(s.ni===s.nf)return `E<sub>${s.ni}</sub> = <b>${trimNum(Ei,2)} eV</b> &nbsp;•&nbsp; مفيش انتقال`;
+    return `E<sub>${s.ni}</sub> = <b>${trimNum(Ei,2)} eV</b> &nbsp;•&nbsp; E<sub>${s.nf}</sub> = <b>${trimNum(Ef,2)} eV</b>`+
+    `<br>λ = 1240.8 ÷ <b>${trimNum(d,2)}</b> = <b>${trimNum(HC_EV_NM/d,0)} nm</b> &nbsp;•&nbsp; سلسلة ${SERIES[Math.min(s.ni,s.nf)]}`;},
+  unit:'إلكترون فولت (eV) — طاقة الفوتون',
+  friendly:s=>s.ni===s.nf?'اختار مستويين مختلفين':(s.ni>s.nf?'انبعاث: الإلكترون نزل وطلّع فوتون':'امتصاص: الإلكترون طلع وابتلع فوتون'),
+  why:'المستوى الأرضي n=1 طاقته −13.6 eV، وكل ما n تكبر الطاقة تقرّب من الصفر (الإلكترون بيبقى أحرّ). النزول لـ<b>n=2</b> بيدّي سلسلة <b>بالمر</b> المرئية — وانتقال 3→2 هو الخط الأحمر المشهور عند 656 nm. النزول لـn=1 سلسلة ليمان فوق البنفسجية، ولـn=3 باشن تحت الحمراء.',
+  trap:'اسم السلسلة بيتحدد بالمستوى <b>النهائي اللي الإلكترون نزل له</b>، مش الابتدائي. وخد بالك من إشارة الطاقة: المستويات سالبة، وطاقة الفوتون دايمًا <b>موجبة</b> وهي مقدار الفرق.',
+  draw(c,W,H,t,s){
+    const x0=64,x1=W-96, yOf=n=>236-Math.log(n)/Math.log(7)*196;
+    for(let n=1;n<=6;n++){
+      const y=yOf(n),hot=(n===s.ni||n===s.nf);
+      c.strokeStyle=hot?GOLD:'rgba(167,182,212,.45)';c.lineWidth=hot?3.4:2.2;c.lineCap='round';
+      c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();
+      label(c,'n='+n,x0-8,y,hot?GOLD:MUT,13,'right');
+      label(c,trimNum(CALC.levelEV(n),2),x1+8,y,MUT,11.5,'left');
+    }
+    label(c,'eV',x1+8,26,MUT,11.5,'left');
+    c.setLineDash([4,6]);c.strokeStyle='rgba(167,182,212,.5)';c.lineWidth=1.8;
+    c.beginPath();c.moveTo(x0,yOf(7)+6);c.lineTo(x1,yOf(7)+6);c.stroke();c.setLineDash([]);
+    label(c,'∞  0',x0-8,yOf(7)+6,MUT,12,'right');
+    const d=CALC.bohrEV(s.ni,s.nf);
+    if(s.ni!==s.nf){
+      const ax=(x0+x1)/2, yi=yOf(s.ni), yf=yOf(s.nf), emit=s.ni>s.nf;
+      const ph=((t*.0006)%1+1)%1, ey=yi+(yf-yi)*Math.min(1,ph*1.4);
+      arrow(c,ax,yi,ax,yf,emit?GREEN:PINK,3.4);
+      electron(c,ax-30,ey,9);
+      const lam=HC_EV_NM/d,col=lamColor(lam);
+      if(emit){ const px=ax+34+ph*(W-ax-70); photon(c,px,yf,col,1,1); }
+      else{ const px=W-44-ph*(W-ax-78); photon(c,px,yi,col,-1,1); }
+      label(c,(emit?'انبعاث ':'امتصاص ')+trimNum(d,2)+' eV • '+trimNum(lam,0)+' nm',
+        W/2,254,col,15);
+    }else{
+      electron(c,(x0+x1)/2-30,yOf(s.ni),9);
+      label(c,'مفيش انتقال — نفس المستوى',W/2,254,RED,15);
+    }
+    label(c,'المسافات بين المستويات للتوضيح فقط',W/2,274,MUT,11.5);
+    /* spectrum strip: log scale 90..3000 nm */
+    const sx=40,sw=W-80,sy=H-34;
+    const grad=c.createLinearGradient(sx,0,sx+sw,0);
+    grad.addColorStop(0,'#4c1d95');grad.addColorStop(.40,'#7c3aed');grad.addColorStop(.46,'#2563eb');
+    grad.addColorStop(.52,'#16a34a');grad.addColorStop(.555,'#eab308');grad.addColorStop(.585,'#dc2626');
+    grad.addColorStop(.66,'#7f1d1d');grad.addColorStop(1,'#450a0a');
+    c.fillStyle=grad;c.beginPath();c.roundRect(sx,sy,sw,13,6);c.fill();
+    label(c,'UV',sx,sy+24,VIOLET,11);label(c,'مرئي',sx+sw*.51,sy+24,MUT,11);label(c,'IR',sx+sw,sy+24,RED,11);
+    if(d>0){const lam=HC_EV_NM/d;
+      const lx=sx+Math.max(0,Math.min(1,(Math.log10(lam)-Math.log10(90))/(Math.log10(3000)-Math.log10(90))))*sw;
+      c.fillStyle='#fff';c.shadowColor='#fff';c.shadowBlur=10;
+      c.fillRect(lx-2,sy-6,4,25);c.shadowBlur=0;}
+  }},
+
+{ id:'xray', chip:'أشعة سينية',
+  title:'أنبوبة الأشعة السينية',
+  idea:'إلكترونات بتتسارع بفرق جهد عالي وتخبط في هدف معدني، فطاقتها بتتحول لفوتونات <b>أشعة سينية</b>. أقصى طاقة فوتون = كل طاقة الإلكترون.',
+  tag:'λmin من قانون دوان–هنت',
+  formula:'eV = hf<sub>max</sub> = <span class="fr"><span class="t">hc</span><span class="b">λ<sub>min</sub></span></span>',
+  sliders:[
+    {k:'V',lab:'فرق جهد التعجيل',sym:'V',unit:'kV',min:10,max:100,step:5,val:50,fmt:v=>v},
+    {k:'mA',lab:'تيار الأنبوبة',sym:'I',unit:'mA',min:1,max:20,step:1,val:8,fmt:v=>v}],
+  compute:s=>CALC.xrayLamMinNm(s.V),
+  resultHTML:s=>trimNum(CALC.xrayLamMinNm(s.V),4),
+  subs:s=>`λ<sub>min</sub> = 1240.8 ÷ (<b>${s.V}</b> × 1000) &nbsp;•&nbsp; E<sub>max</sub> = <b>${s.V} keV</b>`+
+    `<br>f<sub>max</sub> = <b>${sciText(CALC.xrayFmax(s.V))} Hz</b>`,
+  unit:'نانومتر (nm) — أقصر طول موجي',
+  friendly:s=>'كل ما الجهد يعلى، λmin تقصر والأشعة تبقى أنفذ',
+  why:'الإلكترون بيكسب طاقة حركة <b>eV</b> وهو بيتسارع. لو وقف مرة واحدة في الهدف، كل طاقته تطلع في فوتون واحد — دي أقصى طاقة وأقصر طول موجي λ<sub>min</sub> (قانون <b>دوان–هنت</b>). أغلب الإلكترونات بتفقد طاقتها على مراحل، فبيطلع طيف متصل من λ<sub>min</sub> وطالع، وفوقه خطوط مميزة لمادة الهدف.',
+  trap:'λ<sub>min</sub> بتعتمد على <b>فرق الجهد بس</b> — لا مادة الهدف ولا تيار الأنبوبة بيغيّروها. التيار بيغيّر <b>شدة</b> الأشعة (عدد الفوتونات)، ومادة الهدف بتغيّر <b>الخطوط المميزة</b> بس.',
+  draw(c,W,H,t,s){
+    const cy=104;
+    /* tube envelope */
+    c.strokeStyle='rgba(125,211,252,.55)';c.lineWidth=2.4;
+    c.beginPath();c.roundRect(24,44,W-48,124,26);c.stroke();
+    /* cathode */
+    c.strokeStyle=GOLD;c.lineWidth=4;c.lineCap='round';
+    c.beginPath();
+    for(let i=0;i<=24;i++){const x=52+i*1.7,y=cy+Math.sin(i/24*Math.PI*6)*15;i?c.lineTo(x,y):c.moveTo(x,y);}
+    c.stroke();
+    label(c,'مهبط −',72,cy+44,GOLD,13.5);
+    label(c,'سخّان',72,cy-42,MUT,12.5);
+    /* anode target */
+    const ax=W-96;
+    c.fillStyle='#94a3b8';c.beginPath();
+    c.moveTo(ax,cy-40);c.lineTo(ax+34,cy-14);c.lineTo(ax+34,cy+40);c.lineTo(ax,cy+40);c.closePath();c.fill();
+    c.strokeStyle=IVORY;c.lineWidth=2;c.stroke();
+    label(c,'هدف +',ax+17,cy+56,IVORY,13.5);
+    label(c,'V = '+s.V+' kV',W/2,cy+56,GOLD,14);
+    /* electrons: count ∝ mA, speed ∝ V */
+    const nE=2+Math.round(s.mA*.6), sp=.00018+s.V*.000004;
+    for(let i=0;i<nE;i++){
+      const ph=((t*sp+i/nE)%1+1)%1;
+      electron(c,102+ph*(ax-112),cy+((i*29%7)-3)*7,7);
+    }
+    /* X-ray photons out */
+    for(let i=0;i<4;i++){
+      const ph=((t*.0004+i/4)%1+1)%1;
+      photon(c,ax+20+ph*34,cy-46-ph*22,VIOLET,1,.85);
+    }
+    label(c,'أشعة X ←',ax+8,192,VIOLET,13.5);
+    /* spectrum */
+    const gx=44,gy=H-32,gw=W-96,gh=72;
+    axes(c,gx,gy,gw,gh,'λ','الشدة');
+    const lamMin=CALC.xrayLamMinNm(s.V), lamMax=.14;
+    const X=l=>gx+Math.min(1,l/lamMax)*gw;
+    const amp=.45+s.mA/20*.5;
+    c.strokeStyle=VIOLET;c.lineWidth=3;c.lineJoin='round';c.beginPath();
+    for(let i=0;i<=60;i++){
+      const l=lamMin+(lamMax-lamMin)*i/60;
+      const shape=(Math.exp(-Math.pow((l-lamMin*2.1)/(lamMin*1.5),2))*.95)*(1-Math.exp(-(l-lamMin)/(lamMin*.7)));
+      const x=X(l),y=gy-Math.min(1,shape*amp)*gh;
+      i?c.lineTo(x,y):c.moveTo(X(lamMin),gy),c.lineTo(x,y);
+    }
+    c.stroke();
+    /* characteristic peak (fixed by target) */
+    const pk=.072;
+    if(pk>lamMin){c.strokeStyle=PINK;c.lineWidth=3;c.beginPath();
+      c.moveTo(X(pk),gy);c.lineTo(X(pk),gy-gh*.82);c.stroke();
+      label(c,'خط مميز',X(pk),gy-gh*.82-12,PINK,12);}
+    c.setLineDash([4,5]);c.strokeStyle=GOLD;c.lineWidth=2;
+    c.beginPath();c.moveTo(X(lamMin),gy);c.lineTo(X(lamMin),gy-gh);c.stroke();c.setLineDash([]);
+    label(c,'λmin',X(lamMin),gy+14,GOLD,12.5);
+  }},
+{ id:'diode', chip:'الدايود',
+  title:'الوصلة الثنائية (الدايود)',
+  idea:'حتة سيليكون <b>P</b> لازقة في حتة <b>N</b>. التوصيل الأمامي بيضيّق منطقة الاستنزاف والتيار يعدّي، والتوصيل العكسي بيوسّعها ويقفل الطريق.',
+  tag:'أمامي يوصّل • عكسي يقفل',
+  formula:'V &gt; 0.7 V ⇒ I ↑↑ &nbsp;•&nbsp; V &lt; 0 ⇒ I ≈ 0',
+  sliders:[
+    {k:'V',lab:'جهد الانحياز',sym:'V',unit:'V',min:-6,max:1.5,step:.1,val:.8,fmt:v=>trimNum(v,1)}],
+  toggles:[{k:'mode',opts:[{v:1,t:'انحياز أمامي',sets:{V:.8}},{v:-1,t:'انحياز عكسي',sets:{V:-3}}],val:1}],
+  compute:s=>CALC.diodeMA(s.V),
+  resultHTML:s=>{const I=CALC.diodeMA(s.V);
+    return Math.abs(I)<0.01?trimNum(I,3):trimNum(I,Math.abs(I)<10?2:1);},
+  subs:s=>s.V>=0
+    ? `انحياز <b>أمامي</b> ${trimNum(s.V,1)} V &nbsp;•&nbsp; ${s.V<0.6?'لسه تحت جهد الحاجز (≈0.7 V للسيليكون)':'عدّينا جهد الحاجز، التيار بيزيد بسرعة'}`
+    : `انحياز <b>عكسي</b> ${trimNum(Math.abs(s.V),1)} V &nbsp;•&nbsp; ${s.V<=-5?'انهيار عكسي! التيار بيقفز':'تيار تشبع عكسي صغير جدًا (حاملات أقلية)'}`,
+  unit:'مللي أمبير (mA) — تقريبي لدايود سيليكون',
+  friendly:s=>s.V>=0.6?'منطقة الاستنزاف ضاقت… التيار ماشي':(s.V<0?'منطقة الاستنزاف وسعت… الطريق مقفول':'منطقة الاستنزاف لسه حاجز'),
+  why:'عند الوصلة بتتكوّن <b>منطقة استنزاف</b> فاضية من الحاملات الحرة، وبتعمل حاجز جهد (≈0.7 V للسيليكون). الانحياز <b>الأمامي</b> (P مع الموجب) بيقلل الحاجز ويضيّق المنطقة فالثقوب والإلكترونات تعدّي والتيار يكبر بسرعة. الانحياز <b>العكسي</b> بيزوّد الحاجز ويوسّع المنطقة، فمفيش غير تيار تشبع صغير جدًا من حاملات الأقلية.',
+  trap:'التيار العكسي <b>مش صفر تمامًا</b>، فيه تيار تشبع صغير ثابت تقريبًا. ولو الجهد العكسي كبر عن حد الانهيار، التيار بيقفز فجأة — وده ممكن يبوّظ الدايود العادي.',
+  draw(c,W,H,t,s){
+    const y0=52,y1=168,mid=W/2;
+    const dep=s.V>=0?Math.max(10,44-s.V*42):Math.min(112,44+Math.abs(s.V)*15);
+    /* P and N blocks */
+    c.fillStyle='rgba(248,113,113,.20)';c.beginPath();c.roundRect(30,y0,mid-30-dep/2,y1-y0,12);c.fill();
+    c.strokeStyle='rgba(248,113,113,.6)';c.lineWidth=2;c.stroke();
+    c.fillStyle='rgba(147,197,253,.20)';c.beginPath();c.roundRect(mid+dep/2,y0,W-30-mid-dep/2,y1-y0,12);c.fill();
+    c.strokeStyle='rgba(147,197,253,.6)';c.stroke();
+    /* depletion */
+    c.fillStyle='rgba(243,218,143,.13)';c.fillRect(mid-dep/2,y0,dep,y1-y0);
+    c.setLineDash([5,5]);c.strokeStyle=GOLD2;c.lineWidth=1.8;
+    c.strokeRect(mid-dep/2,y0,dep,y1-y0);c.setLineDash([]);
+    label(c,'P',64,y0+20,RED,20,'center',900);
+    label(c,'N',W-64,y0+20,BLUE,20,'center',900);
+    label(c,'منطقة الاستنزاف',mid,y1+18,GOLD,13.5);
+    /* battery polarity */
+    label(c,s.V>=0?'+':'−',52,y0-18,RED,22,'center',900);
+    label(c,s.V>=0?'−':'+',W-52,y0-18,BLUE,22,'center',900);
+    label(c,trimNum(s.V,1)+' V',mid,y0-18,GOLD,15);
+    /* carriers */
+    const I=CALC.diodeMA(s.V), flowing=Math.abs(I)>0.05;
+    const dir=s.V>=0?1:-1, sp=flowing?.0003+Math.min(.0006,Math.abs(I)*.00001):.00004;
+    for(let i=0;i<7;i++){ /* holes in P */
+      const ph=((t*sp*dir+i/7)%1+1)%1;
+      const x=44+ph*(mid-58), y=y0+34+((i*41)%72);
+      c.strokeStyle=RED;c.lineWidth=2.6;c.beginPath();c.arc(x,y,8,0,7);c.stroke();
+      label(c,'+',x,y-1,RED,13,'center',900);
+    }
+    for(let i=0;i<7;i++){ /* electrons in N */
+      const ph=((t*sp*dir+i/7+.13)%1+1)%1;
+      const x=W-44-ph*(mid-58), y=y0+34+((i*53)%72);
+      electron(c,x,y,8);
+    }
+    if(!flowing&&s.V<0)label(c,'الحاملات بتتبعد عن الوصلة',mid,y0+34,MUT,13);
+    /* I-V curve */
+    const gx=W/2-8,gy=H-34,gw=W/2-52,gh=78,ox=gx+gw*.62;
+    c.strokeStyle='rgba(167,182,212,.65)';c.lineWidth=2;c.lineCap='round';
+    c.beginPath();c.moveTo(gx,gy);c.lineTo(gx+gw,gy);c.moveTo(ox,gy);c.lineTo(ox,gy-gh);c.stroke();
+    label(c,'V',gx+gw,gy+13,MUT,12,'right');label(c,'I',ox+5,gy-gh,MUT,12,'left');
+    const X=v=>v>=0?ox+v/1.5*(gw*.38):ox+v/6*(gw*.62), Y=i=>gy-Math.max(-.18,Math.min(1,i/60))*gh;
+    c.strokeStyle=GREEN;c.lineWidth=3;c.lineJoin='round';c.beginPath();
+    for(let v=-6;v<=1.5;v+=.1){const x=X(v),y=Y(CALC.diodeMA(v));v===-6?c.moveTo(x,y):c.lineTo(x,y);}
+    c.stroke();
+    c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=10;
+    c.beginPath();c.arc(X(s.V),Y(I),6,0,7);c.fill();c.shadowBlur=0;
+    label(c,'0.7',X(.7),gy+13,MUT,11.5);
+    label(c,'منحنى I–V',64,gy-24,MUT,13.5);
+  }},
+
+{ id:'laser', chip:'الليزر',
+  title:'الليزر والانبعاث المستحث',
+  idea:'لو خلّينا أغلب الذرات في المستوى المثار (<b>انقلاب إسكاني</b>)، فوتون واحد يقدر يستحث ذرة تطلّع فوتون <b>نسخة طبق الأصل</b> منه… وتتضاعف الفوتونات في شعاع واحد متماسك.',
+  tag:'فوتون يستحث فوتونًا مطابقًا',
+  formula:'E<sub>ph</sub> = <span class="fr"><span class="t">hc</span><span class="b">λ</span></span> &nbsp;•&nbsp; ΔE = E<sub>2</sub> − E<sub>1</sub>',
+  sliders:[
+    {k:'lam',lab:'الطول الموجي لليزر',sym:'λ',unit:'nm',min:380,max:1100,step:1,val:633,fmt:v=>v}],
+  toggles:[
+    {k:'pump',opts:[{v:0,t:'الضخ مطفي'},{v:1,t:'الضخ شغال (انقلاب إسكاني)'}],val:1},
+    {k:'kind',cls:'presets',opts:[
+      {v:1,t:'هيليوم-نيون 633',sets:{lam:633}},{v:2,t:'ياقوت 694',sets:{lam:694}},
+      {v:3,t:'Nd:YAG 1064',sets:{lam:1064}},{v:4,t:'أخضر 532',sets:{lam:532}}],val:1}],
+  compute:s=>CALC.photonEV(s.lam),
+  resultHTML:s=>trimNum(CALC.photonEV(s.lam),2),
+  subs:s=>`E = 1240.8 ÷ <b>${s.lam}</b> &nbsp;•&nbsp; f = <b>${sciText(CALC.freq(s.lam))} Hz</b>`,
+  unit:'إلكترون فولت (eV) — طاقة فوتون الليزر',
+  friendly:s=>s.pump?'الانقلاب الإسكاني حاصل… الشعاع بيتبني ويتضخم':'من غير ضخ مفيش انقلاب، والامتصاص بيغلب',
+  why:'الليزر محتاج 3 حاجات: <b>ضخ</b> يرفع الذرات لمستوى مثار (غالبًا شبه مستقر)، و<b>انقلاب إسكاني</b> يعني المثارين أكتر من اللي في الأرضي، و<b>تجويف</b> بمرايتين يخلّي الفوتونات تعدّي رايحة جاية وتستحث انبعاثات أكتر. الفوتون المستحث بيبقى <b>نفس الطاقة والاتجاه والطور</b>، فالشعاع متماسك ومركّز وأحادي اللون تقريبًا.',
+  trap:'الانبعاث <b>التلقائي</b> بيطلع فوتونات في اتجاهات وأطوار عشوائية (زي اللمبة)، أما <b>المستحث</b> فبيعمل نسخة مطابقة. ومن غير انقلاب إسكاني، الامتصاص هيبقى أكتر من الانبعاث ومفيش ليزر.',
+  draw(c,W,H,t,s){
+    const col=lamColor(s.lam), on=s.pump===1;
+    /* cavity mirrors */
+    c.fillStyle='#94a3b8';c.beginPath();c.roundRect(26,64,12,150,5);c.fill();
+    c.fillStyle='rgba(148,163,184,.55)';c.beginPath();c.roundRect(W-64,64,12,150,5);c.fill();
+    label(c,'مرآة',32,232,MUT,12);label(c,'مرآة نصف',W-58,232,MUT,12);
+    label(c,'شبه عاكسة',W-58,248,MUT,12);
+    /* atoms: two levels */
+    const yG=182,yE=96;
+    c.setLineDash([5,6]);c.strokeStyle='rgba(167,182,212,.5)';c.lineWidth=1.8;
+    c.beginPath();c.moveTo(48,yG);c.lineTo(W-74,yG);c.moveTo(48,yE);c.lineTo(W-74,yE);c.stroke();c.setLineDash([]);
+    label(c,'مثار E₂',64,yE-16,PINK,12.5,'left');
+    label(c,'أرضي E₁',64,yG+18,MUT,12.5,'left');
+    const nA=9;
+    for(let i=0;i<nA;i++){
+      const x=66+i*(W-150)/(nA-1);
+      const excited=on?(i%4!==0):(i%4===0);
+      const bob=Math.sin(t*.004+i*1.7)*3;
+      const y=(excited?yE:yG)+bob;
+      c.fillStyle=excited?PINK:'#64748b';
+      c.shadowColor=excited?PINK:'transparent';c.shadowBlur=excited?13:0;
+      c.beginPath();c.arc(x,y,9,0,7);c.fill();c.shadowBlur=0;
+      if(on&&i%3===0)arrow(c,x,yG-14,x,yE+16,'rgba(250,204,21,.75)',2.4);
+    }
+    if(on)label(c,'ضخ',W-96,yG-8,'#facc15',13);
+    /* beam / spontaneous */
+    if(on){
+      const cy=(yG+yE)/2;
+      const g=c.createLinearGradient(38,0,W,0);
+      g.addColorStop(0,'transparent');g.addColorStop(.25,col);g.addColorStop(1,col);
+      c.strokeStyle=g;c.lineWidth=5;c.lineCap='round';
+      c.shadowColor=col;c.shadowBlur=16;
+      c.beginPath();c.moveTo(40,cy);c.lineTo(W-8,cy);c.stroke();c.shadowBlur=0;
+      for(let i=0;i<5;i++){
+        const ph=((t*.00045+i/5)%1+1)%1;
+        photon(c,52+ph*(W-110),cy,col,1,.9);
+      }
+      arrow(c,W-34,cy,W-8,cy,col,3.6);
+      label(c,'شعاع ليزر متماسك λ = '+s.lam+' nm',W/2,34,col,15);
+    }else{
+      for(let i=0;i<4;i++){
+        const a=i*1.9+.6, ph=((t*.0003+i/4)%1+1)%1;
+        const x=W/2+Math.cos(a)*ph*110, y=140+Math.sin(a)*ph*74;
+        photon(c,x,y,'rgba(167,182,212,.85)',Math.cos(a)>=0?1:-1,.8);
+      }
+      label(c,'انبعاث تلقائي عشوائي — مفيش شعاع',W/2,34,MUT,15);
+    }
+    label(c,on?'المثارين أكتر من الأرضيين: انقلاب إسكاني':'الأرضيين أكتر: الامتصاص بيغلب',
+      W/2,H-26,on?GREEN:RED,14.5);
+  }}
+];
+
+/* ---------- state + render ---------- */
+const state={};EXPS.forEach(e=>{state[e.id]={};
+  e.sliders.forEach(sl=>state[e.id][sl.k]=sl.val);
+  (e.toggles||[]).forEach(tg=>state[e.id][tg.k]=tg.val);});
+let active=0,guess=false;
+const chipsEl=document.getElementById('chips'),panel=document.getElementById('panel');
+EXPS.forEach((e,i)=>{
+  const b=document.createElement('button');b.className='chip'+(i===0?' on':'');
+  b.innerHTML='<span class="num">'+(i+1)+'</span>'+e.chip;
+  b.onclick=()=>{if(active!==i){active=i;guess=false;render();
+    b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});}};
+  chipsEl.appendChild(b);
+});
+let canvas,ctx,cw=0,ch=330;
+function render(){
+  [...chipsEl.children].forEach((b,i)=>b.classList.toggle('on',i===active));
+  const e=EXPS[active],s=state[e.id];
+  let controls='';
+  e.sliders.forEach(sl=>{
+    controls+=`<div class="ctl">
+      <div class="ctl-head"><label>${sl.lab} <span class="sym">${sl.sym}</span></label>
+      <span class="val" id="val-${sl.k}"></span></div>
+      <input type="range" id="sl-${sl.k}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${s[sl.k]}" aria-label="${sl.lab}">
+      <div class="ends"><span>${sl.fmt(sl.min)} ${sl.unit}</span><span>${sl.fmt(sl.max)} ${sl.unit}</span></div>
+    </div>`;
+  });
+  (e.toggles||[]).forEach((tg,ti)=>{
+    controls+=`<div class="seg ${tg.cls||''}" data-tg="${ti}">`+tg.opts.map(o=>
+      `<button data-v="${o.v}" class="${s[tg.k]===o.v?'on':''}">${o.t}</button>`).join('')+'</div>';
+  });
+  panel.innerHTML=`<div class="panel">
+    <h2 class="exp-title">${e.title}</h2>
+    <p class="exp-idea">${e.idea}</p>
+    <div class="stage"><span class="tag">${e.tag}</span><canvas id="cv"></canvas></div>
+    <div class="controls">${controls}</div>
+    <div class="law ${guess?'hidden-ans':''}" id="law">
+      <div class="cap">القانون والتعويض</div>
+      <div class="formula">${e.formula}</div>
+      <div class="subs" id="subs"></div>
+      <div class="result" id="result"></div>
+      <div class="result-unit" id="runit"></div>
+      <div class="friendly" id="friendly"></div>
+      <button class="guess-btn" id="guessBtn">${guess?'أظهر النتيجة':'خمّن الأول… وبعدين شوف النتيجة'}</button>
+    </div>
+    <div class="why"><h3>إيه اللي بيحصل هنا؟</h3><p>${e.why}</p>
+      <div class="trap"><b>فخ الامتحان:</b> ${e.trap}</div></div>
+  </div>`;
+  canvas=document.getElementById('cv');ctx=canvas.getContext('2d');sizeCanvas();
+  e.sliders.forEach(sl=>{
+    const inp=document.getElementById('sl-'+sl.k);
+    const paint=()=>inp.style.setProperty('--fill',((inp.value-sl.min)/(sl.max-sl.min)*100)+'%');
+    paint();
+    inp.addEventListener('input',()=>{s[sl.k]=parseFloat(inp.value);paint();updateTexts();});
+  });
+  (e.toggles||[]).forEach((tg,ti)=>{
+    const seg=panel.querySelector(`.seg[data-tg="${ti}"]`);
+    seg.querySelectorAll('button').forEach((b,bi)=>{
+      b.onclick=()=>{
+        const o=tg.opts[bi];s[tg.k]=o.v;
+        seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+        if(o.sets)Object.entries(o.sets).forEach(([k,v])=>{
+          s[k]=v;const inp=document.getElementById('sl-'+k);
+          if(inp){inp.value=v;inp.dispatchEvent(new Event('input'));}
+        });
+        updateTexts();
+      };
+    });
+  });
+  document.getElementById('guessBtn').onclick=ev=>{
+    guess=!guess;
+    document.getElementById('law').classList.toggle('hidden-ans',guess);
+    ev.target.textContent=guess?'أظهر النتيجة':'خمّن الأول… وبعدين شوف النتيجة';
+  };
+  updateTexts();
+}
+function updateTexts(){
+  const e=EXPS[active],s=state[e.id];
+  e.sliders.forEach(sl=>{
+    document.getElementById('val-'+sl.k).textContent=sl.fmt(s[sl.k])+(sl.unit?' '+sl.unit:'');
+  });
+  document.getElementById('subs').innerHTML=e.subs(s);
+  document.getElementById('result').innerHTML=e.resultHTML?e.resultHTML(s):sciHTML(e.compute(s));
+  document.getElementById('runit').textContent=e.unit;
+  document.getElementById('friendly').textContent=e.friendly?e.friendly(s):'';
+}
+function sizeCanvas(){
+  if(!canvas)return;
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  cw=r.width;ch=r.height;
+  canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',sizeCanvas);
+function loop(t){
+  if(ctx&&cw>0&&!document.hidden){
+    ctx.clearRect(0,0,cw,ch);
+    EXPS[active].draw(ctx,cw,ch,t,state[EXPS[active].id]);
+  }
+  requestAnimationFrame(loop);
+}
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
