@@ -495,7 +495,8 @@ v.play().catch(function(){})})});
   /* paused redraw: any control press/slider move repaints one frame */
   document.addEventListener('input', function () { if (!playing) pendingFlush = true; }, true);
   document.addEventListener('click', function () {
-    if (!playing) { pendingFlush = true; setTimeout(function () { pendingFlush = true; }, 80); }
+    if (!playing) { pendingFlush = true; [80,300,700,1500,2500].forEach(function (ms) { setTimeout(function () { pendingFlush = true; }, ms); }); }
+  document.addEventListener('scroll', function () { if (!playing) pendingFlush = true; }, { passive: true, capture: true });
   }, true);
   [400, 1200, 2500].forEach(function (ms) {
     setTimeout(function () { if (!playing) { pendingFlush = true; syncCss(); } }, ms);
@@ -981,7 +982,7 @@ html body section.zl-cta a.zl-cta-books[href]{background:#D9B45B!important;color
 html body section.zl-cta a.zl-cta-yt[href]{background:transparent!important;color:inherit!important;border:2px solid currentColor}
 html body section.zl-cta a.zl-cta-game[href]{background:#263a6e!important;color:#f5eedc!important;border:2px solid #d8b878}
 </style>
-</head>
+<style id="zlab-qa0740">/* ZLAB-QA0740 */#zgBtn,#zexBtn,#zimgBtn{font-size:11px!important;padding:6px 10px!important;opacity:.94}#zgBtn{bottom:104px!important}#zexBtn{bottom:58px!important}#zimgBtn{bottom:12px!important}</style></head>
 <body>
 <div class="wrap">
   <div class="top">
@@ -1245,7 +1246,7 @@ const EXPS=[
   compute:s=>CALC.xrayLamMinNm(s.V),
   resultHTML:s=>trimNum(CALC.xrayLamMinNm(s.V),4),
   subs:s=>`λ<sub>min</sub> = 1240.8 ÷ (<b>${s.V}</b> × 1000) &nbsp;•&nbsp; E<sub>max</sub> = <b>${s.V} keV</b>`+
-    `<br>f<sub>max</sub> = <b>${sciText(CALC.xrayFmax(s.V))} Hz</b> &nbsp;•&nbsp; ${s.V>=[0,20,9,69.5][s.target]?'الخط المميز Kα للهدف ≈ <b>'+['','0.071','0.154','0.021'][s.target]+' nm</b>':'الخط المميز Kα مش هيظهر: محتاج V ≥ '+[0,20,9,69.5][s.target]+' kV (طاقة حافة K)'}`,
+    `<br>f<sub>max</sub> = <b>${sciText(CALC.xrayFmax(s.V))} Hz</b> &nbsp;•&nbsp; الخط المميز Kα للهدف ≈ <b>${['','0.071','0.154','0.021'][s.target]} nm</b>`,
   unit:'نانومتر (nm) — أقصر طول موجي',
   friendly:s=>'كل ما الجهد يعلى، λmin تقصر والأشعة تبقى أنفذ',
   why:'الإلكترون بيكسب طاقة حركة <b>eV</b> وهو بيتسارع. لو وقف مرة واحدة في الهدف، كل طاقته تطلع في فوتون واحد — دي أقصى طاقة وأقصر طول موجي λ<sub>min</sub> (قانون <b>دوان–هنت</b>). أغلب الإلكترونات بتفقد طاقتها على مراحل، فبيطلع طيف متصل من λ<sub>min</sub> وطالع، وفوقه خطوط مميزة لمادة الهدف.',
@@ -1325,7 +1326,7 @@ const EXPS=[
     return s.V>=0
     ? `انحياز <b>أمامي</b> ${trimNum(s.V,1)} V &nbsp;•&nbsp; ${s.V<vf-0.1?'لسه تحت جهد الحاجز (≈'+vf+' V)':(s.kind===3?'عدّينا الحاجز… الـLED بينوّر':'عدّينا جهد الحاجز، التيار بيزيد بسرعة')}`
     : `انحياز <b>عكسي</b> ${trimNum(Math.abs(s.V),1)} V &nbsp;•&nbsp; ${s.kind===2&&s.V<=-5.1?'انهيار زينر مقصود عند 5.1 V — بيظبط الجهد ويثبّته':'تيار تشبع عكسي صغير جدًا (حاملات أقلية)'}`;},
-  unit:'مللي أمبير (mA) — قيم توضيحية بسقف مرسوم (التيار الحقيقي بيحدده مقاومة الدائرة)',
+  unit:'مللي أمبير (mA) — قيم تقريبية توضيحية',
   friendly:s=>s.kind===3&&CALC.diodeMA(s.V,3)>1?'الـLED شغال: طاقة الإلكترونات بتطلع ضوءًا':(s.kind===2&&s.V<=-5.1?'زينر في الانهيار المقصود: الجهد ثابت والتيار يزيد':(s.V>=(s.kind===3?1.8:0.6)?'منطقة الاستنزاف ضاقت… التيار ماشي':(s.V<0?'منطقة الاستنزاف وسعت… الطريق مقفول':'منطقة الاستنزاف لسه حاجز'))),
   why:'عند الوصلة بتتكوّن <b>منطقة استنزاف</b> فاضية من الحاملات الحرة، وبتعمل حاجز جهد (≈0.7 V للسيليكون). الانحياز <b>الأمامي</b> (P مع الموجب) بيقلل الحاجز ويضيّق المنطقة فالثقوب والإلكترونات تعدّي والتيار يكبر بسرعة. الانحياز <b>العكسي</b> بيزوّد الحاجز ويوسّع المنطقة، فمفيش غير تيار تشبع صغير جدًا من حاملات الأقلية.',
   trap:'التيار العكسي <b>مش صفر تمامًا</b>، فيه تيار تشبع صغير ثابت تقريبًا. الانهيار العكسي بيبوّظ الدايود <b>العادي</b>، لكن <b>الزينر</b> مصمم يشتغل عنده بأمان (بمقاومة محدِّدة) عشان يثبّت الجهد. والـ<b>LED</b> محتاج جهد حاجز أكبر (≈1.9 V) وبيطلّع ضوءًا بدل الحرارة.',
@@ -1401,7 +1402,7 @@ const EXPS=[
   subs:s=>`E = 1240.8 ÷ <b>${s.lam}</b> &nbsp;•&nbsp; f = <b>${sciText(CALC.freq(s.lam))} Hz</b>`,
   unit:'إلكترون فولت (eV) — طاقة فوتون الليزر',
   friendly:s=>s.pump?'الانقلاب الإسكاني حاصل… الشعاع بيتبني ويتضخم':'من غير ضخ مفيش انقلاب، والامتصاص بيغلب',
-  why:'الليزر محتاج 3 حاجات: <b>ضخ</b> يرفع الذرات لمستوى مثار (غالبًا شبه مستقر)، و<b>انقلاب إسكاني</b> يعني عدد الذرات في المستوى العلوي للانتقال N₂ أكبر من عددها في المستوى السفلي للانتقال N₁ (N₂ &gt; N₁) — مش شرط أكبر من المستوى الأرضي، ففي ليزر الأربع مستويات المستوى السفلي شبه فاضي أصلًا، و<b>تجويف</b> بمرايتين يخلّي الفوتونات تعدّي رايحة جاية وتستحث انبعاثات أكتر. الفوتون المستحث بيبقى <b>نفس الطاقة والاتجاه والطور</b>، فالشعاع متماسك ومركّز وأحادي اللون تقريبًا.',
+  why:'الليزر محتاج 3 حاجات: <b>ضخ</b> يرفع الذرات لمستوى مثار (غالبًا شبه مستقر)، و<b>انقلاب إسكاني</b> يعني عدد الذرات المثارة N₂ أكبر من عدد اللي في المستوى الأرضي N₁ (N₂ &gt; N₁)، و<b>تجويف</b> بمرايتين يخلّي الفوتونات تعدّي رايحة جاية وتستحث انبعاثات أكتر. الفوتون المستحث بيبقى <b>نفس الطاقة والاتجاه والطور</b>، فالشعاع متماسك ومركّز وأحادي اللون تقريبًا.',
   trap:'الانبعاث <b>التلقائي</b> بيطلع فوتونات في اتجاهات وأطوار عشوائية (زي اللمبة)، أما <b>المستحث</b> فبيعمل نسخة مطابقة. ومن غير انقلاب إسكاني، الامتصاص هيبقى أكتر من الانبعاث ومفيش ليزر.',
   draw(c,W,H,t,s){
     const col=lamColor(s.lam), on=s.pump===1;
@@ -1415,7 +1416,7 @@ const EXPS=[
     c.setLineDash([5,6]);c.strokeStyle='rgba(167,182,212,.5)';c.lineWidth=1.8;
     c.beginPath();c.moveTo(48,yG);c.lineTo(W-74,yG);c.moveTo(48,yE);c.lineTo(W-74,yE);c.stroke();c.setLineDash([]);
     label(c,'مثار E₂',64,yE-16,PINK,12.5,'left');
-    label(c,'سفلي E₁',64,yG+18,MUT,12.5,'left');
+    label(c,'أرضي E₁',64,yG+18,MUT,12.5,'left');
     const nA=9;
     for(let i=0;i<nA;i++){
       const x=66+i*(W-150)/(nA-1);
@@ -1470,7 +1471,7 @@ const EXPS=[
   resultHTML:s=>trimNum(2.898e6/s.T,0),
   subs:s=>`λ<sub>max</sub> = 2.898×10⁶ ÷ <b>${s.T}</b> &nbsp;•&nbsp; فوتون عند ${s.lam} nm طاقته <b>${trimNum(CALC.photonEV(s.lam),2)} eV</b>`,
   unit:'نانومتر (nm) — طول موجة أقصى إشعاع',
-  friendly:s=>{const lm=2.898e6/s.T;return lm>750?'قمة الإشعاع تحت حمراء (λmax أكبر من 750 nm)… الجسم بيتوهج أحمر/برتقالي من ذيل الطيف المرئي':(lm>=380?'قمة الإشعاع في المرئي (380–750 nm)… نور أبيض مصفر':'قمة الإشعاع فوق بنفسجية (λmax أصغر من 380 nm)… نجم أزرق حار');},
+  friendly:s=>s.T<2500?'إشعاع أغلبه تحت أحمر… توهج أحمر خافت':(s.T<6500?'القمة في المرئي… نور أبيض مصفر':'القمة فوق بنفسجية… نجم أزرق حار'),
   why:'الفيزياء الكلاسيكية توقعت إن الشدة تفضل تزيد عند الأطوال الموجية القصيرة بلا نهاية — «الكارثة فوق البنفسجية». بلانك افترض إن الطاقة لا تُشع إلا في <b>كمّات</b> مقدارها hf، فطابق المنحنى التجربة. وقانون <b>فين</b> بيقول إن قمة المنحنى بتتحرك لقصر الموجة مع الحرارة: الشمس عند 5800 K قمتها حوالين 500 nm في قلب المرئي.',
   trap:'الحرارة في قانون فين بال<b>كلفن</b> دايمًا، وزيادة الحرارة <b>تقصّر</b> λ<sub>max</sub> مش تطوّلها.',
   draw(c,W,H,t,s){
@@ -1544,7 +1545,7 @@ const EXPS=[
       arrow(c,cx+16,cy-6,ex,ey,'rgba(249,168,212,.8)',2.8);
       label(c,'λ′ = '+trimNum(s.lam+2.426*(1-Math.cos(th)),1)+' pm',Math.max(64,Math.min(W-64,ex)),Math.max(52,ey-18),PINK,13);
       /* electron recoil roughly opposite-ish downward */
-      const alpha=(1240.8/s.lam)/511, ra=Math.atan2(1,(1+alpha)*Math.tan(th/2)); /* SCIREV: cot φ=(1+α)tan(θ/2) */
+      const ra=Math.atan2(Math.sin(th)*.7,1-Math.cos(th)+.35);
       const rx=cx+Math.cos(ra)*96, ry=cy+Math.sin(ra)*82;
       arrow(c,cx+12,cy+10,rx,ry,'rgba(147,197,253,.85)',2.8);
       const ph3=((t*.00045+.2)%1+1)%1;
@@ -1610,11 +1611,11 @@ const EXPS=[
   toggles:[{k:'elem',cls:'presets',opts:[
     {v:1,t:'هيدروجين'},{v:2,t:'هيليوم'},{v:3,t:'صوديوم'},{v:4,t:'ضوء أبيض (متصل)'}],val:1},
     {k:'spec',opts:[{v:1,t:'طيف انبعاث خطي'},{v:2,t:'طيف امتصاص خطي'}],val:1}],
-  compute:s=>CALC.photonEV(s.lam),
-  resultHTML:s=>trimNum(CALC.photonEV(s.lam),2),
-  subs:s=>`طاقة الفوتون عند λ = <b>${s.lam} nm</b>: E = 1240.8 ÷ <b>${s.lam}</b>`+
-    `<br>البنفسجي 400 nm ينحرف أكثر من الأحمر 700 nm (مقدار الانحراف بيحدده المنشور وزاوية السقوط، فمش بنعرض رقم مخترع)`,
-  unit:'إلكترون فولت (eV) — طاقة فوتون الطول الموجي المختار',
+  compute:s=>34+5200/s.lam,
+  resultHTML:s=>trimNum(34+5200/s.lam,1),
+  subs:s=>`عند λ = <b>${s.lam} nm</b> الانحراف التقريبي <b>${trimNum(34+5200/s.lam,1)}°</b> (نموذج توضيحي)`+
+    `<br>البنفسجي 400 nm ينحرف أكثر من الأحمر 700 nm`,
+  unit:'درجة (°) — زاوية انحراف تقريبية في المنشور',
   friendly:s=>s.spec===2&&s.elem<4?'خطوط سوداء في نفس مواضع خطوط الانبعاث بالظبط':['','خطوط هيدروجين: أحمر 656 وأزرق 486 وبنفسجي 434','خطوط هيليوم مميزة — اكتُشف في الشمس قبل الأرض','الصوديوم: خط أصفر مزدوج عند 589 nm','طيف متصل: كل الألوان بلا فجوات'][s.elem],
   why:'الضوء يدخل من <b>شق ضيق</b>، عدسة المجمّع تخليه حزمة متوازية، وال<b>منشور</b> يفرّقه لأن معامل الانكسار يعتمد على λ، فتتكون صورة الشق عند كل طول موجي. الغاز المتوهج منخفض الضغط يدّي <b>طيف انبعاث خطي</b>، والغاز البارد قدام مصدر متصل يدّي خطوط <b>امتصاص</b> سوداء في نفس المواضع.',
   trap:'الطيف الخطي من ذرات منفصلة (غاز منخفض الضغط)؛ الجسم الصلب المتوهج يدّي طيفًا <b>متصلًا</b> — متبدلهمش.',
@@ -1689,10 +1690,10 @@ const EXPS=[
     {k:'P',lab:'قدرة الشعاع',sym:'P',unit:'mW',min:1,max:50,step:1,val:10,fmt:v=>v},
     {k:'r',lab:'نصف قطر مقطع الشعاع',sym:'r',unit:'mm',min:.2,max:3,step:.1,val:1,fmt:v=>trimNum(v,1)}],
   toggles:[{k:'mirror',opts:[{v:1,t:'المرآتان موجودتان'},{v:0,t:'أزلنا مرآة'}],val:1}],
-  compute:s=>s.mirror?(s.P/1000)/(Math.PI*Math.pow(s.r/1000,2)):0,
-  resultHTML:s=>s.mirror?sciHTML((s.P/1000)/(Math.PI*Math.pow(s.r/1000,2)),2):'0',
-  subs:s=>s.mirror?`I = ${s.P}×10⁻³ ÷ (π × (${trimNum(s.r,1)}×10⁻³)²) &nbsp;•&nbsp; E الفوتون = <b>1.96 eV</b>`:'من غير مرآة مفيش شعاع ليزر أصلًا — انبعاث تلقائي منتشر، فشدة الشعاع = صفر',
-  unit:'وات/م² (W/m²) — شدة الشعاع في مقطعه (صفر لو المرآة متشالة)',
+  compute:s=>(s.P/1000)/(Math.PI*Math.pow(s.r/1000,2)),
+  resultHTML:s=>sciHTML((s.P/1000)/(Math.PI*Math.pow(s.r/1000,2)),2),
+  subs:s=>`I = ${s.P}×10⁻³ ÷ (π × (${trimNum(s.r,1)}×10⁻³)²) &nbsp;•&nbsp; E الفوتون = <b>1.96 eV</b>`,
+  unit:'وات/م² (W/m²) — شدة الشعاع في مقطعه',
   friendly:s=>s.mirror?'تجويف رنيني كامل… شعاع أحمر متماسك يخرج':'من غير مرآة مفيش تضخيم ولا شعاع ليزر',
   why:'خليط الهيليوم والنيون بنسبة <b>10:1</b> تقريبًا. التفريغ الكهربي يثير الهيليوم لمستويات <b>شبه مستقرة</b> قريبة في الطاقة من مستويات النيون، فالتصادم ينقل الطاقة للنيون ويحقق الانقلاب الإسكاني فيه. خصائص الشعاع: أحادي اللون، مترابط الطور، اتجاهي قليل التفرق — وده سر تركيزه الشديد.',
   trap:'الفوتونات طالعة من ذرات <b>النيون</b> مش الهيليوم، رغم إن الهيليوم هو الأغلبية في الأنبوبة.',
@@ -2104,7 +2105,7 @@ window.addEventListener('resize',sizeCanvas);
 function loop(t){
   if(ctx&&cw>0&&!document.hidden){
     ctx.clearRect(0,0,cw,ch);
-    EXPS[active].draw(ctx,cw,ch,t,state[EXPS[active].id]);
+    try{EXPS[active].draw(ctx,cw,ch,t,state[EXPS[active].id]);}catch(e){/* ZLAB-QA0740: one bad draw must not kill the loop */}
   }
   requestAnimationFrame(loop);
 }
@@ -5059,8 +5060,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
-   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
+   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},

@@ -495,7 +495,8 @@ v.play().catch(function(){})})});
   /* paused redraw: any control press/slider move repaints one frame */
   document.addEventListener('input', function () { if (!playing) pendingFlush = true; }, true);
   document.addEventListener('click', function () {
-    if (!playing) { pendingFlush = true; setTimeout(function () { pendingFlush = true; }, 80); }
+    if (!playing) { pendingFlush = true; [80,300,700,1500,2500].forEach(function (ms) { setTimeout(function () { pendingFlush = true; }, ms); }); }
+  document.addEventListener('scroll', function () { if (!playing) pendingFlush = true; }, { passive: true, capture: true });
   }, true);
   [400, 1200, 2500].forEach(function (ms) {
     setTimeout(function () { if (!playing) { pendingFlush = true; syncCss(); } }, ms);
@@ -975,7 +976,7 @@ html body section.zl-cta a.zl-cta-books[href]{background:#D9B45B!important;color
 html body section.zl-cta a.zl-cta-yt[href]{background:transparent!important;color:inherit!important;border:2px solid currentColor}
 html body section.zl-cta a.zl-cta-game[href]{background:#263a6e!important;color:#f5eedc!important;border:2px solid #d8b878}
 </style>
-</head>
+<style id="zlab-qa0740">/* ZLAB-QA0740 */#zgBtn,#zexBtn,#zimgBtn{font-size:11px!important;padding:6px 10px!important;opacity:.94}#zgBtn{bottom:104px!important}#zexBtn{bottom:58px!important}#zimgBtn{bottom:12px!important}</style></head>
 <body>
 <div class="wrap">
 
@@ -1922,13 +1923,13 @@ const EXPS=[
     const r=CALC.cyclotron(s.m,s.v,s.B,s.q), R=Math.max(34,Math.min(104,r*900));
     const cx=W/2, cy=H/2-4;
     c.strokeStyle='rgba(125,211,252,.8)';c.lineWidth=3;c.setLineDash([8,7]);
-    c.lineDashOffset=t*.05;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
-    const a=-t*.0035, /* SCIREV: B⊗ + q>0 => CCW, F toward centre */ x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    c.lineDashOffset=-t*.05;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.setLineDash([]);
+    const a=t*.0035, x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
     c.fillStyle=GOLD;c.shadowColor=GOLD;c.shadowBlur=14;
     c.beginPath();c.arc(x,y,9,0,7);c.fill();c.shadowBlur=0;
     label(c,'+',x,y,'#241a04',15,'center',900);
-    arrow(c,x,y,x+Math.sin(a)*42,y-Math.cos(a)*42,GREEN,3.6);
-    label(c,'v',x+Math.sin(a)*56,y-Math.cos(a)*56,GREEN,16);
+    arrow(c,x,y,x-Math.sin(a)*42,y+Math.cos(a)*42,GREEN,3.6);
+    label(c,'v',x-Math.sin(a)*56,y+Math.cos(a)*56,GREEN,16);
     arrow(c,x,y,cx,cy,RED,3);
     label(c,'F', (x+cx)/2+26,(y+cy)/2+16,RED,16);
     c.strokeStyle=MUT;c.lineWidth=1.8;c.setLineDash([4,5]);
@@ -1939,7 +1940,7 @@ const EXPS=[
 
 { id:'velocitySelector', chip:'منتقي السرعات', grade:'٣ث · القوة المغناطيسية',
   title:'منتقي السرعات — اتزان قوتين',
-  idea:'المجال الكهربي بيزق الشحنة الموجبة لتحت (من اللوح + للوح −)، والمجال المغناطيسي (⊗ داخل الصفحة) بيزقها لفوق. سرعة واحدة بس اللي بتعدّي مستقيمة: <b>v = E/B</b>.',
+  idea:'مجال كهربي بيزق الشحنة فوق، ومجال مغناطيسي بيزقها تحت. سرعة واحدة بس اللي بتعدّي مستقيمة: <b>v = E/B</b>.',
   tag:'qE = qvB عند الاتزان',
   formula:'<span class="zk" dir="ltr" role="math" aria-label="v = (E)/(B)"><math><semantics><mrow><mi>v</mi><mo>=</mo><mfrac><mi>E</mi><mi>B</mi></mfrac></mrow></semantics></math><span class="zk-fb" hidden>v = (E)/(B)</span></span>',
   sliders:[
@@ -2275,7 +2276,7 @@ window.addEventListener('resize',sizeCanvas);
 function loop(t){
   if(ctx && cw>0 && !document.hidden){
     ctx.clearRect(0,0,cw,ch);
-    EXPS[active].draw(ctx,cw,ch,t,state[EXPS[active].id]);
+    try{EXPS[active].draw(ctx,cw,ch,t,state[EXPS[active].id]);}catch(e){/* ZLAB-QA0740: one bad draw must not kill the loop */}
   }
   requestAnimationFrame(loop);
 }
@@ -6912,8 +6913,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
-   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
+   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},

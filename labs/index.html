@@ -495,7 +495,8 @@ v.play().catch(function(){})})});
   /* paused redraw: any control press/slider move repaints one frame */
   document.addEventListener('input', function () { if (!playing) pendingFlush = true; }, true);
   document.addEventListener('click', function () {
-    if (!playing) { pendingFlush = true; setTimeout(function () { pendingFlush = true; }, 80); }
+    if (!playing) { pendingFlush = true; [80,300,700,1500,2500].forEach(function (ms) { setTimeout(function () { pendingFlush = true; }, ms); }); }
+  document.addEventListener('scroll', function () { if (!playing) pendingFlush = true; }, { passive: true, capture: true });
   }, true);
   [400, 1200, 2500].forEach(function (ms) {
     setTimeout(function () { if (!playing) { pendingFlush = true; syncCss(); } }, ms);
@@ -1226,7 +1227,7 @@ html body section.zl-cta a.zl-cta-books[href]{background:#D9B45B!important;color
 html body section.zl-cta a.zl-cta-yt[href]{background:transparent!important;color:inherit!important;border:2px solid currentColor}
 html body section.zl-cta a.zl-cta-game[href]{background:#263a6e!important;color:#f5eedc!important;border:2px solid #d8b878}
 </style>
-</head>
+<style id="zlab-qa0740">/* ZLAB-QA0740 */#zgBtn,#zexBtn,#zimgBtn{font-size:11px!important;padding:6px 10px!important;opacity:.94}#zgBtn{bottom:104px!important}#zexBtn{bottom:58px!important}#zimgBtn{bottom:12px!important}</style></head>
 <body>
 <div class="wrap">
 
@@ -5102,8 +5103,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
-   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
+   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},

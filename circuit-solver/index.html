@@ -495,7 +495,8 @@ v.play().catch(function(){})})});
   /* paused redraw: any control press/slider move repaints one frame */
   document.addEventListener('input', function () { if (!playing) pendingFlush = true; }, true);
   document.addEventListener('click', function () {
-    if (!playing) { pendingFlush = true; setTimeout(function () { pendingFlush = true; }, 80); }
+    if (!playing) { pendingFlush = true; [80,300,700,1500,2500].forEach(function (ms) { setTimeout(function () { pendingFlush = true; }, ms); }); }
+  document.addEventListener('scroll', function () { if (!playing) pendingFlush = true; }, { passive: true, capture: true });
   }, true);
   [400, 1200, 2500].forEach(function (ms) {
     setTimeout(function () { if (!playing) { pendingFlush = true; syncCss(); } }, ms);
@@ -1303,7 +1304,7 @@ html body section.zl-cta a.zl-cta-books[href]{background:#D9B45B!important;color
 html body section.zl-cta a.zl-cta-yt[href]{background:transparent!important;color:inherit!important;border:2px solid currentColor}
 html body section.zl-cta a.zl-cta-game[href]{background:#263a6e!important;color:#f5eedc!important;border:2px solid #d8b878}
 </style>
-</head>
+<style id="zlab-qa0740">/* ZLAB-QA0740 */#zgBtn,#zexBtn,#zimgBtn{font-size:11px!important;padding:6px 10px!important;opacity:.94}#zgBtn{bottom:104px!important}#zexBtn{bottom:58px!important}#zimgBtn{bottom:12px!important}</style></head>
 <body>
 <header>
   <img src="data:image/webp;base64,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" alt="MR. Z KEY">
@@ -1504,7 +1505,6 @@ html body section.zl-cta a.zl-cta-game[href]{background:#263a6e!important;color:
 /* ================= منطق الحل (نقي — قابل للاختبار) ================= */
 var COLS=7, ROWS=5, GX=56, GY=55, MX=42, MY=40, BW=420, BH=300;
 function key(p){return p[0]+','+p[1];}
-function gcd(a,b){return b?gcd(b,a%b):a;}
 function fmt(n){ if(n===null||n===undefined||!isFinite(n)) return '∞';
   if(Math.abs(n)<5e-10)return '0';
   var d=(Math.abs(n)>0&&Math.abs(n)<0.005)?4:2, p=Math.pow(10,d);
@@ -1534,9 +1534,9 @@ function solveCircuit(comps){
   comps.filter(function(c){return c.type==='W';}).forEach(function(c){
     union(key(c.a),key(c.b));
     /* السلك المستقيم يوصل كل نقاط الشبكة اللي بيعدي عليها */
-    var ddx=c.b[0]-c.a[0],ddy=c.b[1]-c.a[1],gg=gcd(Math.abs(ddx),Math.abs(ddy));
-    for(var si=1;si<=gg;si++){var px=c.a[0]+ddx*si/gg,py=c.a[1]+ddy*si/gg;
-      find(px+','+py);union(key(c.a),px+','+py);} /* SCIREV: diagonal wire connects grid nodes it passes through */
+    var dx=Math.sign(c.b[0]-c.a[0]),dy=Math.sign(c.b[1]-c.a[1]);
+    if(dx===0||dy===0){var x=c.a[0],y=c.a[1];
+      while(x!==c.b[0]||y!==c.b[1]){x+=dx;y+=dy;find(x+','+y);union(key(c.a),x+','+y);}}
   });
   function grp(p){return find(key(p));}
   function isZeroSrc(c){return c.type==='A'||(c.type==='S'&&c.value)||(c.type==='F'&&!c.blown);}
@@ -1547,21 +1547,6 @@ function solveCircuit(comps){
     var ampShort=comps.some(function(c){return c.type==='A'&&((grp(c.a)===grp(bats[i].a)&&grp(c.b)===grp(bats[i].b))||(grp(c.b)===grp(bats[i].a)&&grp(c.a)===grp(bats[i].b)));});
     res.error=ampShort?'⚠️ فخ الأميتر! الأميتر المثالي مقاومته صفر، وتوصيله على التوازي مع البطارية يعمل قصر وتيار ضخم يحرق الأميتر. الأميتر دايمًا على التوالي في الفرع اللي عاوز تقيس تياره.'
       :'قصر! في سلك واصل طرفي البطارية ببعض مباشرة — احذف السلك ده قبل ما البطارية تزعل.';return res;} }
-  /* SCIREV: short via closed switch/fuse/ammeter (zero-resistance path, not a plain wire) */
-  for(i=0;i<bats.length;i++){
-    var adjZ={},prevZ={};
-    comps.filter(function(c){return c.type==='W'||isZeroSrc(c);}).forEach(function(c){
-      var ga=grp(c.a),gb=grp(c.b); if(ga===gb)return;
-      (adjZ[ga]=adjZ[ga]||[]).push({to:gb,c:c}); (adjZ[gb]=adjZ[gb]||[]).push({to:ga,c:c});});
-    var startZ=grp(bats[i].a),goalZ=grp(bats[i].b),queueZ=[startZ]; prevZ[startZ]=null;
-    while(queueZ.length){var curZ=queueZ.shift(); if(curZ===goalZ)break;
-      (adjZ[curZ]||[]).forEach(function(e){if(!(e.to in prevZ)){prevZ[e.to]={from:curZ,c:e.c};queueZ.push(e.to);}});}
-    if(goalZ in prevZ){var culprit=null,nodeZ=goalZ;
-      while(prevZ[nodeZ]){if(isZeroSrc(prevZ[nodeZ].c))culprit=prevZ[nodeZ].c;nodeZ=prevZ[nodeZ].from;}
-      var whatZ=culprit?(culprit.type==='S'?'مفتاح مغلق':(culprit.type==='F'?'فيوز':'أميتر')):'سلك';
-      res.error='⚠️ قصر! في '+whatZ+' عامل طريق صفر المقاومة بين طرفي البطارية — التيار هيبقى ضخمًا. افتح المفتاح/شيل العنصر ده أو وصّله على التوالي مع مقاومة.';
-      return res;}
-  }
   var ground=grp(bats[0].b);
   /* الجزء المتصل بالبطارية فقط */
   var adj={};
@@ -1625,7 +1610,7 @@ function solveCircuit(comps){
   var hasOpen=comps.some(function(c){return (c.type==='S'&&!c.value)||c.type==='VM'||c.type==='C'||(c.type==='F'&&c.blown);});
   res.openCircuit=Math.abs(res.batteryI)<1e-12&&hasOpen;
   if(Math.abs(res.batteryI)<1e-12&&!hasOpen){res.error='الدائرة مش مكتملة — التيار مش لاقي طريق يرجع بيه للبطارية. وصّل الطرف السايب بسلك أو مقاومة لحد الطرف التاني.';return res;}
-  res.req=res.openCircuit?Infinity:bats[0].value/Math.abs(res.batteryI)-(bats[0].r||0); /* SCIREV: external Req only, r excluded */
+  res.req=res.openCircuit?Infinity:bats[0].value/Math.abs(res.batteryI);
   /* قراءات المفاتيح والعدادات */
   res.switches=[];res.meters=[];
   comps.forEach(function(c,ci){
@@ -1653,7 +1638,7 @@ function solveCircuit(comps){
   }
   if(!res.reducible&&!res.openCircuit&&Math.abs(res.batteryI)>1e-12){
     var pTot=0;liveV.forEach(function(c,k){if(c.type==='V')pTot+=c.value*(-x[n+k]);});
-    res.req=Math.abs(pTot)/(res.batteryI*res.batteryI)-(bats[0].r||0);} /* SCIREV: E/I = Req + r */
+    res.req=Math.abs(pTot)/(res.batteryI*res.batteryI);}
   if(bats.length>1)res.req=null; /* أكتر من بطارية: مفيش مقاومة مكافئة واحدة */
   return res;
 }
@@ -8955,8 +8940,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
-   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
+   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},
