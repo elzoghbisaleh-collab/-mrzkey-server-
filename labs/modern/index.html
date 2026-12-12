@@ -1874,15 +1874,15 @@ const EXPS=[
     label(c,String(out),W-56,oy-1,out?'#241a04':MUT,17,'center',900);
     label(c,'الخرج',W-56,oy+38,out?GREEN:MUT,12.5);
     /* truth table mini */
-    const rows=[[0,0],[0,1],[1,0],[1,1]],tx=W/2-118,ty=H-64;
+    const rows=[[0,0],[0,1],[1,0],[1,1]],tx=Math.max(8,W/2-136),ty=H-64;
     label(c,'جدول التحقق'+(s.gate===3?' — B لا يؤثر في NOT':''),W/2,ty-16,MUT,12);
     rows.forEach(([a,b],i)=>{
       const o=[0,a&b,a|b,a?0:1,(a&b)?0:1,(a|b)?0:1,a^b][s.gate];
-      const hot=(a===A&&b===B),x=tx+i*62;
+      const hot=(a===A&&b===B),x=tx+i*57;
       c.fillStyle=hot?'rgba(217,180,91,.28)':'rgba(255,255,255,.05)';
       c.strokeStyle=hot?GOLD:'rgba(255,255,255,.14)';c.lineWidth=hot?2.2:1.4;
-      c.beginPath();c.roundRect(x,ty,54,42,10);c.fill();c.stroke();
-      label(c,a+','+b+'→'+o,x+27,ty+21,hot?GOLD:IVORY,13.5);});
+      c.beginPath();c.roundRect(x,ty,50,42,10);c.fill();c.stroke();
+      label(c,a+','+b+'→'+o,x+25,ty+21,hot?GOLD:IVORY,13.5);});
     label(c,'الصف الذهبي = حالتك الحالية',W/2,H-8,MUT,11.5);
   }}
 

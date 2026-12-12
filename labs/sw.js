@@ -5,7 +5,7 @@
    revalidation below also refreshes navigations on next visit). */
 'use strict';
 
-var VERSION = 'zlab-v10-counter';
+var VERSION = 'zlab-v11-qa0140';
 var CACHE = VERSION;
 
 var PRECACHE = [

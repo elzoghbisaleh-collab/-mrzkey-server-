@@ -1402,9 +1402,9 @@ const EXPS=[
   c.strokeRect(x0,y0-base,base,base);c.setLineDash([]);
   c.fillStyle='rgba(251,146,60,.30)';c.strokeStyle=ORANGE;c.lineWidth=3;
   c.fillRect(x0,y0-base*grow,base*grow,base*grow);c.strokeRect(x0,y0-base*grow,base*grow,base*grow);
-  label(c,'قبل',x0+base/2,y0+22,MUT,13);
+  label(c,'قبل',x0+base/2,y0-base-12,MUT,13);
   label(c,'ΔV = '+trimNum(3*s.alpha*1e-6*s.V0*s.dT,2)+' cm³',x0+base*grow+16,y0-base*grow/2,ORANGE,14,'left');
-  flame(c,W-58,H-52,t,1.1);label(c,'+'+s.dT+' °C',W-58,H-108,ORANGE,14);
+  flame(c,x0+base*grow+42,H-14,t,.85);label(c,'+'+s.dT+' °C',x0+base*grow+16,y0-base*grow/2+26,ORANGE,14,'left');
  }},
 
 {id:'calorimetry',chip:'كمية الحرارة',grade:'٢ث — كتاب الحرارة والموائع · كمية الحرارة',
@@ -1701,7 +1701,7 @@ const EXPS=[
   c.fillStyle='rgba(251,146,60,.45)';c.fillRect(cx1-21,y1,42,bot-y1);
   c.fillStyle='rgba(125,211,252,.45)';c.fillRect(cx2-21,y2,42,bot-y2);
   label(c,'h₁ = '+s.h1+' cm',cx1-34,(y1+bot)/2,ORANGE,13,'right');
-  label(c,'h₂ = '+trimNum(h2,1)+' cm',cx2+34,(y2+bot)/2,CYAN,13,'left');
+  label(c,'h₂ = '+trimNum(h2,1)+' cm',cx2,top-16,CYAN,13,'center');
   label(c,'سطح الفصل',W/2,bot+24,MUT,12.5);
  }},
 
