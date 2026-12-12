@@ -1087,7 +1087,9 @@ const EXPS=[
  why:'القوة المرجعة هي مركبة الوزن المماسية <b>mg sin θ</b>، وللزوايا الصغيرة sin θ ≈ θ فالحركة بتبقى توافقية بسيطة. عشان كده القانون فيه <b>L وg بس</b>: كتلة أكبر وزنها أكبر لكن قصورها أكبر بنفس النسبة فبيختصروا بعض.',
  trap:'القانون ده للزوايا <b>الصغيرة</b> بس (أقل من ~١٥° عمليًا)؛ عند الزوايا الكبيرة الزمن الحقيقي بيبقى أطول شوية. وكمان L هي المسافة ل<b>مركز</b> الكتلة مش لطرف الخيط.',
  draw(c,W,H,t,s){const q=CALC.pendulum(s.L,s.g),px=W/2,py=34;
-   const lenMax=Math.min(180,H-92),len=44+(s.L-.2)/2.8*(lenMax-44),ampR=s.amp*Math.PI/180;
+   const ampR=s.amp*Math.PI/180, /* ZLAB-QA1212-2140 bob stays on stage */
+     lenMax=Math.min(180,H-92,(W/2-26)/Math.max(Math.sin(ampR),.2)),
+     len=44+(s.L-.2)/2.8*(lenMax-44);
    const ang=ampR*Math.cos(2*Math.PI*(t/1000)/q.T);
    c.strokeStyle='rgba(167,182,212,.5)';c.lineWidth=2;c.setLineDash([4,6]);
    c.beginPath();c.moveTo(px,py);c.lineTo(px,py+len+14);c.stroke();c.setLineDash([]);
@@ -2414,14 +2416,18 @@ render();requestAnimationFrame(loop);
       if (score < bestScore) { bestScore = score; best = { dx: dx, dy: dy, box: moved, ov: ov }; }
       if (ov === 0 && i === 0) break;
     }
+    best.box.dx=best.dx;best.box.dy=best.dy;best.box.ox0=box.x0;best.box.oy0=box.y0;
+    best.box.ox1=box.x1;best.box.oy1=box.y1; /* ZLAB-QA1212-2140 ghost-label fix */
     r.boxes.push(best.box);
     return best;
   }
   function alreadyPlaced(cv, box) {
     var r = reg(cv);
-    return r.boxes.some(function (b) {
-      return Math.abs(b.x0 - box.x0) < 2 && Math.abs(b.y0 - box.y0) < 2 &&
-             Math.abs(b.x1 - box.x1) < 3 && Math.abs(b.y1 - box.y1) < 3;
+    return r.boxes.find(function (b) {
+      var x0 = (b.ox0 !== undefined ? b.ox0 : b.x0), y0 = (b.oy0 !== undefined ? b.oy0 : b.y0);
+      var x1 = (b.ox1 !== undefined ? b.ox1 : b.x1), y1 = (b.oy1 !== undefined ? b.oy1 : b.y1);
+      return Math.abs(x0 - box.x0) < 2 && Math.abs(y0 - box.y0) < 2 &&
+             Math.abs(x1 - box.x1) < 3 && Math.abs(y1 - box.y1) < 3;
     });
   }
 
@@ -2457,8 +2463,10 @@ render();requestAnimationFrame(loop);
       dx = r.pending.dx; dy = r.pending.dy; r.pending = null; r.suppress = false;
     } else if (r.suppress) {
       r.suppress = false;
-    } else if (!alreadyPlaced(cv, box)) {
-      var res = resolve(cv, box); dx = res.dx; dy = res.dy;
+    } else {
+      var placed = alreadyPlaced(cv, box);
+      if (placed) { dx = placed.dx || 0; dy = placed.dy || 0; }
+      else { var res = resolve(cv, box); dx = res.dx; dy = res.dy; }
     }
     return orig.apply(ctx, [txt, x + dx, y + dy].concat(rest));
   }
@@ -2617,7 +2625,7 @@ render();requestAnimationFrame(loop);
 <style>#panel .stage canvas{height:330px!important}</style>
 <script>
 (function(){
-if(window.__zqa1140)return;window.__zqa1140=1;
+if(window.__zqa1140)return;window.__zqa1140=1;return; /* ZLAB-QA1212-2140 */
 var P=CanvasRenderingContext2D.prototype;
 var _ft=P.fillText,_cr=P.clearRect;
 P.clearRect=function(){this.__zqaBoxes=[];return _cr.apply(this,arguments)};

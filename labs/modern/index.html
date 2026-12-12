@@ -1593,12 +1593,12 @@ const EXPS=[
     label(c,'p = h/λ = '+sciText(6.626e-34/(lam*1e-9))+' kg·m/s',W/2,cy+84,CYAN,12.5);
     /* resolution comparison bars (log-ish illustrative) */
     const by=H-88;
-    label(c,'أصغر تفصيلة تُرى:',66,by-16,MUT,12.5,'left');
+    label(c,'Δmin',40,by-16,MUT,12.5,'left'); /* ZLAB-QA1212-2140 symbol labels */
     c.fillStyle='rgba(248,113,113,.75)';c.beginPath();c.roundRect(36,by,W*.52,15,7);c.fill();
-    label(c,'مجهر ضوئي ≈ 200 nm',36+W*.26,by+8,'#fff',12);
+    label(c,'200 nm',36+W*.26,by+8,'#fff',12);
     const ew=Math.max(26,W*.52*Math.min(1,Math.log10(lam+1.2)/2.3));
     c.fillStyle='rgba(74,222,128,.85)';c.beginPath();c.roundRect(36,by+26,ew,15,7);c.fill();
-    label(c,'مجهر إلكتروني',36+ew+8,by+34,GREEN,12,'left');
+    label(c,'λ = '+(lam<0.01?sciText(lam):trimNum(lam,3))+' nm',36+ew+8,by+34,GREEN,12,'left');
     label(c,'الموجة للتوضيح — موجات أكتر كل ما λ تقصر',W/2,H-14,MUT,11.5);
   }},
 { id:'spectrometer', chip:'المطياف والأطياف',
@@ -2608,14 +2608,18 @@ render();requestAnimationFrame(loop);
       if (score < bestScore) { bestScore = score; best = { dx: dx, dy: dy, box: moved, ov: ov }; }
       if (ov === 0 && i === 0) break;
     }
+    best.box.dx=best.dx;best.box.dy=best.dy;best.box.ox0=box.x0;best.box.oy0=box.y0;
+    best.box.ox1=box.x1;best.box.oy1=box.y1; /* ZLAB-QA1212-2140 ghost-label fix */
     r.boxes.push(best.box);
     return best;
   }
   function alreadyPlaced(cv, box) {
     var r = reg(cv);
-    return r.boxes.some(function (b) {
-      return Math.abs(b.x0 - box.x0) < 2 && Math.abs(b.y0 - box.y0) < 2 &&
-             Math.abs(b.x1 - box.x1) < 3 && Math.abs(b.y1 - box.y1) < 3;
+    return r.boxes.find(function (b) {
+      var x0 = (b.ox0 !== undefined ? b.ox0 : b.x0), y0 = (b.oy0 !== undefined ? b.oy0 : b.y0);
+      var x1 = (b.ox1 !== undefined ? b.ox1 : b.x1), y1 = (b.oy1 !== undefined ? b.oy1 : b.y1);
+      return Math.abs(x0 - box.x0) < 2 && Math.abs(y0 - box.y0) < 2 &&
+             Math.abs(x1 - box.x1) < 3 && Math.abs(y1 - box.y1) < 3;
     });
   }
 
@@ -2651,8 +2655,10 @@ render();requestAnimationFrame(loop);
       dx = r.pending.dx; dy = r.pending.dy; r.pending = null; r.suppress = false;
     } else if (r.suppress) {
       r.suppress = false;
-    } else if (!alreadyPlaced(cv, box)) {
-      var res = resolve(cv, box); dx = res.dx; dy = res.dy;
+    } else {
+      var placed = alreadyPlaced(cv, box);
+      if (placed) { dx = placed.dx || 0; dy = placed.dy || 0; }
+      else { var res = resolve(cv, box); dx = res.dx; dy = res.dy; }
     }
     return orig.apply(ctx, [txt, x + dx, y + dy].concat(rest));
   }
@@ -2811,7 +2817,7 @@ render();requestAnimationFrame(loop);
 <style>#panel .stage canvas{height:330px!important}</style>
 <script>
 (function(){
-if(window.__zqa1140)return;window.__zqa1140=1;
+if(window.__zqa1140)return;window.__zqa1140=1;return; /* ZLAB-QA1212-2140 */
 var P=CanvasRenderingContext2D.prototype;
 var _ft=P.fillText,_cr=P.clearRect;
 P.clearRect=function(){this.__zqaBoxes=[];return _cr.apply(this,arguments)};

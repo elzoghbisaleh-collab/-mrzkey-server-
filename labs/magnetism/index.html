@@ -1829,7 +1829,9 @@ const EXPS=[
   why:'المجال كمية <b>متجهة</b>: نفس الاتجاه نجمع، متعاكسين نطرح، متعامدين فيثاغورس. وده أساس مسائل <b>حلقتين متحدتي المركز</b> و<b>سلك + ملف</b> و<b>انحراف إبرة البوصلة</b> بين مجال المغناطيس والمجال الأرضي.',
   trap:'مقادير متساوية <b>مش كفاية</b> للتعادل — لازم الاتجاهين يكونوا <b>متعاكسين</b> كمان. سلكان متعامدان ممكن تتساوى مقاديرهم ومتحصلش نقطة تعادل.',
   draw(c,W,H,t,s){
-    const ox=76, oy=H-64, sc=1.9, x1=ox+s.B1*sc, y2=oy-s.B2*sc;
+    const ox=64, oy=Math.max(196,H*0.60), /* ZLAB-QA1212-2140 centred+autofit */
+      sc=Math.min(1.9,(W-92)/Math.max(s.B1,40),(oy-76)/Math.max(s.B2,30)),
+      x1=ox+s.B1*sc, y2=oy-s.B2*sc;
     c.strokeStyle='rgba(167,182,212,.4)';c.lineWidth=1.6;c.setLineDash([4,6]);
     c.beginPath();c.moveTo(x1,oy);c.lineTo(x1,y2);c.lineTo(ox,y2);c.stroke();c.setLineDash([]);
     if(s.B1>0){arrow(c,ox,oy,x1,oy,CYAN,4); label(c,'B₁ = '+s.B1,Math.max(ox+34,(ox+x1)/2),oy+24,CYAN,15);}
@@ -3376,14 +3378,18 @@ window.addEventListener(ev,function(){setTimeout(go,300);},{once:true,passive:tr
       if (score < bestScore) { bestScore = score; best = { dx: dx, dy: dy, box: moved, ov: ov }; }
       if (ov === 0 && i === 0) break;
     }
+    best.box.dx=best.dx;best.box.dy=best.dy;best.box.ox0=box.x0;best.box.oy0=box.y0;
+    best.box.ox1=box.x1;best.box.oy1=box.y1; /* ZLAB-QA1212-2140 ghost-label fix */
     r.boxes.push(best.box);
     return best;
   }
   function alreadyPlaced(cv, box) {
     var r = reg(cv);
-    return r.boxes.some(function (b) {
-      return Math.abs(b.x0 - box.x0) < 2 && Math.abs(b.y0 - box.y0) < 2 &&
-             Math.abs(b.x1 - box.x1) < 3 && Math.abs(b.y1 - box.y1) < 3;
+    return r.boxes.find(function (b) {
+      var x0 = (b.ox0 !== undefined ? b.ox0 : b.x0), y0 = (b.oy0 !== undefined ? b.oy0 : b.y0);
+      var x1 = (b.ox1 !== undefined ? b.ox1 : b.x1), y1 = (b.oy1 !== undefined ? b.oy1 : b.y1);
+      return Math.abs(x0 - box.x0) < 2 && Math.abs(y0 - box.y0) < 2 &&
+             Math.abs(x1 - box.x1) < 3 && Math.abs(y1 - box.y1) < 3;
     });
   }
 
@@ -3419,8 +3425,10 @@ window.addEventListener(ev,function(){setTimeout(go,300);},{once:true,passive:tr
       dx = r.pending.dx; dy = r.pending.dy; r.pending = null; r.suppress = false;
     } else if (r.suppress) {
       r.suppress = false;
-    } else if (!alreadyPlaced(cv, box)) {
-      var res = resolve(cv, box); dx = res.dx; dy = res.dy;
+    } else {
+      var placed = alreadyPlaced(cv, box);
+      if (placed) { dx = placed.dx || 0; dy = placed.dy || 0; }
+      else { var res = resolve(cv, box); dx = res.dx; dy = res.dy; }
     }
     return orig.apply(ctx, [txt, x + dx, y + dy].concat(rest));
   }
@@ -3579,7 +3587,7 @@ window.addEventListener(ev,function(){setTimeout(go,300);},{once:true,passive:tr
 <style>#panel .stage canvas{height:330px!important}</style>
 <script>
 (function(){
-if(window.__zqa1140)return;window.__zqa1140=1;
+if(window.__zqa1140)return;window.__zqa1140=1;return; /* ZLAB-QA1212-2140 */
 var P=CanvasRenderingContext2D.prototype;
 var _ft=P.fillText,_cr=P.clearRect;
 P.clearRect=function(){this.__zqaBoxes=[];return _cr.apply(this,arguments)};
