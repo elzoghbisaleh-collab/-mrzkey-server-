@@ -8366,6 +8366,8 @@ fetch('https://mrzkey-circuit-ai.mrzkey.workers.dev/counter',{method:'POST',
 headers:{'Content-Type':'application/json'},body:JSON.stringify({k:k}),
 keepalive:true}).catch(function(){});}catch(e){}})();</script>
 
+
+
 <!-- ZLAB-REELSTYLE Programme design artist reel stage (Saleh 2026-12-12) -->
 <style id="zlab-reelstyle-css">
 :root{--zr-bg:#040b18;--zr-panel:#071426;--zr-line:#1e3a5f;--zr-gold:#f5c542;--zr-cyan:#22d3ee;--zr-red:#fb4d5e;--zr-green:#34d399}
@@ -8568,5 +8570,51 @@ try{if(localStorage.getItem('zlab-calm1')!=='1'){
 })();
 </script>
 <!-- /ZLAB-CALM1 -->
+
+<!-- ZLAB-POLL -->
+<section id="zl-poll" dir="rtl" aria-label="استطلاع رأي الطلاب" style="max-width:640px;margin:28px auto 10px;padding:20px 18px;background:#0d1b33;border:1px solid rgba(216,184,120,.35);border-radius:18px;color:#eef2f8;font-family:inherit;text-align:center">
+<h2 style="margin:0 0 4px;font-size:20px;color:#d8b878">رأيك يهمنا يا بطل</h2>
+<p style="margin:0 0 14px;opacity:.85;font-size:14px">قيّم Z LAB، وقولنا عاوز إيه يضاف أو يتعدّل — رأيك بيوصّل لمستر صالح نفسه.</p>
+<div id="zl-poll-stars" role="radiogroup" aria-label="التقييم" style="display:flex;justify-content:center;gap:6px;direction:ltr;margin-bottom:14px"></div>
+<div id="zl-poll-wants" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px"></div>
+<select id="zl-poll-grade" aria-label="الصف" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#081426;color:#eef2f8;font-size:15px;margin-bottom:10px">
+<option value="">صفك الدراسي (اختياري)</option><option value="2sec">تانية ثانوي</option><option value="3sec">تالتة ثانوي</option><option value="other">غير كده</option></select>
+<textarea id="zl-poll-text" rows="3" maxlength="600" placeholder="عندك إضافة أو تعديل أو تجربة عاوزها؟ اكتبها هنا (اختياري)" style="width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#081426;color:#eef2f8;font-size:15px;resize:vertical"></textarea>
+<button id="zl-poll-send" type="button" style="margin-top:12px;padding:12px 34px;border:0;border-radius:999px;background:#d8b878;color:#1a1405;font-weight:800;font-size:16px;cursor:pointer">ابعت رأيك</button>
+<p id="zl-poll-msg" style="margin:10px 0 0;font-size:14px;min-height:20px"></p>
+</section>
+<script>
+(function(){var W='https://mrzkey-circuit-ai.mrzkey.workers.dev';
+var stars=document.getElementById('zl-poll-stars'),rating=0;
+for(var i=1;i<=5;i++){(function(n){var b=document.createElement('button');b.type='button';
+b.textContent='★';b.setAttribute('aria-label',n+' من ٥');
+b.style.cssText='font-size:34px;line-height:1;background:none;border:0;cursor:pointer;color:#3a4a63;padding:2px 4px';
+b.onclick=function(){rating=n;[].forEach.call(stars.children,function(c,j){c.style.color=j<n?'#d8b878':'#3a4a63';});};
+stars.appendChild(b);})(i);}
+var wantsDef=[['new-exp','تجارب جديدة'],['simpler','شرح أبسط'],['more-q','أسئلة أكتر'],['speed','الموقع أسرع'],['other','حاجة تانية']];
+var wantsBox=document.getElementById('zl-poll-wants'),wants={};
+wantsDef.forEach(function(w){var b=document.createElement('button');b.type='button';b.textContent=w[1];
+b.style.cssText='padding:9px 16px;border-radius:999px;border:1px solid rgba(216,184,120,.5);background:transparent;color:#eef2f8;font-size:14px;cursor:pointer';
+b.onclick=function(){wants[w[0]]=!wants[w[0]];
+b.style.background=wants[w[0]]?'#d8b878':'transparent';b.style.color=wants[w[0]]?'#1a1405':'#eef2f8';};
+wantsBox.appendChild(b);});
+var msg=document.getElementById('zl-poll-msg'),send=document.getElementById('zl-poll-send');
+if(localStorage.getItem('zl-poll-done')){msg.textContent='شكرًا! رأيك وصل قبل كده — لو عندك إضافة جديدة ابعتها عادي.';}
+send.onclick=function(){
+if(!rating){msg.textContent='اختار التقييم بالنجوم الأول.';return;}
+send.disabled=true;msg.textContent='بيتبعت…';
+fetch(W+'/poll',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({rating:rating,grade:document.getElementById('zl-poll-grade').value,
+wants:Object.keys(wants).filter(function(k){return wants[k];}),
+text:document.getElementById('zl-poll-text').value,page:location.pathname})})
+.then(function(r){return r.json();}).then(function(d){
+if(d&&d.ok){localStorage.setItem('zl-poll-done','1');
+msg.textContent='وصل يا بطل، شكرًا! رأيك هيتاخد في الاعتبار في التحديثات الجاية.';
+document.getElementById('zl-poll-text').value='';}
+else{msg.textContent=(d&&d.error)||'حصلت مشكلة — حاول تاني.';}
+send.disabled=false;})
+.catch(function(){msg.textContent='النت قطع — حاول تاني.';send.disabled=false;});};})();
+</script>
+<!-- /ZLAB-POLL -->
 </body>
 </html>
