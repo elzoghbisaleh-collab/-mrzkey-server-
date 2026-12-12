@@ -595,7 +595,7 @@ body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-syste
 
 /* panel */
 .panel{animation:fade .38s cubic-bezier(.22,.9,.3,1)}
-@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
 .grade-badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:12.5px;font-weight:900;
   color:#241a04;background:linear-gradient(180deg,var(--gold2),var(--gold));margin-bottom:8px}
 .exp-title{font-size:25px;font-weight:900;line-height:1.45;margin-top:4px}
@@ -1479,7 +1479,7 @@ const EXPS=[
     c.strokeStyle=MUT;c.lineWidth=2;c.setLineDash([4,5]);
     c.beginPath();c.moveTo(cx,cy-hh-26);c.lineTo(cx,cy+hh+26);c.stroke();c.setLineDash([]);
     label(c,'θ = '+s.th+'°',cx-px+40,cy+42,MUT,15);
-    label(c,'N = '+s.N+' لفة',cx+58,H-20,GOLD,15);
+    label(c,'N = '+s.N+' لفة',cx+58,H-48,GOLD,15);
     vlabel(c,'τ = '+sciText(CALC.torque(s.N,s.B,s.I,s.A*1e-4,s.th))+' N·m',82,H-20,GREEN);
   }},
 
@@ -1684,7 +1684,7 @@ const EXPS=[
   why:'أول ما الموتور يشتغل ولسه واقف، E<sub>b</sub> = صفر والتيار أقصى ما يمكن، فبنستخدم <b>مقاومة بدء</b> (ريوستات) في الأول. ومع زيادة السرعة E<sub>b</sub> بتكبر والتيار بيهدى. ولو الحمل زاد وسرعته قلّت، التيار يعلى تاني لوحده.',
   trap:'متحسبش تيار الموتور بـ V/R<sub>a</sub> على طول — لازم تطرح <b>E<sub>b</sub></b> الأول. دي الفكرة الأساسية في كل مسائل الموتور.',
   draw(c,W,H,t,s){
-    const cx=W/2, cy=H/2-6, R=64;
+    const cx=W/2, cy=H/2-6, R=50;
     c.fillStyle='rgba(248,113,113,.14)';c.strokeStyle=RED;c.lineWidth=3;
     c.beginPath();c.roundRect(cx-R-58,cy-44,44,88,10);c.fill();c.stroke();
     label(c,'N',cx-R-36,cy,RED,24,'center',900);
@@ -1727,7 +1727,7 @@ const EXPS=[
   why:'القلب الحديدي الأسطواني بيخلي المجال <b>قطريًا</b>، فمستوى الملف دايمًا موازي للمجال والعزم ثابت الشكل — عشان كده <b>التدريج منتظم</b> والانحراف طردي مع التيار. وزيادة اللفات أو المجال أو المساحة بتزوّد الحساسية.',
   trap:'لو مفيش قلب حديدي، العزم هيتغير مع الزاوية والتدريج مش هيبقى منتظم — دي وظيفة القلب الأساسية في الامتحان.',
   draw(c,W,H,t,s){
-    const cx=W/2, cy=H/2+16, R=92;
+    const cx=W/2, cy=H/2+16, R=78;
     c.strokeStyle=GOLD2;c.lineWidth=3;
     c.beginPath();c.arc(cx,cy,R+26,Math.PI*1.12,-Math.PI*.12);c.stroke();
     for(let i=0;i<=10;i++){ const a=Math.PI*1.12-i*(Math.PI*1.24)/10;
@@ -1736,11 +1736,11 @@ const EXPS=[
       c.moveTo(cx+(R+14)*Math.cos(a),cy-(R+14)*Math.sin(a));
       c.lineTo(cx+(R+26)*Math.cos(a),cy-(R+26)*Math.sin(a));c.stroke(); }
     c.fillStyle='rgba(248,113,113,.16)';c.strokeStyle=RED;c.lineWidth=3;
-    c.beginPath();c.arc(cx-78,cy,34,Math.PI*.55,Math.PI*1.45);c.lineTo(cx-78,cy);c.closePath();c.fill();c.stroke();
-    label(c,'N',cx-92,cy-42,RED,19,'center',900);
+    c.beginPath();c.arc(cx-66,cy,28,Math.PI*.55,Math.PI*1.45);c.lineTo(cx-66,cy);c.closePath();c.fill();c.stroke();
+    label(c,'N',cx-80,cy-40,RED,19,'center',900);
     c.fillStyle='rgba(147,197,253,.16)';c.strokeStyle=BLUE;
-    c.beginPath();c.arc(cx+78,cy,34,-Math.PI*.45,Math.PI*.45);c.lineTo(cx+78,cy);c.closePath();c.fill();c.stroke();
-    label(c,'S',cx+92,cy,BLUE,19,'center',900);
+    c.beginPath();c.arc(cx+66,cy,28,-Math.PI*.45,Math.PI*.45);c.lineTo(cx+66,cy);c.closePath();c.fill();c.stroke();
+    label(c,'S',cx+80,cy,BLUE,19,'center',900);
     c.fillStyle='#1b2c55';c.strokeStyle=MUT;c.lineWidth=2.4;
     c.beginPath();c.arc(cx,cy,30,0,7);c.fill();c.stroke();
     label(c,'قلب حديدي',cx,cy+46,MUT,12.5);
@@ -5114,7 +5114,7 @@ render();
   display:flex!important;flex-direction:column!important;gap:14px;
   overflow-y:auto;overflow-x:hidden;scrollbar-width:none}html body .zmd-row>.controls::-webkit-scrollbar{display:none}html body .zmd-row .ctl{display:flex!important;flex-direction:column!important;
   align-items:center;gap:6px;padding:0!important;border:0!important}html body .zmd-row .ctl-head{display:flex!important;flex-direction:column!important;
-  align-items:center;gap:2px;margin:0!important;text-align:center}html body .zmd-row .ctl-head label{font-size:0!important;line-height:1}html body .zmd-row .ctl-head .sym{font-size:15px!important;font-weight:700!important;color:#F3DA8F!important}html body .zmd-row .val{font-size:12px!important;font-weight:700!important;color:#EEF2FA!important;
+  align-items:center;gap:2px;margin:0!important;text-align:center}html body .zmd-row .ctl-head label{font-size:0!important;line-height:1}html body .zmd-row .ctl-head .sym{font-size:15px!important;font-weight:700!important;color:#F3DA8F!important}html body .zmd-row .val{font-size:10.5px!important;letter-spacing:-.3px!important;font-weight:700!important;color:#EEF2FA!important;
   background:#05070D!important;border:1px solid rgba(217,180,91,.25)!important;
   border-radius:8px!important;padding:2px 4px!important;min-width:0!important;
   white-space:nowrap}html body .zmd-row .ends{display:none!important}html body .zmd-row input[type=range]{writing-mode:vertical-lr!important;direction:rtl!important;
@@ -7498,5 +7498,6 @@ $('zgGenDemo').addEventListener('click',function(){
 </script>
 <!-- /ZLAB-GEMINI-TOOLS -->
 
+<!-- ZLAB-QA1212-1940 -->
 </body>
 </html>
