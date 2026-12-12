@@ -1037,7 +1037,7 @@ const CALC = {
   electromagnet:(N,I,mur)=> mur*4*Math.PI*1e-7*(N/0.20)*I,
   selfL:     (N,lcm,Acm2)=> 4*Math.PI*1e-7*Math.pow(N/(lcm/100),2)*(Acm2*1e-4)*(lcm/100),
   mutualEmf: (MmH,dIdt)=> (MmH/1000)*dIdt,
-  eddy:      (v,B,lam)=> v*B*(lam?0.1:1),
+  eddy:      (v,B,lam)=> v*B*B*(lam?0.1:1), /* SCIREV: emf∝Bv, I∝Bv, F∝B·I ⇒ F∝B²v */
   vrms:      Vmax=> Vmax/Math.SQRT2,
   truePower: (V,I,phi)=> V*I*Math.cos(phi*Math.PI/180)
 };
@@ -1141,8 +1141,8 @@ const EXPS=[
     {k:'pole',cap:'القطب المواجه للملف',opts:[{v:1,t:'القطب الشمالي N'},{v:-1,t:'القطب الجنوبي S'}],val:1},
     {k:'motion',cap:'حركة المغناطيس',opts:[{v:1,t:'يقترب من الملف'},{v:-1,t:'يبتعد عن الملف'}],val:1}],
   compute:s=>CALC.faraday(s.N,s.B,s.v),
-  subs:s=>`Φ<sub>max</sub> = B·A = ${n1(s.B)} × 0.002 = <b>${trimNum(s.B*0.002,4)} Wb</b> &nbsp;•&nbsp; Δt = 0.10 ÷ ${n1(s.v)} = <b>${n2(0.10/s.v)} s</b><br>|emf| = ${s.N} × ${trimNum(s.B*0.002,4)} ÷ ${n2(0.10/s.v)}`,
-  unit:'فولت (V) — مقدار القوة الدافعة المستحثة',
+  subs:s=>`مساحة الملف A = 20 cm² = 0.002 m² ومسافة دخول المغناطيس d = 0.10 m (ثوابت النموذج)<br>Φ<sub>max</sub> = B·A = ${n1(s.B)} × 0.002 = <b>${trimNum(s.B*0.002,4)} Wb</b> &nbsp;•&nbsp; Δt = 0.10 ÷ ${n1(s.v)} = <b>${n2(0.10/s.v)} s</b><br>|emf| = ${s.N} × ${trimNum(s.B*0.002,4)} ÷ ${n2(0.10/s.v)}`,
+  unit:'فولت (V) — متوسط مقدار القوة الدافعة المستحثة أثناء الدخول',
   friendly:s=>{ const sign=s.pole*s.motion, face=sign>0?'شمالي N':'جنوبي S';
     return 'وجه الملف القريب من المغناطيس يصبح قطبًا <b>'+face+'</b>، والتيار المستحث '+
       (sign>0?'<b>عكس اتجاه عقارب الساعة</b>':'<b>مع اتجاه عقارب الساعة</b>')+
@@ -1186,7 +1186,7 @@ const EXPS=[
     c.beginPath();c.moveTo(cx+14,cy+52);c.lineTo(cx+14,gy-34);c.lineTo(cx+27,gy-27);c.stroke();
     c.beginPath();c.moveTo(cx-14,cy+52);c.lineTo(cx-14,gy-34);c.lineTo(cx-27,gy-27);c.stroke();
     galvanometer(c,cx,gy,38,sign*Math.min(52,emf*20));
-    label(c,'ε = '+trimNum(emf,2)+' V',cx,H-12,GREEN,14.5,'center',900);
+    label(c,'ε متوسط = '+trimNum(emf,2)+' V',cx,H-12,GREEN,14.5,'center',900);
     label(c,sign>0?'التيار عكس عقارب الساعة':'التيار مع عقارب الساعة',92,gy,MUT,13.5);
     label(c,'لنز: التيار يقاوم التغيّر',92,gy+24,GREEN,13.5);
   }},
@@ -1552,7 +1552,7 @@ const EXPS=[
   subs:s=>{const near=s.motion>0, pole=s.pole>0?'N':'S';
     return `خطوة ١: الفيض ${near?'بيزيد':'بيقل'} والمغناطيس ${near?'بيقترب':'بيبتعد'} بقطبه ${pole}<br>`+
     `خطوة ٢: الملف بيولّد قطب <b>${near?pole:(pole==='N'?'S':'N')}</b> في وشه القريب عشان ${near?'يصدّه':'يشدّه'}`;},
-  unit:'فولت (V) — الإشارة بتدل على الاتجاه',
+  unit:'وحدة نسبية — الإشارة للاتجاه والمقدار بيتناسب مع السرعة (مش فولت حقيقي: حسابه محتاج N وΔΦ/Δt)',
   friendly:s=>'وجه الملف القريب بيبقى قطب <b>'+((s.motion>0)===(s.pole>0)?'N':'S')+'</b> — '+(s.motion>0?'تنافر يعارض الاقتراب':'تجاذب يعارض الابتعاد')+'.',
   why:'أربع حالات بس: اقتراب N ← وجه الملف N (صد) · ابتعاد N ← وجهه S (شد) · اقتراب S ← وجهه S · ابتعاد S ← وجهه N. وبعدين حدّد اتجاه التيار بقبضة اليد اليمنى: صوابعك مع التيار وصباعك الكبير ناحية قطب N المتولد.',
   trap:'لنز بيعارض <b>التغيّر</b> مش المجال: لو الفيض بيقل، التيار المستحث بيدعّم المجال الأصلي مش بيعاكسه. ولو المغناطيس ساكن جوه الملف، التيار <b>صفر</b> مهما كان المجال قوي.',
@@ -1571,7 +1571,7 @@ const EXPS=[
     label(c,'وجه الملف',coilX+26,H-52,MUT,13);
     label(c,'I مستحث '+(faceN?'↺':'↻'),coilX+26,62,CYAN,14,'center',900);
     const emf=CALC.lenzEmf(s.pole,s.motion,s.v);
-    label(c,'ε = '+(emf<0?'−':'+')+trimNum(Math.abs(emf),1)+' V',88,H-52,GREEN,15,'center',900);
+    label(c,'ε ∝ '+(emf<0?'−':'+')+trimNum(Math.abs(emf),1)+' (نسبي)',88,H-52,GREEN,15,'center',900);
     label(c,near?'تنافر — بيعارض الاقتراب':'تجاذب — بيعارض الابتعاد',W/2,H-20,GREEN,15.5,'center',900);
   }},
 
@@ -1754,13 +1754,13 @@ const EXPS=[
   title:'التيارات الدوامية — فرملة وتسخين',
   idea:'قطعة معدن بتتحرك في مجال مغناطيسي فتتولد جواها تيارات دائرية بتسخّنها و<b>تفرملها</b>. الشرائح المعزولة بتقتلها.',
   tag:'فرملة مغناطيسية',
-  formula:'<span class="zk" dir="ltr" role="math" aria-label="قوة الفرملة ∝ v • التسخين ∝ I²R"><bdi dir="rtl">قوة الفرملة</bdi> <math><semantics><mrow><mo>∝</mo><mi>v</mi></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <bdi dir="rtl">التسخين</bdi> <math><semantics><mrow><mo>∝</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi></mrow></semantics></math><span class="zk-fb" hidden>قوة الفرملة ∝ v • التسخين ∝ I²R</span></span>',
+  formula:'<span class="zk" dir="ltr" role="math" aria-label="قوة الفرملة ∝ B²v • التسخين ∝ I²R"><bdi dir="rtl">قوة الفرملة</bdi> <math><semantics><mrow><mo>∝</mo><msup><mi>B</mi><mn>2</mn></msup><mi>v</mi></mrow></semantics></math> <span class="zk-sep" aria-hidden="true">•</span> <bdi dir="rtl">التسخين</bdi> <math><semantics><mrow><mo>∝</mo><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi></mrow></semantics></math><span class="zk-fb" hidden>قوة الفرملة ∝ B²v • التسخين ∝ I²R</span></span>',
   sliders:[
     {k:'v',lab:'سرعة القطعة المعدنية',sym:'v',unit:'m/s',min:1,max:20,step:1,val:8,fmt:v=>v},
     {k:'B',lab:'شدة المجال',sym:'B',unit:'T',min:.1,max:2,step:.1,val:.8,fmt:v=>n1(v)}],
   toggles:[{k:'lam',cap:'شكل القلب',opts:[{v:0,t:'قطعة مصمتة'},{v:1,t:'شرائح معزولة'}],val:0}],
   compute:s=>CALC.eddy(s.v,s.B,s.lam),
-  subs:s=>`خطوة ١: التيارات الدوامية ∝ B × v = ${n1(s.B)} × ${s.v}<br>خطوة ٢: ${s.lam?'الشرائح المعزولة بتقطع مسارات التيار فبتقل لعُشرها':'قطعة مصمتة: مسارات واسعة وتيار كبير'}`,
+  subs:s=>`خطوة ١: ق.د.ك الدوامية ∝ B×v والتيار ∝ B×v، فالفرملة ∝ B²×v = ${n1(s.B)}² × ${s.v}<br>خطوة ٢: ${s.lam?'الشرائح المعزولة بتقطع مسارات التيار فبتقل لعُشرها':'قطعة مصمتة: مسارات واسعة وتيار كبير'}`,
   unit:'وحدة نسبية — قوة الفرملة/التسخين',
   friendly:s=>s.lam?'بالشرائح المعزولة الخسارة قلّت <b>٩٠٪</b> — عشان كده قلب المحول شرائح.':'جرّب الشرائح المعزولة وشوف الفرق.',
   why:'مفيدة في <b>فرامل القطارات</b> وعدادات الكهرباء والبوتاجاز الحثي (تسخين). وضارة في <b>قلب المحول والموتور</b> لأنها طاقة ضايعة حرارة، فبنعمل القلب شرائح رفيعة معزولة.',
@@ -1783,7 +1783,7 @@ const EXPS=[
     label(c,s.lam?'شرائح معزولة':'قطعة مصمتة',px+52,cy+106,s.lam?MUT:ORANGE,14.5);
     arrow(c,px+112,cy,px+140,cy,GREEN,4); label(c,'v',px+126,cy-16,GREEN,15,'center',900);
     arrow(c,px-6,cy+34,px-6-Math.min(46,8+ed*1.2),cy+34,RED,3.6);
-    label(c,'فرملة ∝ B·v'+(s.lam?'×0.1':''),px+52,cy-104,RED,12.5,'center',900);
+    label(c,'فرملة ∝ B²·v'+(s.lam?'×0.1':''),px+52,cy-104,RED,12.5,'center',900);
     label(c,(s.lam?'تيارات صغيرة — خسارة قليلة':'دوّامات كبيرة — فرملة وتسخين')+'  ('+n1(CALC.eddy(s.v,s.B,s.lam))+')',W/2,H-16,s.lam?GREEN:ORANGE,14.5,'center',900);
   }},
 
@@ -6111,8 +6111,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
-   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
+   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},

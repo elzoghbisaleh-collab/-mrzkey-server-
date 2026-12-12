@@ -1163,11 +1163,12 @@ const EXPS=[
   {k:'v2',lab:'سرعة الثاني قبل التصادم',sym:'v₂',unit:'m/s',min:-10,max:10,step:.5,val:0},
   {k:'e',lab:'معامل الارتداد',sym:'e',unit:'',min:0,max:1,step:.05,val:.8,mode:3}],
  toggle:{k:'mode',opts:[{v:1,t:'مرن'},{v:2,t:'التحام تام'},{v:3,t:'غير مرن جزئيًا'}],val:1},
- compute:s=>momAfter(s)[0],
+ compute:s=>s.v1<=s.v2?s.v1:momAfter(s)[0], /* SCIREV: no approach = no collision */
  subs:s=>{const p=CALC.momentum(s.m1,s.v1,s.m2,s.v2),[a,b]=momAfter(s);
+   if(s.v1<=s.v2)return `v₁ − v₂ = <b>${fmt(s.v1-s.v2,1)}</b> ≤ صفر ← الأول مش بيقرب من التاني، فمفيش تصادم أصلًا والسرعات ثابتة`;
    if(s.mode===2)return `V = (<b>${fmt(s.m1,1)}</b>×<b>${fmt(s.v1,1)}</b> + <b>${fmt(s.m2,1)}</b>×<b>${fmt(s.v2,1)}</b>) ÷ (<b>${fmt(s.m1,1)}</b> + <b>${fmt(s.m2,1)}</b>)`;
    return `p = <b>${fmt(s.m1,1)}</b>×<b>${fmt(s.v1,1)}</b> + <b>${fmt(s.m2,1)}</b>×<b>${fmt(s.v2,1)}</b> = <b>${fmt(p,1)}</b> kg·m/s<br>v₁′ = <b>${fmt(a)}</b> &nbsp;•&nbsp; v₂′ = <b>${fmt(b)}</b> m/s`;},
- unit:s=>s.mode===2?'سرعة الجسمين معًا بعد الالتحام V — m/s':'سرعة الجسم الأول بعد التصادم v₁′ — m/s',
+ unit:s=>s.v1<=s.v2?'سرعة الجسم الأول v₁ (من غير تصادم) — m/s':(s.mode===2?'سرعة الجسمين معًا بعد الالتحام V — m/s':'سرعة الجسم الأول بعد التصادم v₁′ — m/s'),
  stats:s=>{const p=CALC.momentum(s.m1,s.v1,s.m2,s.v2);
    const keB=CALC.ke(s.m1,s.v1)+CALC.ke(s.m2,s.v2);
    if(s.v1<=s.v2)return[['الحالة','مفيش اقتراب — مفيش تصادم'],
@@ -1233,8 +1234,8 @@ const EXPS=[
  unit:s=>s.mode===1?'الشغل المبذول W — جول (J)':'طاقة الوضع عند القمة PE — جول (J)',
  stats:s=>{
    if(s.mode===1){const W=CALC.work(s.F,s.d,s.th);
-     return[['التغير في طاقة الحركة ΔKE',fmt(W,0)+' J'],
-       ['السرعة النهائية من السكون',W>0?fmt(Math.sqrt(2*W/s.m))+' m/s':'—'],
+     return[['التغير في طاقة الحركة ΔKE (لو F هي المحصلة)',fmt(W,0)+' J'],
+       ['السرعة النهائية من السكون (بنفس الفرض)',W>0?fmt(Math.sqrt(2*W/s.m))+' m/s':'—'],
        ['مركبة القوة مع الحركة',fmt(s.F*Math.cos(s.th*Math.PI/180),1)+' N'],
        ['الكتلة m',fmt(s.m,1)+' kg']];}
    const PE=CALC.pe(s.m,s.h,G0);
@@ -1258,14 +1259,14 @@ const EXPS=[
      const ph=((t/1000)%3.4)/3,xx=64+Math.min(ph,1)*(W-224);
      const Wv=CALC.work(s.F,s.d,s.th);
      label(c,'W = '+fmt(Wv,0)+' J',14,24,GOLD,16,'left');
-     bar(c,W-52,64,104,'ΔKE',Math.max(0,Wv),Math.max(1,Math.abs(Wv)),CYAN);
+     bar(c,W-52,64,104,'W',Math.max(0,Wv),Math.max(1,Math.abs(Wv)),CYAN);
      c.fillStyle=GOLD2;c.shadowColor='rgba(217,180,91,.6)';c.shadowBlur=12;
      c.beginPath();c.roundRect(xx-27,gy-27,54,54,8);c.fill();c.shadowBlur=0;
      label(c,fmt(s.m,1)+' kg',xx,gy,'#241a04',14.5,'center',900);
      const r=s.th*Math.PI/180,L=22+s.F*.55;
      if(s.F>0){const[ex,ey]=seg(c,xx,gy-10,xx+L*Math.cos(r),gy-10-L*Math.sin(r),GREEN,4);
        label(c,'F',ex+16*Math.cos(r),ey-16*Math.sin(r),GREEN,17);}
-     pill(c,'ΔKE = '+fmt(Wv,0)+' J',xx-10,gy-52,CYAN);
+     pill(c,'W = '+fmt(Wv,0)+' J (= ΔKE لو F محصلة)',xx-10,gy-52,CYAN);
      seg(c,xx-27,gy+46,xx+66,gy+46,CYAN,3);label(c,'d',xx+20,gy+63,CYAN,15);
    }else{const gy=H-52;ground(c,W,gy+24);
      const top=58,ph=((t/1000)%2.8)/2.2,fr=Math.min(ph,1);
@@ -1408,12 +1409,12 @@ const EXPS=[
      label(c,'s = '+fmt(s.sp,1)+' m',cx,cy-32,CYAN,14.5);}}},
 
 {id:'newton',chip:'نيوتن واتزان',lesson:'١-٥',title:'قوانين نيوتن والاتزان والروافع',
- idea:'المحصلة هي اللي بتعجّل الجسم: <b>F = ma</b>. ولو المحصلة صفر فالجسم متزن — ساكن أو ماشي بسرعة ثابتة. والرافعة بتكبّر القوة على حساب المسافة.',
+ idea:'المحصلة هي اللي بتعجّل الجسم: <b>F = ma</b>. ولو المحصلة صفر فالجسم متزن — ساكن أو ماشي بسرعة ثابتة. والرافعة بتكبّر القوة على حساب المسافة. (نموذج الاحتكاك: جسم بيبدأ من السكون، فالاحتكاك الساكن بيساوي القوة المؤثرة لحد أقصاه μN.)',
  tag:'المحصلة هي اللي بتفرق',
  formula:s=>s.mode===1?'<span class="zk" dir="ltr" role="math" aria-label="a = F_net ÷ m"><math><semantics><mrow><mi>a</mi><mo>=</mo><msub><mi>F</mi><mrow><mi>n</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>÷</mo><mi>m</mi></mrow></semantics></math><span class="zk-fb" hidden>a = F_net ÷ m</span></span>':'<span class="zk" dir="ltr" role="math" aria-label="F × ذراع القوة = R × ذراع المقاومة"><math><semantics><mrow><mi>F</mi><mo>×</mo></mrow></semantics></math> <bdi dir="rtl">ذراع القوة</bdi> <math><semantics><mrow><mo>=</mo><mi>R</mi><mo>×</mo></mrow></semantics></math> <bdi dir="rtl">ذراع المقاومة</bdi><span class="zk-fb" hidden>F × ذراع القوة = R × ذراع المقاومة</span></span>',
  sliders:[
   {k:'F',lab:'القوة المؤثرة',sym:'F',unit:'N',min:0,max:200,step:5,val:60,mode:1},
-  {k:'fr',lab:'قوة الاحتكاك المعاكسة',sym:'f',unit:'N',min:0,max:200,step:5,val:20,mode:1},
+  {k:'fr',lab:'أقصى احتكاك ساكن معاكس',sym:'f',unit:'N',min:0,max:200,step:5,val:20,mode:1},
   {k:'m',lab:'الكتلة',sym:'m',unit:'kg',min:1,max:50,step:1,val:10,mode:1},
   {k:'R',lab:'المقاومة (الحمل)',sym:'R',unit:'N',min:50,max:1000,step:50,val:400,mode:2},
   {k:'dR',lab:'ذراع المقاومة',sym:'dR',unit:'m',min:.1,max:2,step:.1,val:.4,mode:2},
@@ -1437,7 +1438,7 @@ const EXPS=[
      label(c,s.m+' kg',xx,gy,'#241a04',14.5,'center',900);
      if(s.F>0){const[ex]=seg(c,xx+30,gy-14,xx+30+26+s.F*.34,gy-14,GREEN,4);
        label(c,'F',ex+15,gy-14,GREEN,15);}
-     if(s.fr>0){const[ex]=seg(c,xx-30,gy+16,xx-30-26-s.fr*.34,gy+16,RED,4);
+     if(s.fr>0){const frA=Math.min(s.fr,s.F);const[ex]=seg(c,xx-30,gy+16,xx-30-26-frA*.34,gy+16,RED,4);
        label(c,'f',ex-15,gy+16,RED,15);}
      seg(c,xx-24,gy+26,xx-24,gy-52,VIO,3.2);label(c,'N',xx-42,gy-40,VIO,14.5);
      seg(c,xx+24,gy-26,xx+24,gy+26,RED,3.2);label(c,'mg',xx+46,gy+24,RED,14);
@@ -1473,8 +1474,8 @@ const EXPS=[
  stats:s=>{const q=CALC.power(s.F,s.v,s.eta);return[
    ['القدرة الكلية',fmt(q.total/1000,1)+' kW'],['القدرة المهدرة',fmt(q.wasted/1000,1)+' kW'],
    ['القدرة النافعة بالحصان',fmt(q.useful/746,1)+' hp'],['طاقة نافعة كل دقيقة',fmt(q.useful*60/1e6)+' MJ']];},
- friendly:()=>'مفيش آلة كفاءتها ١٠٠٪ — دايمًا فيه جزء بيضيع حرارة وصوت واحتكاك.',
- why:'<b>P = W/t</b>، ولما الجسم بيتحرك بسرعة ثابتة تحت قوة: <b>P = Fv</b>. الكفاءة <b>η = النافع/الكلي</b> ودايمًا أقل من ١٠٠٪. مخطط سانكي بيوريك الدخل بيتقسم نافع ومهدر إزاي.',
+ friendly:s=>s.eta>=100?'كفاءة ١٠٠٪ حالة مثالية نظرية بس — أي آلة حقيقية أقل منها عشان الحرارة والصوت والاحتكاك.':'مفيش آلة حقيقية كفاءتها ١٠٠٪ — دايمًا فيه جزء بيضيع حرارة وصوت واحتكاك.',
+ why:'<b>P = W/t</b>، ولما الجسم بيتحرك بسرعة ثابتة تحت قوة: <b>P = Fv</b>. الكفاءة <b>η = النافع/الكلي</b> وأقل من ١٠٠٪ في أي آلة حقيقية (١٠٠٪ حد مثالي نظري). مخطط سانكي بيوريك الدخل بيتقسم نافع ومهدر إزاي.',
  trap:'القدرة غير الطاقة: الواط <b>جول/ثانية</b>. وكفاءة أكبر من ١٠٠٪ مستحيلة — لو طلعت معاك يبقى قلبت النافع والكلي. وفي الرفع: القدرة النافعة = <b>mgh/t</b>.',
  draw(c,W,H,t,s){const q=CALC.power(s.F,s.v,s.eta),x0=54,bw=W-108,k=H/300;
    label(c,'الدخل الكلي '+fmt(q.total/1000,1)+' kW',14,30*k+6,MUT,15,'left');
@@ -1509,7 +1510,7 @@ const EXPS=[
  stats:s=>{const q=CALC.impulse(s.m,s.v1,s.v2,s.dt);return[
    ['كمية التحرك قبل',fmt(s.m*s.v1,1)+' kg·m/s'],['كمية التحرك بعد',fmt(s.m*s.v2,1)+' kg·m/s'],
    ['متوسط القوة F',fmt(q.F,0)+' N'],['لو توقف تمامًا J',fmt(-s.m*s.v1,1)+' N·s']];},
- friendly:s=>s.v2<0?'الارتداد بيضاعف الدفع تقريبًا — عشان كده الكورة اللي بترتد بتوجع أكتر.':'جرّب تخلي v₂ سالبة (ارتداد) وشوف الدفع بيكبر إزاي.',
+ friendly:s=>s.v2<0?'الارتداد بيكبّر الدفع عن حالة التوقف بنسبة (v₁−v₂)/v₁ — والتضاعف بالظبط بس لو ارتد بنفس سرعته (v₂ = −v₁).':'جرّب تخلي v₂ سالبة (ارتداد) وشوف الدفع بيكبر إزاي.',
  why:'من قانون نيوتن الثاني: <b>F = mΔv/Δt</b> فـ <b>FΔt = Δp</b>. الدفع كمية متجهة: الإشارات بتفرق، والارتداد بيعكس الإشارة فالدفع بيبقى أكبر من حالة التوقف.',
  trap:'أشهر فخ: طرح السرعات من غير إشارات — ارتداد من ٢٠ إلى −١٥ تغيّره <b>٣٥</b> مش ٥. و«نفس التغير» لا يعني «نفس القوة»: القوة بتتوقف على <b>زمن التماس</b>.',
  draw(c,W,H,t,s){const gy=H-68;ground(c,W,gy+36);const cx=W/2;
@@ -1547,6 +1548,7 @@ const EXPS=[
    return `tan θ = <b>${s.v}</b>² ÷ (<b>${s.r}</b> × <b>9.8</b>) = <b>${fmt(q.tan)}</b><br>θ = tan⁻¹(<b>${fmt(q.tan)}</b>)`;}
   if(s.mode===3)return `الاحتكاك هو القوة المركزية: μmg = mv²/r<br>v<sub>max</sub> = √(<b>${fmt(s.mu)}</b> × <b>9.8</b> × <b>${s.r}</b>)`;
   const q=CALC.loop(s.m,s.vv,s.rv,G0);
+  if(!q.ok)return `v<sub>min</sub> = √(9.8 × ${fmt(s.rv,1)}) = <b>${fmt(q.vmin)}</b> m/s — سرعتك ${fmt(s.vv,1)} أقل منها، فالجسم هيسقط قبل ما يوصل للقمة أصلًا (مفيش سرعة قاع ولا شد قاع لحالة مش هتحصل)`;
   return `v<sub>min</sub> = √( <b>9.8</b> × <b>${fmt(s.rv,1)}</b> ) — عندها الشد عند القمة = صفر<br>سرعة القاع من حفظ الطاقة = <b>${fmt(q.vbot)}</b> m/s<br>T<sub>قاع</sub> = m(v²/r + 5g) = <b>${fmt(s.m,1)}</b> × (<b>${fmt(s.vv,1)}</b>²/<b>${fmt(s.rv,1)}</b> + 5×<b>9.8</b>) = <b>${fmt(q.Tbot,1)}</b> N`;},
  unit:s=>s.mode===1?'زاوية ميل الطريق θ — درجة':(s.mode===3?'أقصى سرعة آمنة — m/s':'أقل سرعة عند القمة — m/s'),
  stats:s=>{if(s.mode===1){const q=CALC.banked(s.v,s.r,G0);return[
@@ -1556,8 +1558,8 @@ const EXPS=[
    ['أقصى عجلة مركزية μg',fmt(s.mu*G0)+' m/s²'],['سرعتك الحالية',s.v+' m/s'],
    ['الحالة',s.v<=vm?'آمنة ✓':'هتنزلق لبرّه!'],['الكتلة بتفرق؟','لأ — بتختصر']];}
   const q=CALC.loop(s.m,s.vv,s.rv,G0);return[
-   ['الشد عند القمة',fmt(Math.max(q.Ttop,0),1)+' N'],['الشد عند القاع',fmt(q.Tbot,1)+' N'],
-   ['سرعة القاع (طاقة)',fmt(q.vbot)+' m/s'],['الحالة',q.ok?'بيكمل الحلقة':'هيسقط!']];},
+   ['الشد عند القمة',q.ok?fmt(Math.max(q.Ttop,0),1)+' N':'— (مش هيوصل)'],['الشد عند القاع',q.ok?fmt(q.Tbot,1)+' N':'—'],
+   ['سرعة القاع (طاقة)',q.ok?fmt(q.vbot)+' m/s':'—'],['الحالة',q.ok?'بيكمل الحلقة':'هيسقط!']];},
  friendly:s=>s.mode===2?'قلّل سرعة القمة تحت √(gr) وشوف الشد بيصفّر — الجسم هيسقط.':(s.mode===3?'في المنحنى الأفقي الاحتكاك وحده هو القوة المركزية — زوّد السرعة عن √(μgr) وهتنزلق.':'العربية التقيلة والخفيفة محتاجين نفس زاوية الميل لنفس السرعة.'),
  why:'منحنى مائل: <b>N cos θ = mg</b> و<b>N sin θ = mv²/r</b> فبقسمة المعادلتين تطلع <b>tan θ = v²/rg</b> من غير كتلة. حلقة رأسية: عند القمة <b>mg + T = mv²/r</b>، وأقل سرعة لما T = صفر.',
  trap:'«العربية التقيلة تثبت أكتر في الملف» غلط — الكتلة بتختصر. ومتدخلش احتكاك في منحنى أملس مثالي، لكن في المنحنى الأفقي الاحتكاك هو القوة المركزية نفسها. وعند قاع الحلقة الشد <b>أكبر</b> ما يمكن، وسرعة القاع أكبر من سرعة القمة بحفظ الطاقة.',
@@ -1613,7 +1615,7 @@ const EXPS=[
    ['الزمن الدوري T',fmt(q.Th)+' ساعة'],['شدة الجاذبية هناك g',fmt(q.g)+' m/s²'],
    ['سرعة الإفلات',fmt(q.vesc/1000)+' km/s'],['نصف قطر المدار',fmt(q.rkm,0)+' km'],
    ['ثابت كبلر T²/r³',fmt(q.Th*q.Th/Math.pow(q.rkm,3)*1e12)+'×10⁻¹² h²/km³'],['كتلة القمر بتفرق؟','لأ — بتختصر']];},
- friendly:s=>s.alt>=35000?'ده قريب من مدار القمر الثابت (٣٥٧٨٦ كم): دورة في ٢٤ ساعة بالظبط.':'جرّب الارتفاع ٣٥٨٠٠ كم — مدار القمر الثابت فوق خط الاستواء.',
+ friendly:s=>Math.abs(s.alt-35786)<=300?'ده مدار القمر الثابت (ارتفاع ٣٥٧٨٦ كم): زمنه الدوري ٢٣٫٩٣ ساعة (يوم نجمي) فوق خط الاستواء فيثبت فوق نفس النقطة.':'جرّب الارتفاع ٣٥٨٠٠ كم — مدار القمر الثابت (زمنه ٢٣٫٩٣ ساعة، اليوم النجمي).',
  why:'قانون الجذب العام <b>F = G m₁m₂/r²</b>، وشدة المجال <b>g = GM/r²</b>. للقمر الصناعي: <b>GMm/r² = mv²/r</b> فتطلع السرعة المدارية، وكتلة القمر بتختصر. قانون كبلر الثالث: <b>T² ∝ r³</b>.',
  trap:'r هي المسافة من <b>مركز</b> الأرض مش من السطح — زوّد نصف قطر الأرض دايمًا. وسرعة الإفلات = <b>√2 ×</b> السرعة المدارية عند نفس البعد. والقمر الأبعد أبطأ وزمنه أطول، مش العكس.',
  draw(c,W,H,t,s){const q=CALC.orbit(s.alt),cx=W/2,cy=H/2+2;
@@ -4863,8 +4865,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
-   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
+   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},

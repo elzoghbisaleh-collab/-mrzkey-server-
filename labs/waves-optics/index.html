@@ -1010,7 +1010,7 @@ const CALC = {
   lens: (type,u,f)=>{
     const sf = (type==='convexLens'||type==='concaveMirror') ? f : -f;
     const v = (u===sf) ? Infinity : sf*u/(u-sf);
-    return { sf, v, m: Math.abs(v)/u };
+    return { sf, v, m: -v/u }; /* SCIREV: signed m, negative = inverted */
   },
   /* Δy = λL/d — الناتج بالمليمتر */
   fringe: (lamNm,dMm,L)=> (lamNm*1e-9)*L/(dMm*1e-3)*1000
@@ -1242,6 +1242,7 @@ const EXPS=[
       :base+` &nbsp;⇒&nbsp; sin θ<sub>2</sub> = <b>${trimNum(s.n1*Math.sin(s.th*Math.PI/180)/s.n2,3)}</b>`; },
   unit:s=>CALC.refraction(s.n1,s.n2,s.th).tir?'مفيش شعاع منكسر — الضوء انعكس كله جوّه الوسط الأول':'زاوية الانكسار θ₂ (من العمود المقام)',
   friendly:s=>{ const r=CALC.refraction(s.n1,s.n2,s.th);
+    if(Math.abs(s.n1-s.n2)<1e-9) return 'الوسطان نفس معامل الانكسار: الشعاع بيكمّل على استقامته من غير أي انحناء (θ₂ = θ₁)';
     if(r.critical===null) return 'رايح لوسط أكبر كثافة ضوئية: الشعاع بيقرب من العمود المقام، ومفيش انعكاس كلي في الاتجاه ده';
     const crit=`الزاوية الحرجة <span class="ltr">θc = sin⁻¹(${trimNum(s.n2,2)}/${trimNum(s.n1,2)}) = ${trimNum(r.critical,2)}°</span>`;
     return r.tir?crit+' — وزاوية سقوطك أكبر منها، عشان كده حصل انعكاس كلي'
@@ -1313,12 +1314,12 @@ const EXPS=[
     return r.v>0?'بعد الصورة الحقيقية v بالسم':'بعد الصورة التقديرية v بالسم (الإشارة السالبة في التعويض معناها تقديرية)'; },
   friendly:s=>{ const r=CALC.lens(s.type,s.u,s.f);
     if(!isFinite(r.v))return 'الجسم عند البؤرة بالظبط: الصورة في اللانهاية';
-    const size=r.m>1.02?'مكبرة':(r.m<0.98?'مصغرة':'مساوية للجسم');
+    const size=Math.abs(r.m)>1.02?'مكبرة':(Math.abs(r.m)<0.98?'مصغرة':'مساوية للجسم');
     const nat=r.v>0?`صورة <b>حقيقية مقلوبة ${size}</b>`:`صورة <b>تقديرية معتدلة ${size}</b>`;
     const pow=s.type.endsWith('Lens')?` — قوة العدسة <span class="ltr">P = 1/f = ${r.sf>0?'+':'−'}${trimNum(100/s.f,2)} ديوبتر</span>`:'';
-    return `${nat} — التكبير <span class="ltr">m = v/u = ${trimNum(Math.abs(r.v),2)}/${s.u} = ${trimNum(r.m,2)}</span>${pow}`; },
+    return `${nat} — التكبير <span class="ltr">m = −v/u = −(${trimNum(r.v,2)})/${s.u} = ${trimNum(r.m,2)}${r.m<0?' (سالبة = مقلوبة)':' (موجبة = معتدلة)'}</span>${pow}`; },
   why:'العدسة المحدبة والمرآة المقعرة <b>مجمّعة</b>: صورة حقيقية مقلوبة طول ما الجسم برّه البؤرة، ولو الجسم دخل <b>جوّه البعد البؤري</b> الصورة تبقى تقديرية معتدلة مكبرة (دي فكرة العدسة المكبرة ومرآة الحلاقة). أما العدسة المقعرة والمرآة المحدبة فهي <b>مفرّقة</b>: صورتها دايمًا تقديرية معتدلة مصغرة — عشان كده المرآة المحدبة في العربية بتدي مجال رؤية واسع.',
-  trap:'إشارة <b>f</b>: المحدبة والمقعرة (مرآة) موجبة، والمقعرة (عدسة) والمحدبة (مرآة) <b>سالبة</b> في التعويض. ولو طلع <b>v سالب</b> دي مش غلطة — معناها الصورة تقديرية. والتكبير <b>m = v/u</b>: أكبر من 1 مكبرة، أصغر من 1 مصغرة.',
+  trap:'إشارة <b>f</b>: المحدبة والمقعرة (مرآة) موجبة، والمقعرة (عدسة) والمحدبة (مرآة) <b>سالبة</b> في التعويض. ولو طلع <b>v سالب</b> دي مش غلطة — معناها الصورة تقديرية. والتكبير الموقّع <b>m = −v/u</b>: |m| أكبر من 1 مكبرة، أصغر من 1 مصغرة، وإشارته السالبة معناها صورة مقلوبة.',
   draw(c,W,H,t,s){
     const r=CALC.lens(s.type,s.u,s.f), isLens=s.type.endsWith('Lens');
     const ex=W/2, axis=H/2+18, oh=62;
@@ -1370,7 +1371,7 @@ const EXPS=[
     let imgTip=null, outEnd=null, path=null;
     if(isFinite(r.v)){
       const ix=isLens?ex+r.v*sc:ex-r.v*sc;
-      const ihTrue=oh*r.m, ih=Math.min(ihTrue,104);
+      const ihTrue=oh*Math.abs(r.m), ih=Math.min(ihTrue,104);
       const iy=r.v>0?axis+ih:axis-ih;
       imgTip=[ix,r.v>0?axis+ihTrue:axis-ihTrue];
       /* الأشعة */
@@ -1452,7 +1453,7 @@ const EXPS=[
     {k:'d',lab:'المسافة بين الشقين',sym:'d',unit:'mm',min:.1,max:1,step:.05,val:.5,fmt:v=>trimNum(v,2)},
     {k:'L',lab:'بعد الشاشة عن الشقين',sym:'L',unit:'m',min:.5,max:2,step:.1,val:1,fmt:v=>trimNum(v,1)}],
   resultHTML:s=>trimNum(CALC.fringe(s.lam,s.d,s.L),3),
-  subs:s=>`Δy = (<b>${s.lam}×10⁻⁹</b> × <b>${trimNum(s.L,1)}</b>) ÷ (<b>${trimNum(s.d,2)}×10⁻³</b>)`,
+  subs:s=>`Δy = (<b>${s.lam}×10⁻⁹</b> × <b>${trimNum(s.L,1)}</b>) ÷ (<b>${trimNum(s.d,2)}×10⁻³</b>) = <b>${trimNum(CALC.fringe(s.lam,s.d,s.L)/1000,5)} m</b> = <b>${trimNum(CALC.fringe(s.lam,s.d,s.L),3)} mm</b>`,
   unit:'المسافة بين هدبتين مضيئتين متتاليتين Δy بالمليمتر (mm)',
   friendly:s=>`يعني <span class="ltr">Δy = ${trimNum(CALC.fringe(s.lam,s.d,s.L)*1000,0)} μm</span> — كل ما الشقين قربوا من بعض (d أصغر) الهدب تبعد عن بعض أكتر`,
   why:'الهدبة المضيئة بتتكون لما فرق المسار بين الموجتين يبقى <b>عدد صحيح من الأطوال الموجية</b> (تداخل بنّاء)، والمظلمة لما يبقى <b>نص عدد فردي</b> (تداخل هدّام). الهدبة اللي في النص دايمًا <b>مضيئة</b> لأن فرق المسار عندها صفر. جرّب تغير لون الضوء (λ) أو بعد الشقين وشوف الهدب بتقرب وتبعد.',
@@ -1730,7 +1731,7 @@ const EXPS=[
     {t:'أول هدم',stem:'طول موجة الصوت 0.68 m. ما أصغر فرق مسار يحدث عنده هدم كامل؟',set:{dd:.34,lam:.68},steps:['أول هدم عند Δd = λ/2.','Δd = 0.34 m.'],trap:'مش λ كاملة؛ دي أول بناء بعد الصفر.'},
     {t:'تغيير التردد',stem:'نقطة فرق مسارها 1 m وλ=1 m فالصوت قوي. إذا ضُوعف التردد، ماذا يحدث عندها؟',set:{dd:1,lam:.5},steps:['مضاعفة f تنصّف λ: λ=0.5 m.','Δd/λ = 2 عدد صحيح ⇒ لسه بناء قوي.'],trap:'متفترضش إن أي تغيير يقلب بناء لهدم؛ احسب النسبة.'}],
   draw(c,W,H,t,s){
-    const sx=54, sy1=H/2-64, sy2=H/2+64, px=W-64, py=H/2;
+    const sx=54, sy1=H/2-64, sy2=H/2+64, px=W-64, py=H/2+Math.min(72,s.dd*34); /* SCIREV: point moves toward source 2 as Δd grows (schematic) */
     [sy1,sy2].forEach((sy,i)=>{
       for(let r=14;r<230;r+=26){
         const rr=(r+t*.05)%230;
@@ -1743,7 +1744,7 @@ const EXPS=[
     const col=fr<.06?GREEN:(Math.abs(fr-.5)<.06?RED:MUT);
     c.fillStyle=col;c.shadowColor=col;c.shadowBlur=16;
     c.beginPath();c.arc(px,py,11,0,7);c.fill();c.shadowBlur=0;
-    pill(c,'نقطة الاستماع',px,py-34,col,13);
+    pill(c,'نقطة الاستماع (تقريبي)',px,py-34,col,13);
     pill(c,'مصدر ١',sx,sy1-30,CYAN,12);
     pill(c,'مصدر ٢',sx,sy2+30,GOLD,12);
     pill(c,'Δd = '+trimNum(s.dd,2)+' m • λ = '+trimNum(s.lam,2)+' m • Δd/λ = '+trimNum(s.dd/s.lam,2),W/2,H-22,MUT,12.5);
@@ -1768,7 +1769,7 @@ const EXPS=[
     :s.dir==='obs-approach'?`f′ = <b>${s.f}</b> × (340 + <b>${s.vs}</b>)/340`
     :`f′ = <b>${s.f}</b> × (340 − <b>${s.vs}</b>)/340`,
   unit:'التردد الظاهري المسموع بالهرتز (سرعة الصوت 340 m/s)',
-  friendly:s=>`الطول الموجي الظاهري <span class="ltr">λ′ = 340/f′ = ${trimNum(340/dopplerF(s),3)} m</span>${s.dir.startsWith('obs')?' — ولاحظ إن λ الحقيقية ما اتغيرتش؛ اللي اتغير سرعة لقائك بالموجات':''}`,
+  friendly:s=>s.dir.startsWith('obs')?`الطول الموجي نفسه ما اتغيرش: <span class="ltr">λ = 340/${s.f} = ${trimNum(340/s.f,3)} m</span> — اللي اتغير سرعة لقائك بالموجات فالتردد المسموع بس`:`الطول الموجي الظاهري <span class="ltr">λ′ = 340/f′ = ${trimNum(340/dopplerF(s),3)} m</span>`,
   why:'المصدر المتحرك بيضغط الموجات في اتجاه حركته ويمدّها وراه، فالطول الموجي الظاهري بيتغير وبالتالي التردد المسموع. أما المراقب المتحرك فبيقابل الموجات أسرع أو أبطأ من غير ما λ تتغير. ولو الصوت انعكس من حائط وانت بتتحرك ناحيته (صدى دوبلر) التأثير بيحصل مرتين: مرة وانت مصدر ومرة وانت مراقب.',
   trap:'إشارة المقام للمصدر: اقتراب ⇒ <b>ناقص</b> في المقام فيكبر الناتج. وللمراقب التعديل في <b>البسط</b> مش المقام. لو طلع التردد أقل وانت بتقرب، الإشارة مقلوبة.',
   ideas:[
@@ -1793,7 +1794,7 @@ const EXPS=[
       sx=(toward?W/2-64:W/2-6)+dir*22*Math.sin(t*.0006);
       for(let i=1;i<=6;i++){
         const r=i*26+(t*.03)%26;
-        const cxOff=sx+dir*i*s.vs*.55;
+        const cxOff=sx-dir*i*s.vs*.55; /* SCIREV: older wavefronts centred behind source: compressed ahead */
         c.strokeStyle='rgba(125,211,252,'+(0.75-i*.1)+')';c.lineWidth=2.6;
         c.beginPath();c.arc(cxOff,cy,r,0,7);c.stroke();}
       if(s.vs>0)arrow(c,sx,cy-44,sx+dir*56,cy-44,RED,3.2);
@@ -1867,7 +1868,7 @@ const EXPS=[
     {t:'n من الانحراف',stem:'منشور رقيق رأسه 8° وانحرافه 4°. احسب معامل انكسار زجاجه.',set:{A:8,n:1.5},steps:['n−1 = δ/A = 4/8 = 0.5.','n = 1.5.'],trap:'متساش تزود الواحد في الآخر.'},
     {t:'أي لون أكثر؟',stem:'ضوء أبيض سقط على منشور. أي لون ينحرف أكثر: الأحمر أم البنفسجي؟ ولماذا؟',set:{A:10,n:1.5},steps:['n أكبر للأطوال الموجية الأقصر (البنفسجي).','δ=(n−1)A أكبر للبنفسجي فينحرف أكثر ناحية القاعدة.'],trap:'الأحمر بيظهر أقرب لاتجاه السقوط الأصلي لأنه الأقل انحرافًا.'}],
   draw(c,W,H,t,s){
-    const cx=W/2, cy=H/2+16, w=70+s.A*3.2, h=132;
+    const cx=W/2, cy=H/2+16, h=132, w=2*h*Math.tan(s.A*Math.PI/360); /* SCIREV: drawn apex angle = A */
     c.fillStyle='rgba(125,211,252,.14)';c.strokeStyle=CYAN;c.lineWidth=3;
     c.beginPath();c.moveTo(cx,cy-h/2);c.lineTo(cx-w/2,cy+h/2);c.lineTo(cx+w/2,cy+h/2);c.closePath();c.fill();c.stroke();
     pill(c,'A = '+s.A+'°',cx,cy-h/2-18,CYAN,13);
@@ -1907,7 +1908,7 @@ const EXPS=[
     : trimNum(2*(s.lam*1e-9)*s.L/(s.a*1e-3)*1000,2),
   subs:s=>s.mode==='grating'
     ? `sin θ<sub>1</sub> = λ/d = <b>${s.lam}</b>/${trimNum(s.dg*1000,0)} = <b>${trimNum(s.lam/(s.dg*1000),3)}</b>`
-    : `W = 2 × <b>${s.lam}×10⁻⁹</b> × <b>${trimNum(s.L,1)}</b> / <b>${trimNum(s.a,2)}×10⁻³</b>`,
+    : `W = 2 × <b>${s.lam}×10⁻⁹</b> × <b>${trimNum(s.L,1)}</b> / <b>${trimNum(s.a,2)}×10⁻³</b> = <b>${trimNum(2*(s.lam*1e-9)*s.L/(s.a*1e-3),5)} m</b> = <b>${trimNum(2*(s.lam*1e-9)*s.L/(s.a*1e-3)*1000,2)} mm</b>`,
   unit:s=>s.mode==='grating'?'زاوية الرتبة الأولى θ₁ بالدرجات':'عرض الهدبة المركزية المضيئة بالمليمتر',
   friendly:s=>{
     if(s.mode==='grating'){
@@ -5528,8 +5529,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
-   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
+   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},

@@ -5,7 +5,7 @@
    revalidation below also refreshes navigations on next visit). */
 'use strict';
 
-var VERSION = 'zlab-v16-gemini-tools';
+var VERSION = 'zlab-v17-scireview1';
 var CACHE = VERSION;
 
 var PRECACHE = [

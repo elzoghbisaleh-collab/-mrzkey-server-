@@ -1504,6 +1504,7 @@ html body section.zl-cta a.zl-cta-game[href]{background:#263a6e!important;color:
 /* ================= منطق الحل (نقي — قابل للاختبار) ================= */
 var COLS=7, ROWS=5, GX=56, GY=55, MX=42, MY=40, BW=420, BH=300;
 function key(p){return p[0]+','+p[1];}
+function gcd(a,b){return b?gcd(b,a%b):a;}
 function fmt(n){ if(n===null||n===undefined||!isFinite(n)) return '∞';
   if(Math.abs(n)<5e-10)return '0';
   var d=(Math.abs(n)>0&&Math.abs(n)<0.005)?4:2, p=Math.pow(10,d);
@@ -1533,9 +1534,9 @@ function solveCircuit(comps){
   comps.filter(function(c){return c.type==='W';}).forEach(function(c){
     union(key(c.a),key(c.b));
     /* السلك المستقيم يوصل كل نقاط الشبكة اللي بيعدي عليها */
-    var dx=Math.sign(c.b[0]-c.a[0]),dy=Math.sign(c.b[1]-c.a[1]);
-    if(dx===0||dy===0){var x=c.a[0],y=c.a[1];
-      while(x!==c.b[0]||y!==c.b[1]){x+=dx;y+=dy;find(x+','+y);union(key(c.a),x+','+y);}}
+    var ddx=c.b[0]-c.a[0],ddy=c.b[1]-c.a[1],gg=gcd(Math.abs(ddx),Math.abs(ddy));
+    for(var si=1;si<=gg;si++){var px=c.a[0]+ddx*si/gg,py=c.a[1]+ddy*si/gg;
+      find(px+','+py);union(key(c.a),px+','+py);} /* SCIREV: diagonal wire connects grid nodes it passes through */
   });
   function grp(p){return find(key(p));}
   function isZeroSrc(c){return c.type==='A'||(c.type==='S'&&c.value)||(c.type==='F'&&!c.blown);}
@@ -1546,6 +1547,21 @@ function solveCircuit(comps){
     var ampShort=comps.some(function(c){return c.type==='A'&&((grp(c.a)===grp(bats[i].a)&&grp(c.b)===grp(bats[i].b))||(grp(c.b)===grp(bats[i].a)&&grp(c.a)===grp(bats[i].b)));});
     res.error=ampShort?'⚠️ فخ الأميتر! الأميتر المثالي مقاومته صفر، وتوصيله على التوازي مع البطارية يعمل قصر وتيار ضخم يحرق الأميتر. الأميتر دايمًا على التوالي في الفرع اللي عاوز تقيس تياره.'
       :'قصر! في سلك واصل طرفي البطارية ببعض مباشرة — احذف السلك ده قبل ما البطارية تزعل.';return res;} }
+  /* SCIREV: short via closed switch/fuse/ammeter (zero-resistance path, not a plain wire) */
+  for(i=0;i<bats.length;i++){
+    var adjZ={},prevZ={};
+    comps.filter(function(c){return c.type==='W'||isZeroSrc(c);}).forEach(function(c){
+      var ga=grp(c.a),gb=grp(c.b); if(ga===gb)return;
+      (adjZ[ga]=adjZ[ga]||[]).push({to:gb,c:c}); (adjZ[gb]=adjZ[gb]||[]).push({to:ga,c:c});});
+    var startZ=grp(bats[i].a),goalZ=grp(bats[i].b),queueZ=[startZ]; prevZ[startZ]=null;
+    while(queueZ.length){var curZ=queueZ.shift(); if(curZ===goalZ)break;
+      (adjZ[curZ]||[]).forEach(function(e){if(!(e.to in prevZ)){prevZ[e.to]={from:curZ,c:e.c};queueZ.push(e.to);}});}
+    if(goalZ in prevZ){var culprit=null,nodeZ=goalZ;
+      while(prevZ[nodeZ]){if(isZeroSrc(prevZ[nodeZ].c))culprit=prevZ[nodeZ].c;nodeZ=prevZ[nodeZ].from;}
+      var whatZ=culprit?(culprit.type==='S'?'مفتاح مغلق':(culprit.type==='F'?'فيوز':'أميتر')):'سلك';
+      res.error='⚠️ قصر! في '+whatZ+' عامل طريق صفر المقاومة بين طرفي البطارية — التيار هيبقى ضخمًا. افتح المفتاح/شيل العنصر ده أو وصّله على التوالي مع مقاومة.';
+      return res;}
+  }
   var ground=grp(bats[0].b);
   /* الجزء المتصل بالبطارية فقط */
   var adj={};
@@ -1609,7 +1625,7 @@ function solveCircuit(comps){
   var hasOpen=comps.some(function(c){return (c.type==='S'&&!c.value)||c.type==='VM'||c.type==='C'||(c.type==='F'&&c.blown);});
   res.openCircuit=Math.abs(res.batteryI)<1e-12&&hasOpen;
   if(Math.abs(res.batteryI)<1e-12&&!hasOpen){res.error='الدائرة مش مكتملة — التيار مش لاقي طريق يرجع بيه للبطارية. وصّل الطرف السايب بسلك أو مقاومة لحد الطرف التاني.';return res;}
-  res.req=res.openCircuit?Infinity:bats[0].value/Math.abs(res.batteryI);
+  res.req=res.openCircuit?Infinity:bats[0].value/Math.abs(res.batteryI)-(bats[0].r||0); /* SCIREV: external Req only, r excluded */
   /* قراءات المفاتيح والعدادات */
   res.switches=[];res.meters=[];
   comps.forEach(function(c,ci){
@@ -1637,7 +1653,7 @@ function solveCircuit(comps){
   }
   if(!res.reducible&&!res.openCircuit&&Math.abs(res.batteryI)>1e-12){
     var pTot=0;liveV.forEach(function(c,k){if(c.type==='V')pTot+=c.value*(-x[n+k]);});
-    res.req=Math.abs(pTot)/(res.batteryI*res.batteryI);}
+    res.req=Math.abs(pTot)/(res.batteryI*res.batteryI)-(bats[0].r||0);} /* SCIREV: E/I = Req + r */
   if(bats.length>1)res.req=null; /* أكتر من بطارية: مفيش مقاومة مكافئة واحدة */
   return res;
 }
@@ -8939,8 +8955,8 @@ $('zexDemo').addEventListener('click',function(){
   idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
   drawing:{title:'دائرة التوازي',shapes:[
    {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
-   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
-   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:70,y2:18},
+   {kind:'line',x:70,y:82,x2:14,y2:82}, /* SCIREV: no right wire shorting the battery */
    {kind:'line',x:14,y:82,x2:14,y2:62},
    {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
    {kind:'line',x:44,y:56,x2:44,y2:82},
