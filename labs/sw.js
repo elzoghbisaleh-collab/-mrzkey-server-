@@ -5,7 +5,7 @@
    revalidation below also refreshes navigations on next visit). */
 'use strict';
 
-var VERSION = 'zlab-v15-game-cta';
+var VERSION = 'zlab-v16-stable';
 var CACHE = VERSION;
 
 var PRECACHE = [

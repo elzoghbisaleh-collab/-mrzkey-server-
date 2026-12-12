@@ -47,6 +47,484 @@ v.play().catch(function(){})})});
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ZLAB-PLAYBACK -->
+<script>
+/* Z LAB — التحكم في التشغيل (كل المعامل)
+   ⏸ وقّف / ▶ كمّل / سرعة التشغيل ⚙ زي يوتيوب (0.25–2×) / خطوة قدام وورا / ↺ من الأول /
+   ⛶ ملء الشاشة / 📸 لقطة PNG للمسرح.
+   Mechanism: a virtual clock injected in <head> BEFORE any lab script.
+   requestAnimationFrame + performance.now read virtual time, so every
+   canvas/SVG animation (absolute-timestamp and dt-integrator alike)
+   pauses, speeds up, steps and restarts together. CSS animations and
+   SMIL are synced via getAnimations()/pauseAnimations(). */
+(function () {
+  'use strict';
+  if (window.__zlabPlayback) return; window.__zlabPlayback = true;
+
+  var nativeRAF = window.requestAnimationFrame.bind(window);
+  var nativeCancel = window.cancelAnimationFrame.bind(window);
+  var nativeNow = performance.now.bind(performance);
+
+  var epoch = nativeNow();
+  var vnow = epoch;
+  /* STABLE: paused by default — numbers/animation move only when the
+     student presses شغّل (clear playback), never on their own. */
+  var playing = false;
+  var speed = 1;
+  try {
+    var saved = parseFloat(localStorage.getItem('zlab-speed'));
+    if ([0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].indexOf(saved) >= 0) speed = saved;
+  } catch (e) {}
+  var queue = new Map(), nextId = 1, lastReal = nativeNow();
+  var pendingFlush = true; /* first static frame */
+
+  function flush() {
+    if (!queue.size) return;
+    var cbs = Array.from(queue.values());
+    queue.clear();
+    for (var i = 0; i < cbs.length; i++) {
+      try { cbs[i](vnow); } catch (err) { console.error(err); }
+    }
+  }
+  window.requestAnimationFrame = function (cb) {
+    var id = nextId++; queue.set(id, cb); return id;
+  };
+  window.cancelAnimationFrame = function (id) { queue.delete(id); };
+  try { performance.now = function () { return vnow; }; } catch (e) {}
+
+  /* weak phones (realme C21-Y class): cap animation flush at ~30fps,
+     virtual time still advances in full so physics/steps stay exact */
+  var lite = (navigator.hardwareConcurrency || 8) <= 4 ||
+             (navigator.deviceMemory || 8) <= 4 ||
+             (Math.min(screen.width, screen.height) <= 430 && 'ontouchstart' in window);
+  var lastFlush = 0;
+  (function loop() {
+    nativeRAF(loop);
+    var now = nativeNow();
+    var dt = Math.min(100, now - lastReal);
+    lastReal = now;
+    /* perf: freeze virtual time while stage offscreen (no animation
+       work, no time jump on return) but still flush the queue so
+       non-animation rAF callbacks (scroll/UI) keep running */
+    if (playing && !document.hidden) {
+      if (!window.__zperfStageOff) vnow += dt * speed;
+      if (!lite || now - lastFlush >= 32) { lastFlush = now; flush(); }
+    } else if (pendingFlush && !document.hidden) {
+      /* paused: draw exactly one static frame (initial paint, or after
+         the student moves a slider/presses a control) — time frozen */
+      pendingFlush = false; flush();
+    }
+  })();
+
+  /* ---------- CSS / SMIL / steps-card sync ---------- */
+  var stepsPausedByUs = false;
+  function syncCss() {
+    try {
+      document.getAnimations().forEach(function (a) {
+        try {
+          if (a.playbackRate !== speed) a.playbackRate = speed;
+          if (playing && a.playState === 'paused' && a.__zpb) { a.play(); a.__zpb = false; }
+          if (!playing && a.playState === 'running') { a.pause(); a.__zpb = true; }
+        } catch (e) {}
+      });
+    } catch (e) {}
+    document.querySelectorAll('svg').forEach(function (s) {
+      try {
+        if (!playing) s.pauseAnimations();
+        else if (!s.closest('.zperf-off')) s.unpauseAnimations();
+      } catch (e) {}
+    });
+  }
+  function syncStepsCard() {
+    var btn = document.querySelector('.zst-play');
+    if (!btn) return;
+    var stepsPlaying = btn.getAttribute('data-state') === 'playing' || btn.textContent.indexOf('وقّف') >= 0;
+    if (!playing && stepsPlaying) { btn.click(); stepsPausedByUs = true; }
+    else if (playing && stepsPausedByUs && !stepsPlaying) { btn.click(); stepsPausedByUs = false; }
+  }
+  setInterval(function () { if (!document.hidden) syncCss(); }, 8000);
+
+  /* ---------- controls ---------- */
+  var bar = null, statusEl = null, playBtn = null, sheet = null, inFs = false, fakeFs = false;
+
+  function stageEl() {
+    return document.querySelector('.stage') || document.querySelector('.boardwrap');
+  }
+  function setStatus(msg) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    clearTimeout(setStatus._t);
+    setStatus._t = setTimeout(function () { statusEl.textContent = ''; }, 2600);
+  }
+  function refresh() {
+    if (playBtn) {
+      playBtn.innerHTML = playing ? '⏸<span>وقّف</span>' : '▶<span>شغّل</span>';
+      playBtn.setAttribute('aria-label', playing ? 'إيقاف الحركة' : 'تشغيل الحركة');
+      playBtn.setAttribute('aria-pressed', playing ? 'false' : 'true');
+      playBtn.setAttribute('data-state', playing ? 'playing' : 'paused');
+      playBtn.classList.toggle('zpb-on', !playing);
+    }
+    if (bar) {
+      var lab = bar.querySelector('.zpb-speedlab');
+      if (lab) lab.textContent = speedLabel(speed);
+    }
+    if (sheet) sheet.querySelectorAll('[data-speed]').forEach(function (b) {
+      var on = parseFloat(b.getAttribute('data-speed')) === speed;
+      b.classList.toggle('zpb-on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.querySelector('.zpb-tick').textContent = on ? '✓' : '';
+    });
+  }
+  var SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+  function speedLabel(s) { return s === 1 ? 'عادية' : s + '×'; }
+  function setPlaying(p) {
+    playing = !!p;
+    if (playing) lastReal = nativeNow();
+    syncCss(); syncStepsCard(); refresh();
+  }
+  function setSpeed(s) {
+    speed = s;
+    try { localStorage.setItem('zlab-speed', String(s)); } catch (e) {}
+    syncCss(); refresh();
+    setStatus('سرعة التشغيل: ' + speedLabel(s)); closeSheet();
+  }
+  function step(dir) {
+    setPlaying(false);
+    /* flush in 50ms slices so dt-integrators move the full 250ms too */
+    for (var i = 0; i < 5; i++) { vnow += dir * 50; flush(); }
+    document.querySelectorAll('svg').forEach(function (s) {
+      try { s.setCurrentTime(Math.max(0, s.getCurrentTime() + dir * 0.25)); } catch (e) {}
+    });
+    setStatus(dir > 0 ? 'خطوة قدام ⏩' : 'خطوة ورا ⏪');
+  }
+  function restart() {
+    var flowBtn = document.getElementById('flowBtn');
+    var flowRunning = flowBtn && flowBtn.textContent.indexOf('وقّف التيار') >= 0;
+    if (flowRunning) flowBtn.click(); /* stop flow so its t0 rebuilds clean */
+    vnow = epoch; flush();
+    document.querySelectorAll('svg').forEach(function (s) {
+      try { s.setCurrentTime(0); } catch (e) {}
+    });
+    try {
+      document.getAnimations().forEach(function (a) {
+        try { if (a.currentTime !== null) a.currentTime = 0; } catch (e) {}
+      });
+    } catch (e) {}
+    if (flowRunning) {
+      var prev = document.getElementById('flowPrev');
+      for (var i = 0; i < 40 && prev && !prev.disabled; i++) prev.click();
+      flowBtn.click();
+    }
+    setPlaying(true);
+    setStatus('من الأول ↺');
+  }
+  function toggleFs() {
+    var st = stageEl(); if (!st) return;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (fakeFs) { exitFakeFs(st); return; }
+    var p = st.requestFullscreen ? st.requestFullscreen() : null;
+    if (p && p.catch) p.catch(function () { enterFakeFs(st); });
+    else if (!st.requestFullscreen) enterFakeFs(st);
+  }
+  function enterFakeFs(st) {
+    fakeFs = true; inFs = true;
+    st.classList.add('zpb-fakefs');
+    st.appendChild(bar); bar.classList.add('zpb-infs');
+    window.dispatchEvent(new Event('resize'));
+  }
+  function exitFakeFs(st) {
+    fakeFs = false; inFs = false;
+    st.classList.remove('zpb-fakefs');
+    bar.classList.remove('zpb-infs');
+    placeBar();
+    window.dispatchEvent(new Event('resize'));
+  }
+  document.addEventListener('fullscreenchange', function () {
+    var st = stageEl();
+    if (document.fullscreenElement && st) {
+      inFs = true; st.appendChild(bar); bar.classList.add('zpb-infs');
+    } else if (!fakeFs) {
+      inFs = false; if (bar) bar.classList.remove('zpb-infs'); placeBar();
+    }
+    window.dispatchEvent(new Event('resize'));
+  });
+
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    setStatus('اتحفظت اللقطة 📸');
+  }
+  function compose(draw, w, h) {
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h + 56;
+    var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, c.height);
+    g.addColorStop(0, '#0a1730'); g.addColorStop(1, '#06122b');
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    draw(x);
+    x.fillStyle = '#e9c25e'; x.textAlign = 'center';
+    x.font = 'bold ' + Math.max(20, Math.round(w / 26)) + 'px sans-serif';
+    x.fillText('Z LAB · MR. Z KEY — Mr. Saleh El-Zoghby', w / 2, h + 38);
+    c.toBlob(function (b) {
+      if (b) download(b, 'zlab-' + Date.now() + '.png');
+      else setStatus('اللقطة ما اتعملتش، جرّب تاني');
+    }, 'image/png');
+  }
+  function screenshot() {
+    var st = stageEl(); if (!st) return;
+    var cv = st.querySelector('canvas');
+    if (cv) {
+      var scale = Math.min(2, 1400 / Math.max(1, cv.width));
+      var w = Math.round(cv.width * scale), h = Math.round(cv.height * scale);
+      compose(function (x) { x.drawImage(cv, 0, 0, w, h); }, w, h);
+      return;
+    }
+    var svg = st.querySelector('svg'); if (!svg) return;
+    var clone = svg.cloneNode(true);
+    var orig = svg.querySelectorAll('*'), copy = clone.querySelectorAll('*');
+    var props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity',
+      'font-size', 'font-family', 'font-weight', 'text-anchor', 'stroke-linecap',
+      'stroke-linejoin', 'paint-order', 'fill-opacity', 'stroke-opacity'];
+    orig.forEach(function (el, i) {
+      var cs = getComputedStyle(el), style = '';
+      props.forEach(function (p) { style += p + ':' + cs.getPropertyValue(p) + ';'; });
+      copy[i].setAttribute('style', style);
+    });
+    var vb = (svg.getAttribute('viewBox') || '0 0 420 300').split(/\s+/).map(Number);
+    var W = 1260, H = Math.round(W * vb[3] / vb[2]);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', W); clone.setAttribute('height', H);
+    var url = URL.createObjectURL(new Blob(
+      [new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+    var img = new Image();
+    img.onload = function () {
+      compose(function (x) { x.drawImage(img, 0, 0, W, H); }, W, H);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () { setStatus('اللقطة ما اتعملتش، جرّب تاني'); };
+    img.src = url;
+  }
+
+  /* ---------- bar UI ---------- */
+  var css = document.createElement('style');
+  css.textContent = [
+    /* VERTICAL side toolbar beside the stage (Saleh: بالطول) */
+    '.zpb-wrap{display:flex;gap:6px;align-items:stretch;margin:10px 0}',
+    '.zpb-wrap>.stage,.zpb-wrap>.boardwrap{flex:1 1 auto;min-width:0;margin:0!important;position:relative!important;top:auto!important}',
+    '#panel .zpb-wrap>.stage,#panel .zpb-wrap>.boardwrap{position:relative!important;top:auto!important;margin-top:0!important}',
+    '#zlab-playback.zpb{position:relative;z-index:16;flex:0 0 58px;width:58px;margin:0!important;',
+    'padding:6px 4px!important;border-radius:16px;background:rgba(255,255,255,.04);',
+    'border:1.5px solid rgba(233,194,94,.4);font-family:inherit;display:flex;flex-direction:column}',
+    '.zpb-row{display:flex;flex-direction:column;gap:5px;flex:1;align-items:stretch}',
+    '#zlab-playback.zpb button{flex:1 1 0;min-width:0;min-height:38px!important;border-radius:12px;cursor:pointer;',
+    'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
+    'font-size:18px!important;font-weight:800;font-family:inherit;padding:3px 1px!important;line-height:1.1}',
+    '#zlab-playback.zpb button span{display:block;font-size:9.5px;font-weight:700;color:#a7c4e4;margin-top:1px;white-space:nowrap}',
+    '.zpb button:active{transform:scale(.96)}',
+    '.zpb button.zpb-on{background:linear-gradient(180deg,#f3da8f,#e9c25e);color:#231a04;border-color:#e9c25e}',
+    '.zpb button.zpb-on span{color:#5a4308}',
+    '.zpb-sheetwrap{position:fixed;inset:0;z-index:100000;background:rgba(2,8,20,.62);',
+    'display:flex;align-items:flex-end;justify-content:center}',
+    '.zpb-sheet{width:100%;max-width:430px;background:#0b1c3a;color:#e8f2ff;',
+    'border:1.5px solid rgba(233,194,94,.5);border-bottom:none;border-radius:22px 22px 0 0;',
+    'padding:14px 14px calc(14px + env(safe-area-inset-bottom));font-family:inherit;',
+    'animation:zpbslide .22s ease-out;box-shadow:0 -18px 50px rgba(0,0,0,.55)}',
+    '@keyframes zpbslide{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}',
+    '.zpb-sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}',
+    '.zpb-sheet-head b{font-size:17px;flex:1}',
+    '.zpb-sheet-head button{width:44px;height:44px;border-radius:12px;cursor:pointer;',
+    'border:1.5px solid rgba(125,211,252,.45);background:rgba(10,23,48,.85);color:#e8f2ff;',
+    'font-size:17px;font-family:inherit}',
+    '.zpb-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;cursor:pointer;',
+    'border:none;border-top:1px solid rgba(125,211,252,.16);background:none;color:#e8f2ff;',
+    'font-size:16.5px;font-weight:700;font-family:inherit;text-align:start;padding:6px 8px}',
+    '.zpb-opt:active{background:rgba(125,211,252,.14)}',
+    '.zpb-opt .zpb-tick{width:26px;flex:0 0 26px;text-align:center;color:#e9c25e;font-size:19px;font-weight:900}',
+    '.zpb-opt.zpb-on{color:#f3da8f}',
+    '.zpb-status{min-height:0;text-align:center;font-size:9px;font-weight:700;color:#7dd3fc;margin-top:4px;line-height:1.2;overflow:hidden}',
+    '#zlab-playback.zpb-infs{position:absolute;top:8px;bottom:8px;inset-inline-start:8px;z-index:30;',
+    'background:rgba(6,18,43,.88)}',
+    '.stage:fullscreen,.boardwrap:fullscreen{background:#06122b;display:flex;',
+    'align-items:center;justify-content:center;position:relative}',
+    '.stage:fullscreen canvas{width:100%;height:auto;max-height:100%}',
+    '.boardwrap:fullscreen svg{width:100%;height:auto;max-height:100%}',
+    '.zpb-fakefs{position:fixed!important;inset:0;z-index:9998;background:#06122b;',
+    'display:flex;align-items:center;justify-content:center;margin:0!important;border-radius:0!important}',
+    '.zpb-fakefs canvas{width:100%;height:auto;max-height:100%}',
+    '.zpb-fakefs svg{width:100%;height:auto;max-height:100%}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(css);
+
+  function buildBar() {
+    bar = document.createElement('div');
+    bar.className = 'zpb'; bar.id = 'zlab-playback';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'التحكم في حركة التجربة');
+    bar.innerHTML =
+      '<div class="zpb-row">' +
+      '<button type="button" data-act="play" title="وقّف / كمّل (مسافة)"></button>' +
+      '<button type="button" data-act="back" aria-label="خطوة ورا" title="خطوة ورا">⏪<span>ورا</span></button>' +
+      '<button type="button" data-act="fwd" aria-label="خطوة قدام" title="خطوة قدام">⏩<span>قدام</span></button>' +
+      '<button type="button" data-act="restart" aria-label="من الأول" title="من الأول (R)">↺<span>الأول</span></button>' +
+      '<button type="button" data-act="speed" aria-label="سرعة التشغيل" aria-haspopup="true" aria-expanded="false" title="سرعة التشغيل">⚙<span class="zpb-speedlab">عادية</span></button>' +
+      '<button type="button" data-act="fs" aria-label="ملء الشاشة" title="ملء الشاشة (F)">⛶<span>ملء</span></button>' +
+      '<button type="button" data-act="shot" aria-label="لقطة PNG" title="لقطة PNG">📸<span>لقطة</span></button>' +
+      '</div>' +
+      '</div><div class="zpb-status" aria-live="polite"></div>';
+    playBtn = bar.querySelector('[data-act="play"]');
+    statusEl = bar.querySelector('.zpb-status');
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var act = b.getAttribute('data-act'), sp = b.getAttribute('data-speed');
+      if (act === 'speed') openSheet();
+      else if (act === 'play') setPlaying(!playing);
+      else if (act === 'back') step(-1);
+      else if (act === 'fwd') step(1);
+      else if (act === 'restart') restart();
+      else if (act === 'fs') toggleFs();
+      else if (act === 'shot') screenshot();
+    });
+    refresh();
+  }
+
+  function buildSheet() {
+    sheet = document.createElement('div');
+    sheet.className = 'zpb-sheetwrap'; sheet.id = 'zlab-speed-sheet';
+    sheet.innerHTML =
+      '<div class="zpb-sheet" role="dialog" aria-modal="true" aria-label="سرعة التشغيل">' +
+      '<div class="zpb-sheet-head"><b>⚙ سرعة التشغيل</b>' +
+      '<button type="button" data-close aria-label="إغلاق">✕</button></div>' +
+      '<div role="radiogroup" aria-label="اختيار السرعة">' +
+      SPEEDS.map(function (sp) {
+        return '<button type="button" class="zpb-opt" role="radio" data-speed="' + sp + '">' +
+          '<span class="zpb-tick"></span><span>' + speedLabel(sp) + '</span></button>';
+      }).join('') +
+      '</div></div>';
+    sheet.addEventListener('click', function (e) {
+      if (e.target === sheet || e.target.closest('[data-close]')) { closeSheet(); return; }
+      var b = e.target.closest('[data-speed]');
+      if (b) setSpeed(parseFloat(b.getAttribute('data-speed')));
+    });
+  }
+  var sheetY = 0;
+  function openSheet() {
+    if (!sheet) buildSheet();
+    sheetY = window.scrollY;
+    (document.fullscreenElement || document.querySelector('.zpb-fakefs') || document.body)
+      .appendChild(sheet);
+    refresh();
+    var sp = bar && bar.querySelector('[data-act="speed"]');
+    if (sp) sp.setAttribute('aria-expanded', 'true');
+    var cur = sheet.querySelector('.zpb-opt.zpb-on');
+    /* plain focus() scrolls the page to the fixed sheet = teleport */
+    if (cur) cur.focus({ preventScroll: true });
+    if (window.scrollY !== sheetY) window.scrollTo(0, sheetY);
+    nativeRAF(function () { if (Math.abs(window.scrollY - sheetY) > 1) window.scrollTo(0, sheetY); });
+  }
+  function closeSheet() {
+    if (!sheet || !sheet.parentNode) return;
+    sheet.remove();
+    var sp = bar && bar.querySelector('[data-act="speed"]');
+    if (sp) { sp.setAttribute('aria-expanded', 'false'); sp.focus({ preventScroll: true }); }
+    if (Math.abs(window.scrollY - sheetY) > 1) window.scrollTo(0, sheetY);
+    nativeRAF(function () { if (Math.abs(window.scrollY - sheetY) > 1) window.scrollTo(0, sheetY); });
+  }
+  function hideNativeDupes() {
+    ['playBtn', 'flowSpeed'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.dataset.zpbHidden) return;
+      el.dataset.zpbHidden = '1';
+      if (id === 'playBtn' && el.textContent.indexOf('▶') >= 0) el.click(); /* resume native loop before hiding */
+      el.style.display = 'none';
+      el.setAttribute('aria-hidden', 'true');
+      el.tabIndex = -1;
+    });
+  }
+  function placeBar() {
+    hideNativeDupes();
+    if (inFs) return;
+    var st = stageEl(); if (!st || !st.parentNode) return;
+    if (!bar) buildBar();
+    var wrap = st.parentNode.classList && st.parentNode.classList.contains('zpb-wrap')
+      ? st.parentNode : null;
+    if (!wrap) {
+      wrap = document.createElement('div'); wrap.className = 'zpb-wrap';
+      st.parentNode.insertBefore(wrap, st);
+      wrap.appendChild(bar); wrap.appendChild(st);
+    } else if (bar.parentNode !== wrap) {
+      wrap.insertBefore(bar, st);
+    }
+    /* HUD/other blocks anchored to the stage land inside the wrap — eject them above it */
+    Array.prototype.slice.call(wrap.children).forEach(function (c) {
+      if (c !== bar && c !== st) wrap.parentNode.insertBefore(c, wrap);
+    });
+  }
+  var placeQueued = false;
+  function queuePlace() {
+    if (placeQueued) return; placeQueued = true;
+    nativeRAF(function () { placeQueued = false; placeBar(); });
+  }
+  function watch() {
+    placeBar();
+    /* perf: no permanent whole-document observer (it fired on every
+       animation text update). Body-level childList only, disconnect
+       after late injections settle; timed re-places cover the rest. */
+    var mo = new MutationObserver(function (muts) {
+      var relevant = muts.some(function (m) {
+        var nodes = Array.prototype.slice.call(m.addedNodes)
+          .concat(Array.prototype.slice.call(m.removedNodes));
+        if (nodes.length && nodes.every(function (n) {
+          return n === bar || n === sheet ||
+            (n.classList && (n.classList.contains('zst') || n.classList.contains('zpb') || n.classList.contains('zpb-wrap')));
+        })) return false;
+        return true;
+      });
+      if (relevant) queuePlace();
+    });
+    if (document.body) mo.observe(document.body, { childList: true });
+    setTimeout(function () { mo.disconnect(); placeBar(); }, 6000);
+    [500, 1500, 3500].forEach(function (ms) { setTimeout(placeBar, ms); });
+    window.addEventListener('resize', queuePlace, { passive: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watch);
+  } else watch();
+
+  /* paused redraw: any control press/slider move repaints one frame */
+  document.addEventListener('input', function () { if (!playing) pendingFlush = true; }, true);
+  document.addEventListener('click', function () {
+    if (!playing) { pendingFlush = true; setTimeout(function () { pendingFlush = true; }, 80); }
+  }, true);
+  [400, 1200, 2500].forEach(function (ms) {
+    setTimeout(function () { if (!playing) { pendingFlush = true; syncCss(); } }, ms);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.code === 'Space' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); setPlaying(!playing); }
+    else if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'Escape') closeSheet();
+    else if (e.key === '>') { var i = SPEEDS.indexOf(speed); if (i < SPEEDS.length - 1) setSpeed(SPEEDS[i + 1]); }
+    else if (e.key === '<') { var j = SPEEDS.indexOf(speed); if (j > 0) setSpeed(SPEEDS[j - 1]); }
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+    else if (e.key === 'r' || e.key === 'R') restart();
+  });
+
+  window.ZLAB_PLAYBACK = {
+    play: function () { setPlaying(true); },
+    pause: function () { setPlaying(false); },
+    toggle: function () { setPlaying(!playing); },
+    setSpeed: setSpeed, step: step, restart: restart,
+    state: function () { return { playing: playing, speed: speed, vnow: vnow }; }
+  };
+})();
+
+</script>
+<!-- /ZLAB-PLAYBACK -->
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230a1730%27 stroke=%27%23d9b45b%27 stroke-width=%273%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-size=%2732%27 font-weight=%27900%27 fill=%27%23f3da8f%27 text-anchor=%27middle%27 font-family=%27Arial%27%3EZ%3C/text%3E%3C/svg%3E">
 <title>معمل فيزياء تفاعلي مجاني للثانوية العامة — Z LAB | MR. Z KEY</title>
@@ -4500,5 +4978,126 @@ send.disabled=false;})
 .catch(function(){msg.textContent='النت قطع — حاول تاني.';send.disabled=false;});};})();
 </script>
 <!-- /ZLAB-POLL -->
+<!-- ZLAB-STABLE -->
+<script>
+/* Z LAB — STABLE (Saleh voice note): numbers must not move on their own
+   when pressing anything; pressing must not break/shift the layout.
+   Root causes fixed here:
+   1) Switching experiment rebuilt #panel and destroyed the playback rail
+      (its observer disconnects after 6s): stage jumped 234->362px wide,
+      controls dropped below; next press brought the rail back and the
+      stage shrank again. -> Rescue the rail node and re-place it (plus
+      controls beside the stage) synchronously on every panel rebuild,
+      before paint, forever.
+   2) Sliders were huge (30x96 vertical) making the controls column
+      taller than the stage. -> compact 26x64, tighter column.
+   3) Value chips changed width as digits changed, nudging layout.
+      -> fixed min-width + tabular numbers; no :active shrink; no
+      scroll-anchoring jumps; floating buttons compact. */
+(function () {
+  'use strict';
+  if (window.__zlabStable) return; window.__zlabStable = 1;
+
+  var css = document.createElement('style');
+  css.id = 'zlab-stable-css';
+  css.textContent = [
+    'html,body{overflow-anchor:none!important}',
+    'button,input[type=range],.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    'html body button:active{transform:none!important}',
+    /* compact vertical sliders + controls column */
+    'html body #panel .zmd-row input[type=range],html body .panel .zmd-row input[type=range]{width:26px!important;height:64px!important;min-height:0!important}',
+    'html body #panel .zmd-row>.controls,html body .panel .zmd-row>.controls{flex:0 0 60px!important;width:60px!important;padding:10px 4px!important;gap:9px!important;max-height:480px!important;overflow-y:auto!important}',
+    'html body .zmd-row .ctl{gap:4px!important}',
+    'html body .zmd-row .seg{gap:5px!important}',
+    'html body .zmd-row .seg button{min-height:34px!important}',
+    /* horizontal sliders elsewhere: compact, not huge */
+    'html body .controls input[type=range]:not(.zmd-row input){min-height:0!important}',
+    'html body input[type=range]{max-height:64px}',
+    /* stable numeric readouts: width never jumps with digit count */
+    'html body .val,html body .ctl-head .val{min-width:52px!important;text-align:center!important;' +
+      'font-variant-numeric:tabular-nums!important;white-space:nowrap!important}',
+    'html body .zs-result,html body .result,html body .results{font-variant-numeric:tabular-nums!important}',
+    /* stage row: fixed geometry, siblings never wrap under the stage */
+    'html body .zmd-row{flex-wrap:wrap!important;align-items:stretch!important}',
+    'html body .zmd-row>.zpb-wrap{flex:1 1 0!important;min-width:0!important}',
+    'html body .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 0!important;min-width:0!important}',
+    'html body #zlab-playback.zpb{flex:0 0 46px!important;width:46px!important}',
+    /* floating photo buttons: compact, clear of the stage corner */
+    'html body #zimgBtn,html body #zexBtn{font-size:12.5px!important;padding:8px 10px!important;' +
+      'min-height:0!important;max-width:46vw!important;opacity:.94}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(css);
+
+  var rail = null;   /* rescued playback rail node (listeners live on it) */
+  var busy = false;
+
+  function ensure() {
+    if (busy) return;
+    var panel = document.getElementById('panel') || document.querySelector('.panel');
+    var stage = document.querySelector('#panel .stage,#panel .boardwrap,.panel .stage,.panel .boardwrap') ||
+                document.querySelector('.stage,.boardwrap');
+    var found = document.getElementById('zlab-playback');
+    if (found) rail = found;
+    if (!stage || !rail) return;
+    if (document.fullscreenElement || stage.classList.contains('zpb-fakefs')) return;
+    busy = true;
+    try {
+      var wrap = stage.parentNode && stage.parentNode.classList &&
+                 stage.parentNode.classList.contains('zpb-wrap') ? stage.parentNode : null;
+      if (!wrap) {
+        wrap = document.createElement('div'); wrap.className = 'zpb-wrap';
+        stage.parentNode.insertBefore(wrap, stage);
+        wrap.appendChild(rail); wrap.appendChild(stage);
+      } else if (rail.parentNode !== wrap) {
+        wrap.insertBefore(rail, stage);
+      }
+      rail.classList.remove('zpb-infs');
+      /* controls beside the stage in the same row, never dropped below */
+      var controls = panel ? panel.querySelector('.controls') : null;
+      if (controls) {
+        var row = wrap.parentNode && wrap.parentNode.classList &&
+                  wrap.parentNode.classList.contains('zmd-row') ? wrap.parentNode : null;
+        if (!row) {
+          row = document.createElement('div'); row.className = 'zmd-row';
+          wrap.parentNode.insertBefore(row, wrap);
+          row.appendChild(wrap);
+        }
+        if (controls.parentNode !== row) row.appendChild(controls);
+      }
+    } catch (e) { /* never break the lab */ }
+    busy = false;
+  }
+
+  /* Re-place synchronously in the mutation callback (microtask, before
+     paint) so the student never sees the broken intermediate layout.
+     childList only — animation text/canvas updates don't fire this. */
+  var mo = new MutationObserver(function (recs) {
+    if (busy) return;
+    for (var i = 0; i < recs.length; i++) {
+      var t = recs[i].target;
+      if (t && t.closest && t.closest('.stage,.boardwrap,#zlab-playback,.zst')) continue;
+      ensure(); return;
+    }
+  });
+  function watch() {
+    ensure();
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+    [300, 900, 2000, 4000].forEach(function (ms) { setTimeout(ensure, ms); });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watch);
+  } else watch();
+  /* any press: geometry re-checked after the handler runs */
+  document.addEventListener('click', function () {
+    ensure();
+    requestAnimationFrame(ensure);
+    setTimeout(ensure, 60);
+  }, true);
+  document.addEventListener('input', function () { ensure(); }, true);
+  window.__zlabStableEnsure = ensure;
+})();
+
+</script>
+<!-- /ZLAB-STABLE -->
 </body>
 </html>
