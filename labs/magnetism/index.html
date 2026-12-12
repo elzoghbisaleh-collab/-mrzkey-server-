@@ -6341,6 +6341,54 @@ keepalive:true}).catch(function(){});}catch(e){}})();</script>
 
 
 
+
+
+<!-- ZLAB-POLL -->
+<section id="zl-poll" dir="rtl" aria-label="استطلاع رأي الطلاب" style="max-width:640px;margin:28px auto 10px;padding:20px 18px;background:#0d1b33;border:1px solid rgba(216,184,120,.35);border-radius:18px;color:#eef2f8;font-family:inherit;text-align:center">
+<h2 style="margin:0 0 4px;font-size:20px;color:#d8b878">رأيك يهمنا يا بطل</h2>
+<p style="margin:0 0 14px;opacity:.85;font-size:14px">قيّم Z LAB، وقولنا عاوز إيه يضاف أو يتعدّل — رأيك بيوصّل لمستر صالح نفسه.</p>
+<div id="zl-poll-stars" role="radiogroup" aria-label="التقييم" style="display:flex;justify-content:center;gap:6px;direction:ltr;margin-bottom:14px"></div>
+<div id="zl-poll-wants" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px"></div>
+<select id="zl-poll-grade" aria-label="الصف" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#081426;color:#eef2f8;font-size:15px;margin-bottom:10px">
+<option value="">صفك الدراسي (اختياري)</option><option value="2sec">تانية ثانوي</option><option value="3sec">تالتة ثانوي</option><option value="other">غير كده</option></select>
+<textarea id="zl-poll-text" rows="3" maxlength="600" placeholder="عندك إضافة أو تعديل أو تجربة عاوزها؟ اكتبها هنا (اختياري)" style="width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#081426;color:#eef2f8;font-size:15px;resize:vertical"></textarea>
+<button id="zl-poll-send" type="button" style="margin-top:12px;padding:12px 34px;border:0;border-radius:999px;background:#d8b878;color:#1a1405;font-weight:800;font-size:16px;cursor:pointer">ابعت رأيك</button>
+<p id="zl-poll-msg" style="margin:10px 0 0;font-size:14px;min-height:20px"></p>
+</section>
+<script>
+(function(){var W='https://mrzkey-circuit-ai.mrzkey.workers.dev';
+var stars=document.getElementById('zl-poll-stars'),rating=0;
+for(var i=1;i<=5;i++){(function(n){var b=document.createElement('button');b.type='button';
+b.textContent='★';b.setAttribute('aria-label',n+' من ٥');
+b.style.cssText='font-size:34px;line-height:1;background:none;border:0;cursor:pointer;color:#3a4a63;padding:2px 4px';
+b.onclick=function(){rating=n;[].forEach.call(stars.children,function(c,j){c.style.color=j<n?'#d8b878':'#3a4a63';});};
+stars.appendChild(b);})(i);}
+var wantsDef=[['new-exp','تجارب جديدة'],['simpler','شرح أبسط'],['more-q','أسئلة أكتر'],['speed','الموقع أسرع'],['other','حاجة تانية']];
+var wantsBox=document.getElementById('zl-poll-wants'),wants={};
+wantsDef.forEach(function(w){var b=document.createElement('button');b.type='button';b.textContent=w[1];
+b.style.cssText='padding:9px 16px;border-radius:999px;border:1px solid rgba(216,184,120,.5);background:transparent;color:#eef2f8;font-size:14px;cursor:pointer';
+b.onclick=function(){wants[w[0]]=!wants[w[0]];
+b.style.background=wants[w[0]]?'#d8b878':'transparent';b.style.color=wants[w[0]]?'#1a1405':'#eef2f8';};
+wantsBox.appendChild(b);});
+var msg=document.getElementById('zl-poll-msg'),send=document.getElementById('zl-poll-send');
+if(localStorage.getItem('zl-poll-done')){msg.textContent='شكرًا! رأيك وصل قبل كده — لو عندك إضافة جديدة ابعتها عادي.';}
+send.onclick=function(){
+if(!rating){msg.textContent='اختار التقييم بالنجوم الأول.';return;}
+send.disabled=true;msg.textContent='بيتبعت…';
+fetch(W+'/poll',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({rating:rating,grade:document.getElementById('zl-poll-grade').value,
+wants:Object.keys(wants).filter(function(k){return wants[k];}),
+text:document.getElementById('zl-poll-text').value,page:location.pathname})})
+.then(function(r){return r.json();}).then(function(d){
+if(d&&d.ok){localStorage.setItem('zl-poll-done','1');
+msg.textContent='وصل يا بطل، شكرًا! رأيك هيتاخد في الاعتبار في التحديثات الجاية.';
+document.getElementById('zl-poll-text').value='';}
+else{msg.textContent=(d&&d.error)||'حصلت مشكلة — حاول تاني.';}
+send.disabled=false;})
+.catch(function(){msg.textContent='النت قطع — حاول تاني.';send.disabled=false;});};})();
+</script>
+<!-- /ZLAB-POLL -->
+
 <!-- ZLAB-REELSTYLE Programme design artist reel stage (Saleh 2026-12-12) -->
 <style id="zlab-reelstyle-css">
 :root{--zr-bg:#040b18;--zr-panel:#071426;--zr-line:#1e3a5f;--zr-gold:#f5c542;--zr-cyan:#22d3ee;--zr-red:#fb4d5e;--zr-green:#34d399}
@@ -6544,50 +6592,172 @@ try{if(localStorage.getItem('zlab-calm1')!=='1'){
 </script>
 <!-- /ZLAB-CALM1 -->
 
-<!-- ZLAB-POLL -->
-<section id="zl-poll" dir="rtl" aria-label="استطلاع رأي الطلاب" style="max-width:640px;margin:28px auto 10px;padding:20px 18px;background:#0d1b33;border:1px solid rgba(216,184,120,.35);border-radius:18px;color:#eef2f8;font-family:inherit;text-align:center">
-<h2 style="margin:0 0 4px;font-size:20px;color:#d8b878">رأيك يهمنا يا بطل</h2>
-<p style="margin:0 0 14px;opacity:.85;font-size:14px">قيّم Z LAB، وقولنا عاوز إيه يضاف أو يتعدّل — رأيك بيوصّل لمستر صالح نفسه.</p>
-<div id="zl-poll-stars" role="radiogroup" aria-label="التقييم" style="display:flex;justify-content:center;gap:6px;direction:ltr;margin-bottom:14px"></div>
-<div id="zl-poll-wants" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px"></div>
-<select id="zl-poll-grade" aria-label="الصف" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#081426;color:#eef2f8;font-size:15px;margin-bottom:10px">
-<option value="">صفك الدراسي (اختياري)</option><option value="2sec">تانية ثانوي</option><option value="3sec">تالتة ثانوي</option><option value="other">غير كده</option></select>
-<textarea id="zl-poll-text" rows="3" maxlength="600" placeholder="عندك إضافة أو تعديل أو تجربة عاوزها؟ اكتبها هنا (اختياري)" style="width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#081426;color:#eef2f8;font-size:15px;resize:vertical"></textarea>
-<button id="zl-poll-send" type="button" style="margin-top:12px;padding:12px 34px;border:0;border-radius:999px;background:#d8b878;color:#1a1405;font-weight:800;font-size:16px;cursor:pointer">ابعت رأيك</button>
-<p id="zl-poll-msg" style="margin:10px 0 0;font-size:14px;min-height:20px"></p>
-</section>
+<!-- ZLAB-IMG2DRAW -->
+<style>
+#zimgBtn{position:fixed;bottom:14px;inset-inline-start:14px;z-index:9990;background:rgba(10,22,40,.92);
+ color:#e8d9b0;border:1px solid rgba(216,184,120,.55);border-radius:999px;padding:10px 16px;
+ font:600 14px/1.2 inherit;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#zimgBtn:active{transform:scale(.97)}
+#zimgPanel{position:fixed;inset:0;z-index:9991;background:rgba(4,10,20,.78);display:none;
+ align-items:flex-end;justify-content:center}
+#zimgPanel.open{display:flex}
+#zimgCard{background:#0a1628;color:#eef2f8;width:min(560px,100%);max-height:92dvh;overflow:auto;
+ border-radius:20px 20px 0 0;border:1px solid rgba(216,184,120,.35);border-bottom:none;padding:18px}
+@media(min-width:640px){#zimgPanel{align-items:center}#zimgCard{border-radius:20px}}
+#zimgCard h3{margin:0 0 4px;font-size:18px;color:#e8d9b0}
+#zimgCard p{margin:0 0 12px;font-size:13px;color:#aebdd2;line-height:1.7}
+.zimgRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.zimgB{flex:1;min-width:120px;background:#122540;color:#eef2f8;border:1px solid rgba(216,184,120,.4);
+ border-radius:12px;padding:11px 10px;font:600 14px inherit;cursor:pointer}
+.zimgB.gold{background:#d8b878;color:#0a1628;border-color:#d8b878}
+.zimgB:disabled{opacity:.45}
+#zimgPrev{display:none;gap:10px;margin:12px 0}
+#zimgPrev figure{flex:1;margin:0;text-align:center}
+#zimgPrev img,#zimgPrev canvas{width:100%;border-radius:12px;border:1px solid rgba(216,184,120,.3);
+ background:#081222;max-height:300px;object-fit:contain}
+#zimgPrev figcaption{font-size:12px;color:#aebdd2;margin-top:5px}
+.zimgCtl{display:none;align-items:center;gap:10px;font-size:13px;color:#cdd8ea;margin:8px 0}
+.zimgCtl input[type=range]{flex:1;accent-color:#d8b878}
+#zimgMsg{font-size:13px;color:#9fd8a8;min-height:18px;margin-top:6px}
+.zimgOverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:30;
+ pointer-events:none;filter:drop-shadow(0 0 6px rgba(216,184,120,.35))}
+.zimgOverlay.drag{pointer-events:auto;touch-action:none;cursor:move}
+</style>
+<button id="zimgBtn" type="button">📷 صورة ← رسمة</button>
+<div id="zimgPanel" role="dialog" aria-label="حوّل صورة لرسمة">
+ <div id="zimgCard">
+  <h3>📷 حوّل صورة لرسمة</h3>
+  <p>ارفع صورة رسمة أو مثال من الكتاب، وهنحوّلها لرسمة خطوط نضيفة تحطها فوق
+     مسرح التجربة وترسم/تقارن فوقها. التحويل بيحصل على جهازك — الصورة ما بتطلعش برّه.</p>
+  <div class="zimgRow">
+   <button class="zimgB gold" id="zimgPick" type="button">اختار صورة</button>
+   <button class="zimgB" id="zimgCam" type="button">صوّر بالكاميرا</button>
+   <button class="zimgB" id="zimgClose" type="button">اقفل</button>
+  </div>
+  <input type="file" id="zimgFile" accept="image/*" hidden>
+  <input type="file" id="zimgCamFile" accept="image/*" capture="environment" hidden>
+  <div id="zimgPrev">
+   <figure><img id="zimgOrig" alt="الصورة الأصلية"><figcaption>الأصلية</figcaption></figure>
+   <figure><canvas id="zimgOut" width="640" height="480"></canvas><figcaption>الرسمة</figcaption></figure>
+  </div>
+  <label class="zimgCtl" id="zimgThrCtl">وضوح الخطوط
+   <input type="range" id="zimgThr" min="20" max="220" value="90"></label>
+  <label class="zimgCtl" id="zimgOpCtl">شفافية الرسمة على المسرح
+   <input type="range" id="zimgOp" min="15" max="100" value="70"></label>
+  <div class="zimgRow" id="zimgActs" style="display:none">
+   <button class="zimgB gold" id="zimgPlace" type="button">حطّها على المسرح</button>
+   <button class="zimgB" id="zimgDrag" type="button">حرّكها بالسحب</button>
+   <button class="zimgB" id="zimgDl" type="button">نزّل الرسمة PNG</button>
+   <button class="zimgB" id="zimgRemove" type="button">شيلها من المسرح</button>
+  </div>
+  <div class="zimgRow" id="zimgAiRow" style="display:none">
+   <button class="zimgB" id="zimgAi" type="button">🤖 دي دائرة؟ حوّلها لدائرة محلولة</button>
+  </div>
+  <div id="zimgMsg"></div>
+ </div>
+</div>
 <script>
-(function(){var W='https://mrzkey-circuit-ai.mrzkey.workers.dev';
-var stars=document.getElementById('zl-poll-stars'),rating=0;
-for(var i=1;i<=5;i++){(function(n){var b=document.createElement('button');b.type='button';
-b.textContent='★';b.setAttribute('aria-label',n+' من ٥');
-b.style.cssText='font-size:34px;line-height:1;background:none;border:0;cursor:pointer;color:#3a4a63;padding:2px 4px';
-b.onclick=function(){rating=n;[].forEach.call(stars.children,function(c,j){c.style.color=j<n?'#d8b878':'#3a4a63';});};
-stars.appendChild(b);})(i);}
-var wantsDef=[['new-exp','تجارب جديدة'],['simpler','شرح أبسط'],['more-q','أسئلة أكتر'],['speed','الموقع أسرع'],['other','حاجة تانية']];
-var wantsBox=document.getElementById('zl-poll-wants'),wants={};
-wantsDef.forEach(function(w){var b=document.createElement('button');b.type='button';b.textContent=w[1];
-b.style.cssText='padding:9px 16px;border-radius:999px;border:1px solid rgba(216,184,120,.5);background:transparent;color:#eef2f8;font-size:14px;cursor:pointer';
-b.onclick=function(){wants[w[0]]=!wants[w[0]];
-b.style.background=wants[w[0]]?'#d8b878':'transparent';b.style.color=wants[w[0]]?'#1a1405':'#eef2f8';};
-wantsBox.appendChild(b);});
-var msg=document.getElementById('zl-poll-msg'),send=document.getElementById('zl-poll-send');
-if(localStorage.getItem('zl-poll-done')){msg.textContent='شكرًا! رأيك وصل قبل كده — لو عندك إضافة جديدة ابعتها عادي.';}
-send.onclick=function(){
-if(!rating){msg.textContent='اختار التقييم بالنجوم الأول.';return;}
-send.disabled=true;msg.textContent='بيتبعت…';
-fetch(W+'/poll',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({rating:rating,grade:document.getElementById('zl-poll-grade').value,
-wants:Object.keys(wants).filter(function(k){return wants[k];}),
-text:document.getElementById('zl-poll-text').value,page:location.pathname})})
-.then(function(r){return r.json();}).then(function(d){
-if(d&&d.ok){localStorage.setItem('zl-poll-done','1');
-msg.textContent='وصل يا بطل، شكرًا! رأيك هيتاخد في الاعتبار في التحديثات الجاية.';
-document.getElementById('zl-poll-text').value='';}
-else{msg.textContent=(d&&d.error)||'حصلت مشكلة — حاول تاني.';}
-send.disabled=false;})
-.catch(function(){msg.textContent='النت قطع — حاول تاني.';send.disabled=false;});};})();
+(function(){
+var $=function(id){return document.getElementById(id)};
+var panel=$('zimgPanel'),msg=$('zimgMsg'),srcCanvas=null,overlay=null,placed=false;
+function say(t){msg.textContent=t||''}
+$('zimgBtn').addEventListener('click',function(){panel.classList.add('open')});
+$('zimgClose').addEventListener('click',function(){panel.classList.remove('open')});
+panel.addEventListener('click',function(e){if(e.target===panel)panel.classList.remove('open')});
+$('zimgPick').addEventListener('click',function(){$('zimgFile').click()});
+$('zimgCam').addEventListener('click',function(){$('zimgCamFile').click()});
+if(document.getElementById('aiPhotoBtn')){$('zimgAiRow').style.display='flex';
+ $('zimgAi').addEventListener('click',function(){panel.classList.remove('open');
+  document.getElementById('aiPhotoBtn').click()});}
+function convert(){
+ if(!srcCanvas)return;
+ var w=srcCanvas.width,h=srcCanvas.height,thr=+$('zimgThr').value;
+ var sctx=srcCanvas.getContext('2d'),sd=sctx.getImageData(0,0,w,h).data;
+ var gray=new Float32Array(w*h);
+ for(var i=0;i<w*h;i++)gray[i]=.299*sd[i*4]+.587*sd[i*4+1]+.114*sd[i*4+2];
+ var out=$('zimgOut');out.width=w;out.height=h;
+ var octx=out.getContext('2d'),od=octx.createImageData(w,h),o=od.data;
+ for(var y=1;y<h-1;y++)for(var x=1;x<w-1;x++){
+  var gx=-gray[(y-1)*w+x-1]-2*gray[y*w+x-1]-gray[(y+1)*w+x-1]
+         +gray[(y-1)*w+x+1]+2*gray[y*w+x+1]+gray[(y+1)*w+x+1];
+  var gy=-gray[(y-1)*w+x-1]-2*gray[(y-1)*w+x]-gray[(y-1)*w+x+1]
+         +gray[(y+1)*w+x-1]+2*gray[(y+1)*w+x]+gray[(y+1)*w+x+1];
+  var mag=Math.sqrt(gx*gx+gy*gy),idx=(y*w+x)*4;
+  var ink=gray[y*w+x]<200?Math.max(0,200-gray[y*w+x]):0; /* حبر غامق على ورق فاتح */
+  var v=Math.max(mag,ink*1.4);
+  if(v>thr){var a=Math.min(255,(v-thr)*2.2+120);
+   o[idx]=232;o[idx+1]=217;o[idx+2]=176;o[idx+3]=a;}
+ }
+ octx.putImageData(od,0,0);
+ if(placed&&overlay)overlay.src=out.toDataURL('image/png');
+}
+function load(file){
+ if(!file)return;
+ if(!/^image\//.test(file.type||'')){say('دي مش صورة — اختار JPG أو PNG.');return}
+ if(file.size>15*1024*1024){say('الصورة كبيرة أوي — جرّب أصغر من 15MB.');return}
+ var img=new Image();
+ img.onload=function(){
+  var scale=Math.min(1,900/Math.max(img.width,img.height));
+  srcCanvas=document.createElement('canvas');
+  srcCanvas.width=Math.max(2,Math.round(img.width*scale));
+  srcCanvas.height=Math.max(2,Math.round(img.height*scale));
+  srcCanvas.getContext('2d').drawImage(img,0,0,srcCanvas.width,srcCanvas.height);
+  $('zimgOrig').src=srcCanvas.toDataURL('image/jpeg',.85);
+  $('zimgPrev').style.display='flex';
+  $('zimgThrCtl').style.display='flex';$('zimgOpCtl').style.display='flex';
+  $('zimgActs').style.display='flex';
+  convert();say('اتحوّلت ✅ ظبّط وضوح الخطوط، وبعدين حطّها على المسرح.');
+  URL.revokeObjectURL(img.src);
+ };
+ img.onerror=function(){say('الصورة دي مش بتتفتح — جرّب صورة تانية.')};
+ img.src=URL.createObjectURL(file);
+}
+$('zimgFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
+$('zimgCamFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
+$('zimgThr').addEventListener('input',convert);
+function stageEl(){
+ return document.querySelector('.stage')||
+  (document.getElementById('cv')&&document.getElementById('cv').parentElement)||
+  document.querySelector('svg')&&document.querySelector('svg').parentElement;
+}
+$('zimgPlace').addEventListener('click',function(){
+ var st=stageEl();
+ if(!st){say('افتح تجربة الأول وبعدين حط الرسمة على مسرحها.');return}
+ if(getComputedStyle(st).position==='static')st.style.position='relative';
+ if(!overlay){overlay=document.createElement('img');overlay.className='zimgOverlay';
+  overlay.alt='رسمة من صورة';}
+ overlay.src=$('zimgOut').toDataURL('image/png');
+ overlay.style.opacity=$('zimgOp').value/100;
+ overlay.style.transform='';
+ st.appendChild(overlay);placed=true;
+ panel.classList.remove('open');
+ st.scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('zimgOp').addEventListener('input',function(){
+ if(overlay)overlay.style.opacity=this.value/100});
+$('zimgDrag').addEventListener('click',function(){
+ if(!placed||!overlay){say('حطّها على المسرح الأول.');return}
+ overlay.classList.toggle('drag');
+ say(overlay.classList.contains('drag')?'اسحب الرسمة على المسرح لمكانها.':'اتقفل السحب.');
+ panel.classList.remove('open');
+});
+(function(){var sx,sy,tx=0,ty=0,dragging=false;
+ document.addEventListener('pointerdown',function(e){
+  if(overlay&&e.target===overlay&&overlay.classList.contains('drag')){
+   dragging=true;sx=e.clientX-tx;sy=e.clientY-ty;e.preventDefault()}});
+ document.addEventListener('pointermove',function(e){
+  if(dragging&&overlay){tx=e.clientX-sx;ty=e.clientY-sy;
+   overlay.style.transform='translate('+tx+'px,'+ty+'px)'}});
+ document.addEventListener('pointerup',function(){dragging=false});
+})();
+$('zimgRemove').addEventListener('click',function(){
+ if(overlay)overlay.remove();placed=false;say('اتشالت الرسمة من المسرح.')});
+$('zimgDl').addEventListener('click',function(){
+ var a=document.createElement('a');a.download='mrzkey-drawing.png';
+ a.href=$('zimgOut').toDataURL('image/png');a.click()});
+})();
 </script>
-<!-- /ZLAB-POLL -->
+<!-- /ZLAB-IMG2DRAW -->
+
 </body>
 </html>
