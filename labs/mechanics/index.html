@@ -4323,6 +4323,298 @@ keepalive:true}).catch(function(){});}catch(e){}})();</script>
 
 
 
+
+
+<!-- ZLAB-IMG2DRAW -->
+<style>
+#zimgBtn{position:fixed;bottom:14px;inset-inline-start:14px;z-index:9990;background:rgba(10,22,40,.92);
+ color:#e8d9b0;border:1px solid rgba(216,184,120,.55);border-radius:999px;padding:10px 16px;
+ font:600 14px/1.2 inherit;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#zimgBtn:active{transform:scale(.97)}
+#zimgPanel{position:fixed;inset:0;z-index:9991;background:rgba(4,10,20,.78);display:none;
+ align-items:flex-end;justify-content:center}
+#zimgPanel.open{display:flex}
+#zimgCard{background:#0a1628;color:#eef2f8;width:min(560px,100%);max-height:92dvh;overflow:auto;
+ border-radius:20px 20px 0 0;border:1px solid rgba(216,184,120,.35);border-bottom:none;padding:18px}
+@media(min-width:640px){#zimgPanel{align-items:center}#zimgCard{border-radius:20px}}
+#zimgCard h3{margin:0 0 4px;font-size:18px;color:#e8d9b0}
+#zimgCard p{margin:0 0 12px;font-size:13px;color:#aebdd2;line-height:1.7}
+.zimgRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.zimgB{flex:1;min-width:120px;background:#122540;color:#eef2f8;border:1px solid rgba(216,184,120,.4);
+ border-radius:12px;padding:11px 10px;font:600 14px inherit;cursor:pointer}
+.zimgB.gold{background:#d8b878;color:#0a1628;border-color:#d8b878}
+.zimgB:disabled{opacity:.45}
+#zimgPrev{display:none;gap:10px;margin:12px 0}
+#zimgPrev figure{flex:1;margin:0;text-align:center}
+#zimgPrev img,#zimgPrev canvas{width:100%;border-radius:12px;border:1px solid rgba(216,184,120,.3);
+ background:#081222;max-height:300px;object-fit:contain}
+#zimgPrev figcaption{font-size:12px;color:#aebdd2;margin-top:5px}
+.zimgCtl{display:none;align-items:center;gap:10px;font-size:13px;color:#cdd8ea;margin:8px 0}
+.zimgCtl input[type=range]{flex:1;accent-color:#d8b878}
+#zimgMsg{font-size:13px;color:#9fd8a8;min-height:18px;margin-top:6px}
+.zimgOverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:30;
+ pointer-events:none;filter:drop-shadow(0 0 6px rgba(216,184,120,.35))}
+.zimgOverlay.drag{pointer-events:auto;touch-action:none;cursor:move}
+</style>
+<button id="zimgBtn" type="button">📷 صورة ← رسمة</button>
+<div id="zimgPanel" role="dialog" aria-label="حوّل صورة لرسمة">
+ <div id="zimgCard">
+  <h3>📷 حوّل صورة لرسمة</h3>
+  <p>ارفع صورة رسمة أو مثال من الكتاب، وهنحوّلها لرسمة خطوط نضيفة تحطها فوق
+     مسرح التجربة وترسم/تقارن فوقها. التحويل بيحصل على جهازك — الصورة ما بتطلعش برّه.</p>
+  <div class="zimgRow">
+   <button class="zimgB gold" id="zimgPick" type="button">اختار صورة</button>
+   <button class="zimgB" id="zimgCam" type="button">صوّر بالكاميرا</button>
+   <button class="zimgB" id="zimgClose" type="button">اقفل</button>
+  </div>
+  <input type="file" id="zimgFile" accept="image/*" hidden>
+  <input type="file" id="zimgCamFile" accept="image/*" capture="environment" hidden>
+  <div id="zimgPrev">
+   <figure><img id="zimgOrig" alt="الصورة الأصلية"><figcaption>الأصلية</figcaption></figure>
+   <figure><canvas id="zimgOut" width="640" height="480"></canvas><figcaption>الرسمة</figcaption></figure>
+  </div>
+  <label class="zimgCtl" id="zimgThrCtl">وضوح الخطوط
+   <input type="range" id="zimgThr" min="20" max="220" value="90"></label>
+  <label class="zimgCtl" id="zimgOpCtl">شفافية الرسمة على المسرح
+   <input type="range" id="zimgOp" min="15" max="100" value="70"></label>
+  <div class="zimgRow" id="zimgActs" style="display:none">
+   <button class="zimgB gold" id="zimgPlace" type="button">حطّها على المسرح</button>
+   <button class="zimgB" id="zimgDrag" type="button">حرّكها بالسحب</button>
+   <button class="zimgB" id="zimgDl" type="button">نزّل الرسمة PNG</button>
+   <button class="zimgB" id="zimgRemove" type="button">شيلها من المسرح</button>
+  </div>
+  <div class="zimgRow" id="zimgAiRow" style="display:none">
+   <button class="zimgB" id="zimgAi" type="button">🤖 دي دائرة؟ حوّلها لدائرة محلولة</button>
+  </div>
+  <div id="zimgMsg"></div>
+ </div>
+</div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var panel=$('zimgPanel'),msg=$('zimgMsg'),srcCanvas=null,overlay=null,placed=false;
+function say(t){msg.textContent=t||''}
+$('zimgBtn').addEventListener('click',function(){panel.classList.add('open')});
+$('zimgClose').addEventListener('click',function(){panel.classList.remove('open')});
+panel.addEventListener('click',function(e){if(e.target===panel)panel.classList.remove('open')});
+$('zimgPick').addEventListener('click',function(){$('zimgFile').click()});
+$('zimgCam').addEventListener('click',function(){$('zimgCamFile').click()});
+if(document.getElementById('aiPhotoBtn')){$('zimgAiRow').style.display='flex';
+ $('zimgAi').addEventListener('click',function(){panel.classList.remove('open');
+  document.getElementById('aiPhotoBtn').click()});}
+function convert(){
+ if(!srcCanvas)return;
+ var w=srcCanvas.width,h=srcCanvas.height,thr=+$('zimgThr').value;
+ var sctx=srcCanvas.getContext('2d'),sd=sctx.getImageData(0,0,w,h).data;
+ var gray=new Float32Array(w*h);
+ for(var i=0;i<w*h;i++)gray[i]=.299*sd[i*4]+.587*sd[i*4+1]+.114*sd[i*4+2];
+ var out=$('zimgOut');out.width=w;out.height=h;
+ var octx=out.getContext('2d'),od=octx.createImageData(w,h),o=od.data;
+ for(var y=1;y<h-1;y++)for(var x=1;x<w-1;x++){
+  var gx=-gray[(y-1)*w+x-1]-2*gray[y*w+x-1]-gray[(y+1)*w+x-1]
+         +gray[(y-1)*w+x+1]+2*gray[y*w+x+1]+gray[(y+1)*w+x+1];
+  var gy=-gray[(y-1)*w+x-1]-2*gray[(y-1)*w+x]-gray[(y-1)*w+x+1]
+         +gray[(y+1)*w+x-1]+2*gray[(y+1)*w+x]+gray[(y+1)*w+x+1];
+  var mag=Math.sqrt(gx*gx+gy*gy),idx=(y*w+x)*4;
+  var ink=gray[y*w+x]<200?Math.max(0,200-gray[y*w+x]):0; /* حبر غامق على ورق فاتح */
+  var v=Math.max(mag,ink*1.4);
+  if(v>thr){var a=Math.min(255,(v-thr)*2.2+120);
+   o[idx]=232;o[idx+1]=217;o[idx+2]=176;o[idx+3]=a;}
+ }
+ octx.putImageData(od,0,0);
+ if(placed&&overlay)overlay.src=out.toDataURL('image/png');
+}
+function load(file){
+ if(!file)return;
+ if(!/^image\//.test(file.type||'')){say('دي مش صورة — اختار JPG أو PNG.');return}
+ if(file.size>15*1024*1024){say('الصورة كبيرة أوي — جرّب أصغر من 15MB.');return}
+ var img=new Image();
+ img.onload=function(){
+  var scale=Math.min(1,900/Math.max(img.width,img.height));
+  srcCanvas=document.createElement('canvas');
+  srcCanvas.width=Math.max(2,Math.round(img.width*scale));
+  srcCanvas.height=Math.max(2,Math.round(img.height*scale));
+  srcCanvas.getContext('2d').drawImage(img,0,0,srcCanvas.width,srcCanvas.height);
+  $('zimgOrig').src=srcCanvas.toDataURL('image/jpeg',.85);
+  $('zimgPrev').style.display='flex';
+  $('zimgThrCtl').style.display='flex';$('zimgOpCtl').style.display='flex';
+  $('zimgActs').style.display='flex';
+  convert();say('اتحوّلت ✅ ظبّط وضوح الخطوط، وبعدين حطّها على المسرح.');
+  URL.revokeObjectURL(img.src);
+ };
+ img.onerror=function(){say('الصورة دي مش بتتفتح — جرّب صورة تانية.')};
+ img.src=URL.createObjectURL(file);
+}
+$('zimgFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
+$('zimgCamFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
+$('zimgThr').addEventListener('input',convert);
+function stageEl(){
+ return document.querySelector('.stage')||
+  (document.getElementById('cv')&&document.getElementById('cv').parentElement)||
+  document.querySelector('svg')&&document.querySelector('svg').parentElement;
+}
+$('zimgPlace').addEventListener('click',function(){
+ var st=stageEl();
+ if(!st){say('افتح تجربة الأول وبعدين حط الرسمة على مسرحها.');return}
+ if(getComputedStyle(st).position==='static')st.style.position='relative';
+ if(!overlay){overlay=document.createElement('img');overlay.className='zimgOverlay';
+  overlay.alt='رسمة من صورة';}
+ overlay.src=$('zimgOut').toDataURL('image/png');
+ overlay.style.opacity=$('zimgOp').value/100;
+ overlay.style.transform='';
+ st.appendChild(overlay);placed=true;
+ panel.classList.remove('open');
+ st.scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('zimgOp').addEventListener('input',function(){
+ if(overlay)overlay.style.opacity=this.value/100});
+$('zimgDrag').addEventListener('click',function(){
+ if(!placed||!overlay){say('حطّها على المسرح الأول.');return}
+ overlay.classList.toggle('drag');
+ say(overlay.classList.contains('drag')?'اسحب الرسمة على المسرح لمكانها.':'اتقفل السحب.');
+ panel.classList.remove('open');
+});
+(function(){var sx,sy,tx=0,ty=0,dragging=false;
+ document.addEventListener('pointerdown',function(e){
+  if(overlay&&e.target===overlay&&overlay.classList.contains('drag')){
+   dragging=true;sx=e.clientX-tx;sy=e.clientY-ty;e.preventDefault()}});
+ document.addEventListener('pointermove',function(e){
+  if(dragging&&overlay){tx=e.clientX-sx;ty=e.clientY-sy;
+   overlay.style.transform='translate('+tx+'px,'+ty+'px)'}});
+ document.addEventListener('pointerup',function(){dragging=false});
+})();
+$('zimgRemove').addEventListener('click',function(){
+ if(overlay)overlay.remove();placed=false;say('اتشالت الرسمة من المسرح.')});
+$('zimgDl').addEventListener('click',function(){
+ var a=document.createElement('a');a.download='mrzkey-drawing.png';
+ a.href=$('zimgOut').toDataURL('image/png');a.click()});
+})();
+</script>
+<!-- /ZLAB-IMG2DRAW -->
+
+
+<!-- ZLAB-STABLE -->
+<script>
+/* Z LAB — STABLE (Saleh voice note): numbers must not move on their own
+   when pressing anything; pressing must not break/shift the layout.
+   Root causes fixed here:
+   1) Switching experiment rebuilt #panel and destroyed the playback rail
+      (its observer disconnects after 6s): stage jumped 234->362px wide,
+      controls dropped below; next press brought the rail back and the
+      stage shrank again. -> Rescue the rail node and re-place it (plus
+      controls beside the stage) synchronously on every panel rebuild,
+      before paint, forever.
+   2) Sliders were huge (30x96 vertical) making the controls column
+      taller than the stage. -> compact 26x64, tighter column.
+   3) Value chips changed width as digits changed, nudging layout.
+      -> fixed min-width + tabular numbers; no :active shrink; no
+      scroll-anchoring jumps; floating buttons compact. */
+(function () {
+  'use strict';
+  if (window.__zlabStable) return; window.__zlabStable = 1;
+
+  var css = document.createElement('style');
+  css.id = 'zlab-stable-css';
+  css.textContent = [
+    'html,body{overflow-anchor:none!important}',
+    'button,input[type=range],.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    'html body button:active{transform:none!important}',
+    /* compact vertical sliders + controls column */
+    'html body #panel .zmd-row input[type=range],html body .panel .zmd-row input[type=range]{width:26px!important;height:64px!important;min-height:0!important}',
+    'html body #panel .zmd-row>.controls,html body .panel .zmd-row>.controls{flex:0 0 60px!important;width:60px!important;padding:10px 4px!important;gap:9px!important;max-height:480px!important;overflow-y:auto!important}',
+    'html body .zmd-row .ctl{gap:4px!important}',
+    'html body .zmd-row .seg{gap:5px!important}',
+    'html body .zmd-row .seg button{min-height:34px!important}',
+    /* horizontal sliders elsewhere: compact, not huge */
+    'html body .controls input[type=range]:not(.zmd-row input){min-height:0!important}',
+    'html body input[type=range]{max-height:64px}',
+    /* stable numeric readouts: width never jumps with digit count */
+    'html body .val,html body .ctl-head .val{min-width:52px!important;text-align:center!important;' +
+      'font-variant-numeric:tabular-nums!important;white-space:nowrap!important}',
+    'html body .zs-result,html body .result,html body .results{font-variant-numeric:tabular-nums!important}',
+    /* stage row: fixed geometry, siblings never wrap under the stage */
+    'html body .zmd-row{flex-wrap:wrap!important;align-items:stretch!important}',
+    'html body .zmd-row>.zpb-wrap{flex:1 1 0!important;min-width:0!important}',
+    'html body .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 0!important;min-width:0!important}',
+    'html body #zlab-playback.zpb{flex:0 0 46px!important;width:46px!important}',
+    /* floating photo buttons: compact, clear of the stage corner */
+    'html body #zimgBtn,html body #zexBtn{font-size:12.5px!important;padding:8px 10px!important;' +
+      'min-height:0!important;max-width:46vw!important;opacity:.94}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(css);
+
+  var rail = null;   /* rescued playback rail node (listeners live on it) */
+  var busy = false;
+
+  function ensure() {
+    if (busy) return;
+    var panel = document.getElementById('panel') || document.querySelector('.panel');
+    var stage = document.querySelector('#panel .stage,#panel .boardwrap,.panel .stage,.panel .boardwrap') ||
+                document.querySelector('.stage,.boardwrap');
+    var found = document.getElementById('zlab-playback');
+    if (found) rail = found;
+    if (!stage || !rail) return;
+    if (document.fullscreenElement || stage.classList.contains('zpb-fakefs')) return;
+    busy = true;
+    try {
+      var wrap = stage.parentNode && stage.parentNode.classList &&
+                 stage.parentNode.classList.contains('zpb-wrap') ? stage.parentNode : null;
+      if (!wrap) {
+        wrap = document.createElement('div'); wrap.className = 'zpb-wrap';
+        stage.parentNode.insertBefore(wrap, stage);
+        wrap.appendChild(rail); wrap.appendChild(stage);
+      } else if (rail.parentNode !== wrap) {
+        wrap.insertBefore(rail, stage);
+      }
+      rail.classList.remove('zpb-infs');
+      /* controls beside the stage in the same row, never dropped below */
+      var controls = panel ? panel.querySelector('.controls') : null;
+      if (controls) {
+        var row = wrap.parentNode && wrap.parentNode.classList &&
+                  wrap.parentNode.classList.contains('zmd-row') ? wrap.parentNode : null;
+        if (!row) {
+          row = document.createElement('div'); row.className = 'zmd-row';
+          wrap.parentNode.insertBefore(row, wrap);
+          row.appendChild(wrap);
+        }
+        if (controls.parentNode !== row) row.appendChild(controls);
+      }
+    } catch (e) { /* never break the lab */ }
+    busy = false;
+  }
+
+  /* Re-place synchronously in the mutation callback (microtask, before
+     paint) so the student never sees the broken intermediate layout.
+     childList only — animation text/canvas updates don't fire this. */
+  var mo = new MutationObserver(function (recs) {
+    if (busy) return;
+    for (var i = 0; i < recs.length; i++) {
+      var t = recs[i].target;
+      if (t && t.closest && t.closest('.stage,.boardwrap,#zlab-playback,.zst')) continue;
+      ensure(); return;
+    }
+  });
+  function watch() {
+    ensure();
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+    [300, 900, 2000, 4000].forEach(function (ms) { setTimeout(ensure, ms); });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watch);
+  } else watch();
+  /* any press: geometry re-checked after the handler runs */
+  document.addEventListener('click', function () {
+    ensure();
+    requestAnimationFrame(ensure);
+    setTimeout(ensure, 60);
+  }, true);
+  document.addEventListener('input', function () { ensure(); }, true);
+  window.__zlabStableEnsure = ensure;
+})();
+
+</script>
+<!-- /ZLAB-STABLE -->
+
 <!-- ZLAB-REELSTYLE Programme design artist reel stage (Saleh 2026-12-12) -->
 <style id="zlab-reelstyle-css">
 :root{--zr-bg:#040b18;--zr-panel:#071426;--zr-line:#1e3a5f;--zr-gold:#f5c542;--zr-cyan:#22d3ee;--zr-red:#fb4d5e;--zr-green:#34d399}
@@ -4526,174 +4818,6 @@ try{if(localStorage.getItem('zlab-calm1')!=='1'){
 </script>
 <!-- /ZLAB-CALM1 -->
 
-<!-- ZLAB-IMG2DRAW -->
-<style>
-#zimgBtn{position:fixed;bottom:14px;inset-inline-start:14px;z-index:9990;background:rgba(10,22,40,.92);
- color:#e8d9b0;border:1px solid rgba(216,184,120,.55);border-radius:999px;padding:10px 16px;
- font:600 14px/1.2 inherit;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
-#zimgBtn:active{transform:scale(.97)}
-#zimgPanel{position:fixed;inset:0;z-index:9991;background:rgba(4,10,20,.78);display:none;
- align-items:flex-end;justify-content:center}
-#zimgPanel.open{display:flex}
-#zimgCard{background:#0a1628;color:#eef2f8;width:min(560px,100%);max-height:92dvh;overflow:auto;
- border-radius:20px 20px 0 0;border:1px solid rgba(216,184,120,.35);border-bottom:none;padding:18px}
-@media(min-width:640px){#zimgPanel{align-items:center}#zimgCard{border-radius:20px}}
-#zimgCard h3{margin:0 0 4px;font-size:18px;color:#e8d9b0}
-#zimgCard p{margin:0 0 12px;font-size:13px;color:#aebdd2;line-height:1.7}
-.zimgRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.zimgB{flex:1;min-width:120px;background:#122540;color:#eef2f8;border:1px solid rgba(216,184,120,.4);
- border-radius:12px;padding:11px 10px;font:600 14px inherit;cursor:pointer}
-.zimgB.gold{background:#d8b878;color:#0a1628;border-color:#d8b878}
-.zimgB:disabled{opacity:.45}
-#zimgPrev{display:none;gap:10px;margin:12px 0}
-#zimgPrev figure{flex:1;margin:0;text-align:center}
-#zimgPrev img,#zimgPrev canvas{width:100%;border-radius:12px;border:1px solid rgba(216,184,120,.3);
- background:#081222;max-height:300px;object-fit:contain}
-#zimgPrev figcaption{font-size:12px;color:#aebdd2;margin-top:5px}
-.zimgCtl{display:none;align-items:center;gap:10px;font-size:13px;color:#cdd8ea;margin:8px 0}
-.zimgCtl input[type=range]{flex:1;accent-color:#d8b878}
-#zimgMsg{font-size:13px;color:#9fd8a8;min-height:18px;margin-top:6px}
-.zimgOverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:30;
- pointer-events:none;filter:drop-shadow(0 0 6px rgba(216,184,120,.35))}
-.zimgOverlay.drag{pointer-events:auto;touch-action:none;cursor:move}
-</style>
-<button id="zimgBtn" type="button">📷 صورة ← رسمة</button>
-<div id="zimgPanel" role="dialog" aria-label="حوّل صورة لرسمة">
- <div id="zimgCard">
-  <h3>📷 حوّل صورة لرسمة</h3>
-  <p>ارفع صورة رسمة أو مثال من الكتاب، وهنحوّلها لرسمة خطوط نضيفة تحطها فوق
-     مسرح التجربة وترسم/تقارن فوقها. التحويل بيحصل على جهازك — الصورة ما بتطلعش برّه.</p>
-  <div class="zimgRow">
-   <button class="zimgB gold" id="zimgPick" type="button">اختار صورة</button>
-   <button class="zimgB" id="zimgCam" type="button">صوّر بالكاميرا</button>
-   <button class="zimgB" id="zimgClose" type="button">اقفل</button>
-  </div>
-  <input type="file" id="zimgFile" accept="image/*" hidden>
-  <input type="file" id="zimgCamFile" accept="image/*" capture="environment" hidden>
-  <div id="zimgPrev">
-   <figure><img id="zimgOrig" alt="الصورة الأصلية"><figcaption>الأصلية</figcaption></figure>
-   <figure><canvas id="zimgOut" width="640" height="480"></canvas><figcaption>الرسمة</figcaption></figure>
-  </div>
-  <label class="zimgCtl" id="zimgThrCtl">وضوح الخطوط
-   <input type="range" id="zimgThr" min="20" max="220" value="90"></label>
-  <label class="zimgCtl" id="zimgOpCtl">شفافية الرسمة على المسرح
-   <input type="range" id="zimgOp" min="15" max="100" value="70"></label>
-  <div class="zimgRow" id="zimgActs" style="display:none">
-   <button class="zimgB gold" id="zimgPlace" type="button">حطّها على المسرح</button>
-   <button class="zimgB" id="zimgDrag" type="button">حرّكها بالسحب</button>
-   <button class="zimgB" id="zimgDl" type="button">نزّل الرسمة PNG</button>
-   <button class="zimgB" id="zimgRemove" type="button">شيلها من المسرح</button>
-  </div>
-  <div class="zimgRow" id="zimgAiRow" style="display:none">
-   <button class="zimgB" id="zimgAi" type="button">🤖 دي دائرة؟ حوّلها لدائرة محلولة</button>
-  </div>
-  <div id="zimgMsg"></div>
- </div>
-</div>
-<script>
-(function(){
-var $=function(id){return document.getElementById(id)};
-var panel=$('zimgPanel'),msg=$('zimgMsg'),srcCanvas=null,overlay=null,placed=false;
-function say(t){msg.textContent=t||''}
-$('zimgBtn').addEventListener('click',function(){panel.classList.add('open')});
-$('zimgClose').addEventListener('click',function(){panel.classList.remove('open')});
-panel.addEventListener('click',function(e){if(e.target===panel)panel.classList.remove('open')});
-$('zimgPick').addEventListener('click',function(){$('zimgFile').click()});
-$('zimgCam').addEventListener('click',function(){$('zimgCamFile').click()});
-if(document.getElementById('aiPhotoBtn')){$('zimgAiRow').style.display='flex';
- $('zimgAi').addEventListener('click',function(){panel.classList.remove('open');
-  document.getElementById('aiPhotoBtn').click()});}
-function convert(){
- if(!srcCanvas)return;
- var w=srcCanvas.width,h=srcCanvas.height,thr=+$('zimgThr').value;
- var sctx=srcCanvas.getContext('2d'),sd=sctx.getImageData(0,0,w,h).data;
- var gray=new Float32Array(w*h);
- for(var i=0;i<w*h;i++)gray[i]=.299*sd[i*4]+.587*sd[i*4+1]+.114*sd[i*4+2];
- var out=$('zimgOut');out.width=w;out.height=h;
- var octx=out.getContext('2d'),od=octx.createImageData(w,h),o=od.data;
- for(var y=1;y<h-1;y++)for(var x=1;x<w-1;x++){
-  var gx=-gray[(y-1)*w+x-1]-2*gray[y*w+x-1]-gray[(y+1)*w+x-1]
-         +gray[(y-1)*w+x+1]+2*gray[y*w+x+1]+gray[(y+1)*w+x+1];
-  var gy=-gray[(y-1)*w+x-1]-2*gray[(y-1)*w+x]-gray[(y-1)*w+x+1]
-         +gray[(y+1)*w+x-1]+2*gray[(y+1)*w+x]+gray[(y+1)*w+x+1];
-  var mag=Math.sqrt(gx*gx+gy*gy),idx=(y*w+x)*4;
-  var ink=gray[y*w+x]<200?Math.max(0,200-gray[y*w+x]):0; /* حبر غامق على ورق فاتح */
-  var v=Math.max(mag,ink*1.4);
-  if(v>thr){var a=Math.min(255,(v-thr)*2.2+120);
-   o[idx]=232;o[idx+1]=217;o[idx+2]=176;o[idx+3]=a;}
- }
- octx.putImageData(od,0,0);
- if(placed&&overlay)overlay.src=out.toDataURL('image/png');
-}
-function load(file){
- if(!file)return;
- if(!/^image\//.test(file.type||'')){say('دي مش صورة — اختار JPG أو PNG.');return}
- if(file.size>15*1024*1024){say('الصورة كبيرة أوي — جرّب أصغر من 15MB.');return}
- var img=new Image();
- img.onload=function(){
-  var scale=Math.min(1,900/Math.max(img.width,img.height));
-  srcCanvas=document.createElement('canvas');
-  srcCanvas.width=Math.max(2,Math.round(img.width*scale));
-  srcCanvas.height=Math.max(2,Math.round(img.height*scale));
-  srcCanvas.getContext('2d').drawImage(img,0,0,srcCanvas.width,srcCanvas.height);
-  $('zimgOrig').src=srcCanvas.toDataURL('image/jpeg',.85);
-  $('zimgPrev').style.display='flex';
-  $('zimgThrCtl').style.display='flex';$('zimgOpCtl').style.display='flex';
-  $('zimgActs').style.display='flex';
-  convert();say('اتحوّلت ✅ ظبّط وضوح الخطوط، وبعدين حطّها على المسرح.');
-  URL.revokeObjectURL(img.src);
- };
- img.onerror=function(){say('الصورة دي مش بتتفتح — جرّب صورة تانية.')};
- img.src=URL.createObjectURL(file);
-}
-$('zimgFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
-$('zimgCamFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
-$('zimgThr').addEventListener('input',convert);
-function stageEl(){
- return document.querySelector('.stage')||
-  (document.getElementById('cv')&&document.getElementById('cv').parentElement)||
-  document.querySelector('svg')&&document.querySelector('svg').parentElement;
-}
-$('zimgPlace').addEventListener('click',function(){
- var st=stageEl();
- if(!st){say('افتح تجربة الأول وبعدين حط الرسمة على مسرحها.');return}
- if(getComputedStyle(st).position==='static')st.style.position='relative';
- if(!overlay){overlay=document.createElement('img');overlay.className='zimgOverlay';
-  overlay.alt='رسمة من صورة';}
- overlay.src=$('zimgOut').toDataURL('image/png');
- overlay.style.opacity=$('zimgOp').value/100;
- overlay.style.transform='';
- st.appendChild(overlay);placed=true;
- panel.classList.remove('open');
- st.scrollIntoView({behavior:'smooth',block:'center'});
-});
-$('zimgOp').addEventListener('input',function(){
- if(overlay)overlay.style.opacity=this.value/100});
-$('zimgDrag').addEventListener('click',function(){
- if(!placed||!overlay){say('حطّها على المسرح الأول.');return}
- overlay.classList.toggle('drag');
- say(overlay.classList.contains('drag')?'اسحب الرسمة على المسرح لمكانها.':'اتقفل السحب.');
- panel.classList.remove('open');
-});
-(function(){var sx,sy,tx=0,ty=0,dragging=false;
- document.addEventListener('pointerdown',function(e){
-  if(overlay&&e.target===overlay&&overlay.classList.contains('drag')){
-   dragging=true;sx=e.clientX-tx;sy=e.clientY-ty;e.preventDefault()}});
- document.addEventListener('pointermove',function(e){
-  if(dragging&&overlay){tx=e.clientX-sx;ty=e.clientY-sy;
-   overlay.style.transform='translate('+tx+'px,'+ty+'px)'}});
- document.addEventListener('pointerup',function(){dragging=false});
-})();
-$('zimgRemove').addEventListener('click',function(){
- if(overlay)overlay.remove();placed=false;say('اتشالت الرسمة من المسرح.')});
-$('zimgDl').addEventListener('click',function(){
- var a=document.createElement('a');a.download='mrzkey-drawing.png';
- a.href=$('zimgOut').toDataURL('image/png');a.click()});
-})();
-</script>
-<!-- /ZLAB-IMG2DRAW -->
-
-
 <!-- ZLAB-POLL -->
 <section id="zl-poll" dir="rtl" aria-label="استطلاع رأي الطلاب" style="max-width:640px;margin:28px auto 10px;padding:20px 18px;background:#0d1b33;border:1px solid rgba(216,184,120,.35);border-radius:18px;color:#eef2f8;font-family:inherit;text-align:center">
 <h2 style="margin:0 0 4px;font-size:20px;color:#d8b878">رأيك يهمنا يا بطل</h2>
@@ -4739,126 +4863,275 @@ send.disabled=false;})
 .catch(function(){msg.textContent='النت قطع — حاول تاني.';send.disabled=false;});};})();
 </script>
 <!-- /ZLAB-POLL -->
-<!-- ZLAB-STABLE -->
+
+<!-- ZLAB-EXAMPLE-SOLVE -->
+<style>
+#zexBtn{position:fixed;bottom:66px;inset-inline-start:14px;z-index:9990;background:rgba(10,22,40,.92);
+ color:#e8d9b0;border:1px solid rgba(216,184,120,.55);border-radius:999px;padding:10px 16px;
+ font:600 14px/1.2 inherit;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#zexBtn:active{transform:scale(.97)}
+#zexPanel{position:fixed;inset:0;z-index:9992;background:rgba(4,10,20,.82);display:none;
+ align-items:flex-end;justify-content:center}
+#zexPanel.open{display:flex}
+#zexCard{background:#0a1628;color:#eef2f8;width:min(600px,100%);max-height:94dvh;overflow:auto;
+ border-radius:20px 20px 0 0;border:1px solid rgba(216,184,120,.35);border-bottom:none;padding:18px}
+@media(min-width:640px){#zexPanel{align-items:center}#zexCard{border-radius:20px}}
+#zexCard h3{margin:0 0 4px;font-size:18px;color:#e8d9b0}
+#zexCard p{margin:0 0 12px;font-size:13px;color:#aebdd2;line-height:1.7}
+.zexRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.zexB{flex:1;min-width:110px;background:#122540;color:#eef2f8;border:1px solid rgba(216,184,120,.4);
+ border-radius:12px;padding:11px 10px;font:600 14px inherit;cursor:pointer}
+#zexCard .zexB.gold{background:#d8b878!important;color:#0a1628!important;border-color:#d8b878!important}
+.zexB:disabled{opacity:.45}
+#zexPrev{display:none;gap:10px;margin:12px 0}
+#zexPrev figure{flex:1;margin:0;text-align:center}
+#zexPrev img,#zexPrev canvas{width:100%;border-radius:12px;border:1px solid rgba(216,184,120,.3);
+ background:#081222;max-height:260px;object-fit:contain}
+#zexPrev figcaption{font-size:12px;color:#aebdd2;margin-top:5px}
+#zexMsg{font-size:13px;color:#9fd8a8;min-height:18px;margin-top:6px;line-height:1.7}
+#zexMsg.err{color:#f0b4a8}
+#zexOut{display:none;margin-top:14px}
+.zexBox{background:#0e1e38;border:1px solid rgba(216,184,120,.28);border-radius:14px;
+ padding:13px 14px;margin:10px 0;line-height:1.9;font-size:14px}
+.zexBox b.t{color:#e8d9b0}
+.zexChips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.zexChip{background:#122540;border:1px solid rgba(216,184,120,.4);border-radius:999px;
+ padding:4px 12px;font-size:13px;direction:ltr}
+#zexSvg{width:100%;height:auto;background:radial-gradient(120% 120% at 50% 0,#10233f,#081222);
+ border-radius:14px;border:1px solid rgba(216,184,120,.3)}
+.zexStep{display:none}
+.zexStep.on{display:block}
+.zexLaw{direction:ltr;text-align:center;font-size:17px;color:#f2e3ba;background:#081222;
+ border-radius:10px;padding:9px;margin:8px 0;white-space:pre-line;line-height:1.8}
+.zexRes{text-align:center;font-size:17px;color:#9fd8a8;font-weight:700;direction:ltr}
+.zexNav{display:flex;gap:8px;align-items:center;margin:10px 0}
+.zexNav .n{flex:1;text-align:center;color:#aebdd2;font-size:13px}
+#zexFinal{text-align:center;font-size:18px;border-color:rgba(120,220,150,.55)}
+</style>
+<button id="zexBtn" type="button">📝 صوّر مثال ← رسمة وحل</button>
+<div id="zexPanel" role="dialog" aria-label="صوّر مثال مكتوب يتحول لرسمة وحل">
+ <div id="zexCard">
+  <h3>📝 مثال مكتوب ← رسمة + حل خطوة خطوة</h3>
+  <p>صوّر مثال أو مسألة مكتوبة من الكتاب أو الكراسة، وهنرسمها رسمة نضيفة
+     ونحلها خطوة خطوة. الصورة بتتبعت لخدمة الذكاء الاصطناعي عشان تتقرأ وتتحل.</p>
+  <div class="zexRow">
+   <button class="zexB gold" id="zexPick" type="button">اختار صورة</button>
+   <button class="zexB" id="zexCam" type="button">صوّر بالكاميرا</button>
+   <button class="zexB" id="zexDemo" type="button">جرّب مثال جاهز</button>
+   <button class="zexB" id="zexClose" type="button">اقفل</button>
+  </div>
+  <input type="file" id="zexFile" accept="image/*" hidden>
+  <input type="file" id="zexCamFile" accept="image/*" capture="environment" hidden>
+  <div id="zexPrev">
+   <figure><img id="zexOrig" alt="صورة المثال"><figcaption>المثال</figcaption></figure>
+   <figure><canvas id="zexDraw" width="640" height="480"></canvas><figcaption>الرسمة</figcaption></figure>
+  </div>
+  <div class="zexRow" id="zexGoRow" style="display:none">
+   <button class="zexB gold" id="zexGo" type="button">🤖 حوّله لرسمة وحلّه خطوة خطوة</button>
+  </div>
+  <div id="zexMsg"></div>
+  <div id="zexOut"></div>
+ </div>
+</div>
 <script>
-/* Z LAB — STABLE (Saleh voice note): numbers must not move on their own
-   when pressing anything; pressing must not break/shift the layout.
-   Root causes fixed here:
-   1) Switching experiment rebuilt #panel and destroyed the playback rail
-      (its observer disconnects after 6s): stage jumped 234->362px wide,
-      controls dropped below; next press brought the rail back and the
-      stage shrank again. -> Rescue the rail node and re-place it (plus
-      controls beside the stage) synchronously on every panel rebuild,
-      before paint, forever.
-   2) Sliders were huge (30x96 vertical) making the controls column
-      taller than the stage. -> compact 26x64, tighter column.
-   3) Value chips changed width as digits changed, nudging layout.
-      -> fixed min-width + tabular numbers; no :active shrink; no
-      scroll-anchoring jumps; floating buttons compact. */
-(function () {
-  'use strict';
-  if (window.__zlabStable) return; window.__zlabStable = 1;
-
-  var css = document.createElement('style');
-  css.id = 'zlab-stable-css';
-  css.textContent = [
-    'html,body{overflow-anchor:none!important}',
-    'button,input[type=range],.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
-    'html body button:active{transform:none!important}',
-    /* compact vertical sliders + controls column */
-    'html body #panel .zmd-row input[type=range],html body .panel .zmd-row input[type=range]{width:26px!important;height:64px!important;min-height:0!important}',
-    'html body #panel .zmd-row>.controls,html body .panel .zmd-row>.controls{flex:0 0 60px!important;width:60px!important;padding:10px 4px!important;gap:9px!important;max-height:480px!important;overflow-y:auto!important}',
-    'html body .zmd-row .ctl{gap:4px!important}',
-    'html body .zmd-row .seg{gap:5px!important}',
-    'html body .zmd-row .seg button{min-height:34px!important}',
-    /* horizontal sliders elsewhere: compact, not huge */
-    'html body .controls input[type=range]:not(.zmd-row input){min-height:0!important}',
-    'html body input[type=range]{max-height:64px}',
-    /* stable numeric readouts: width never jumps with digit count */
-    'html body .val,html body .ctl-head .val{min-width:52px!important;text-align:center!important;' +
-      'font-variant-numeric:tabular-nums!important;white-space:nowrap!important}',
-    'html body .zs-result,html body .result,html body .results{font-variant-numeric:tabular-nums!important}',
-    /* stage row: fixed geometry, siblings never wrap under the stage */
-    'html body .zmd-row{flex-wrap:wrap!important;align-items:stretch!important}',
-    'html body .zmd-row>.zpb-wrap{flex:1 1 0!important;min-width:0!important}',
-    'html body .zpb-wrap>.stage,html body .zpb-wrap>.boardwrap{flex:1 1 0!important;min-width:0!important}',
-    'html body #zlab-playback.zpb{flex:0 0 46px!important;width:46px!important}',
-    /* floating photo buttons: compact, clear of the stage corner */
-    'html body #zimgBtn,html body #zexBtn{font-size:12.5px!important;padding:8px 10px!important;' +
-      'min-height:0!important;max-width:46vw!important;opacity:.94}'
-  ].join('');
-  (document.head || document.documentElement).appendChild(css);
-
-  var rail = null;   /* rescued playback rail node (listeners live on it) */
-  var busy = false;
-
-  function ensure() {
-    if (busy) return;
-    var panel = document.getElementById('panel') || document.querySelector('.panel');
-    var stage = document.querySelector('#panel .stage,#panel .boardwrap,.panel .stage,.panel .boardwrap') ||
-                document.querySelector('.stage,.boardwrap');
-    var found = document.getElementById('zlab-playback');
-    if (found) rail = found;
-    if (!stage || !rail) return;
-    if (document.fullscreenElement || stage.classList.contains('zpb-fakefs')) return;
-    busy = true;
-    try {
-      var wrap = stage.parentNode && stage.parentNode.classList &&
-                 stage.parentNode.classList.contains('zpb-wrap') ? stage.parentNode : null;
-      if (!wrap) {
-        wrap = document.createElement('div'); wrap.className = 'zpb-wrap';
-        stage.parentNode.insertBefore(wrap, stage);
-        wrap.appendChild(rail); wrap.appendChild(stage);
-      } else if (rail.parentNode !== wrap) {
-        wrap.insertBefore(rail, stage);
-      }
-      rail.classList.remove('zpb-infs');
-      /* controls beside the stage in the same row, never dropped below */
-      var controls = panel ? panel.querySelector('.controls') : null;
-      if (controls) {
-        var row = wrap.parentNode && wrap.parentNode.classList &&
-                  wrap.parentNode.classList.contains('zmd-row') ? wrap.parentNode : null;
-        if (!row) {
-          row = document.createElement('div'); row.className = 'zmd-row';
-          wrap.parentNode.insertBefore(row, wrap);
-          row.appendChild(wrap);
-        }
-        if (controls.parentNode !== row) row.appendChild(controls);
-      }
-    } catch (e) { /* never break the lab */ }
-    busy = false;
+(function(){
+var $=function(id){return document.getElementById(id)};
+var panel=$('zexPanel'),msg=$('zexMsg'),out=$('zexOut'),b64=null,stepIdx=0,steps=[];
+function say(t,err){msg.textContent=t||'';msg.className=err?'err':''}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+$('zexBtn').addEventListener('click',function(){panel.classList.add('open')});
+$('zexClose').addEventListener('click',function(){panel.classList.remove('open')});
+panel.addEventListener('click',function(e){if(e.target===panel)panel.classList.remove('open')});
+$('zexPick').addEventListener('click',function(){$('zexFile').click()});
+$('zexCam').addEventListener('click',function(){$('zexCamFile').click()});
+function lineDraw(src){
+ var w=src.width,h=src.height,sd=src.getContext('2d').getImageData(0,0,w,h).data;
+ var gray=new Float32Array(w*h);
+ for(var i=0;i<w*h;i++)gray[i]=.299*sd[i*4]+.587*sd[i*4+1]+.114*sd[i*4+2];
+ var cv=$('zexDraw');cv.width=w;cv.height=h;
+ var octx=cv.getContext('2d'),od=octx.createImageData(w,h),o=od.data;
+ for(var y=1;y<h-1;y++)for(var x=1;x<w-1;x++){
+  var gx=-gray[(y-1)*w+x-1]-2*gray[y*w+x-1]-gray[(y+1)*w+x-1]
+         +gray[(y-1)*w+x+1]+2*gray[y*w+x+1]+gray[(y+1)*w+x+1];
+  var gy=-gray[(y-1)*w+x-1]-2*gray[(y-1)*w+x]-gray[(y-1)*w+x+1]
+         +gray[(y+1)*w+x-1]+2*gray[(y+1)*w+x]+gray[(y+1)*w+x+1];
+  var mag=Math.sqrt(gx*gx+gy*gy),idx=(y*w+x)*4;
+  var ink=gray[y*w+x]<200?Math.max(0,200-gray[y*w+x]):0;
+  var v=Math.max(mag,ink*1.4);
+  if(v>90){o[idx]=232;o[idx+1]=217;o[idx+2]=176;o[idx+3]=Math.min(255,(v-90)*2.2+120)}
+ }
+ octx.putImageData(od,0,0);
+}
+function load(file){
+ if(!file)return;
+ if(!/^image\//.test(file.type||'')){say('دي مش صورة — اختار JPG أو PNG.',1);return}
+ if(file.size>15*1024*1024){say('الصورة كبيرة أوي — جرّب أصغر من 15MB.',1);return}
+ var img=new Image();
+ img.onload=function(){
+  var scale=Math.min(1,1280/Math.max(img.width,img.height));
+  var cv=document.createElement('canvas');
+  cv.width=Math.max(2,Math.round(img.width*scale));
+  cv.height=Math.max(2,Math.round(img.height*scale));
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  var url=cv.toDataURL('image/jpeg',.85);b64=url.split(',')[1];
+  $('zexOrig').src=url;$('zexPrev').style.display='flex';
+  $('zexGoRow').style.display='flex';out.style.display='none';out.innerHTML='';
+  var s2=Math.min(1,900/Math.max(cv.width,cv.height));
+  var small=document.createElement('canvas');
+  small.width=Math.round(cv.width*s2);small.height=Math.round(cv.height*s2);
+  small.getContext('2d').drawImage(cv,0,0,small.width,small.height);
+  lineDraw(small);
+  say('اترسّم المثال ✅ دوس «حوّله لرسمة وحلّه» عشان الرسمة النضيفة والحل خطوة خطوة.');
+  URL.revokeObjectURL(img.src);
+ };
+ img.onerror=function(){say('الصورة دي مش بتتفتح — جرّب صورة تانية.',1)};
+ img.src=URL.createObjectURL(file);
+}
+$('zexFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
+$('zexCamFile').addEventListener('change',function(){load(this.files[0]);this.value=''});
+var NS='http://www.w3.org/2000/svg';
+function el(name,attrs,parent,text){
+ var e=document.createElementNS(NS,name);
+ for(var k in attrs)e.setAttribute(k,attrs[k]);
+ if(text!=null)e.textContent=text;
+ parent.appendChild(e);return e;
+}
+function drawSvg(shapes,title){
+ var svg=el('svg',{id:'zexSvg',viewBox:'0 0 100 100',role:'img','aria-label':title||'رسمة المثال'},
+   document.createElement('div'));
+ var gold='#d8b878',soft='#e8d9b0',blue='#8fc7e8',green='#9fd8a8';
+ (shapes||[]).forEach(function(sh){
+  var x=+sh.x||0,y=+sh.y||0,x2=+sh.x2||0,y2=+sh.y2||0;
+  if(sh.kind==='line')el('line',{x1:x,y1:y,x2:x2,y2:y2,stroke:soft,'stroke-width':.7,'stroke-linecap':'round'},svg);
+  else if(sh.kind==='rect')el('rect',{x:x,y:y,width:sh.w||10,height:sh.h||10,fill:'none',stroke:soft,'stroke-width':.7,rx:1.5},svg);
+  else if(sh.kind==='circle')el('circle',{cx:x,cy:y,r:sh.r||4,fill:'none',stroke:soft,'stroke-width':.7},svg);
+  else if(sh.kind==='dot')el('circle',{cx:x,cy:y,r:Math.min(sh.r||1.2,2.5),fill:gold},svg);
+  else if(sh.kind==='arrow'){
+   el('line',{x1:x,y1:y,x2:x2,y2:y2,stroke:green,'stroke-width':.9,'stroke-linecap':'round'},svg);
+   var a=Math.atan2(y2-y,x2-x),L=3.4;
+   el('polyline',{points:(x2-L*Math.cos(a-.45))+','+(y2-L*Math.sin(a-.45))+' '+x2+','+y2+' '+
+     (x2-L*Math.cos(a+.45))+','+(y2-L*Math.sin(a+.45)),fill:'none',stroke:green,'stroke-width':.9},svg);
+  }else if(sh.kind==='resistor'){
+   var dx=x2-x,dy=y2-y,len=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/len,uy=dy/len,px=-uy,py=ux,pts='',n=6;
+   for(var i=0;i<=n;i++){var t=i/n,off=(i===0||i===n)?0:(i%2?2.2:-2.2);
+    pts+=(x+dx*t+px*off)+','+(y+dy*t+py*off)+' '}
+   el('polyline',{points:pts.trim(),fill:'none',stroke:blue,'stroke-width':.9,'stroke-linejoin':'round'},svg);
+  }else if(sh.kind==='battery'){
+   var dx2=x2-x,dy2=y2-y,l2=Math.sqrt(dx2*dx2+dy2*dy2)||1,ux2=dx2/l2,uy2=dy2/l2,px2=-uy2,py2=ux2;
+   var mx=(x+x2)/2,my=(y+y2)/2;
+   el('line',{x1:x,y1:y,x2:mx-ux2*1.6,y2:my-uy2*1.6,stroke:soft,'stroke-width':.7},svg);
+   el('line',{x1:mx+ux2*1.6,y1:my+uy2*1.6,x2:x2,y2:y2,stroke:soft,'stroke-width':.7},svg);
+   el('line',{x1:mx-ux2*1.6-px2*4.5,y1:my-uy2*1.6-py2*4.5,x2:mx-ux2*1.6+px2*4.5,y2:my-uy2*1.6+py2*4.5,stroke:gold,'stroke-width':1.1},svg);
+   el('line',{x1:mx+ux2*1.6-px2*2.2,y1:my+uy2*1.6-py2*2.2,x2:mx+ux2*1.6+px2*2.2,y2:my+uy2*1.6+py2*2.2,stroke:gold,'stroke-width':2.2},svg);
   }
-
-  /* Re-place synchronously in the mutation callback (microtask, before
-     paint) so the student never sees the broken intermediate layout.
-     childList only — animation text/canvas updates don't fire this. */
-  var mo = new MutationObserver(function (recs) {
-    if (busy) return;
-    for (var i = 0; i < recs.length; i++) {
-      var t = recs[i].target;
-      if (t && t.closest && t.closest('.stage,.boardwrap,#zlab-playback,.zst')) continue;
-      ensure(); return;
-    }
-  });
-  function watch() {
-    ensure();
-    if (document.body) mo.observe(document.body, { childList: true, subtree: true });
-    [300, 900, 2000, 4000].forEach(function (ms) { setTimeout(ensure, ms); });
+  if(sh.label){
+   var lx=sh.kind==='text'?x:(x+x2)/2,ly=sh.kind==='text'?y:Math.min(y,y2)-2.4;
+   if(sh.kind==='rect'){lx=x+(sh.w||10)/2;ly=y+(sh.h||10)/2+1.4}
+   if(sh.kind==='circle'||sh.kind==='dot'){lx=x;ly=y-(sh.r||4)-2}
+   el('text',{x:Math.max(4,Math.min(96,lx)),y:Math.max(4,Math.min(98,ly)),
+     'text-anchor':'middle','font-size':4.6,fill:soft,'font-weight':600},svg,sh.label);
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watch);
-  } else watch();
-  /* any press: geometry re-checked after the handler runs */
-  document.addEventListener('click', function () {
-    ensure();
-    requestAnimationFrame(ensure);
-    setTimeout(ensure, 60);
-  }, true);
-  document.addEventListener('input', function () { ensure(); }, true);
-  window.__zlabStableEnsure = ensure;
+ });
+ return svg.parentNode.innerHTML;
+}
+function showStep(i){
+ stepIdx=Math.max(0,Math.min(steps.length-1,i));
+ var nodes=out.querySelectorAll('.zexStep');
+ nodes.forEach(function(n,j){n.classList.toggle('on',j===stepIdx)});
+ var c=$('zexCount');if(c)c.textContent='خطوة '+(stepIdx+1)+' من '+steps.length;
+ var pv=$('zexPrevB'),nx=$('zexNextB');
+ if(pv)pv.disabled=stepIdx===0;if(nx)nx.disabled=stepIdx===steps.length-1;
+}
+function render(d){
+ steps=d.steps||[];
+ var h='';
+ if(d.topic)h+='<div class="zexBox"><b class="t">'+esc(d.topic)+'</b></div>';
+ if(d.problem)h+='<div class="zexBox"><b class="t">المثال:</b> '+esc(d.problem)+
+   (d.required?'<br><b class="t">المطلوب:</b> '+esc(d.required):'')+'</div>';
+ if(d.given&&d.given.length)h+='<div class="zexBox"><b class="t">المعطيات</b><div class="zexChips">'+
+   d.given.map(function(g){return '<span class="zexChip">'+esc(g.symbol)+' = '+esc(g.value)+' '+esc(g.unit)+'</span>'}).join('')+'</div></div>';
+ if(d.drawing&&d.drawing.shapes&&d.drawing.shapes.length)
+  h+='<div class="zexBox"><b class="t">الرسمة'+(d.drawing.title?' — '+esc(d.drawing.title):'')+'</b>'+
+     drawSvg(d.drawing.shapes,d.drawing.title)+'</div>';
+ if(d.idea)h+='<div class="zexBox"><b class="t">الفكرة:</b> '+esc(d.idea)+'</div>';
+ if(steps.length){
+  h+='<div class="zexNav"><button class="zexB" id="zexPrevB" type="button">اللي قبلها</button>'+
+     '<span class="n" id="zexCount"></span>'+
+     '<button class="zexB gold" id="zexNextB" type="button">الخطوة اللي بعدها</button></div>';
+  h+=steps.map(function(st,i){
+   return '<div class="zexBox zexStep"><b class="t">خطوة '+(i+1)+(st.title?' — '+esc(st.title):'')+'</b>'+
+    (st.law?'<div class="zexLaw">'+esc(st.law)+'</div>':'')+
+    (st.substitution?'<div class="zexLaw">'+esc(st.substitution)+'</div>':'')+
+    (st.result?'<div class="zexRes">= '+esc(st.result)+'</div>':'')+
+    (st.explain?'<div>'+esc(st.explain)+'</div>':'')+'</div>';
+  }).join('');
+ }
+ if(d.final_answer)h+='<div class="zexBox" id="zexFinal"><b class="t">الناتج النهائي</b><div class="zexRes">'+esc(d.final_answer)+'</div></div>';
+ if(d.check)h+='<div class="zexBox"><b class="t">نتأكد:</b> '+esc(d.check)+'</div>';
+ (d.warnings||[]).forEach(function(w){h+='<div class="zexBox">⚠️ '+esc(w)+'</div>'});
+ out.innerHTML=h;out.style.display='block';
+ if(steps.length){
+  showStep(0);
+  $('zexPrevB').addEventListener('click',function(){showStep(stepIdx-1)});
+  $('zexNextB').addEventListener('click',function(){showStep(stepIdx+1)});
+ }
+ out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('zexGo').addEventListener('click',function(){
+ if(!b64){say('ارفع صورة المثال الأول.',1);return}
+ var btn=this;btn.disabled=true;btn.textContent='⏳ بنقرأ المثال ونرسمه ونحله…';say('');
+ fetch('https://mrzkey-circuit-ai.mrzkey.workers.dev/',{method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({mode:'example',image:b64,mimeType:'image/jpeg'})})
+ .then(function(r){return r.json()})
+ .then(function(d){
+  if(!d.ok)throw new Error(d.error||'حصلت مشكلة في قراءة المثال.');
+  if(d.readable===false){
+   say('الصورة مش واضحة كفاية عشان نحل من غير ما نخترع أرقام — صوّرها بإضاءة أحسن وقرّب الكاميرا.',1);
+   render(d);return;
+  }
+  say('اتحوّل المثال لرسمة واتحل ✅ امشِ خطوة خطوة وراجع الأرقام من صورتك.');
+  render(d);
+ })
+ .catch(function(e){
+  var m=/fetch|network/i.test(e.message||'')?'خدمة حل المثال مش متاحة دلوقتي — حاول تاني بعد شوية.':e.message;
+  say(m+' الرسمة اللي فوق من صورتك جاهزة، وجرّب «مثال جاهز» تشوف شكل الحل.',1);
+ })
+ .finally(function(){btn.disabled=false;btn.textContent='🤖 حوّله لرسمة وحلّه خطوة خطوة'});
+});
+$('zexDemo').addEventListener('click',function(){
+ say('ده مثال جاهز للتجربة — ارفع صورة مثالك عشان يتحل هو.');
+ render({topic:'مقاومات على التوازي — مثال جاهز',
+  problem:'بطارية 12 فولت موصلة بمقاومتين 4 أوم و6 أوم على التوازي. احسب التيار الكلي.',
+  required:'التيار الكلي الخارج من البطارية',
+  given:[{symbol:'V',value:'12',unit:'V'},{symbol:'R1',value:'4',unit:'Ω'},{symbol:'R2',value:'6',unit:'Ω'}],
+  idea:'في التوازي الجهد ثابت على كل فرع، فبنحسب تيار كل فرع لوحده وبعدين نجمعهم عند العقدة.',
+  drawing:{title:'دائرة التوازي',shapes:[
+   {kind:'battery',x:14,y:38,x2:14,y2:62,label:'12 V'},
+   {kind:'line',x:14,y:38,x2:14,y2:18},{kind:'line',x:14,y:18,x2:86,y2:18},
+   {kind:'line',x:86,y:18,x2:86,y2:82},{kind:'line',x:86,y:82,x2:14,y2:82},
+   {kind:'line',x:14,y:82,x2:14,y2:62},
+   {kind:'line',x:44,y:18,x2:44,y2:34},{kind:'resistor',x:44,y:34,x2:44,y2:56,label:'R1 = 4 Ω'},
+   {kind:'line',x:44,y:56,x2:44,y2:82},
+   {kind:'line',x:70,y:18,x2:70,y2:34},{kind:'resistor',x:70,y:34,x2:70,y2:56,label:'R2 = 6 Ω'},
+   {kind:'line',x:70,y:56,x2:70,y2:82},
+   {kind:'arrow',x:22,y:12,x2:38,y2:12,label:'I'},
+   {kind:'dot',x:44,y:18,r:1.2},{kind:'dot',x:70,y:18,r:1.2},
+   {kind:'dot',x:44,y:82,r:1.2},{kind:'dot',x:70,y:82,r:1.2}]},
+  steps:[
+   {title:'تيار الفرع الأول',law:'I1 = V / R1',substitution:'I1 = 12 / 4',result:'3 A',
+    explain:'الجهد على المقاومة الأولى هو جهد البطارية كله لأنها على التوازي.'},
+   {title:'تيار الفرع الثاني',law:'I2 = V / R2',substitution:'I2 = 12 / 6',result:'2 A',
+    explain:'نفس الجهد 12 فولت على الفرع التاني، والمقاومة أكبر فالتيار أصغر.'},
+   {title:'التيار الكلي',law:'I = I1 + I2',substitution:'I = 3 + 2',result:'5 A',
+    explain:'عند العقدة التيار بيتقسم على الفرعين وبيرجع يتجمع، فالكلي مجموع الفرعين.'}],
+  final_answer:'I = 5 A',check:'3 + 2 = 5 أمبير — التيار الكلي أكبر من تيار أي فرع، وده منطقي في التوازي.',
+  warnings:[]});
+});
 })();
-
 </script>
-<!-- /ZLAB-STABLE -->
+<!-- /ZLAB-EXAMPLE-SOLVE -->
+
 </body>
 </html>
