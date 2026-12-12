@@ -1523,11 +1523,12 @@ const EXPS=[
   {t:'مولات مجهولة',stem:'غاز ضغطه 2 atm وحجمه 12.3 L عند 27 °C. احسب عدد مولاته.',set:{n:1,tc:27,V:12.3},steps:['n = PV/RT = 2×12.3/(0.0821×300).','n ≈ 1 mol.'],trap:'رتّب المعادلة قبل ما تعوّض.'},
   {t:'الحجم المولي',stem:'احسب حجم مول واحد من غاز مثالي عند 0 °C وضغط 1 atm.',set:{n:1,tc:0,V:22.4},steps:['V = nRT/P = 0.0821×273/1.','V ≈ 22.4 L.'],trap:'22.4 L للمول عند الظروف القياسية بس.'}],
  draw(c,W,H,t,s){
-  const gasH=44+s.V/(s.V+18)*104, topY=piston(c,54,120,252,gasH,t,.5+K(s.tc)/320,'rgba(125,211,252,.13)');
-  labelPill(c,'P = '+trimNum(s.n*0.0821*K(s.tc)/s.V,2)+' atm',114,topY-36,GOLD,13);
-  label(c,'n = '+trimNum(s.n,1)+' mol',W-78,110,GREEN,14);
-  label(c,'T = '+s.tc+' °C = '+K(s.tc)+' K',W-78,146,ORANGE,13.5);
-  label(c,'V = '+s.V+' L',W-78,182,CYAN,14);
+  const gasH=44+s.V/(s.V+18)*104, topY=piston(c,24,92,252,gasH,t,.5+K(s.tc)/320,'rgba(125,211,252,.13)'); /* ZLAB-QA1212-2236 narrow */
+  labelPill(c,'P = '+trimNum(s.n*0.0821*K(s.tc)/s.V,2)+' atm',70,topY-36,GOLD,13);
+  label(c,'n = '+trimNum(s.n,1)+' mol',W-42,110,GREEN,14);
+  label(c,'T = '+K(s.tc)+' K',W-42,146,ORANGE,13.5);
+  label(c,'t = '+s.tc+' °C',W-42,182,ORANGE,13.5);
+  label(c,'V = '+s.V+' L',W-42,218,CYAN,14);
   /* no flame: ideal-gas panel shows a state, not a heating process */
  }},
 

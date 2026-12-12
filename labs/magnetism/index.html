@@ -1684,13 +1684,13 @@ const EXPS=[
   why:'أول ما الموتور يشتغل ولسه واقف، E<sub>b</sub> = صفر والتيار أقصى ما يمكن، فبنستخدم <b>مقاومة بدء</b> (ريوستات) في الأول. ومع زيادة السرعة E<sub>b</sub> بتكبر والتيار بيهدى. ولو الحمل زاد وسرعته قلّت، التيار يعلى تاني لوحده.',
   trap:'متحسبش تيار الموتور بـ V/R<sub>a</sub> على طول — لازم تطرح <b>E<sub>b</sub></b> الأول. دي الفكرة الأساسية في كل مسائل الموتور.',
   draw(c,W,H,t,s){
-    const cx=W/2, cy=H/2-6, R=50;
+    const cx=W/2, cy=H/2-6, R=Math.min(50,W/2-58); /* ZLAB-QA1212-2236 narrow */
     c.fillStyle='rgba(248,113,113,.14)';c.strokeStyle=RED;c.lineWidth=3;
-    c.beginPath();c.roundRect(cx-R-58,cy-44,44,88,10);c.fill();c.stroke();
-    label(c,'N',cx-R-36,cy,RED,24,'center',900);
+    c.beginPath();c.roundRect(cx-R-48,cy-44,36,88,10);c.fill();c.stroke();
+    label(c,'N',cx-R-30,cy,RED,24,'center',900);
     c.fillStyle='rgba(147,197,253,.14)';c.strokeStyle=BLUE;
-    c.beginPath();c.roundRect(cx+R+14,cy-44,44,88,10);c.fill();c.stroke();
-    label(c,'S',cx+R+36,cy,BLUE,24,'center',900);
+    c.beginPath();c.roundRect(cx+R+12,cy-44,36,88,10);c.fill();c.stroke();
+    label(c,'S',cx+R+30,cy,BLUE,24,'center',900);
     for(let rI=-1;rI<=1;rI++) arrow(c,cx-R-8,cy+rI*30,cx+R+8,cy+rI*30,'rgba(125,211,252,.65)',2.6);
     const Eb=Math.min(s.Eb,s.V);
     /* تكامل الزاوية: السرعة ∝ Eb، وEb=0 يعني وقوف تام، وتغيير السلايدر ميقفزش بالزاوية */
@@ -1703,8 +1703,8 @@ const EXPS=[
     c.moveTo(cx-px,cy-46+py);c.lineTo(cx+px,cy-46-py);c.lineTo(cx+px,cy+46-py);c.lineTo(cx-px,cy+46+py);
     c.closePath();c.stroke();c.shadowBlur=0;
     c.fillStyle=GOLD;c.beginPath();c.arc(cx,cy,8,0,7);c.fill();
-    label(c,'V = '+s.V+' V',cx-82,36,GOLD,15);
-    label(c,'Eb = '+Eb+' V',cx+82,74,GREEN,15);
+    label(c,'V = '+s.V+' V',cx-58,36,GOLD,15);
+    label(c,'Eb = '+Eb+' V',cx+58,74,GREEN,15);
     vlabel(c,'I = '+trimNum(CALC.motor(s.V,Eb,s.Ra),1)+' A',64,66,GREEN);
     label(c,Eb===0?'الموتور واقف — تيار خطير':(s.Eb>s.V?'Eb اتقصّت عند V — التيار صفر':'الموتور بيلف — Eb بتقاوم البطارية'),cx,H-20,Eb===0?RED:GREEN,15);
   }},

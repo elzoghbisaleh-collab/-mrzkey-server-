@@ -1558,17 +1558,17 @@ const EXPS=[
   why:'أربع حالات بس: اقتراب N ← وجه الملف N (صد) · ابتعاد N ← وجهه S (شد) · اقتراب S ← وجهه S · ابتعاد S ← وجهه N. وبعدين حدّد اتجاه التيار بقبضة اليد اليمنى: صوابعك مع التيار وصباعك الكبير ناحية قطب N المتولد.',
   trap:'لنز بيعارض <b>التغيّر</b> مش المجال: لو الفيض بيقل، التيار المستحث بيدعّم المجال الأصلي مش بيعاكسه. ولو المغناطيس ساكن جوه الملف، التيار <b>صفر</b> مهما كان المجال قوي.',
   draw(c,W,H,t,s){
-    const cy=H/2-8, coilX=W/2+40, near=s.motion>0; /* ZLAB-QA1212-1140 */
+    const cy=H/2-8, coilX=W/2+50, near=s.motion>0; /* ZLAB-QA1212-2236 narrow */
     const swing=16*Math.sin(t*.004)*(near?1:-1);
-    const mx=72+swing*.6;
+    const mx=56+swing*.6;
     barMagnet(c,mx,cy,86,50,s.pole>0?'N':'S');
     arrow(c,mx+(near?-30:30),cy-52,mx+(near?30:-30),cy-52,GREEN,3.6);
     label(c,(near?'يقترب':'يبتعد')+'  v = '+n1(s.v)+' m/s',mx,cy-74,GREEN,14,'center',900);
     label(c,'Φ',coilX+18,cy+54,CYAN,16,'center',900);
     c.strokeStyle=GOLD;c.lineWidth=4;
-    for(let i=0;i<4;i++){ c.beginPath();c.ellipse(coilX+i*12,cy,12,72,0,0,7);c.stroke(); }
+    for(let i=0;i<4;i++){ c.beginPath();c.ellipse(coilX+i*10,cy,10,72,0,0,7);c.stroke(); }
     const faceN=((s.motion>0)===(s.pole>0));
-    label(c,faceN?'N':'S',coilX-36,cy,faceN?RED:BLUE,22,'center',900);
+    label(c,faceN?'N':'S',coilX-28,cy,faceN?RED:BLUE,22,'center',900);
     label(c,'وجه الملف',coilX+18,H-52,MUT,13);
     label(c,'I مستحث '+(faceN?'↺':'↻'),coilX+18,62,CYAN,14,'center',900);
     const emf=CALC.lenzEmf(s.pole,s.motion,s.v);
