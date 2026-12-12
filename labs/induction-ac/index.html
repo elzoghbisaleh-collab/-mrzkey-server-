@@ -1558,21 +1558,21 @@ const EXPS=[
   why:'أربع حالات بس: اقتراب N ← وجه الملف N (صد) · ابتعاد N ← وجهه S (شد) · اقتراب S ← وجهه S · ابتعاد S ← وجهه N. وبعدين حدّد اتجاه التيار بقبضة اليد اليمنى: صوابعك مع التيار وصباعك الكبير ناحية قطب N المتولد.',
   trap:'لنز بيعارض <b>التغيّر</b> مش المجال: لو الفيض بيقل، التيار المستحث بيدعّم المجال الأصلي مش بيعاكسه. ولو المغناطيس ساكن جوه الملف، التيار <b>صفر</b> مهما كان المجال قوي.',
   draw(c,W,H,t,s){
-    const cy=H/2-8, coilX=W/2+86, near=s.motion>0;
+    const cy=H/2-8, coilX=W/2+40, near=s.motion>0; /* ZLAB-QA1212-1140 */
     const swing=16*Math.sin(t*.004)*(near?1:-1);
-    const mx=88+swing;
-    barMagnet(c,mx,cy,104,50,s.pole>0?'N':'S');
+    const mx=72+swing*.6;
+    barMagnet(c,mx,cy,86,50,s.pole>0?'N':'S');
     arrow(c,mx+(near?-30:30),cy-52,mx+(near?30:-30),cy-52,GREEN,3.6);
     label(c,(near?'يقترب':'يبتعد')+'  v = '+n1(s.v)+' m/s',mx,cy-74,GREEN,14,'center',900);
-    label(c,'Φ',186,cy+54,CYAN,16,'center',900);
+    label(c,'Φ',coilX+18,cy+54,CYAN,16,'center',900);
     c.strokeStyle=GOLD;c.lineWidth=4;
-    for(let i=0;i<4;i++){ c.beginPath();c.ellipse(coilX+i*17,cy,15,72,0,0,7);c.stroke(); }
+    for(let i=0;i<4;i++){ c.beginPath();c.ellipse(coilX+i*12,cy,12,72,0,0,7);c.stroke(); }
     const faceN=((s.motion>0)===(s.pole>0));
     label(c,faceN?'N':'S',coilX-36,cy,faceN?RED:BLUE,22,'center',900);
-    label(c,'وجه الملف',coilX+26,H-52,MUT,13);
-    label(c,'I مستحث '+(faceN?'↺':'↻'),coilX+26,62,CYAN,14,'center',900);
+    label(c,'وجه الملف',coilX+18,H-52,MUT,13);
+    label(c,'I مستحث '+(faceN?'↺':'↻'),coilX+18,62,CYAN,14,'center',900);
     const emf=CALC.lenzEmf(s.pole,s.motion,s.v);
-    label(c,'ε ∝ '+(emf<0?'−':'+')+trimNum(Math.abs(emf),1)+' (نسبي)',88,H-52,GREEN,15,'center',900);
+    label(c,'ε ∝ '+(emf<0?'−':'+')+trimNum(Math.abs(emf),1),W/2,H-52,GREEN,15,'center',900);
     label(c,near?'تنافر — بيعارض الاقتراب':'تجاذب — بيعارض الابتعاد',W/2,H-20,GREEN,15.5,'center',900);
   }},
 
@@ -1615,10 +1615,10 @@ const EXPS=[
     } else label(c,'v موازية للمجال: مفيش ق.د.ك',W/2,30,RED,14,'center',900);
     /* v arrow from rod centre, theta arc from B direction */
     arrow(c,rx0,ry0,rx0+ux*74,ry0+uy*74,GREEN,4.4);
-    label(c,'v = '+s.v,rx0+ux*88,ry0+uy*88-12,GREEN,14,'center',900);
+    label(c,'v = '+s.v,rx0+ux*88-16,ry0+uy*88-16,GREEN,14,'center',900);
     c.strokeStyle=PINK;c.lineWidth=2.4;c.beginPath();
     c.arc(rx0,ry0,46,0,Math.atan2(uy,ux),Math.atan2(uy,ux)<0);c.stroke();
-    label(c,'\u03b8 = '+s.th+'\u00b0',rx0+62,ry0+30,PINK,15,'center',900);
+    label(c,'\u03b8 = '+s.th+'\u00b0',Math.min(W-34,rx0+58),ry0+34,PINK,15,'center',900);
     label(c,'\u03b5 = '+n2(CALC.motional(s.B,s.L,s.v,s.th))+' V',W/2,H-14,GREEN,16.5,'center',900);
   }},
 
@@ -1640,21 +1640,21 @@ const EXPS=[
   draw(c,W,H,t,s){
     const cx=W/2, cy=152, on=s.I>0, B=CALC.electromagnet(s.N,s.I,s.mur);
     c.fillStyle='rgba(148,163,184,.3)';c.strokeStyle=MUT;c.lineWidth=2.4;
-    rr(c,cx-128,cy-78,54,150,10);c.fill();c.stroke();
-    rr(c,cx+74,cy-78,54,150,10);c.fill();c.stroke();
-    rr(c,cx-128,cy-104,256,34,10);c.fill();c.stroke();
+    rr(c,cx-104,cy-78,48,150,10);c.fill();c.stroke(); /* ZLAB-QA1212-1740 */
+    rr(c,cx+56,cy-78,48,150,10);c.fill();c.stroke();
+    rr(c,cx-104,cy-104,208,34,10);c.fill();c.stroke();
     c.strokeStyle=GOLD;c.lineWidth=3.6;
     for(let i=0;i<6;i++){ const y=cy-58+i*22;
-      c.beginPath();c.moveTo(cx-140,y);c.lineTo(cx-62,y+12);c.stroke();
-      c.beginPath();c.moveTo(cx+62,y+12);c.lineTo(cx+140,y);c.stroke(); }
+      c.beginPath();c.moveTo(cx-112,y);c.lineTo(cx-50,y+12);c.stroke();
+      c.beginPath();c.moveTo(cx+50,y+12);c.lineTo(cx+112,y);c.stroke(); }
     const lift=on?Math.min(21,B*40):0, bob=on?Math.min(2,3*Math.sin(t*.006)):0;
     const plateY=cy+96-lift+bob;
     c.fillStyle='#94a3b8';c.strokeStyle=MUT;c.lineWidth=2;
-    rr(c,cx-104,plateY,208,26,7);c.fill();c.stroke();
+    rr(c,cx-88,plateY,176,26,7);c.fill();c.stroke();
     label(c,'قطعة حديد',cx,plateY+13,'#0a1730',14,'center',900);
-    if(on){label(c,'N',cx-101,plateY+44,RED,18,'center',900);
-      label(c,'S',cx+101,plateY+44,BLUE,18,'center',900);
-      for(let k=0;k<3;k++){const yy=cy-58+((t*.06+k*44)%132);c.fillStyle=CYAN;c.shadowColor=CYAN;c.shadowBlur=8;c.beginPath();c.arc(cx-101,yy,4.5,0,7);c.fill();c.shadowBlur=0;}}
+    if(on){label(c,'N',cx-80,plateY+44,RED,18,'center',900);
+      label(c,'S',cx+80,plateY+44,BLUE,18,'center',900);
+      for(let k=0;k<3;k++){const yy=cy-58+((t*.06+k*44)%132);c.fillStyle=CYAN;c.shadowColor=CYAN;c.shadowBlur=8;c.beginPath();c.arc(cx-80,yy,4.5,0,7);c.fill();c.shadowBlur=0;}}
     label(c,'I = '+n1(s.I)+' A',cx,cy-48,CYAN,14.5,'center',900);
     label(c,on?('B = '+trimNum(B,2)+' T'):('B = 0 T'),cx,cy-16,on?GREEN:RED,17,'center',900);
     label(c,on?'بيرفع الحديد':'التيار مقطوع',cx,cy+14,on?GREEN:RED,15,'center',900);
@@ -1784,7 +1784,7 @@ const EXPS=[
     label(c,s.lam?'شرائح معزولة':'قطعة مصمتة',px+52,cy+106,s.lam?MUT:ORANGE,14.5);
     arrow(c,px+112,cy,px+140,cy,GREEN,4); label(c,'v',px+126,cy-16,GREEN,15,'center',900);
     arrow(c,px-6,cy+34,px-6-Math.min(46,8+ed*1.2),cy+34,RED,3.6);
-    label(c,'فرملة ∝ B²·v'+(s.lam?'×0.1':''),px+52,cy-104,RED,12.5,'center',900);
+    label(c,'F ∝ B²·v'+(s.lam?' ×0.1':''),W/2,cy-118,RED,12.5,'center',900); /* ZLAB-QA1212-1740 */
     label(c,(s.lam?'تيارات صغيرة — خسارة قليلة':'دوّامات كبيرة — فرملة وتسخين')+'  ('+n1(CALC.eddy(s.v,s.B,s.lam))+')',W/2,H-16,s.lam?GREEN:ORANGE,14.5,'center',900);
   }},
 
@@ -1812,7 +1812,7 @@ const EXPS=[
     [[-amp,GOLD,'+Vmax'],[-vr,GREEN,'+Vrms'],[vr,GREEN,'−Vrms'],[amp,GOLD,'−Vmax']].forEach(([dy,col,txt])=>{
       c.strokeStyle=col;c.lineWidth=1.8;c.setLineDash([5,6]);
       c.beginPath();c.moveTo(gx0,gy+dy);c.lineTo(gx1,gy+dy);c.stroke();c.setLineDash([]);
-      label(c,txt,198,gy+dy-13,col,12.5,'center',900); });
+      label(c,txt,W-6,gy+dy-13,col,12.5,'right',900); });
     c.strokeStyle=CYAN;c.lineWidth=3.6;c.beginPath();
     for(let i=0;i<=140;i++){const a=i/140*Math.PI*4,x=gx0+(gx1-gx0)*i/140,y=gy-amp*Math.sin(a);
       i===0?c.moveTo(x,y):c.lineTo(x,y);}
@@ -1822,8 +1822,8 @@ const EXPS=[
     c.beginPath();c.arc(px,py,6.5,0,7);c.fill();c.shadowBlur=0;
     const vv=s.Vmax*Math.sin(pa);
 labelBG(c,'v = '+(vv<0?'−':'')+trimNum(Math.abs(vv),0)+' V',W-72,68,GOLD,13);
-    label(c,'Vmax = '+s.Vmax+' V',104,30,GOLD,14,'center',900);
-    label(c,'Vrms = '+n1(CALC.vrms(s.Vmax))+' V',104,54,GREEN,14,'center',900);
+    label(c,'Vmax = '+s.Vmax+' V',56,308,GOLD,14,'center',900);
+    label(c,'Vrms = '+n1(CALC.vrms(s.Vmax))+' V',W-56,308,GREEN,14,'center',900);
     label(c,'الفعالة هي اللي بتسخّن وتشغّل الأجهزة',W/2,H-18,MUT,14);
   }},
 

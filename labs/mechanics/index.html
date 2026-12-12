@@ -1065,7 +1065,7 @@ const EXPS=[
    seg(c,x,y,cx+ux*R*.45,cy+uy*R*.45,GREEN,3.6);
    label(c,'Fc',cx-22,cy+24,GREEN,16);
    ball(c,x,y,13,GOLD2);
-   pill(c,'v='+fmt(s.v,1)+' • ac='+fmt(q.ac,1),x+ux*62-tx*18,y+uy*62-ty*18,GOLD,H-46);
+   pill(c,'v='+fmt(s.v,1)+' • ac='+fmt(q.ac,1),W/2,40,GOLD,H-46); /* ZLAB-QA1212-1740 */
    label(c,'ω = '+fmt(q.om)+' rad/s',cx,H-17,MUT,14.5);}},
 
 {id:'pendulum',lesson:'٢-٣',chip:'البندول',title:'البندول البسيط',
@@ -1212,10 +1212,10 @@ const EXPS=[
    velArrow(x1,va,GOLD,after?'v₁′':'v₁',-17);
    velArrow(x2,vb,CYAN,after?'v₂′':'v₂',17);
    label(c,!approach?'مفيش تصادم — بيبتعدوا':(after?'بعد التصادم':'قبل التصادم'),cx,24,MUT,15.5);
-   pill(c,'p₁ = '+fmt(s.m1*va,1)+' kg·m/s',82,50,GOLD);
-   pill(c,'p₂ = '+fmt(s.m2*vb,1)+' kg·m/s',W-82,50,CYAN);
-   label(c,'KE₁ = '+fmt(CALC.ke(s.m1,va),1)+' J',14,76,GOLD,13.5,'left');
-   label(c,'KE₂ = '+fmt(CALC.ke(s.m2,vb),1)+' J',W-14,76,CYAN,13.5,'right');}},
+   pill(c,'p₁ = '+fmt(s.m1*va,1)+' kg·m/s',W/2,48,GOLD); /* ZLAB-QA1212-1140 */
+   pill(c,'p₂ = '+fmt(s.m2*vb,1)+' kg·m/s',W/2,76,CYAN);
+   label(c,'KE₁ = '+fmt(CALC.ke(s.m1,va),1)+' J',14,104,GOLD,13.5,'left');
+   label(c,'KE₂ = '+fmt(CALC.ke(s.m2,vb),1)+' J',W-14,104,CYAN,13.5,'right');}},
 
 {id:'energy',lesson:'١-٦',chip:'الشغل والطاقة',title:'الشغل والطاقة',
  idea:'الشغل هو الطاقة اللي القوة بتنقلها للجسم، وطاقة الوضع بتتحول لطاقة حركة وهو نازل. <b>الطاقة مش بتضيع… بتتحول</b>. (g = 9.8 m/s²)',
@@ -1479,7 +1479,7 @@ const EXPS=[
  why:'<b>P = W/t</b>، ولما الجسم بيتحرك بسرعة ثابتة تحت قوة: <b>P = Fv</b>. الكفاءة <b>η = النافع/الكلي</b> وأقل من ١٠٠٪ في أي آلة حقيقية (١٠٠٪ حد مثالي نظري). مخطط سانكي بيوريك الدخل بيتقسم نافع ومهدر إزاي.',
  trap:'القدرة غير الطاقة: الواط <b>جول/ثانية</b>. وكفاءة أكبر من ١٠٠٪ مستحيلة — لو طلعت معاك يبقى قلبت النافع والكلي. وفي الرفع: القدرة النافعة = <b>mgh/t</b>.',
  draw(c,W,H,t,s){const q=CALC.power(s.F,s.v,s.eta),x0=54,bw=W-108,k=H/300;
-   label(c,'الدخل الكلي '+fmt(q.total/1000,1)+' kW',14,30*k+6,MUT,15,'left');
+   label(c,'P_in = '+fmt(q.total/1000,1)+' kW',W/2,30*k+6,MUT,15,'center'); /* ZLAB-QA1212-1740 */
    c.fillStyle='rgba(167,182,212,.35)';c.beginPath();c.roundRect(x0,50*k,bw,30*k,8);c.fill();
    const uw=bw*s.eta/100;
    c.fillStyle=GREEN;c.beginPath();c.roundRect(x0,116*k,Math.max(uw,4),34*k,8);c.fill();

@@ -1209,12 +1209,12 @@ const EXPS=[
       const ax=(x0+x1)/2, yi=yOf(s.ni), yf=yOf(s.nf), emit=s.ni>s.nf;
       const ph=((t*.0006)%1+1)%1, ey=yi+(yf-yi)*Math.min(1,ph*1.4);
       arrow(c,ax,yi,ax,yf,emit?GREEN:PINK,3.4);
-      electron(c,ax-30,ey,9);
+      electron(c,ax,ey,9); /* ZLAB-QA1212-1140 */
       const lam=HC_EV_NM/d,col=lamColor(lam);
       if(emit){ const px=ax+34+ph*(x1-ax-72); photon(c,px,yf,col,1,1); }
       else{ const px=x1-24-ph*(x1-ax-58); photon(c,px,yi,col,-1,1); }
-      label(c,(emit?'انبعاث ':'امتصاص ')+trimNum(d,3)+' eV • '+trimNum(lam,1)+' nm',
-        W/2,254,col,15);
+      label(c,emit?'انبعاث':'امتصاص',W/2,220,col,13); /* ZLAB-QA1212-1740 */
+      label(c,trimNum(d,3)+' eV • '+trimNum(lam,1)+' nm',W/2,254,col,15);
     }else{
       electron(c,(x0+x1)/2-30,yOf(s.ni),9);
       label(c,'مفيش انتقال — نفس المستوى',W/2,254,RED,15);
@@ -1308,7 +1308,7 @@ const EXPS=[
     else label(c,'الخط المميز يظهر عند V ≥ '+edge+' kV',gx+gw/2,gy-gh-8,PINK,11.5);
     c.setLineDash([4,5]);c.strokeStyle=GOLD;c.lineWidth=2;
     c.beginPath();c.moveTo(X(lamMin),gy);c.lineTo(X(lamMin),gy-gh);c.stroke();c.setLineDash([]);
-    label(c,'λmin = '+trimNum(lamMin,3),Math.max(gx+44,Math.min(gx+gw-44,X(lamMin))),gy+14,GOLD,11.5);
+    label(c,'λmin = '+trimNum(lamMin,3),Math.max(gx+40,Math.min(gx+gw-40,X(lamMin)+36)),gy+28,GOLD,11.5);
   }},
 { id:'diode', chip:'الدايود',
   title:'الوصلة الثنائية (الدايود)',

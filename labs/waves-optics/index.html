@@ -1208,8 +1208,8 @@ const EXPS=[
     /* الشعاعان */
     arrow(c,ix,iy,cx-4,my-4,GOLD,3.6);
     arrow(c,cx+4,my-4,rx,ry,GREEN,3.6);
-    pill(c,'ساقط θᵢ = '+s.th+'°',64,my-28,GOLD,13.5);
-    pill(c,'منعكس θᵣ = '+s.th+'°',W-70,my-28,GREEN,13.5);
+    pill(c,'ساقط θᵢ = '+s.th+'°',70,my-28,GOLD,12.5); /* ZLAB-QA1212-1740 */
+    pill(c,'منعكس θᵣ = '+s.th+'°',W-76,my-28,GREEN,12.5);
     /* الزوايا */
     if(s.th>11){
       const ar=Math.min(52,34+th*22);

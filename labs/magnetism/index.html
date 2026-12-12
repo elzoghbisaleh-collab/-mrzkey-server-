@@ -1888,15 +1888,15 @@ const EXPS=[
   why:'التيارات كلها في نفس الاتجاه (خارجة ⊙) فكل سلك بيشد جاره. الأوسط بيتشد من الناحيتين، والمحصلة ناحية <b>السلك الأقوى</b>. لو I₁ = I₃ المحصلة صفر رغم وجود قوتين.',
   trap:'القوة بتتحسب بالطول <b>المتداخل المشترك</b> بس لو الأسلاك أطوالها مختلفة. ومتجمعش القوتين — دول متعاكسين فبنطرح.',
   draw(c,W,H,t,s){
-    const cy=H/2-10, xs=[W/2-118,W/2,W/2+118], Is=[s.I1,s.I2,s.I3], cols=[CYAN,GOLD,PINK];
+    const cy=H/2-10, xs=[W/2-84,W/2,W/2+84] /* ZLAB-QA1212-1740 */, Is=[s.I1,s.I2,s.I3], cols=[CYAN,GOLD,PINK];
     xs.forEach((x,i)=>{ symbol(c,x,cy,17,true,cols[i]);
       label(c,'I'+'₁₂₃'[i]+' = '+Is[i]+' A',x,cy+44,cols[i],15); });
     const f=CALC.threeWires(s.I1,s.I2,s.I3,s.d), dir=f>0?-1:1, len=Math.min(64,Math.abs(f)*4e5+ (f?14:0));
     if(f!==0){ arrow(c,W/2,cy-56,W/2+dir*len,cy-56,GREEN,4.4);
       label(c,'F',W/2+dir*len/2,cy-78,GREEN,17,'center',900); }
     else label(c,'F = 0 اتزان',W/2,cy-66,GREEN,16,'center',900);
-    label(c,'d = '+s.d+' cm',W/2-59,cy+72,MUT,14);
-    label(c,'d = '+s.d+' cm',W/2+59,cy+72,MUT,14);
+    label(c,'d = '+s.d+' cm',W/2-42,cy+72,MUT,14);
+    label(c,'d = '+s.d+' cm',W/2+42,cy+72,MUT,14);
     vlabel(c,'F/L = '+sciText(Math.abs(f))+' N/m',84,30,GREEN);
     xs.forEach((x,i)=>{const dy=((t*.05+i*40)%70)-35;c.fillStyle=cols[i];c.beginPath();c.arc(x,cy+dy,4.5,0,7);c.fill();});
     label(c,'نقط التيار طالعة ⊙ بقيمها فوق كل سلك',W/2,H-44,MUT,12.5);
