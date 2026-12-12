@@ -1701,32 +1701,32 @@ const EXPS=[
     const on=s.mirror===1, cy=150;
     /* tube */
     c.strokeStyle='rgba(125,211,252,.55)';c.lineWidth=2.4;
-    c.beginPath();c.roundRect(30,86,W-110,128,24);c.stroke();
-    label(c,'أنبوبة He : Ne = 10 : 1',W/2-28,64,MUT,13);
+    c.beginPath();c.roundRect(14,86,W-28,128,24);c.stroke(); /* ZLAB-QA0940 */
+    label(c,'He : Ne = 10 : 1',W/2,64,MUT,13);
     /* mirrors */
-    c.fillStyle='#94a3b8';c.beginPath();c.roundRect(38,96,10,108,4);c.fill();
-    if(on){c.fillStyle='rgba(148,163,184,.55)';c.beginPath();c.roundRect(W-96,96,10,108,4);c.fill();
-      label(c,'نصف عاكسة',W-91,226,MUT,11);}
-    else label(c,'مرآة مفقودة ✕',W-91,226,RED,11.5);
-    label(c,'مرآة',43,226,MUT,11);
+    c.fillStyle='#94a3b8';c.beginPath();c.roundRect(20,96,9,108,4);c.fill();
+    if(on){c.fillStyle='rgba(148,163,184,.55)';c.beginPath();c.roundRect(W-29,96,9,108,4);c.fill();
+      label(c,'نصف عاكسة',W-38,226,MUT,10.5);}
+    else label(c,'مرآة مفقودة ✕',W-44,226,RED,11);
+    label(c,'مرآة',34,226,MUT,11);
     /* atoms */
     for(let i=0;i<14;i++){
-      const x=70+(i%7)*(W-190)/6, y=118+Math.floor(i/7)*62+Math.sin(t*.003+i*2.1)*4;
+      const x=44+(i%7)*(W-88)/6, y=118+Math.floor(i/7)*62+Math.sin(t*.003+i*2.1)*4;
       const isNe=i%5===4;
       c.fillStyle=isNe?RED:'#facc15';c.shadowColor=isNe?RED:'#facc15';
       c.shadowBlur=on&&isNe?14:5;
-      c.beginPath();c.arc(x,y,isNe?10:8,0,7);c.fill();c.shadowBlur=0;
-      label(c,isNe?'Ne':'He',x,y-1,'#1a1205',9.5,'center',900);
+      c.beginPath();c.arc(x,y,isNe?9:7.5,0,7);c.fill();c.shadowBlur=0;
+      label(c,isNe?'Ne':'He',x,y-1,'#1a1205',8,'center',900);
     }
-    label(c,'He يثيره التفريغ',86,246,'#facc15',12);
-    label(c,'Ne يبعث 633 nm',W-150,246,RED,12);
+    label(c,'He يثيره التفريغ',W/2,250,'#facc15',12);
+    label(c,'Ne يبعث 633 nm',W/2,272,RED,12);
     if(on){
       c.strokeStyle=RED;c.lineWidth=5;c.lineCap='round';c.shadowColor=RED;c.shadowBlur=16;
-      c.beginPath();c.moveTo(48,cy);c.lineTo(W-14,cy);c.stroke();c.shadowBlur=0;
+      c.beginPath();c.moveTo(30,cy);c.lineTo(W-8,cy);c.stroke();c.shadowBlur=0;
       for(let i=0;i<4;i++){const ph=((t*.0005+i/4)%1+1)%1;
-        photon(c,60+ph*(W-120),cy,RED,1,.85);}
-      arrow(c,W-38,cy,W-12,cy,RED,3.4);
-      label(c,'شعاع 633 nm • hf = 1.96 eV',W/2,34,RED,15);
+        photon(c,44+ph*(W-88),cy,RED,1,.85);}
+      arrow(c,W-32,cy,W-8,cy,RED,3.4);
+      label(c,'633 nm • hf = 1.96 eV',W/2,34,RED,14);
     }else{
       label(c,'انبعاث تلقائي عشوائي — لا شعاع',W/2,34,MUT,14.5);
       for(let i=0;i<4;i++){const a=i*1.7+.5,ph=((t*.0003+i/4)%1+1)%1;
@@ -1752,7 +1752,7 @@ const EXPS=[
   trap:'البلورة المطعّمة <b>متعادلة كهربيًا</b> رغم اسمها — أيونات الشائبة الثابتة تعادل الحاملات الحرة الزائدة.',
   draw(c,W,H,t,s){
     const nType=s.kind>0;
-    label(c,nType?'n-type: إلكترونات أغلبية':'p-type: فجوات أغلبية',W/2-44,32,nType?BLUE:RED,14.5);
+    label(c,nType?'n-type':'p-type',W/2,32,nType?BLUE:RED,15);
     /* lattice */
     const cols=6,rows=4,x0=52,y0=74,dx=(W-104)/(cols-1),dy=52;
     c.strokeStyle='rgba(167,182,212,.35)';c.lineWidth=2;
@@ -1777,7 +1777,7 @@ const EXPS=[
       else{c.strokeStyle=RED;c.lineWidth=2.6;c.beginPath();c.arc(x,y,8,0,7);c.stroke();
         label(c,'+',x,y-1,RED,12,'center',900);}
     }
-    label(c,(nType?'إلكترونات حرة ':'فجوات ')+'≈ 10'+sup(s.exp)+' cm⁻³',W/2,H-38,nType?BLUE:RED,13.5);
+    label(c,(nType?'n ≈ 10':'p ≈ 10')+sup(s.exp)+' cm⁻³',W/2,H-38,nType?BLUE:RED,14);
     label(c,'البلورة متعادلة — الأيونات تعادل الحاملات',W/2,H-14,MUT,12);
   }},
 { id:'transistor', chip:'الترانزستور',
@@ -1877,14 +1877,14 @@ const EXPS=[
   draw(c,W,H,t,s){
     const A=s.VA>=2.5?1:0,B=s.B,names=['','AND','OR','NOT','NAND','NOR','XOR'];
     const out=[0,A&B,A|B,A?0:1,(A&B)?0:1,(A|B)?0:1,A^B][s.gate];
-    const gx=W/2-52,gy=104,gw=104,gh=104;
+    const gx=W/2-46,gy=100,gw=92,gh=96;
     /* inputs */
-    [[A,gy+28,'A',CYAN],[B,gy+76,'B',PINK]].forEach(([v,y,lab,col])=>{
+    [[A,gy+26,'A',CYAN],[B,gy+70,'B',PINK]].forEach(([v,y,lab,col])=>{
       c.strokeStyle=v?col:'rgba(167,182,212,.4)';c.lineWidth=v?4:2.4;c.lineCap='round';
-      c.beginPath();c.moveTo(44,y);c.lineTo(gx,y);c.stroke();
+      c.beginPath();c.moveTo(30,y);c.lineTo(gx,y);c.stroke();
       if(v)for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
-        c.fillStyle=col;c.beginPath();c.arc(48+ph*(gx-56),y,4.5,0,7);c.fill();}
-      label(c,lab+' = '+v,44,y-18,v?col:MUT,14,'left');});
+        c.fillStyle=col;c.beginPath();c.arc(34+ph*(gx-40),y,4.5,0,7);c.fill();}
+      label(c,lab+'='+v,26,y-18,v?col:MUT,12.5,'left');});
     /* gate box */
     c.fillStyle='rgba(217,180,91,.13)';c.strokeStyle=GOLD;c.lineWidth=2.8;
     c.beginPath();c.roundRect(gx,gy,gw,gh,16);c.fill();c.stroke();
@@ -1894,24 +1894,24 @@ const EXPS=[
     /* output + lamp */
     const ox=gx+gw+((s.gate>=3&&s.gate<=5)?20:0), oy=gy+gh/2;
     c.strokeStyle=out?GREEN:'rgba(167,182,212,.4)';c.lineWidth=out?4:2.4;c.lineCap='round';
-    c.beginPath();c.moveTo(ox,oy);c.lineTo(W-78,oy);c.stroke();
+    c.beginPath();c.moveTo(ox,oy);c.lineTo(W-42,oy);c.stroke();
     if(out)for(let i=0;i<3;i++){const ph=((t*.0006+i/3)%1+1)%1;
-      c.fillStyle=GREEN;c.beginPath();c.arc(ox+6+ph*(W-90-ox),oy,4.5,0,7);c.fill();}
+      c.fillStyle=GREEN;c.beginPath();c.arc(ox+4+ph*Math.max(4,W-50-ox),oy,4,0,7);c.fill();}
     c.fillStyle=out?'#facc15':'#334155';c.shadowColor=out?'#facc15':'transparent';
     c.shadowBlur=out?26+Math.sin(t*.005)*6:0;
-    c.beginPath();c.arc(W-56,oy,21,0,7);c.fill();c.shadowBlur=0;
-    label(c,String(out),W-56,oy-1,out?'#241a04':MUT,17,'center',900);
-    label(c,'الخرج',W-56,oy+38,out?GREEN:MUT,12.5);
+    c.beginPath();c.arc(W-24,oy,16,0,7);c.fill();c.shadowBlur=0;
+    label(c,String(out),W-24,oy-1,out?'#241a04':MUT,15,'center',900);
+    label(c,'الخرج',W-24,oy+32,out?GREEN:MUT,12);
     /* truth table mini */
-    const rows=[[0,0],[0,1],[1,0],[1,1]],tx=Math.max(8,W/2-136),ty=H-64;
+    const rows=[[0,0],[0,1],[1,0],[1,1]],bw=Math.min(50,(W-28)/4),tx=(W-(bw*4+12))/2,ty=H-64;
     label(c,'جدول التحقق'+(s.gate===3?' — B لا يؤثر في NOT':''),W/2,ty-16,MUT,12);
     rows.forEach(([a,b],i)=>{
       const o=[0,a&b,a|b,a?0:1,(a&b)?0:1,(a|b)?0:1,a^b][s.gate];
-      const hot=(a===A&&b===B),x=tx+i*57;
+      const hot=(a===A&&b===B),x=tx+i*(bw+4);
       c.fillStyle=hot?'rgba(217,180,91,.28)':'rgba(255,255,255,.05)';
       c.strokeStyle=hot?GOLD:'rgba(255,255,255,.14)';c.lineWidth=hot?2.2:1.4;
-      c.beginPath();c.roundRect(x,ty,50,42,10);c.fill();c.stroke();
-      label(c,a+','+b+'→'+o,x+25,ty+21,hot?GOLD:IVORY,13.5);});
+      c.beginPath();c.roundRect(x,ty,bw,42,10);c.fill();c.stroke();
+      label(c,a+','+b+'→'+o,x+bw/2,ty+21,hot?GOLD:IVORY,12.5);});
     label(c,'الصف الذهبي = حالتك الحالية',W/2,H-8,MUT,11.5);
   }}
 

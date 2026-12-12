@@ -1228,15 +1228,15 @@ const EXPS=[
     });
     label(c,'B',66,cy-72,CYAN,18,'center',900);
     /* coil plane (top view): plane angle from B = 90-θ */
-    const pa=(90-s.th)*Math.PI/180, half=74;
+    const pa=(90-s.th)*Math.PI/180, half=Math.min(74,W/2-44); /* ZLAB-QA0940 */
     const ex=Math.cos(pa)*half, ey=Math.sin(pa)*half;
     c.strokeStyle=GOLD;c.lineWidth=6;c.lineCap='round';
     c.shadowColor='rgba(217,180,91,.55)';c.shadowBlur=10;
     c.beginPath();c.moveTo(cx-ex,cy-ey);c.lineTo(cx+ex,cy+ey);c.stroke();c.shadowBlur=0;
     symbol(c,cx-ex,cy-ey,13,true,GOLD);
     symbol(c,cx+ex,cy+ey,13,false,GOLD);
-    label(c,'I ⊙',cx-ex-27,cy-ey,GOLD,13.5,'center',900);
-    label(c,'I ⊗',cx+ex+27,cy+ey,GOLD,13.5,'center',900);
+    label(c,'I ⊙',Math.max(20,cx-ex-24),cy-ey,GOLD,13,'center',900);
+    label(c,'I ⊗',Math.min(W-20,cx+ex+24),cy+ey,GOLD,13,'center',900);
     /* normal */
     const nx=Math.cos(-th)*74, ny=Math.sin(-th)*74;
     c.strokeStyle=MUT;c.lineWidth=2.2;c.setLineDash([6,6]);
@@ -1262,11 +1262,11 @@ const EXPS=[
               cx+98*Math.cos(-1.08),cy+98*Math.sin(-1.08),GREEN,3.4);
       label(c,'τ',cx-48,cy-62,GREEN,19,'center',900);
     }
-    label(c,s.th===0?'τ = 0 — اتزان':'τ = '+trimNum(tau,3)+' N·m',138,H-76,tau>0.0005?GREEN:RED,15,'center',900);
+    label(c,s.th===0?'τ = 0':'τ = '+trimNum(tau,3)+' N·m',W-56,H-92,tau>0.0005?GREEN:RED,14.5,'center',900);
     /* galvanometer inset: deflection ∝ I (radial field) */
-    galvanometer(c,W-122,H-56,38,Math.min(52,s.I*30)); /* QA2140 */
-    label(c,'المجال الشعاعي: θ = 90° دايمًا',16,H-38,GREEN,13.5,'left',900);
-    label(c,'انحراف المؤشر ∝ I — تدريج منتظم',16,H-14,MUT,13,'left');
+    galvanometer(c,54,H-92,36,Math.min(52,s.I*30));
+    label(c,'θ = 90° دايمًا',W/2,H-38,GREEN,13,'center',900);
+    label(c,'الانحراف ∝ I',W/2,H-14,MUT,13,'center');
   }},
 
 { id:'generator', grade:'٣ث · الحث الكهرومغناطيسي', chip:'مولد AC', h:350,

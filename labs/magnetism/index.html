@@ -1781,8 +1781,8 @@ const EXPS=[
       c.strokeStyle='rgba(125,211,252,.65)';c.lineWidth=2.2;
       c.beginPath();c.moveTo(x0+16,cy-ph/2-6);c.quadraticCurveTo(W/2,y-16,x0+totalW-16,cy-ph/2-6);c.stroke();
       arrow(c,W/2-14+off,y-12,W/2+14+off,y-12,CYAN,2.4); }
-    label(c,'خطوط المجال: من N إلى S برّه المغناطيس',W/2,cy+ph/2+34,CYAN,14.5);
-    label(c,n+' قطعة ← '+n+' قطب N و'+n+' قطب S',W/2,H-20,GREEN,16,'center',900);
+    label(c,'من N إلى S',W/2,cy+ph/2+34,CYAN,14.5); /* ZLAB-QA0940 */
+    label(c,n+' × (N + S)',W/2,H-48,GREEN,16,'center',900);
   }},
 
 { id:'core', chip:'النفاذية والقلب الحديدي', grade:'٣ث · القوى المغناطيسية',
