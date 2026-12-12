@@ -5,7 +5,7 @@
    revalidation below also refreshes navigations on next visit). */
 'use strict';
 
-var VERSION = 'zlab-v14-img2draw';
+var VERSION = 'zlab-v15-game-cta';
 var CACHE = VERSION;
 
 var PRECACHE = [
