@@ -7507,5 +7507,73 @@ $('zgGenDemo').addEventListener('click',function(){
 <!-- /ZLAB-GEMINI-TOOLS -->
 
 <!-- ZLAB-QA1212-1940 -->
+<!-- ZLAB-FAILSCREEN -->
+<style id="zl-fail-css">
+#zl-fail{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+background:rgba(6,12,28,.88);padding:20px;box-sizing:border-box}
+#zl-fail.on{display:flex}
+#zl-fail .zl-fail-card{background:#0d1830;border:2px solid #d8b878;border-radius:18px;max-width:380px;
+width:100%;padding:26px 22px;text-align:center;color:#f5eedc;font-family:inherit;
+box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#zl-fail h2{margin:0 0 10px;font-size:22px;color:#e8cf96}
+#zl-fail p{margin:0 0 20px;font-size:16px;line-height:1.8;color:#dfe6f5}
+#zl-fail .zl-fail-btns{display:flex;flex-direction:column;gap:10px}
+#zl-fail button,#zl-fail a{font-size:17px;font-weight:800;border-radius:999px;padding:13px 20px;
+cursor:pointer;text-decoration:none;display:block}
+#zl-fail-retry{background:#d9b45b;color:#1a1405;border:0}
+#zl-fail-back{background:transparent;color:#f5eedc;border:2px solid #d8b878}
+</style>
+<div id="zl-fail" role="alertdialog" aria-modal="true" aria-labelledby="zl-fail-title" dir="rtl">
+ <div class="zl-fail-card">
+  <h2 id="zl-fail-title">حصلت مشكلة يا بطل</h2>
+  <p id="zl-fail-msg">النت شكله قطع أو ضعيف. اتأكد من الاتصال وحاول تاني.</p>
+  <div class="zl-fail-btns">
+   <button id="zl-fail-retry" type="button">حاول تاني</button>
+   <a id="zl-fail-back" href="../">ارجع للتجارب</a>
+  </div>
+ </div>
+</div>
+<script>
+/* ZLAB-FAILSCREEN: network + AI failure overlay */
+(function(){
+ var box=document.getElementById('zl-fail'),msg=document.getElementById('zl-fail-msg'),
+     title=document.getElementById('zl-fail-title'),retry=document.getElementById('zl-fail-retry');
+ if(!box||window.__zlFail)return; window.__zlFail=1;
+ var mode='net';
+ function show(m){
+   mode=m;
+   if(m==='net'){title.textContent='النت قطع يا بطل';
+     msg.textContent='الاتصال بالإنترنت وقف، فالحاجة اللي طلبتها ما وصلتش. اتأكد من النت ودوس «حاول تاني». التجارب اللي فتحتها قبل كده لسه شغالة.';}
+   else{title.textContent='المساعد الذكي مش بيرد دلوقتي';
+     msg.textContent='ممكن النت ضعيف أو الخدمة مشغولة لحظة. استنى ثواني ودوس «حاول تاني»، ولو فضلت كده كمّل في التجارب عادي.';}
+   box.classList.add('on');
+ }
+ function hide(){box.classList.remove('on');}
+ window.__zlFailShow=show;
+ retry.addEventListener('click',function(){
+   if(mode==='net'&&!navigator.onLine){
+     msg.textContent='لسه مفيش نت. شغّل البيانات أو الواي فاي الأول، وبعدين دوس «حاول تاني».';return;}
+   hide();
+   if(mode==='net')location.reload();
+ });
+ window.addEventListener('offline',function(){show('net');});
+ window.addEventListener('online',function(){if(mode==='net')hide();});
+ if(window.fetch&&!window.__zlFailFetch){
+   window.__zlFailFetch=1;
+   var orig=window.fetch;
+   window.fetch=function(input,init){
+     var url=''; try{url=(typeof input==='string')?input:(input&&input.url)||'';}catch(e){}
+     var p=orig.apply(this,arguments);
+     var isAI=url.indexOf('workers.dev')>-1&&url.indexOf('/counter')<0&&url.indexOf('/poll')<0;
+     if(isAI){
+       p.then(function(r){if(r&&!r.ok)show(navigator.onLine?'ai':'net');},
+              function(){show(navigator.onLine?'ai':'net');});
+     }
+     return p;
+   };
+ }
+})();
+</script>
+<!-- /ZLAB-FAILSCREEN -->
 </body>
 </html>
