@@ -5,7 +5,7 @@
    revalidation below also refreshes navigations on next visit). */
 'use strict';
 
-var VERSION = 'zlab-v26-failscreen';
+var VERSION = 'zlab-v27-identity-light';
 var CACHE = VERSION;
 
 var PRECACHE = [
@@ -29,8 +29,8 @@ var OFFLINE_HTML =
   '<meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<title>Z LAB — مفيش نت</title></head>' +
   '<body style="margin:0;min-height:100dvh;display:grid;place-items:center;' +
-  'background:#060d1f;color:#f6f0dd;font-family:Cairo,Tahoma,sans-serif;text-align:center;padding:24px">' +
-  '<div><div style="font-size:44px;font-weight:900;color:#f3da8f">Z LAB</div>' +
+  'background:#eef9f8;color:#073b3f;font-family:Cairo,Tahoma,sans-serif;text-align:center;padding:24px">' +
+  '<div><div style="font-size:44px;font-weight:900;color:#0e7c86">Z LAB</div>' +
   '<p style="font-size:17px;line-height:1.9">مفيش اتصال بالنت دلوقتي 📡<br>' +
   'المعامل اللي فتحتها قبل كده شغالة من غير نت — ارجع للرئيسية وجرّب.</p>' +
   '<a href="./" style="display:inline-block;margin-top:10px;padding:14px 30px;border-radius:16px;' +
