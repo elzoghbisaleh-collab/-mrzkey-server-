@@ -2285,23 +2285,37 @@ renderPoints();
 #fullBooks button{margin:4px;padding:10px 14px;border-radius:12px;border:1px solid #d9b64a;background:#fdf8e7;font-weight:700;cursor:pointer}
 #fbReader{white-space:pre-wrap;line-height:2;font-size:17px;background:#fff;border-radius:18px;padding:20px;border:1px solid #cfe8e6;max-height:70vh;overflow:auto}
 </style>
-<div id="gate"><div class="box"><h2>منصة MR. Z KEY</h2><p>ادخل كود الطالب عشان تفتح المنصة والكتب الكاملة.</p><input id="gateCode" placeholder="كود الطالب" autocomplete="off"><button id="gateBtn" type="button">دخول المنصة</button><p id="gateMsg"></p><p><a href="https://wa.me/201025378208?text=%D8%B9%D8%A7%D9%88%D8%B2%20%D9%83%D9%88%D8%AF%20%D8%AF%D8%AE%D9%88%D9%84%20%D8%A7%D9%84%D9%85%D9%86%D8%B5%D8%A9" target="_blank" rel="noopener">اطلب كودك واتساب من المستر</a></p></div></div>
+<div id="gate"><div class="box"><h2>منصة MR. Z KEY</h2><p>سجّل برقم موبايلك وكلمة مرور، وفعّل بكود المستر عشان تفتح الكتب الكاملة.</p><input id="gateName" placeholder="الاسم (للحساب الجديد)" autocomplete="name"><input id="gatePhone" placeholder="رقم الموبايل 01xxxxxxxxx" inputmode="tel" autocomplete="tel"><input id="gatePass" type="password" placeholder="كلمة المرور" autocomplete="current-password"><input id="gateCode" placeholder="كود التفعيل (اختياري)" autocomplete="off"><button id="gateBtn" type="button">دخول المنصة</button><p id="gateMsg"></p><p><a href="https://wa.me/201025378208?text=%D8%B9%D8%A7%D9%88%D8%B2%20%D9%83%D9%88%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D9%86%D8%B5%D8%A9" target="_blank" rel="noopener">اطلب كود التفعيل واتساب من المستر</a></p></div></div>
 <script id="platform-protect-js">
 (function(){
  var KEY='mrzkey-platform-ok';
  function unlock(){var g=document.getElementById('gate');if(g)g.remove();}
  if(sessionStorage.getItem(KEY)==='1')unlock();
  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='gateCode'){e.preventDefault();document.getElementById('gateBtn').click();}});
+ var API='https://mrzkey-server.mrzkey.workers.dev';
+ function deviceId(){var d=localStorage.getItem('mrzkey-device');if(!d){d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('mrzkey-device',d);}return d;}
+ function normCode(v){v=(v||'').trim().toUpperCase().replace(/[٠-٩]/g,function(ch){return '٠١٢٣٤٥٦٧٨٩'.indexOf(ch);}).replace(/[\s_]+/g,'');if(v.indexOf('MRZ')===0&&v.charAt(3)!=='-')v='MRZ-'+v.slice(3);return v;}
+ if(localStorage.getItem('mrzkey-token'))unlock();
  document.addEventListener('click',function(e){
    if(e.target&&e.target.id==='gateBtn'){
-     var v=(document.getElementById('gateCode').value||'').trim().toUpperCase()
-       .replace(/[٠-٩]/g,function(ch){return '٠١٢٣٤٥٦٧٨٩'.indexOf(ch);})
-       .replace(/[۰-۹]/g,function(ch){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(ch);})
-       .replace(/[\s_]+/g,'');
-     if(v.indexOf('MRZ')===0&&v.charAt(3)!=='-')v='MRZ-'+v.slice(3);
-     // أكواد تفعيل الطلاب: يوزعها المستر، وتتغير من هنا
-     if(/^MRZ-[A-Z0-9]{4,}$/.test(v)||v==='MRZKEY'){try{sessionStorage.setItem(KEY,'1');}catch(e){}unlock();}
-     else document.getElementById('gateMsg').textContent='الكود مش صحيح، اطلبه من المستر واتساب.';
+     var msg=document.getElementById('gateMsg');
+     var phone=(document.getElementById('gatePhone').value||'').replace(/[٠-٩]/g,function(ch){return '٠١٢٣٤٥٦٧٨٩'.indexOf(ch);}).replace(/[^0-9]/g,'');
+     var pass=document.getElementById('gatePass').value||'';
+     var name=(document.getElementById('gateName').value||'').trim();
+     var code=normCode(document.getElementById('gateCode').value);
+     if(!/^01[0-9]{9}$/.test(phone)||pass.length<6){msg.textContent='اكتب رقم موبايل صحيح وكلمة مرور 6 حروف على الأقل.';return;}
+     msg.textContent='جاري الدخول…';
+     function call(path,body,tok){return fetch(API+path,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});});}
+     call('/api/login',{phone:phone,password:pass,deviceId:deviceId()}).then(function(r){
+       if(r.ok)return r;
+       if(!name){msg.textContent='حساب جديد؟ اكتب اسمك فوق واضغط دخول تاني.';throw 0;}
+       return call('/api/register',{name:name,phone:phone,password:pass,deviceId:deviceId()});
+     }).then(function(r){
+       if(!r.ok){msg.textContent=(r.j&&r.j.msg)||'مش قادرين ندخلك، جرّب تاني.';return;}
+       var tok=r.j.token;localStorage.setItem('mrzkey-token',tok);
+       if(code&&code!=='MRZ-2026'){return call('/api/activate',{code:code},tok).then(function(a){if(!a.ok)msg.textContent=(a.j&&a.j.msg)||'الكود مش مفعّل';unlock();});}
+       unlock();
+     }).catch(function(x){if(x!==0)msg.textContent='الاتصال بالسيرفر وقع، حدّث وجرّب تاني.';});
    }
  });
  ['contextmenu','copy','cut','dragstart'].forEach(function(ev){document.addEventListener(ev,function(e){if(!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))e.preventDefault();});});
@@ -2312,22 +2326,22 @@ renderPoints();
    var d=document.createElement('div');d.id='fullBooks';
    d.innerHTML='<h3>الكتب الكاملة جوه المنصة</h3><p>اختار الكتاب ثم الجزء، والشرح الكامل يتحمل ويظهر هنا.</p><div id="fbList">جاري تحميل قائمة الكتب…</div><div id="fbReader" hidden></div>';
    page.appendChild(d);
-   fetch('books/index.json').then(function(r){return r.json();}).then(function(books){
+   fetch(API+'/api/books/index',{headers:{Authorization:'Bearer '+(localStorage.getItem('mrzkey-token')||'')}}).then(function(r){if(!r.ok)throw new Error('sub');return r.json();}).then(function(books){
      var list=document.getElementById('fbList');list.innerHTML='';
      books.forEach(function(b){
        var box=document.createElement('div');box.className='fb';
        box.innerHTML='<b>'+b.title+'</b> — '+b.pages+' صفحة، '+b.chunks.length+' جزء<br>';
        b.chunks.forEach(function(c,i){
-         var btn=document.createElement('button');btn.type='button';btn.textContent='جزء '+(i+1)+' (ص '+c.pages+')';
+         var btn=document.createElement('button');btn.type='button';btn.textContent='جزء '+(i+1)+' ('+(c.title||'')+')';
          btn.onclick=function(){
            var r=document.getElementById('fbReader');r.hidden=false;r.textContent='جاري تحميل الجزء…';
-           fetch('books/'+c.file).then(function(x){return x.text();}).then(function(b64){var bin=atob(b64.trim());var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){r.textContent=t;r.scrollIntoView();});
+           fetch(API+'/api/book/'+c.file,{headers:{Authorization:'Bearer '+(localStorage.getItem('mrzkey-token')||'')}}).then(function(x){if(!x.ok)throw new Error('sub');return x.text();}).then(function(b64){var bin=atob(b64.trim());var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){r.textContent=t;r.scrollIntoView();});
          };
          box.appendChild(btn);
        });
        list.appendChild(box);
      });
-   }).catch(function(){document.getElementById('fbList').textContent='تعذر تحميل قائمة الكتب، حدّث الصفحة.';});
+   }).catch(function(){document.getElementById('fbList').textContent='الكتب الكاملة للمشتركين: سجّل دخولك وفعّل كود المستر عشان تفتحها.';});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
 })();
