@@ -2284,7 +2284,7 @@ renderPoints();
 #fullBooks{margin:18px 0}#fullBooks .fb{border:2px solid #0e7c86;border-radius:18px;padding:16px;margin:12px 0;background:#fff}
 #fullBooks button{margin:4px;padding:10px 14px;border-radius:12px;border:1px solid #d9b64a;background:#fdf8e7;font-weight:700;cursor:pointer}
 #fbReader{white-space:pre-wrap;line-height:2;font-size:17px;background:#fff;border-radius:18px;padding:20px;border:1px solid #cfe8e6;max-height:70vh;overflow:auto}
-</style>
+#fbReader{white-space:normal}.rd-bar,.rd-tools{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.rd-bar button,.rd-tools button{border:1px solid #d9b64a;background:linear-gradient(135deg,#fff8e1,#fdf3d7);border-radius:999px;padding:9px 14px;font-weight:800;cursor:pointer;color:#073b3f}.rd-prog{height:8px;background:#e3f2f1;border-radius:99px;overflow:hidden;margin:8px 0 14px}.rd-prog div{height:100%;background:linear-gradient(90deg,#0e7c86,#d9b64a);transition:width .3s}.rd-page{white-space:pre-wrap;line-height:2.1;font-family:Georgia,serif;color:#123;background:#fffdf6;border:1px solid #ead9a0;border-radius:14px;padding:22px;min-height:55vh;box-shadow:inset 0 0 40px rgba(217,182,74,.12)}#fbReader.rd-night{background:#0b1f22}#fbReader.rd-night .rd-page{background:#102a2e;color:#e8f4f3;border-color:#0e7c86}</style>
 <div id="gate"><div class="box"><h2>منصة MR. Z KEY</h2><p>سجّل برقم موبايلك وكلمة مرور، وفعّل بكود المستر عشان تفتح الكتب الكاملة.</p><input id="gateName" placeholder="الاسم (للحساب الجديد)" autocomplete="name"><input id="gatePhone" placeholder="رقم الموبايل 01xxxxxxxxx" inputmode="tel" autocomplete="tel"><input id="gatePass" type="password" placeholder="كلمة المرور" autocomplete="current-password"><input id="gateCode" placeholder="كود التفعيل (اختياري)" autocomplete="off"><button id="gateBtn" type="button">دخول المنصة</button><p id="gateMsg"></p><p><a href="https://wa.me/201025378208?text=%D8%B9%D8%A7%D9%88%D8%B2%20%D9%83%D9%88%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D9%86%D8%B5%D8%A9" target="_blank" rel="noopener">اطلب كود التفعيل واتساب من المستر</a></p></div></div>
 <script id="platform-protect-js">
 (function(){
@@ -2320,6 +2320,34 @@ renderPoints();
  });
  ['contextmenu','copy','cut','dragstart'].forEach(function(ev){document.addEventListener(ev,function(e){if(!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))e.preventDefault();});});
  document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&/^[cCxXpPsSuU]$/.test(e.key))e.preventDefault();});
+
+ // ===== Kindle-like premium book reader =====
+ var RD={pages:[],i:0,font:19,night:false,book:'',chunk:''};
+ function rdSave(){try{localStorage.setItem('mrzkey-reader',JSON.stringify({book:RD.book,chunk:RD.chunk,i:RD.i,font:RD.font,night:RD.night}));}catch(e){}}
+ function rdRender(){
+   var r=document.getElementById('fbReader');if(!r)return;
+   var pct=RD.pages.length?Math.round((RD.i+1)/RD.pages.length*100):0;
+   r.className=RD.night?'rd-night':'';
+   r.innerHTML='<div class="rd-bar"><button type="button" id="rdPrev">‹ السابق</button><span>'+RD.book+' — صفحة '+(RD.i+1)+' من '+RD.pages.length+' ('+pct+'٪)</span><button type="button" id="rdNext">التالي ›</button></div>'
+   +'<div class="rd-tools"><button type="button" id="rdFontMinus">A−</button><button type="button" id="rdFontPlus">A+</button><button type="button" id="rdNight">'+(RD.night?'☀️ نهاري':'🌙 ليلي')+'</button><button type="button" id="rdMark">🔖 علامة هنا</button><button type="button" id="rdGoMark">اذهب للعلامة</button></div>'
+   +'<div class="rd-prog"><div style="width:'+pct+'%"></div></div>'
+   +'<div class="rd-page" style="font-size:'+RD.font+'px">'+(RD.pages[RD.i]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';
+   document.getElementById('rdPrev').onclick=function(){if(RD.i>0){RD.i--;rdSave();rdRender();}};
+   document.getElementById('rdNext').onclick=function(){if(RD.i<RD.pages.length-1){RD.i++;rdSave();rdRender();}};
+   document.getElementById('rdFontPlus').onclick=function(){RD.font=Math.min(28,RD.font+1);rdSave();rdRender();};
+   document.getElementById('rdFontMinus').onclick=function(){RD.font=Math.max(14,RD.font-1);rdSave();rdRender();};
+   document.getElementById('rdNight').onclick=function(){RD.night=!RD.night;rdSave();rdRender();};
+   document.getElementById('rdMark').onclick=function(){try{localStorage.setItem('mrzkey-bookmark',JSON.stringify({book:RD.book,chunk:RD.chunk,i:RD.i}));}catch(e){} rdRender();};
+   document.getElementById('rdGoMark').onclick=function(){try{var m=JSON.parse(localStorage.getItem('mrzkey-bookmark')||'null');if(m&&m.chunk===RD.chunk){RD.i=m.i;rdRender();}}catch(e){}};
+ }
+ function rdOpen(book,chunk,text){
+   RD.book=book;RD.chunk=chunk;RD.pages=[];RD.i=0;
+   var paras=text.split(/\n+/),cur='';
+   paras.forEach(function(par){if((cur+'\n'+par).length>1800&&cur){RD.pages.push(cur);cur=par;}else cur=cur?cur+'\n'+par:par;});
+   if(cur)RD.pages.push(cur);
+   try{var s=JSON.parse(localStorage.getItem('mrzkey-reader')||'null');if(s){RD.font=s.font||19;RD.night=!!s.night;if(s.chunk===chunk)RD.i=Math.min(s.i||0,RD.pages.length-1);}}catch(e){}
+   var r=document.getElementById('fbReader');r.hidden=false;rdRender();r.scrollIntoView();
+ }
  // الكتب الكاملة: قائمة تتحمل عند الفتح، وكل جزء يتحمل عند الضغط فقط
  function inject(){
    var page=document.querySelector('[data-page="books"]'); if(!page||document.getElementById('fullBooks'))return;
@@ -2335,7 +2363,7 @@ renderPoints();
          var btn=document.createElement('button');btn.type='button';btn.textContent='جزء '+(i+1)+' ('+(c.title||'')+')';
          btn.onclick=function(){
            var r=document.getElementById('fbReader');r.hidden=false;r.textContent='جاري تحميل الجزء…';
-           fetch(API+'/api/book/'+c.file,{headers:{Authorization:'Bearer '+(localStorage.getItem('mrzkey-token')||'')}}).then(function(x){if(!x.ok)throw new Error('sub');return x.text();}).then(function(b64){var bin=atob(b64.trim());var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){r.textContent=t;r.scrollIntoView();});
+           fetch(API+'/api/book/'+c.file,{headers:{Authorization:'Bearer '+(localStorage.getItem('mrzkey-token')||'')}}).then(function(x){if(!x.ok)throw new Error('sub');return x.text();}).then(function(b64){var bin=atob(b64.trim());var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}).then(function(t){rdOpen(b.title,c.file,t);});
          };
          box.appendChild(btn);
        });
