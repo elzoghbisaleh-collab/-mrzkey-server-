@@ -5788,5 +5788,23 @@ html body .hero h1,html body .hero h1 .ar,html body .hero h1 .zlab,html body hea
 html body .zln-bar{background:#fff!important;color:#073b3f!important}html body .zln-bar a,html body .zln-bar span{color:#073b3f!important}
 html body .zl-box h2,html body .zl-box p,html body .zl-sub{color:#073b3f!important}
 @media(max-width:480px){.zl-new-logo{width:78px}.top .zl-new-logo{width:42px}}
-</style><script>(function(){function f(){var s=document.getElementById('zlab-identity-light');if(s)document.body.appendChild(s);document.body.style.setProperty('background','linear-gradient(180deg,#ffffff,#e8f7f5 42%,#fdf6df)','important');document.body.style.setProperty('color','#073b3f','important');}f();addEventListener('load',f);var n=0,iv=setInterval(function(){f();if(++n>20)clearInterval(iv);},250);})();</script><!-- /ZLAB-IDENTITY-LIGHT --></body>
+</style><script>(function(){function f(){var s=document.getElementById('zlab-identity-light');if(s)document.body.appendChild(s);document.body.style.setProperty('background','linear-gradient(180deg,#ffffff,#e8f7f5 42%,#fdf6df)','important');document.body.style.setProperty('color','#073b3f','important');}f();addEventListener('load',f);var n=0,iv=setInterval(function(){f();if(++n>20)clearInterval(iv);},250);})();</script><!-- /ZLAB-IDENTITY-LIGHT --><!-- MRZ-CONTRAST --><style id="mrz-contrast">
+html body p,html body li,html body small,html body .desc,html body .sub,html body .zl-sub,html body .card p,html body a.card p,html body .exp-card p,html body .lab-card p,html body [class*="mut"],html body [class*="hint"],html body [class*="note"],html body [class*="caption"],html body figcaption{color:#173f45!important;opacity:1!important}
+html body small,html body .desc,html body .sub,html body .card p,html body a.card p{font-weight:600!important}
+html body .sig,html body .hero .sig,html body .arr,html body h1 .zlab,html body .zlab,html body h1 .ar,html body .gold{color:#7a5606!important;-webkit-text-fill-color:#7a5606!important;opacity:1!important}
+html body .zl-chips button,html body .chip,html body .filters button{color:#173f45!important;background:#ffffff!important;opacity:1!important;font-weight:800!important}
+html body .zl-chips button.on,html body .chip.on{background:linear-gradient(180deg,#e9c96f,#c9a24b)!important;color:#073b3f!important}
+html body a.card svg text,html body .card svg text,html body .art text{fill:#ffffff!important}
+html body * .arr,html body h1 span.zlab,html body .hero .zlab{color:#7a5606!important;-webkit-text-fill-color:#7a5606!important}
+html body button{color:#173f45!important}
+html body button.on,html body button.active,html body .primary,html body button.primary{color:#073b3f!important}
+html body .btn.primary,html body button[class*='primary']{color:#ffffff!important}
+html body .zpb-sheet p,html body .zpb-sheet li,html body .zpb-sheet small,html body .zpb-sheet .desc,html body .zpb-sheet [class*="mut"]{color:#e8f2ff!important}
+:root{--muted:#244e57!important;--sub:#244e57!important;--faint:#33565e!important;--zc-muted:#244e57!important}
+</style><script>(function(){function f(){var s=document.getElementById('mrz-contrast');if(s&&document.body)document.body.appendChild(s);
+document.querySelectorAll('p,li,small,.desc,.sub,.zl-sub,figcaption').forEach(function(e){if(e.closest('.zpb-sheet'))return;e.style.setProperty('color','#173f45','important');e.style.setProperty('opacity','1','important');});
+document.querySelectorAll('.arr,.zlab,.sig,.gold').forEach(function(e){e.style.setProperty('color','#7a5606','important');e.style.setProperty('-webkit-text-fill-color','#7a5606','important');});
+document.querySelectorAll('.zl-chips button,.chip').forEach(function(e){if(!e.classList.contains('on')){e.style.setProperty('color','#173f45','important');e.style.setProperty('background','#ffffff','important');}});
+document.querySelectorAll('a.card svg text,.card svg text').forEach(function(e){e.style.setProperty('fill','#ffffff','important');});
+}f();addEventListener('load',f);var n=0,iv=setInterval(function(){f();if(++n>40)clearInterval(iv);},250);})();</script><!-- /MRZ-CONTRAST --></body>
 </html>
