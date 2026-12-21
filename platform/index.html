@@ -2859,5 +2859,1405 @@ html:not([data-theme="dark"]) body p,html:not([data-theme="dark"]) body li,html:
 html:not([data-theme="dark"]) body small,html:not([data-theme="dark"]) body .sub,html:not([data-theme="dark"]) body .desc,html:not([data-theme="dark"]) body .dd{font-weight:600!important}
 html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="dark"] body small,html[data-theme="dark"] body .sub,html[data-theme="dark"] body .desc,html[data-theme="dark"] body .dd{color:#dff2f3!important;opacity:1!important}
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
-</style><!-- /MRZ-CONTRAST --></body>
+</style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
+<script>
+/* MR. Z KEY — أدوات المذاكرة الـ17 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+(function () {
+  'use strict';
+
+  /* ---------- أدوات مساعدة ---------- */
+  var cleanups = [];
+  function onCleanup(fn) { cleanups.push(fn); }
+  function runCleanups() { cleanups.forEach(function (f) { try { f(); } catch (e) {} }); cleanups = []; }
+
+  function load(key, def) {
+    try { var v = localStorage.getItem('mrz17-' + key); return v ? JSON.parse(v) : def; }
+    catch (e) { return def; }
+  }
+  function save(key, val) {
+    try { localStorage.setItem('mrz17-' + key, JSON.stringify(val)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(n) {
+    if (!isFinite(n)) return '—';
+    if (n !== 0 && (Math.abs(n) >= 100000 || Math.abs(n) < 0.001)) return n.toExponential(3).replace('e', '×10^');
+    return String(parseFloat(n.toFixed(4)));
+  }
+  function parseNum(s) {
+    if (typeof s !== 'string') return NaN;
+    var t = s.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+             .replace(/٫/g, '.').replace(/,/g, '.').replace(/−/g, '-').replace(/\s+/g, '');
+    return t === '' ? NaN : Number(t);
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function ri(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function dateStr(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function addDays(str, n) {
+    var p = str.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2] + n); return dateStr(d);
+  }
+  function daysBetween(a, b) { // b - a بالأيام
+    var pa = a.split('-'), pb = b.split('-');
+    return Math.round((new Date(+pb[0], +pb[1] - 1, +pb[2]) - new Date(+pa[0], +pa[1] - 1, +pa[2])) / 86400000);
+  }
+  var toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg; toastEl.classList.add('st17-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('st17-show'); }, 2600);
+  }
+  function copyText(text, msg) {
+    function done() { toast(msg || '✅ اتنسخ! الصقه في أي مكان.'); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('⚠️ النسخ التلقائي مش متاح، انسخ يدويًا.'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+  function q(root, sel) { return root.querySelector(sel); }
+  function qa(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+
+  /* ---------- CSS ---------- */
+  var CSS = [
+    '.st17-wrap{direction:rtl;box-sizing:border-box;font-family:inherit;color:#14323a;background:#ffffff;border:2px solid #0e7c86;border-radius:22px;padding:18px;margin:18px auto;max-width:980px;box-shadow:0 10px 30px rgba(14,124,134,.14)}',
+    '.st17-wrap *{box-sizing:border-box}',
+    '.st17-title{margin:0 0 4px;font-size:26px;color:#0a5a62;text-align:center}',
+    '.st17-sub{margin:0 0 16px;text-align:center;color:#3d5a61;font-size:15px}',
+    '.st17-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}',
+    '.st17-tool-btn{min-height:96px;border:2px solid #cfe6e8;background:linear-gradient(180deg,#ffffff,#f2fafa);border-radius:18px;padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:9px;font-family:inherit;font-size:15px;font-weight:700;color:#14323a;transition:transform .15s,border-color .15s,box-shadow .15s}',
+    '.st17-tool-btn:hover{transform:translateY(-2px);border-color:#c99612;box-shadow:0 8px 18px rgba(201,150,18,.22)}',
+    '.st17-tool-btn.st17-active{border-color:#0e7c86;background:linear-gradient(180deg,#e6f5f6,#ffffff);box-shadow:0 0 0 3px rgba(14,124,134,.18)}',
+    '.st17-medal{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 32% 28%,#ffe9a8,#e7b93c 55%,#c99612);border:2px solid #a87c0d;box-shadow:inset 0 2px 5px rgba(255,255,255,.7),0 4px 10px rgba(201,150,18,.35)}',
+    '.st17-view{margin-top:18px;border-top:3px dashed #cfe6e8;padding-top:16px}',
+    '.st17-h{margin:0 0 6px;font-size:21px;color:#0a5a62}',
+    '.st17-p{margin:0 0 14px;color:#3d5a61;line-height:1.8}',
+    '.st17-card{background:#f7fbfb;border:1.5px solid #d7ecec;border-radius:16px;padding:14px;margin-bottom:12px}',
+    '.st17-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
+    '.st17-btn{min-height:48px;border:2px solid #0e7c86;background:#0e7c86;color:#fff;border-radius:14px;padding:10px 18px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}',
+    '.st17-btn:hover{background:#0a5a62}',
+    '.st17-btn.st17-ghost{background:#fff;color:#0a5a62}',
+    '.st17-btn.st17-ghost:hover{background:#e6f5f6}',
+    '.st17-btn.st17-gold{background:#c99612;border-color:#a87c0d;color:#fff}',
+    '.st17-btn.st17-gold:hover{background:#a87c0d}',
+    '.st17-btn.st17-danger{background:#fff;border-color:#c0392b;color:#c0392b}',
+    '.st17-btn:disabled{opacity:.5;cursor:not-allowed}',
+    '.st17-chip{min-height:48px;border:2px solid #b9dadd;background:#fff;color:#14323a;border-radius:999px;padding:8px 16px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}',
+    '.st17-chip.st17-on{background:#0e7c86;border-color:#0e7c86;color:#fff}',
+    '.st17-label{display:block;font-weight:700;margin:0 0 6px;color:#0a5a62}',
+    '.st17-input,.st17-select,.st17-textarea{width:100%;min-height:48px;border:2px solid #b9dadd;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;color:#14323a;background:#fff}',
+    '.st17-textarea{min-height:74px;resize:vertical;line-height:1.7}',
+    '.st17-input:focus,.st17-select:focus,.st17-textarea:focus{outline:3px solid rgba(201,150,18,.45);border-color:#c99612}',
+    '.st17-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}',
+    '.st17-result{background:#fff8e6;border:2px solid #e7b93c;border-radius:16px;padding:14px;line-height:2;font-size:16px;white-space:pre-wrap;word-break:break-word}',
+    '.st17-error{background:#fdecea;border:2px solid #e5736b;color:#7c1d16;border-radius:14px;padding:12px 14px;line-height:1.8;font-weight:700}',
+    '.st17-ok{background:#e8f7ee;border:2px solid #3aa564;color:#14532d;border-radius:14px;padding:12px 14px;line-height:1.8;font-weight:700}',
+    '.st17-badge{display:inline-block;background:#e6f5f6;color:#0a5a62;border:1.5px solid #0e7c86;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}',
+    '.st17-badge.st17-gold-b{background:#fff3d6;color:#7a5a05;border-color:#c99612}',
+    '.st17-progress{height:18px;background:#e2efef;border-radius:999px;overflow:hidden;border:1.5px solid #b9dadd}',
+    '.st17-progress>i{display:block;height:100%;background:linear-gradient(90deg,#0e7c86,#14a3b0 60%,#c99612);border-radius:999px;transition:width .3s}',
+    '.st17-check{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #d7ecec;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;line-height:1.7}',
+    '.st17-check input{width:24px;height:24px;accent-color:#0e7c86;flex:none;margin-top:2px}',
+    '.st17-check.st17-done{opacity:.65;text-decoration:line-through}',
+    '.st17-flash{perspective:900px;margin-bottom:12px}',
+    '.st17-flash-inner{position:relative;height:230px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}',
+    '.st17-flash.st17-flipped .st17-flash-inner{transform:rotateY(180deg)}',
+    '.st17-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;line-height:1.9}',
+    '.st17-face-front{background:linear-gradient(160deg,#0e7c86,#0a5a62);color:#fff;border:3px solid #c99612}',
+    '.st17-face-back{background:linear-gradient(160deg,#fff8e6,#ffffff);color:#14323a;border:3px solid #c99612;transform:rotateY(180deg)}',
+    '.st17-face .st17-big{font-size:24px;font-weight:800}',
+    '.st17-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}',
+    '.st17-table th,.st17-table td{border:1.5px solid #d7ecec;padding:10px;text-align:center;font-size:15px}',
+    '.st17-table th{background:#0e7c86;color:#fff}',
+    '.st17-opt{display:block;width:100%;text-align:right;min-height:52px;margin-bottom:10px;border:2px solid #b9dadd;background:#fff;color:#14323a;border-radius:14px;padding:12px 16px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;line-height:1.7}',
+    '.st17-opt:hover{border-color:#c99612;background:#fff8e6}',
+    '.st17-opt.st17-correct{background:#e8f7ee;border-color:#3aa564;color:#14532d}',
+    '.st17-opt.st17-wrong{background:#fdecea;border-color:#c0392b;color:#7c1d16}',
+    '.st17-timer{font-size:64px;font-weight:800;text-align:center;color:#0a5a62;letter-spacing:2px;margin:8px 0;direction:ltr}',
+    '.st17-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}',
+    '.st17-day{aspect-ratio:1;border-radius:12px;border:2px solid #d7ecec;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#7a9298;padding:2px;text-align:center}',
+    '.st17-day.st17-studied{background:#0e7c86;border-color:#0e7c86;color:#fff}',
+    '.st17-day.st17-today{border-color:#c99612;box-shadow:0 0 0 3px rgba(201,150,18,.35)}',
+    '.st17-stat{flex:1 1 120px;text-align:center;background:#fff;border:1.5px solid #d7ecec;border-radius:16px;padding:12px}',
+    '.st17-stat b{display:block;font-size:30px;color:#0a5a62}',
+    '.st17-svgbox{background:#fff;border:2px solid #d7ecec;border-radius:16px;padding:10px;text-align:center}',
+    '.st17-svgbox svg{max-width:100%;height:auto}',
+    '.st17-range{width:100%;min-height:48px;accent-color:#0e7c86}',
+    '.st17-item{background:#fff;border:1.5px solid #d7ecec;border-radius:14px;padding:12px 14px;margin-bottom:10px;line-height:1.9}',
+    '.st17-toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:#0a5a62;color:#fff;border:2px solid #c99612;border-radius:999px;padding:12px 24px;font-weight:700;font-size:15px;z-index:99999;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.25)}',
+    '.st17-toast.st17-show{transform:translate(-50%,0)}',
+    '.st17-drawer-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;background:linear-gradient(90deg,#e6f5f6,#fff8e6);border:2px solid #c99612;border-radius:14px;padding:10px 16px;font-family:inherit;font-size:16px;font-weight:800;color:#0a5a62;cursor:pointer;margin:8px 0}',
+    '.st17-welcome{text-align:center;padding:26px 14px;color:#3d5a61;line-height:2;font-size:17px}',
+    '@media (max-width:520px){.st17-wrap{padding:12px;border-radius:16px}.st17-grid{grid-template-columns:repeat(2,1fr);gap:9px}.st17-tool-btn{min-height:88px;font-size:14px;padding:10px 4px}.st17-title{font-size:22px}.st17-timer{font-size:50px}.st17-face .st17-big{font-size:20px}}'
+  ].join('\n');
+
+  function head(icon, title, sub) {
+    return '<h3 class="st17-h">' + icon + ' ' + esc(title) + '</h3><p class="st17-p">' + esc(sub) + '</p>';
+  }
+
+  /* ================= 1) خطتي في ٧ أيام ================= */
+  var PLAN_LESSONS = {
+    '2': ['الحركة في خط مستقيم', 'الحركة بعجلة منتظمة', 'القوى وقوانين نيوتن', 'الشغل والطاقة', 'كمية التحرك والدفع والتصادم', 'الحركة الدائرية', 'الجاذبية الكونية', 'الحركة التوافقية البسيطة', 'الموجات الميكانيكية', 'الصوت', 'الضوء: الانعكاس والمرايا', 'الانكسار والعدسات', 'الحرارة ودرجة الحرارة', 'قوانين الغازات'],
+    '3': ['التيار الكهربي وقانون أوم', 'المقاومة النوعية وتوصيل المقاومات', 'قانونا كيرشوف', 'التأثير المغناطيسي للتيار الكهربي', 'القوة المغناطيسية وعزم الازدواج', 'الحث الكهرومغناطيسي', 'التيار المتردد ودوائر RLC', 'الإلكترونيات الحديثة', 'ازدواجية الموجة والجسيم', 'الأطياف الذرية', 'الليزر', 'أشباه الموصلات']
+  };
+  function toolPlan(root) {
+    var cfg = load('plan-cfg', { grade: '3', hours: 2 });
+    var checks = load('plan-checks', {});
+    root.innerHTML = head('🗓️', 'خطتي في ٧ أيام', 'اختار صفك وعدد ساعات مذاكرتك اليومية، وهنولّد لك خطة أسبوع كاملة بدروس الفيزياء الحقيقية. علّم على اللي خلّصته وهيتحفظ تلقائيًا.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-grade="2">📘 الصف الثاني الثانوي ٢ث</button>' +
+      '<button type="button" class="st17-chip" data-grade="3">📗 الصف الثالث الثانوي ٣ث</button></div>' +
+      '<label class="st17-label" for="st17-plan-hours">⏰ ساعات المذاكرة في اليوم</label>' +
+      '<select class="st17-select" id="st17-plan-hours">' +
+      [1, 2, 3, 4].map(function (h) { return '<option value="' + h + '">' + h + (h === 1 ? ' ساعة' : ' ساعات') + ' يوميًا</option>'; }).join('') +
+      '</select>' +
+      '<div class="st17-row" style="margin:14px 0"><button type="button" class="st17-btn" data-act="gen">🚀 ولّد خطتي</button>' +
+      '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ الخطة</button></div>' +
+      '<div data-out></div>';
+    var sel = q(root, '#st17-plan-hours'); sel.value = String(cfg.hours);
+    function paintChips() {
+      qa(root, '[data-grade]').forEach(function (b) { b.classList.toggle('st17-on', b.dataset.grade === cfg.grade); });
+    }
+    function buildPlan() {
+      var lessons = PLAN_LESSONS[cfg.grade], days = [];
+      var perDay = Math.ceil(lessons.length / 6);
+      for (var d = 0; d < 6; d++) days.push(lessons.slice(d * perDay, (d + 1) * perDay));
+      days.push(['مراجعة شاملة + حل امتحان كامل بالوقت']);
+      return days;
+    }
+    function tasksFor(dayLessons) {
+      var mins = cfg.hours * 60;
+      var base = [
+        '📖 افهم الدرس: ' + dayLessons.join(' + ') + ' واكتب قوانينه في كراسة القوانين',
+        '✍️ حل الأمثلة المحلولة بنفسك قبل ما تبص على الحل',
+        '🎯 تدريب: ١٥ سؤال اختيار من متعدد + ٥ مسائل على درس اليوم',
+        '🔁 راجع أخطاء اليوم وسجّلها في «دفتر أخطائي»'
+      ];
+      var weights = [0.4, 0.25, 0.25, 0.1];
+      var count = cfg.hours === 1 ? 2 : cfg.hours === 2 ? 3 : 4;
+      return base.slice(0, count).map(function (t, i) {
+        return t + ' (' + Math.round(mins * weights[i] / 5) * 5 + ' دقيقة)';
+      });
+    }
+    function render() {
+      paintChips();
+      var days = buildPlan(), html = '', total = 0, done = 0;
+      days.forEach(function (lessons, di) {
+        var tasks = tasksFor(lessons);
+        html += '<div class="st17-card"><div class="st17-row" style="justify-content:space-between"><b>📌 اليوم ' + (di + 1) + '</b>' +
+          '<span class="st17-badge st17-gold-b">🎓 ' + esc(lessons.join(' + ')) + '</span></div><div style="margin-top:10px">';
+        tasks.forEach(function (t, ti) {
+          var key = cfg.grade + '|' + cfg.hours + '|' + di + '|' + ti;
+          total++; if (checks[key]) done++;
+          html += '<label class="st17-check' + (checks[key] ? ' st17-done' : '') + '"><input type="checkbox" data-key="' + key + '"' + (checks[key] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>';
+        });
+        html += '</div></div>';
+      });
+      var pct = total ? Math.round(done / total * 100) : 0;
+      html = '<div class="st17-card"><b>🏆 إنجازك في الخطة: ' + done + ' من ' + total + ' مهمة (' + pct + '٪)</b>' +
+        '<div class="st17-progress" style="margin-top:8px"><i style="width:' + pct + '%"></i></div></div>' + html;
+      q(root, '[data-out]').innerHTML = html;
+      qa(root, '[data-key]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          checks[cb.dataset.key] = cb.checked; save('plan-checks', checks); render();
+        });
+      });
+    }
+    qa(root, '[data-grade]').forEach(function (b) {
+      b.addEventListener('click', function () { cfg.grade = b.dataset.grade; save('plan-cfg', cfg); render(); });
+    });
+    sel.addEventListener('change', function () { cfg.hours = +sel.value; save('plan-cfg', cfg); render(); });
+    q(root, '[data-act="gen"]').addEventListener('click', function () { render(); toast('🚀 خطتك جاهزة يا بطل! ابدأ باليوم الأول.'); });
+    q(root, '[data-act="copy"]').addEventListener('click', function () {
+      var days = buildPlan();
+      var txt = '🗓️ خطتي في ٧ أيام — ' + (cfg.grade === '2' ? '٢ث' : '٣ث') + ' — ' + cfg.hours + ' ساعة/يوم (MR. Z KEY)\n';
+      days.forEach(function (lessons, di) {
+        txt += '\n📌 اليوم ' + (di + 1) + ': ' + lessons.join(' + ') + '\n';
+        tasksFor(lessons).forEach(function (t) { txt += '  ☐ ' + t + '\n'; });
+      });
+      copyText(txt, '📋 الخطة اتنسخت! الصقها في ملاحظاتك.');
+    });
+    render();
+  }
+
+  /* ================= 2) بطاقات القوانين ================= */
+  var FLASH = [
+    ['2', 'السرعة المتوسطة', 'إزاي تحسب السرعة المتوسطة؟', 'v = Δx / Δt — الإزاحة على الزمن، ووحدتها m/s'],
+    ['2', 'العجلة', 'قانون العجلة؟', 'a = Δv / Δt — تغيّر السرعة على الزمن، ووحدتها m/s²'],
+    ['2', 'قانون نيوتن الثاني', 'العلاقة بين القوة والكتلة والعجلة؟', 'F = m × a — القوة بالنيوتن = الكتلة × العجلة'],
+    ['2', 'الوزن', 'قانون وزن الجسم؟', 'W = m × g — الكتلة × عجلة الجاذبية (g ≈ 9.8 m/s²)'],
+    ['2', 'الشغل', 'قانون الشغل الميكانيكي؟', 'W = F × d × cosθ — ولو القوة في اتجاه الإزاحة: W = F × d'],
+    ['2', 'طاقة الحركة', 'قانون طاقة الحركة؟', 'KE = ½ m v² — نص الكتلة في مربع السرعة'],
+    ['2', 'طاقة الوضع', 'قانون طاقة وضع الجاذبية؟', 'PE = m × g × h — الكتلة × الجاذبية × الارتفاع'],
+    ['2', 'كمية التحرك', 'قانون كمية التحرك؟', 'p = m × v — الكتلة في السرعة، وهي كمية متجهة'],
+    ['2', 'الدفع', 'قانون الدفع؟', 'الدفع = F × Δt = Δp — يساوي التغيّر في كمية التحرك'],
+    ['2', 'سرعة الموجة', 'العلاقة بين سرعة الموجة وترددها؟', 'v = f × λ — التردد في الطول الموجي'],
+    ['2', 'التردد والزمن الدوري', 'العلاقة بين f و T؟', 'f = 1 / T — التردد مقلوب الزمن الدوري'],
+    ['2', 'قانون الغاز العام', 'قانون الغاز المثالي؟', 'P V = n R T — والحرارة T لازم بالكلفن!'],
+    ['3', 'قانون أوم', 'قانون أوم بيقول إيه؟', 'V = I × R — فرق الجهد = التيار × المقاومة'],
+    ['3', 'مقاومة موصل', 'مقاومة سلك بتتوقف على إيه؟', 'R = ρ L / A — تتناسب مع الطول وعكسيًا مع مساحة المقطع'],
+    ['3', 'القدرة الكهربية', 'قانون القدرة الكهربية؟', 'P = V × I = I²R = V²/R — اختار الصورة المناسبة للمعطيات'],
+    ['3', 'توصيل المقاومات', 'توالي وتوازي؟', 'توالي: R = R₁+R₂ — توازي: 1/R = 1/R₁ + 1/R₂'],
+    ['3', 'قانون كيرشوف الأول', 'قانون كيرشوف الأول (النقطة)؟', 'مجموع التيارات الداخلة = مجموع التيارات الخارجة عند أي نقطة'],
+    ['3', 'مجال سلك مستقيم', 'المجال المغناطيسي حول سلك مستقيم؟', 'B = μ₀ I / (2π r) — يقل كلما بعدنا عن السلك'],
+    ['3', 'القوة المغناطيسية', 'القوة على سلك يحمل تيارًا في مجال مغناطيسي؟', 'F = B × I × L × sinθ — وأكبر ما يمكن عند θ = 90°'],
+    ['3', 'عزم الازدواج', 'عزم الازدواج على ملف؟', 'τ = N × B × I × A × sinθ — أساس عمل الموتور'],
+    ['3', 'القوة الدافعة المستحثة', 'قانون فاراداي للحث؟', 'ε = −N × ΔΦ / Δt — معدل تغيّر الفيض المغناطيسي'],
+    ['3', 'المحول الكهربي', 'علاقة المحول؟', 'Vs / Vp = Ns / Np — نسبة الجهد = نسبة عدد اللفات'],
+    ['3', 'طاقة الفوتون', 'طاقة الفوتون؟', 'E = h × f — ثابت بلانك في التردد'],
+    ['3', 'موجة دي برولي', 'الطول الموجي المصاحب لجسيم؟', 'λ = h / (m v) — ثابت بلانك على كمية التحرك']
+  ];
+  function toolFlash(root) {
+    var known = load('flash-known', {});
+    var filter = 'all', idx = 0, flipped = false;
+    root.innerHTML = head('🃏', 'بطاقات القوانين', '٢٤ بطاقة (١٢ لـ٢ث + ١٢ لـ٣ث). فكّر في القانون، وبعدين اقلب البطاقة بالضغط عليها، وقول لنفسك: أعرفها ولا لسه بحفظها؟') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٤)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٢)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٢)</button></div>' +
+      '<div data-card></div>' +
+      '<div class="st17-row" style="justify-content:space-between">' +
+      '<button type="button" class="st17-btn st17-ghost" data-act="prev">⬅️ السابق</button>' +
+      '<button type="button" class="st17-btn st17-gold" data-act="shuffle">🔀 اخلط</button>' +
+      '<button type="button" class="st17-btn st17-ghost" data-act="next">التالي ➡️</button></div>' +
+      '<div class="st17-row" style="margin-top:10px">' +
+      '<button type="button" class="st17-btn" data-act="know" style="flex:1">✅ أعرفها</button>' +
+      '<button type="button" class="st17-btn st17-danger" data-act="still" style="flex:1">🔁 لسه بحفظها</button></div>' +
+      '<div data-stat style="margin-top:12px"></div>';
+    var order = FLASH.map(function (_, i) { return i; });
+    function list() { return order.filter(function (i) { return filter === 'all' || FLASH[i][0] === filter; }); }
+    function render() {
+      qa(root, '[data-f]').forEach(function (b) { b.classList.toggle('st17-on', b.dataset.f === filter); });
+      var L = list(); if (idx >= L.length) idx = 0; if (idx < 0) idx = L.length - 1;
+      var i = L[idx], c = FLASH[i], st = known[i];
+      q(root, '[data-card]').innerHTML =
+        '<div class="st17-flash' + (flipped ? ' st17-flipped' : '') + '" data-flip role="button" tabindex="0" aria-label="اقلب البطاقة">' +
+        '<div class="st17-flash-inner">' +
+        '<div class="st17-face st17-face-front"><span class="st17-badge st17-gold-b">' + (c[0] === '2' ? '📘 ٢ث' : '📗 ٣ث') + ' — بطاقة ' + (idx + 1) + ' من ' + L.length + '</span>' +
+        '<div class="st17-big">❓ ' + esc(c[2]) + '</div><div>👆 اضغط على البطاقة عشان تقلبها</div></div>' +
+        '<div class="st17-face st17-face-back"><span class="st17-badge">📌 ' + esc(c[1]) + '</span>' +
+        '<div class="st17-big" dir="auto">' + esc(c[3]) + '</div><div>👆 اضغط تاني عشان ترجع للسؤال</div></div>' +
+        '</div></div>';
+      var knownCount = FLASH.filter(function (_, j) { return known[j] === 'know'; }).length;
+      var stillCount = FLASH.filter(function (_, j) { return known[j] === 'still'; }).length;
+      q(root, '[data-stat]').innerHTML = '<div class="st17-card" style="margin:0"><b>🏆 تقدّمك:</b> ✅ أعرفها: ' + knownCount +
+        ' &nbsp;|&nbsp; 🔁 لسه بحفظها: ' + stillCount + ' &nbsp;|&nbsp; ⚪ لسه ما قيّمتهاش: ' + (24 - knownCount - stillCount) +
+        (st ? '<br>حالة البطاقة دي: ' + (st === 'know' ? '✅ أعرفها' : '🔁 لسه بحفظها') : '') +
+        '<div class="st17-progress" style="margin-top:8px"><i style="width:' + Math.round(knownCount / 24 * 100) + '%"></i></div></div>';
+      var flipEl = q(root, '[data-flip]');
+      function doFlip() { flipped = !flipped; flipEl.classList.toggle('st17-flipped', flipped); }
+      flipEl.addEventListener('click', doFlip);
+      flipEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doFlip(); } });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () { filter = b.dataset.f; idx = 0; flipped = false; render(); });
+    });
+    q(root, '[data-act="next"]').addEventListener('click', function () { idx++; flipped = false; render(); });
+    q(root, '[data-act="prev"]').addEventListener('click', function () { idx--; flipped = false; render(); });
+    q(root, '[data-act="shuffle"]').addEventListener('click', function () { order = shuffle(order); idx = 0; flipped = false; render(); toast('🔀 اتخلطت البطاقات!'); });
+    q(root, '[data-act="know"]').addEventListener('click', function () {
+      known[list()[idx]] = 'know'; save('flash-known', known); idx++; flipped = false; render();
+    });
+    q(root, '[data-act="still"]').addEventListener('click', function () {
+      known[list()[idx]] = 'still'; save('flash-known', known); idx++; flipped = false; render();
+    });
+    render();
+  }
+
+  /* ================= 3) حاسبة فيزياء سريعة ================= */
+  var CALC = [
+    { name: '⚡ قانون أوم: التيار I = V / R', target: 'التيار I', unit: 'أمبير (A)', formula: 'I = V / R',
+      fields: [['V', 'فرق الجهد V', 'فولت', 0], ['R', 'المقاومة R', 'أوم Ω', 1]],
+      calc: function (v) { return v.V / v.R; }, sub: function (v) { return 'I = ' + fmt(v.V) + ' / ' + fmt(v.R); } },
+    { name: '💡 القدرة الكهربية: P = V × I', target: 'القدرة P', unit: 'وات (W)', formula: 'P = V × I',
+      fields: [['V', 'فرق الجهد V', 'فولت', 0], ['I', 'التيار I', 'أمبير', 0]],
+      calc: function (v) { return v.V * v.I; }, sub: function (v) { return 'P = ' + fmt(v.V) + ' × ' + fmt(v.I); } },
+    { name: '🧵 مقاومة موصل: R = ρL / A', target: 'المقاومة R', unit: 'أوم (Ω)', formula: 'R = ρ × L / A',
+      fields: [['rho', 'المقاومة النوعية ρ', 'Ω·m', 1], ['L', 'طول السلك L', 'متر', 0], ['A', 'مساحة المقطع A', 'م²', 1]],
+      calc: function (v) { return v.rho * v.L / v.A; }, sub: function (v) { return 'R = ' + fmt(v.rho) + ' × ' + fmt(v.L) + ' / ' + fmt(v.A); } },
+    { name: '✨ طاقة الفوتون: E = h × f', target: 'طاقة الفوتون E', unit: 'جول (J)', formula: 'E = h × f  (h = 6.626×10^-34 J·s)',
+      fields: [['f', 'التردد f', 'هرتز Hz', 1]],
+      calc: function (v) { return 6.626e-34 * v.f; }, sub: function (v) { return 'E = 6.626×10^-34 × ' + fmt(v.f); } },
+    { name: '🌊 سرعة الموجة: v = f × λ', target: 'سرعة الموجة v', unit: 'م/ث (m/s)', formula: 'v = f × λ',
+      fields: [['f', 'التردد f', 'هرتز Hz', 0], ['lam', 'الطول الموجي λ', 'متر', 0]],
+      calc: function (v) { return v.f * v.lam; }, sub: function (v) { return 'v = ' + fmt(v.f) + ' × ' + fmt(v.lam); } },
+    { name: '🎈 الضغط: P = F / A', target: 'الضغط P', unit: 'باسكال (Pa)', formula: 'P = F / A',
+      fields: [['F', 'القوة F', 'نيوتن', 0], ['A', 'المساحة A', 'م²', 1]],
+      calc: function (v) { return v.F / v.A; }, sub: function (v) { return 'P = ' + fmt(v.F) + ' / ' + fmt(v.A); } },
+    { name: '🔥 كمية الحرارة: Q = m c ΔT', target: 'كمية الحرارة Q', unit: 'جول (J)', formula: 'Q = m × c × ΔT',
+      fields: [['m', 'الكتلة m', 'كجم', 0], ['c', 'الحرارة النوعية c', 'J/(kg·°C)', 0], ['dT', 'التغيّر في الحرارة ΔT', 'درجة °C', 0]],
+      calc: function (v) { return v.m * v.c * v.dT; }, sub: function (v) { return 'Q = ' + fmt(v.m) + ' × ' + fmt(v.c) + ' × ' + fmt(v.dT); } },
+    { name: '🧪 الغاز المثالي: P = nRT / V', target: 'ضغط الغاز P', unit: 'باسكال (Pa)', formula: 'P = n × R × T / V  (R = 8.31)',
+      fields: [['n', 'عدد المولات n', 'مول', 0], ['T', 'الحرارة المطلقة T', 'كلفن K', 1], ['V', 'الحجم V', 'م³', 1]],
+      calc: function (v) { return v.n * 8.31 * v.T / v.V; }, sub: function (v) { return 'P = ' + fmt(v.n) + ' × 8.31 × ' + fmt(v.T) + ' / ' + fmt(v.V); } }
+  ];
+  function toolCalc(root) {
+    root.innerHTML = head('🧮', 'حاسبة فيزياء سريعة', 'اختار القانون، اكتب المعطيات (تقبل الأرقام العربية والفاصلة العشرية)، وهنحسب لك بخطوات التعويض كاملة.') +
+      '<label class="st17-label" for="st17-calc-law">📐 اختار القانون</label>' +
+      '<select class="st17-select" id="st17-calc-law">' +
+      CALC.map(function (c, i) { return '<option value="' + i + '">' + esc(c.name) + '</option>'; }).join('') + '</select>' +
+      '<div data-fields style="margin-top:14px"></div>' +
+      '<button type="button" class="st17-btn" data-act="go" style="width:100%">🧮 احسب دلوقتي</button>' +
+      '<div data-out style="margin-top:14px"></div>';
+    var sel = q(root, '#st17-calc-law');
+    function paintFields() {
+      var law = CALC[+sel.value];
+      q(root, '[data-fields]').innerHTML = '<div class="st17-fields">' + law.fields.map(function (f) {
+        return '<div><label class="st17-label" for="st17-calc-' + f[0] + '">🔢 ' + esc(f[1]) + ' (' + esc(f[2]) + ')</label>' +
+          '<input class="st17-input" id="st17-calc-' + f[0] + '" data-k="' + f[0] + '" inputmode="decimal" placeholder="اكتب القيمة"></div>';
+      }).join('') + '</div>';
+      q(root, '[data-out]').innerHTML = '';
+    }
+    sel.addEventListener('change', paintFields);
+    q(root, '[data-act="go"]').addEventListener('click', function () {
+      var law = CALC[+sel.value], vals = {}, err = '';
+      law.fields.forEach(function (f) {
+        var raw = q(root, '[data-k="' + f[0] + '"]').value;
+        var v = parseNum(raw);
+        if (raw.trim() === '') err = err || ('⚠️ ناقص قيمة: «' + f[1] + '» — اكتبها الأول يا بطل.');
+        else if (isNaN(v)) err = err || ('⚠️ القيمة اللي كتبتها في «' + f[1] + '» مش رقم صحيح، راجعها.');
+        else if (f[3] === 1 && v === 0) err = err || ('⚠️ «' + f[1] + '» ما ينفعش تبقى صفر، لأننا هنقسم عليها أو هي كمية لازم تكون موجبة.');
+        else if (v < 0) err = err || ('⚠️ «' + f[1] + '» في القانون ده ما ينفعش تبقى سالبة، راجع الإشارة.');
+        vals[f[0]] = v;
+      });
+      var out = q(root, '[data-out]');
+      if (err) { out.innerHTML = '<div class="st17-error">' + esc(err) + '</div>'; return; }
+      var res = law.calc(vals);
+      out.innerHTML = '<div class="st17-result">📐 <b>القانون:</b> ' + esc(law.formula) +
+        '\n✍️ <b>التعويض:</b> ' + esc(law.sub(vals)) +
+        '\n✅ <b>' + esc(law.target) + ' = ' + fmt(res) + ' ' + esc(law.unit) + '</b></div>';
+    });
+    paintFields();
+  }
+
+  /* ================= 4) دفتر أخطائي ================= */
+  function toolMistakes(root) {
+    var items = load('mistakes', []);
+    var INTERVALS = [1, 3, 7, 14];
+    root.innerHTML = head('📓', 'دفتر أخطائي', 'سجّل كل غلطة: غلطت في إيه؟ والصح إيه؟ وليه غلطت؟ وهنراجعها معاك على فترات متباعدة: بعد يوم، ٣، ٧، ١٤ يوم لحد ما تتقنها.') +
+      '<div class="st17-card">' +
+      '<label class="st17-label" for="st17-m-wrong">❌ غلطت في إيه؟</label>' +
+      '<textarea class="st17-textarea" id="st17-m-wrong" placeholder="مثال: استخدمت القطر بدل نصف القطر في مساحة المقطع"></textarea>' +
+      '<label class="st17-label" for="st17-m-right" style="margin-top:10px">✅ الصح إيه؟</label>' +
+      '<textarea class="st17-textarea" id="st17-m-right" placeholder="مثال: A = πr² ولازم أقسم القطر على ٢ الأول"></textarea>' +
+      '<label class="st17-label" for="st17-m-why" style="margin-top:10px">🤔 سبب الغلطة؟</label>' +
+      '<input class="st17-input" id="st17-m-why" placeholder="مثال: استعجلت وما قريتش السؤال كويس">' +
+      '<button type="button" class="st17-btn" data-act="add" style="width:100%;margin-top:14px">➕ ضيف الغلطة للدفتر</button></div>' +
+      '<div data-list></div>';
+    function render() {
+      var today = dateStr();
+      var due = items.filter(function (it) { return !it.mastered && it.next <= today; }).length;
+      var mastered = items.filter(function (it) { return it.mastered; }).length;
+      var sorted = items.slice().sort(function (a, b) {
+        var ad = !a.mastered && a.next <= today ? 0 : a.mastered ? 2 : 1;
+        var bd = !b.mastered && b.next <= today ? 0 : b.mastered ? 2 : 1;
+        return ad - bd || (a.next < b.next ? -1 : 1);
+      });
+      var html = '<div class="st17-card"><b>📊 دفترك:</b> الكل ' + items.length + ' غلطة | 🔔 مستحقة للمراجعة النهاردة: ' + due + ' | 🏆 أتقنتها: ' + mastered + '</div>';
+      if (!items.length) html += '<div class="st17-welcome">🌱 دفترك فاضي لسه.<br>أول غلطة تقع فيها سجّلها هنا، وهتتحول لنقطة قوة.</div>';
+      sorted.forEach(function (it) {
+        var isDue = !it.mastered && it.next <= today;
+        html += '<div class="st17-item">' +
+          '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge' + (isDue ? ' st17-gold-b' : '') + '">' +
+          (it.mastered ? '🏆 أتقنتها خلاص' : isDue ? '🔔 راجعها النهاردة!' : '📅 مراجعتها الجاية: ' + it.next) + '</span>' +
+          '<span class="st17-badge">🔁 مرحلة المراجعة: ' + (it.mastered ? 'خلصت' : (it.stage + 1) + ' من ٤') + '</span></div>' +
+          '<div style="margin-top:8px">❌ <b>غلطتي:</b> ' + esc(it.wrong) + '<br>✅ <b>الصح:</b> ' + esc(it.right) +
+          (it.why ? '<br>🤔 <b>السبب:</b> ' + esc(it.why) : '') + '</div>' +
+          '<div class="st17-row" style="margin-top:10px">' +
+          (it.mastered ? '' : '<button type="button" class="st17-btn" data-master="' + it.id + '">🏆 أتقنتها</button>') +
+          '<button type="button" class="st17-btn st17-danger" data-del="' + it.id + '">🗑️ احذفها</button></div></div>';
+      });
+      q(root, '[data-list]').innerHTML = html;
+      qa(root, '[data-master]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var it = items.filter(function (x) { return String(x.id) === b.dataset.master; })[0];
+          if (!it) return;
+          if (it.stage >= INTERVALS.length - 1) { it.mastered = true; toast('🏆 برافو! أتقنت الغلطة دي نهائيًا.'); }
+          else { it.stage++; it.next = addDays(dateStr(), INTERVALS[it.stage]); toast('✅ تمام! مراجعتها الجاية بعد ' + INTERVALS[it.stage] + ' يوم (' + it.next + ').'); }
+          save('mistakes', items); render();
+        });
+      });
+      qa(root, '[data-del]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          items = items.filter(function (x) { return String(x.id) !== b.dataset.del; });
+          save('mistakes', items); render(); toast('🗑️ اتحذفت من الدفتر.');
+        });
+      });
+    }
+    q(root, '[data-act="add"]').addEventListener('click', function () {
+      var wrong = q(root, '#st17-m-wrong').value.trim();
+      var right = q(root, '#st17-m-right').value.trim();
+      var why = q(root, '#st17-m-why').value.trim();
+      if (!wrong || !right) { toast('⚠️ اكتب الغلطة والصح على الأقل يا بطل.'); return; }
+      items.push({ id: Date.now(), wrong: wrong, right: right, why: why, stage: 0, next: addDays(dateStr(), 1), mastered: false, created: dateStr() });
+      save('mistakes', items);
+      q(root, '#st17-m-wrong').value = ''; q(root, '#st17-m-right').value = ''; q(root, '#st17-m-why').value = '';
+      render(); toast('📓 اتسجلت! أول مراجعة بكرة إن شاء الله.');
+    });
+    render();
+  }
+
+  /* ================= 5) مؤقّت تركيز ================= */
+  function toolTimer(root) {
+    var sessions = load('timer-sessions', []);
+    var mode = 'focus', preset = 25, remaining = preset * 60, total = remaining;
+    var timerId = null, endAt = 0, running = false;
+    root.innerHTML = head('⏳', 'مؤقّت تركيز', 'اختار مدة التركيز، شغّل المؤقّت، وركّز في حاجة واحدة بس. بعد ما تخلّص خد راحة ٥ دقائق. جلسات النهاردة بتتسجل وتتحفظ.') +
+      '<div class="st17-row" style="justify-content:center;margin-bottom:8px">' +
+      [15, 25, 40].map(function (m) { return '<button type="button" class="st17-chip" data-preset="' + m + '">🎯 تركيز ' + m + ' دقيقة</button>'; }).join('') +
+      '<button type="button" class="st17-chip" data-preset="break">☕ راحة ٥ دقائق</button></div>' +
+      '<div class="st17-card" style="text-align:center"><div data-mode style="font-weight:800;color:#0a5a62"></div>' +
+      '<div class="st17-timer" data-display>25:00</div>' +
+      '<div class="st17-progress"><i data-bar style="width:100%"></i></div>' +
+      '<div class="st17-row" style="justify-content:center;margin-top:16px">' +
+      '<button type="button" class="st17-btn" data-act="toggle">🚀 ابدأ</button>' +
+      '<button type="button" class="st17-btn st17-ghost" data-act="reset">🔄 صفّر</button></div>' +
+      '<div data-msg style="margin-top:12px"></div></div>' +
+      '<div data-today></div>';
+    function mmss(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+    function paint() {
+      qa(root, '[data-preset]').forEach(function (b) {
+        var on = (mode === 'break' && b.dataset.preset === 'break') || (mode === 'focus' && +b.dataset.preset === preset);
+        b.classList.toggle('st17-on', on);
+      });
+      q(root, '[data-mode]').textContent = mode === 'focus' ? '🎯 وقت التركيز — موبايلك بعيد عنك!' : '☕ وقت الراحة — قوم اتحرك واشرب مية';
+      q(root, '[data-display]').textContent = mmss(Math.max(0, remaining));
+      q(root, '[data-bar]').style.width = (total ? remaining / total * 100 : 0) + '%';
+      q(root, '[data-act="toggle"]').innerHTML = running ? '✋ إيقاف مؤقت' : (remaining < total && remaining > 0 ? '👉 كمّل' : '🚀 ابدأ');
+      var today = dateStr();
+      var todays = sessions.filter(function (s) { return s.date === today; });
+      var mins = todays.reduce(function (a, s) { return a + s.minutes; }, 0);
+      q(root, '[data-today]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + todays.length + '</b>🎯 جلسات تركيز النهاردة</div>' +
+        '<div class="st17-stat"><b>' + mins + '</b>⏰ دقيقة تركيز النهاردة</div>' +
+        '<div class="st17-stat"><b>' + sessions.length + '</b>🏆 إجمالي جلساتك</div></div>' +
+        (todays.length ? '<div class="st17-card" style="margin-top:12px"><b>📋 جلسات النهاردة:</b><br>' +
+          todays.map(function (s, i) { return '🎯 جلسة ' + (i + 1) + ': ' + s.minutes + ' دقيقة (خلصت ' + esc(s.at) + ')'; }).join('<br>') + '</div>' : '');
+    }
+    function stopInterval() { if (timerId) { clearInterval(timerId); timerId = null; } running = false; }
+    function finish() {
+      stopInterval(); remaining = 0;
+      if (mode === 'focus') {
+        var now = new Date();
+        sessions.push({ date: dateStr(), minutes: preset, at: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') });
+        save('timer-sessions', sessions);
+        q(root, '[data-msg]').innerHTML = '<div class="st17-ok">🎉 برافو يا بطل! خلّصت جلسة تركيز ' + preset + ' دقيقة واتسجلت. خد راحة ٥ دقائق دلوقتي.</div>';
+      } else {
+        q(root, '[data-msg]').innerHTML = '<div class="st17-ok">☕ الراحة خلصت! يلا نرجع لجلسة تركيز جديدة.</div>';
+      }
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      paint();
+    }
+    function tick() {
+      remaining = Math.round((endAt - Date.now()) / 1000);
+      if (remaining <= 0) finish(); else paint();
+    }
+    qa(root, '[data-preset]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        stopInterval();
+        if (b.dataset.preset === 'break') { mode = 'break'; total = remaining = 5 * 60; }
+        else { mode = 'focus'; preset = +b.dataset.preset; total = remaining = preset * 60; }
+        q(root, '[data-msg]').innerHTML = ''; paint();
+      });
+    });
+    q(root, '[data-act="toggle"]').addEventListener('click', function () {
+      if (running) { stopInterval(); paint(); return; }
+      if (remaining <= 0) remaining = total;
+      endAt = Date.now() + remaining * 1000;
+      running = true; timerId = setInterval(tick, 250); paint();
+    });
+    q(root, '[data-act="reset"]').addEventListener('click', function () {
+      stopInterval(); remaining = total; q(root, '[data-msg]').innerHTML = ''; paint();
+    });
+    onCleanup(stopInterval);
+    paint();
+  }
+
+  /* ================= 6) خريطة إتقاني ================= */
+  var MASTERY = [
+    ['2', 'الحركة وقوانين نيوتن'], ['2', 'الشغل والطاقة وكمية التحرك'], ['2', 'الموجات والصوت والضوء'], ['2', 'الحرارة وقوانين الغازات'],
+    ['3', 'التيار الكهربي وقانون أوم وكيرشوف'], ['3', 'التأثير المغناطيسي للتيار'], ['3', 'القوة المغناطيسية وعزم الازدواج'],
+    ['3', 'الحث الكهرومغناطيسي'], ['3', 'التيار المتردد ودوائر RLC'], ['3', 'الإلكترونيات الحديثة'],
+    ['3', 'ازدواجية الموجة والجسيم والأطياف'], ['3', 'الليزر وأشباه الموصلات']
+  ];
+  function toolMastery(root) {
+    var state = load('mastery', {});
+    var STATES = [['todo', '⚪ لسه'], ['doing', '📖 بذاكره'], ['done', '🏆 أتقنته']];
+    root.innerHTML = head('🗺️', 'خريطة إتقاني', 'قيّم نفسك بصدق في كل درس: لسه، بذاكره، ولا أتقنته؟ الخريطة بتتحفظ وبتوريك نسبتك في كل صف.') +
+      '<div data-stats></div><div data-list style="margin-top:12px"></div>';
+    function pctFor(grade) {
+      var lessons = MASTERY.map(function (m, i) { return i; }).filter(function (i) { return !grade || MASTERY[i][0] === grade; });
+      var score = lessons.reduce(function (a, i) { return a + (state[i] === 'done' ? 1 : state[i] === 'doing' ? 0.5 : 0); }, 0);
+      return lessons.length ? Math.round(score / lessons.length * 100) : 0;
+    }
+    function render() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + pctFor('2') + '٪</b>📘 إتقان ٢ث</div>' +
+        '<div class="st17-stat"><b>' + pctFor('3') + '٪</b>📗 إتقان ٣ث</div>' +
+        '<div class="st17-stat"><b>' + pctFor(null) + '٪</b>🏆 الإتقان الكلي</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' + pctFor(null) + '%"></i></div>';
+      q(root, '[data-list]').innerHTML = MASTERY.map(function (m, i) {
+        return '<div class="st17-item"><div class="st17-row" style="justify-content:space-between"><b>' + esc(m[1]) + '</b>' +
+          '<span class="st17-badge">' + (m[0] === '2' ? '📘 ٢ث' : '📗 ٣ث') + '</span></div>' +
+          '<div class="st17-row" style="margin-top:10px">' + STATES.map(function (s) {
+            return '<button type="button" class="st17-chip' + ((state[i] || 'todo') === s[0] ? ' st17-on' : '') + '" data-lesson="' + i + '" data-state="' + s[0] + '">' + s[1] + '</button>';
+          }).join('') + '</div></div>';
+      }).join('');
+      qa(root, '[data-lesson]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state[b.dataset.lesson] = b.dataset.state; save('mastery', state); render();
+          if (b.dataset.state === 'done') toast('🏆 درس جديد أتقنته! كمّل يا بطل.');
+        });
+      });
+    }
+    render();
+  }
+
+  /* ================= 7) محوّل وحدات ================= */
+  var UNITS = {
+    length: { label: '📏 طول', units: [['m', 'متر (m)', 1, 'L'], ['km', 'كيلومتر (km)', 1000, 'L'], ['cm', 'سنتيمتر (cm)', 0.01, 'L'], ['mm', 'مليمتر (mm)', 0.001, 'L']] },
+    speed: { label: '🏃 سرعة', units: [['ms', 'متر/ثانية (m/s)', 1, 'V'], ['kmh', 'كم/ساعة (km/h)', 1 / 3.6, 'V']] },
+    time: { label: '⏰ زمن', units: [['s', 'ثانية (s)', 1, 'T'], ['min', 'دقيقة (min)', 60, 'T'], ['h', 'ساعة (h)', 3600, 'T']] },
+    energy: { label: '🔋 طاقة', units: [['J', 'جول (J)', 1, 'E'], ['kJ', 'كيلوجول (kJ)', 1000, 'E'], ['cal', 'سعر حراري (cal)', 4.186, 'E'], ['kWh', 'كيلووات·ساعة (kWh)', 3600000, 'E'], ['eV', 'إلكترون فولت (eV)', 1.6e-19, 'E']] },
+    pressure: { label: '🎈 ضغط', units: [['Pa', 'باسكال (Pa)', 1, 'P'], ['kPa', 'كيلوباسكال (kPa)', 1000, 'P'], ['bar', 'بار (bar)', 100000, 'P'], ['atm', 'ضغط جوي (atm)', 101300, 'P']] },
+    temp: { label: '🌡️ حرارة', units: [['C', 'مئوية (°C)', null, 'TEMP'], ['K', 'كلفن (K)', null, 'TEMP'], ['F', 'فهرنهايت (°F)', null, 'TEMP']] },
+    elec: { label: '⚡ كهرباء', units: [['A', 'أمبير (A)', 1, 'I'], ['mA', 'ملي أمبير (mA)', 0.001, 'I'], ['V', 'فولت (V)', 1, 'U'], ['mV', 'ملي فولت (mV)', 0.001, 'U'], ['kV', 'كيلوفولت (kV)', 1000, 'U'], ['ohm', 'أوم (Ω)', 1, 'R'], ['kohm', 'كيلوأوم (kΩ)', 1000, 'R']] }
+  };
+  function toolUnits(root) {
+    root.innerHTML = head('🔄', 'محوّل وحدات', 'حوّل بين وحدات الطول والسرعة والزمن والطاقة والضغط والحرارة والكهرباء. بدّل الاتجاه بضغطة، وانسخ النتيجة.') +
+      '<label class="st17-label" for="st17-u-cat">🗂️ نوع الوحدة</label>' +
+      '<select class="st17-select" id="st17-u-cat">' +
+      Object.keys(UNITS).map(function (k) { return '<option value="' + k + '">' + esc(UNITS[k].label) + '</option>'; }).join('') + '</select>' +
+      '<div class="st17-fields" style="margin-top:14px;align-items:end">' +
+      '<div><label class="st17-label" for="st17-u-val">🔢 القيمة</label><input class="st17-input" id="st17-u-val" inputmode="decimal" value="1"></div>' +
+      '<div><label class="st17-label" for="st17-u-from">⬅️ من</label><select class="st17-select" id="st17-u-from"></select></div>' +
+      '<div><label class="st17-label" for="st17-u-to">➡️ إلى</label><select class="st17-select" id="st17-u-to"></select></div></div>' +
+      '<div class="st17-row"><button type="button" class="st17-btn st17-gold" data-act="swap">🔀 بدّل الاتجاه</button>' +
+      '<button type="button" class="st17-btn" data-act="copy">📋 انسخ النتيجة</button></div>' +
+      '<div data-out style="margin-top:14px"></div>';
+    var catSel = q(root, '#st17-u-cat'), fromSel = q(root, '#st17-u-from'), toSel = q(root, '#st17-u-to'), valIn = q(root, '#st17-u-val');
+    var lastText = '';
+    function unitById(cat, id) { return UNITS[cat].units.filter(function (u) { return u[0] === id; })[0]; }
+    function paintUnits() {
+      var opts = UNITS[catSel.value].units.map(function (u) { return '<option value="' + u[0] + '">' + esc(u[1]) + '</option>'; }).join('');
+      fromSel.innerHTML = opts; toSel.innerHTML = opts;
+      toSel.selectedIndex = Math.min(1, UNITS[catSel.value].units.length - 1);
+      convert();
+    }
+    function convertTemp(v, from, to) {
+      var c = from === 'C' ? v : from === 'K' ? v - 273.15 : (v - 32) * 5 / 9;
+      return to === 'C' ? c : to === 'K' ? c + 273.15 : c * 9 / 5 + 32;
+    }
+    function convert() {
+      var out = q(root, '[data-out]');
+      var v = parseNum(valIn.value);
+      if (valIn.value.trim() === '' || isNaN(v)) {
+        out.innerHTML = '<div class="st17-error">⚠️ اكتب قيمة رقمية صحيحة الأول (تقبل الأرقام العربية والفاصلة).</div>'; lastText = ''; return;
+      }
+      var from = unitById(catSel.value, fromSel.value), to = unitById(catSel.value, toSel.value);
+      if (from[3] !== to[3]) {
+        out.innerHTML = '<div class="st17-error">⚠️ ما ينفعش تحوّل من «' + esc(from[1]) + '» إلى «' + esc(to[1]) + '» لأنهما كميتين مختلفتين. اختار وحدتين من نفس الكمية.</div>'; lastText = ''; return;
+      }
+      var res = catSel.value === 'temp' ? convertTemp(v, from[0], to[0]) : v * from[2] / to[2];
+      lastText = fmt(v) + ' ' + from[1] + ' = ' + fmt(res) + ' ' + to[1];
+      out.innerHTML = '<div class="st17-result">✅ <b>' + esc(lastText) + '</b></div>';
+    }
+    catSel.addEventListener('change', paintUnits);
+    fromSel.addEventListener('change', convert);
+    toSel.addEventListener('change', convert);
+    valIn.addEventListener('input', convert);
+    q(root, '[data-act="swap"]').addEventListener('click', function () {
+      var t = fromSel.value; fromSel.value = toSel.value; toSel.value = t; convert();
+    });
+    q(root, '[data-act="copy"]').addEventListener('click', function () {
+      if (lastText) copyText(lastText); else toast('⚠️ مفيش نتيجة صحيحة تتنسخ لسه.');
+    });
+    paintUnits();
+  }
+
+  /* ================= 8) منظم حل المسألة ================= */
+  function toolOrganizer(root) {
+    var saved = load('solutions', []);
+    var FIELDS = [['title', '📌 عنوان المسألة', 'مثال: تيار يمر في مقاومة'], ['given', '📥 المعطيات', 'اكتب كل معطى بوحدته، كل واحد في سطر'],
+      ['want', '🎯 المطلوب', 'إيه اللي عاوز توصله؟'], ['law', '📐 القانون', 'القانون اللي هتستخدمه'],
+      ['sub', '✍️ التعويض', 'عوّض بالأرقام خطوة خطوة'], ['result', '✅ النتيجة', 'الناتج النهائي بوحدته']];
+    var CHECKS = ['📏 راجعت الوحدات وحوّلتها للنظام الدولي', '➕ راجعت الإشارات (+ / −)', '🧠 النتيجة معقولة فيزيائيًا؟', '🎨 رسمت رسمًا توضيحيًا للمسألة'];
+    root.innerHTML = head('🧩', 'منظم حل المسألة', 'حل أي مسألة بنظام: معطيات، مطلوب، قانون، تعويض، نتيجة — مع قائمة مراجعة قبل ما تسلّم. احفظ حلولك وانسخها.') +
+      '<div class="st17-row" style="margin-bottom:12px"><button type="button" class="st17-btn st17-gold" data-act="example">💡 جرّب مثال أوم الجاهز</button>' +
+      '<button type="button" class="st17-btn st17-ghost" data-act="clear">🧹 مسألة جديدة</button></div>' +
+      FIELDS.map(function (f) {
+        return '<label class="st17-label" for="st17-o-' + f[0] + '">' + f[1] + '</label>' +
+          (f[0] === 'title' || f[0] === 'result'
+            ? '<input class="st17-input" id="st17-o-' + f[0] + '" data-f="' + f[0] + '" placeholder="' + esc(f[2]) + '" style="margin-bottom:12px">'
+            : '<textarea class="st17-textarea" id="st17-o-' + f[0] + '" data-f="' + f[0] + '" placeholder="' + esc(f[2]) + '" style="margin-bottom:12px"></textarea>');
+      }).join('') +
+      '<b>🔍 قائمة المراجعة قبل التسليم:</b><div style="margin-top:8px">' +
+      CHECKS.map(function (c, i) { return '<label class="st17-check"><input type="checkbox" data-check="' + i + '"><span>' + c + '</span></label>'; }).join('') + '</div>' +
+      '<div data-pct style="margin:12px 0"></div>' +
+      '<div class="st17-row"><button type="button" class="st17-btn" data-act="save">💾 احفظ الحل</button>' +
+      '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ الحل</button></div>' +
+      '<div data-saved style="margin-top:16px"></div>';
+    function collect() {
+      var o = { checks: [] };
+      FIELDS.forEach(function (f) { o[f[0]] = q(root, '[data-f="' + f[0] + '"]').value.trim(); });
+      qa(root, '[data-check]').forEach(function (cb) { o.checks.push(cb.checked); });
+      return o;
+    }
+    function fill(o) {
+      FIELDS.forEach(function (f) { q(root, '[data-f="' + f[0] + '"]').value = o[f[0]] || ''; });
+      qa(root, '[data-check]').forEach(function (cb, i) { cb.checked = !!(o.checks && o.checks[i]); });
+      paintPct();
+    }
+    function paintPct() {
+      var o = collect();
+      var filled = FIELDS.filter(function (f) { return o[f[0]]; }).length;
+      var checked = o.checks.filter(Boolean).length;
+      var pct = Math.round((filled + checked) / (FIELDS.length + CHECKS.length) * 100);
+      q(root, '[data-pct]').innerHTML = '<b>🏁 اكتمال الحل: ' + pct + '٪</b>' +
+        '<div class="st17-progress" style="margin-top:8px"><i style="width:' + pct + '%"></i></div>' +
+        (pct === 100 ? '<div class="st17-ok" style="margin-top:10px">🎉 حل مكتمل ومراجَع! احفظه أو انسخه.</div>' : '');
+    }
+    function asText(o) {
+      return '🧩 ' + (o.title || 'مسألة فيزياء') + ' (MR. Z KEY)\n📥 المعطيات:\n' + o.given + '\n🎯 المطلوب: ' + o.want +
+        '\n📐 القانون: ' + o.law + '\n✍️ التعويض:\n' + o.sub + '\n✅ النتيجة: ' + o.result;
+    }
+    function renderSaved() {
+      q(root, '[data-saved]').innerHTML = saved.length
+        ? '<b>💾 حلولك المحفوظة (' + saved.length + '):</b><div style="margin-top:10px">' + saved.map(function (s) {
+            return '<div class="st17-item"><b>📌 ' + esc(s.title || 'مسألة بدون عنوان') + '</b> <span class="st17-badge">📅 ' + esc(s.date || '') + '</span>' +
+              '<div class="st17-row" style="margin-top:10px"><button type="button" class="st17-btn st17-ghost" data-load="' + s.id + '">📂 افتحه</button>' +
+              '<button type="button" class="st17-btn st17-danger" data-del="' + s.id + '">🗑️ احذفه</button></div></div>';
+          }).join('') + '</div>'
+        : '<div class="st17-welcome">💾 لسه ما حفظتش حلول. املأ المسألة واضغط «احفظ الحل».</div>';
+      qa(root, '[data-load]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var s = saved.filter(function (x) { return String(x.id) === b.dataset.load; })[0];
+          if (s) { fill(s); toast('📂 الحل اتفتح، عدّل عليه براحتك.'); }
+        });
+      });
+      qa(root, '[data-del]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          saved = saved.filter(function (x) { return String(x.id) !== b.dataset.del; });
+          save('solutions', saved); renderSaved(); toast('🗑️ الحل اتحذف.');
+        });
+      });
+    }
+    qa(root, '[data-f]').forEach(function (el) { el.addEventListener('input', paintPct); });
+    qa(root, '[data-check]').forEach(function (cb) { cb.addEventListener('change', paintPct); });
+    q(root, '[data-act="example"]').addEventListener('click', function () {
+      fill({ title: 'مثال: قانون أوم', given: 'V = 12 V\nR = 4 Ω', want: 'شدة التيار I', law: 'I = V / R',
+        sub: 'I = 12 / 4 = 3', result: 'I = 3 A', checks: [true, true, true, false] });
+      toast('💡 المثال جاهز! لاحظ ترتيب الخطوات.');
+    });
+    q(root, '[data-act="clear"]').addEventListener('click', function () { fill({ checks: [] }); });
+    q(root, '[data-act="save"]').addEventListener('click', function () {
+      var o = collect();
+      if (!o.title && !o.given && !o.result) { toast('⚠️ املأ المسألة الأول قبل ما تحفظها.'); return; }
+      o.id = Date.now(); o.date = dateStr();
+      saved.unshift(o); save('solutions', saved); renderSaved(); toast('💾 الحل اتحفظ في مكتبتك.');
+    });
+    q(root, '[data-act="copy"]').addEventListener('click', function () { copyText(asText(collect()), '📋 الحل اتنسخ!'); });
+    paintPct(); renderSaved();
+  }
+
+  /* ================= 9) سلسلة الالتزام ================= */
+  function toolStreak(root) {
+    var days = load('streak-days', []);
+    root.innerHTML = head('🔥', 'سلسلة الالتزام', 'ذاكرت النهاردة؟ سجّلها بضغطة واحدة وابنِ سلسلة أيام متتالية. السر مش في الكمية، السر إنك ما تقطعش.') +
+      '<div data-stats></div>' +
+      '<button type="button" class="st17-btn st17-gold" data-act="log" style="width:100%;margin:14px 0"></button>' +
+      '<b>📅 آخر ٢٨ يوم:</b><div class="st17-days" data-grid style="margin-top:10px"></div>' +
+      '<p class="st17-p" style="margin-top:10px">🟩 يوم مذاكرة &nbsp;|&nbsp; ⬜ يوم فات &nbsp;|&nbsp; 🟨 إطار ذهبي = النهاردة</p>';
+    function compute() {
+      var set = {}; days.forEach(function (d) { set[d] = true; });
+      var today = dateStr(), current = 0, cursor = set[today] ? today : addDays(today, -1);
+      while (set[cursor]) { current++; cursor = addDays(cursor, -1); }
+      var sorted = days.slice().sort(), longest = 0, run = 0, prev = null;
+      sorted.forEach(function (d) {
+        run = (prev && daysBetween(prev, d) === 1) ? run + 1 : 1;
+        if (run > longest) longest = run;
+        prev = d;
+      });
+      return { current: current, longest: longest, total: days.length, set: set };
+    }
+    function render() {
+      var c = compute(), today = dateStr(), logged = !!c.set[today];
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>🔥 ' + c.current + '</b>سلسلتك الحالية (يوم)</div>' +
+        '<div class="st17-stat"><b>🏆 ' + c.longest + '</b>أطول سلسلة</div>' +
+        '<div class="st17-stat"><b>📚 ' + c.total + '</b>إجمالي أيام المذاكرة</div></div>';
+      var btn = q(root, '[data-act="log"]');
+      btn.innerHTML = logged ? '✅ سجّلت مذاكرة النهاردة — برافو!' : '🔥 ذاكرت النهاردة؟ سجّلها دلوقتي';
+      btn.disabled = logged;
+      var html = '';
+      for (var i = 27; i >= 0; i--) {
+        var d = addDays(today, -i), p = d.split('-');
+        html += '<div class="st17-day' + (c.set[d] ? ' st17-studied' : '') + (i === 0 ? ' st17-today' : '') + '">' +
+          (c.set[d] ? '🔥' : '·') + '<span>' + (+p[2]) + '/' + (+p[1]) + '</span></div>';
+      }
+      q(root, '[data-grid]').innerHTML = html;
+    }
+    q(root, '[data-act="log"]').addEventListener('click', function () {
+      var today = dateStr();
+      if (days.indexOf(today) === -1) { days.push(today); save('streak-days', days); }
+      render(); toast('🔥 اتسجلت! سلسلتك بتكبر يوم بعد يوم.');
+    });
+    render();
+  }
+
+  /* ================= 10) راسم العلاقات ================= */
+  var RELS = [
+    { label: '⚡ V = I × R', formula: 'V = I × R', xL: 'التيار I (A)', yL: 'الجهد V (V)', kL: 'المقاومة R (Ω) — الثابت',
+      kMin: 1, kMax: 20, kStep: 1, kDef: 5, xMin: 0, xMax: 5, xStep: 0.1, xDef: 2, type: 'linear',
+      fn: function (k, x) { return k * x; }, note: 'كلما زادت المقاومة زاد ميل الخط: لنفس التيار نحصل على جهد أكبر.' },
+    { label: '🧲 F = B × I × L', formula: 'F = (B×L) × I', xL: 'التيار I (A)', yL: 'القوة F (N)', kL: 'حاصل B×L (T·m) — الثابت',
+      kMin: 0.1, kMax: 2, kStep: 0.1, kDef: 0.5, xMin: 0, xMax: 10, xStep: 0.1, xDef: 4, type: 'linear',
+      fn: function (k, x) { return k * x; }, note: 'القوة المغناطيسية تتناسب طرديًا مع التيار عند ثبوت B و L.' },
+    { label: '✨ E = h × f', formula: 'E = h × f', xL: 'التردد f (×10^14 Hz)', yL: 'طاقة الفوتون E (×10^-19 J)', kL: 'ثابت بلانك h (بمقياس الرسم) — الثابت',
+      kMin: 1, kMax: 10, kStep: 0.001, kDef: 6.626, xMin: 0, xMax: 10, xStep: 0.1, xDef: 5, type: 'linear',
+      fn: function (k, x) { return k * x; }, note: 'بمقياس مقروء: f بوحدة 10^14 هرتز و E بوحدة 10^-19 جول، فيكون الميل هو h = 6.626. طاقة الفوتون تتناسب طرديًا مع التردد.' },
+    { label: '🌊 v = f × λ', formula: 'v = f × λ', xL: 'التردد f (Hz)', yL: 'سرعة الموجة v (m/s)', kL: 'الطول الموجي λ (m) — الثابت',
+      kMin: 0.5, kMax: 5, kStep: 0.1, kDef: 2, xMin: 0, xMax: 10, xStep: 0.1, xDef: 3, type: 'linear',
+      fn: function (k, x) { return k * x; }, note: 'عند ثبوت الطول الموجي، سرعة الموجة تتناسب طرديًا مع التردد.' },
+    { label: '🔥 Q = m c ΔT', formula: 'Q = (m×c) × ΔT', xL: 'التغيّر في الحرارة ΔT (°C)', yL: 'كمية الحرارة Q (J)', kL: 'حاصل m×c (J/°C) — الثابت',
+      kMin: 100, kMax: 5000, kStep: 100, kDef: 1000, xMin: 0, xMax: 50, xStep: 1, xDef: 20, type: 'linear',
+      fn: function (k, x) { return k * x; }, note: 'كلما زاد حاصل m×c احتجنا حرارة أكثر لنفس الارتفاع في درجة الحرارة.' },
+    { label: '🔁 T = 1 / f', formula: 'T = 1 / f', xL: 'التردد f (Hz)', yL: 'الزمن الدوري T (s)', kL: 'البسط (ثابت = ١ في القانون) — جرّب تغييره',
+      kMin: 0.5, kMax: 2, kStep: 0.1, kDef: 1, xMin: 0.2, xMax: 5, xStep: 0.1, xDef: 1, type: 'inverse',
+      fn: function (k, x) { return k / x; }, note: 'علاقة عكسية: كلما زاد التردد قلّ الزمن الدوري، والمنحنى يقترب من المحاور ولا يلمسها.' }
+  ];
+  function toolGrapher(root) {
+    var rel = RELS[0], k = rel.kDef, x = rel.xDef, answered = false;
+    root.innerHTML = head('📈', 'راسم العلاقات', 'اختار علاقة، حرّك منزلق الثابت ومنزلق x، وشوف الرسم والجدول بيتغيروا لحظيًا. وبعدين جاوب سؤال التوقع.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      RELS.map(function (r, i) { return '<button type="button" class="st17-chip" data-rel="' + i + '">' + esc(r.label) + '</button>'; }).join('') + '</div>' +
+      '<div class="st17-svgbox" data-svg></div>' +
+      '<div data-sliders style="margin-top:12px"></div>' +
+      '<div data-table style="margin-top:12px"></div>' +
+      '<div class="st17-card" style="margin-top:12px"><b>🤔 سؤال التوقع:</b> لو ضاعفنا قيمة x (والثابت زي ما هو)، قيمة y هتعمل إيه؟' +
+      '<div class="st17-row" style="margin-top:10px">' +
+      '<button type="button" class="st17-chip" data-pred="double">⬆️ هتتضاعف</button>' +
+      '<button type="button" class="st17-chip" data-pred="half">⬇️ هتقل للنصف</button>' +
+      '<button type="button" class="st17-chip" data-pred="same">➡️ هتفضل ثابتة</button></div>' +
+      '<div data-pred-out style="margin-top:10px"></div></div>';
+    function draw() {
+      qa(root, '[data-rel]').forEach(function (b) { b.classList.toggle('st17-on', RELS[+b.dataset.rel] === rel); });
+      var W = 340, H = 240, L = 46, B = 36, T = 16, R = 14;
+      var pw = W - L - R, ph = H - T - B;
+      var yMax = rel.type === 'inverse' ? rel.fn(k, rel.xMin) * 1.1 : rel.fn(k, rel.xMax) * 1.15;
+      if (!(yMax > 0)) yMax = 1;
+      function px(v) { return L + (v - rel.xMin) / (rel.xMax - rel.xMin) * pw; }
+      function py(v) { return T + ph - Math.min(v, yMax) / yMax * ph; }
+      var pts = [];
+      for (var i = 0; i <= 40; i++) {
+        var xv = rel.xMin + (rel.xMax - rel.xMin) * i / 40;
+        pts.push(px(xv).toFixed(1) + ',' + py(rel.fn(k, xv)).toFixed(1));
+      }
+      var y = rel.fn(k, x);
+      q(root, '[data-svg]').innerHTML =
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="رسم العلاقة ' + esc(rel.formula) + '">' +
+        '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (T + ph) + '" stroke="#14323a" stroke-width="2"/>' +
+        '<line x1="' + L + '" y1="' + (T + ph) + '" x2="' + (L + pw) + '" y2="' + (T + ph) + '" stroke="#14323a" stroke-width="2"/>' +
+        '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#0e7c86" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<line x1="' + px(x) + '" y1="' + (T + ph) + '" x2="' + px(x) + '" y2="' + py(y) + '" stroke="#c99612" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<line x1="' + L + '" y1="' + py(y) + '" x2="' + px(x) + '" y2="' + py(y) + '" stroke="#c99612" stroke-width="2" stroke-dasharray="5 4"/>' +
+        '<circle cx="' + px(x) + '" cy="' + py(y) + '" r="7" fill="#c99612" stroke="#fff" stroke-width="2.5"/>' +
+        '<text x="' + (L + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="13" font-weight="bold" fill="#0a5a62">' + esc(rel.xL) + '</text>' +
+        '<text x="14" y="' + (T + ph / 2) + '" text-anchor="middle" font-size="13" font-weight="bold" fill="#0a5a62" transform="rotate(-90 14 ' + (T + ph / 2) + ')">' + esc(rel.yL) + '</text>' +
+        '<text x="' + (L - 5) + '" y="' + (T + 4) + '" text-anchor="end" font-size="11" fill="#3d5a61">' + fmt(yMax / 1.05) + '</text>' +
+        '<text x="' + (L + pw) + '" y="' + (T + ph + 16) + '" text-anchor="end" font-size="11" fill="#3d5a61">' + fmt(rel.xMax) + '</text>' +
+        '</svg>' +
+        '<div class="st17-result" style="margin-top:10px">📐 <b>' + esc(rel.formula) + '</b> &nbsp;|&nbsp; عند x = <b>' + fmt(x) + '</b> تكون y = <b>' + fmt(y) + '</b>\n💡 ' + esc(rel.note) + '</div>';
+      var rows = '';
+      for (var j = 1; j <= 5; j++) {
+        var xv2 = rel.xMin + (rel.xMax - rel.xMin) * j / 5;
+        rows += '<tr><td>' + fmt(xv2) + '</td><td>' + fmt(rel.fn(k, xv2)) + '</td></tr>';
+      }
+      q(root, '[data-table]').innerHTML = '<table class="st17-table"><tr><th>🔢 ' + esc(rel.xL) + '</th><th>📊 ' + esc(rel.yL) + '</th></tr>' + rows + '</table>';
+    }
+    function paintSliders() {
+      q(root, '[data-sliders]').innerHTML =
+        '<label class="st17-label" for="st17-g-k">🎚️ ' + esc(rel.kL) + ': <b data-k-val>' + fmt(k) + '</b></label>' +
+        '<input class="st17-range" id="st17-g-k" type="range" min="' + rel.kMin + '" max="' + rel.kMax + '" step="' + rel.kStep + '" value="' + k + '">' +
+        '<label class="st17-label" for="st17-g-x">🎚️ قيمة x — ' + esc(rel.xL) + ': <b data-x-val>' + fmt(x) + '</b></label>' +
+        '<input class="st17-range" id="st17-g-x" type="range" min="' + rel.xMin + '" max="' + rel.xMax + '" step="' + rel.xStep + '" value="' + x + '">';
+      q(root, '#st17-g-k').addEventListener('input', function (e) { k = +e.target.value; q(root, '[data-k-val]').textContent = fmt(k); draw(); });
+      q(root, '#st17-g-x').addEventListener('input', function (e) { x = +e.target.value; q(root, '[data-x-val]').textContent = fmt(x); draw(); });
+    }
+    qa(root, '[data-rel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        rel = RELS[+b.dataset.rel]; k = rel.kDef; x = rel.xDef; answered = false;
+        q(root, '[data-pred-out]').innerHTML = '';
+        qa(root, '[data-pred]').forEach(function (p) { p.classList.remove('st17-on'); });
+        paintSliders(); draw();
+      });
+    });
+    qa(root, '[data-pred]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var correct = rel.type === 'linear' ? 'double' : 'half';
+        var ok = b.dataset.pred === correct;
+        answered = true;
+        q(root, '[data-pred-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '">' +
+          (ok ? '🎉 توقع صح يا بطل! ' : '🤔 مش بالظبط، فكّر تاني: ') +
+          (rel.type === 'linear'
+            ? 'دي علاقة طردية خطية (y = ثابت × x)، فلو x اتضاعفت، y تتضاعف هي كمان. جرّبها بالمنزلق بنفسك!'
+            : 'دي علاقة عكسية (y = ثابت / x)، فلو x اتضاعفت، y تقل للنصف. جرّبها بالمنزلق بنفسك!') + '</div>';
+      });
+    });
+    paintSliders(); draw();
+  }
+
+  /* ================= 11) جدول الثوابت ================= */
+  var CONSTANTS = [
+    ['سرعة الضوء في الفراغ', 'c', '3 × 10^8', 'm/s', '3'], ['ثابت بلانك', 'h', '6.626 × 10^-34', 'J·s', '3'],
+    ['شحنة الإلكترون', 'e', '1.6 × 10^-19', 'C', '3'], ['كتلة الإلكترون', 'mₑ', '9.11 × 10^-31', 'kg', '3'],
+    ['كتلة البروتون', 'mₚ', '1.67 × 10^-27', 'kg', '3'], ['عدد أفوجادرو', 'Nₐ', '6.02 × 10^23', 'جسيم/مول', '2'],
+    ['ثابت الغازات العام', 'R', '8.31', 'J/(mol·K)', '2'], ['ثابت بولتزمان', 'k', '1.38 × 10^-23', 'J/K', '2'],
+    ['عجلة الجاذبية الأرضية', 'g', '9.8 (≈ 10 في المسائل)', 'm/s²', '2'], ['ثابت الجذب العام', 'G', '6.67 × 10^-11', 'N·m²/kg²', '2'],
+    ['نفاذية الفراغ المغناطيسية', 'μ₀', '4π × 10^-7', 'T·m/A', '3'], ['سماحية الفراغ الكهربية', 'ε₀', '8.85 × 10^-12', 'C²/(N·m²)', '3'],
+    ['ثابت كولوم', 'k', '9 × 10^9', 'N·m²/C²', '3'], ['الضغط الجوي القياسي', 'P₀', '1.013 × 10^5', 'Pa', '2'],
+    ['كثافة الماء', 'ρ', '1000', 'kg/m³', '2'], ['الحرارة النوعية للماء', 'c', '4200', 'J/(kg·°C)', '2'],
+    ['ثابت ريدبرج', 'R∞', '1.097 × 10^7', 'm^-1', '3'], ['الإلكترون فولت', 'eV', '1.6 × 10^-19', 'J', '3']
+  ];
+  function toolConstants(root) {
+    var pins = load('const-pins', []);
+    var filter = 'all', query = '';
+    root.innerHTML = head('📌', 'جدول الثوابت', '١٨ ثابتًا فيزيائيًا بالقيم المدرسية الصحيحة. ابحث، صفِّ حسب الصف، ثبّت المهم عندك، وانسخ أي ثابت بضغطة.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (١٨)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث</button></div>' +
+      '<label class="st17-label" for="st17-c-search">🔍 ابحث باسم الثابت أو رمزه</label>' +
+      '<input class="st17-input" id="st17-c-search" placeholder="مثال: بلانك أو h أو كثافة" style="margin-bottom:14px">' +
+      '<div data-list></div>';
+    function render() {
+      qa(root, '[data-f]').forEach(function (b) { b.classList.toggle('st17-on', b.dataset.f === filter); });
+      var list = CONSTANTS.map(function (c, i) { return { c: c, i: i }; }).filter(function (o) {
+        if (filter !== 'all' && o.c[4] !== filter) return false;
+        if (query && (o.c[0] + ' ' + o.c[1]).toLowerCase().indexOf(query.toLowerCase()) === -1) return false;
+        return true;
+      }).sort(function (a, b) {
+        return (pins.indexOf(b.i) !== -1 ? 1 : 0) - (pins.indexOf(a.i) !== -1 ? 1 : 0);
+      });
+      q(root, '[data-list]').innerHTML = list.length ? list.map(function (o) {
+        var c = o.c, pinned = pins.indexOf(o.i) !== -1;
+        return '<div class="st17-item"><div class="st17-row" style="justify-content:space-between">' +
+          '<b>' + (pinned ? '📌 ' : '') + esc(c[0]) + '</b><span class="st17-badge">' + (c[4] === '2' ? '📘 ٢ث' : '📗 ٣ث') + '</span></div>' +
+          '<div dir="auto" style="font-size:18px;margin:6px 0"><b>' + esc(c[1]) + ' = ' + esc(c[2]) + ' ' + esc(c[3]) + '</b></div>' +
+          '<div class="st17-row"><button type="button" class="st17-btn st17-ghost" data-copy="' + o.i + '">📋 انسخه</button>' +
+          '<button type="button" class="st17-btn ' + (pinned ? 'st17-gold' : 'st17-ghost') + '" data-pin="' + o.i + '">' + (pinned ? '📌 مثبّت عندك' : '📍 ثبّته فوق') + '</button></div></div>';
+      }).join('') : '<div class="st17-welcome">🔍 مفيش ثابت مطابق لبحثك. جرّب كلمة تانية.</div>';
+      qa(root, '[data-copy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var c = CONSTANTS[+b.dataset.copy];
+          copyText(c[0] + ': ' + c[1] + ' = ' + c[2] + ' ' + c[3]);
+        });
+      });
+      qa(root, '[data-pin]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = +b.dataset.pin, at = pins.indexOf(i);
+          if (at === -1) pins.push(i); else pins.splice(at, 1);
+          save('const-pins', pins); render();
+        });
+      });
+    }
+    qa(root, '[data-f]').forEach(function (b) { b.addEventListener('click', function () { filter = b.dataset.f; render(); }); });
+    q(root, '#st17-c-search').addEventListener('input', function (e) { query = e.target.value.trim(); render(); });
+    render();
+  }
+
+  /* ================= 12) بوصلة اختيار القانون ================= */
+  var VAR_LABELS = { V: 'الجهد V', I: 'التيار I', R: 'المقاومة R', P: 'القدرة/الضغط P', Q: 'الشحنة/الحرارة Q', t: 'الزمن t',
+    m: 'الكتلة m', c: 'الحرارة النوعية c', dT: 'فرق الحرارة ΔT', F: 'القوة F', B: 'المجال المغناطيسي B', L: 'الطول L',
+    v: 'السرعة v', f: 'التردد f', lam: 'الطول الموجي λ', E: 'الطاقة E', h: 'ثابت بلانك h', T: 'الزمن الدوري/الحرارة T',
+    n: 'عدد المولات n', A: 'المساحة A', rho: 'المقاومة النوعية ρ', emf: 'القوة الدافعة ε', N: 'عدد اللفات N',
+    dPhi: 'تغيّر الفيض ΔΦ', r: 'المسافة r', p: 'كمية التحرك p' };
+  var COMPASS = [
+    ['قانون أوم', ['V', 'I', 'R'], 'V = I × R', { V: 'V = I × R', I: 'I = V / R', R: 'R = V / I' }, 'المقاومة ثابتة للموصل الأومي، فلا تتغير بتغيّر التيار.'],
+    ['القدرة الكهربية', ['P', 'V', 'I'], 'P = V × I', { P: 'P = V × I', V: 'V = P / I', I: 'I = P / V' }, 'لو معاك المقاومة بدل الجهد أو التيار، استخدم P = I²R أو P = V²/R.'],
+    ['القدرة الحرارية', ['P', 'I', 'R'], 'P = I² × R', { P: 'P = I² × R', I: 'I = √(P / R)', R: 'R = P / I²' }, 'انتبه للتربيع: مضاعفة التيار تربّع القدرة أربع مرات.'],
+    ['مقاومة موصل', ['R', 'rho', 'L', 'A'], 'R = ρ × L / A', { R: 'R = ρL/A', rho: 'ρ = R×A/L', L: 'L = R×A/ρ', A: 'A = ρL/R' }, 'مساحة المقطع A = πr² — استخدم نصف القطر مش القطر!'],
+    ['الشحنة الكهربية', ['Q', 'I', 't'], 'Q = I × t', { Q: 'Q = I × t', I: 'I = Q / t', t: 't = Q / I' }, 'الزمن لازم بالثواني عشان الشحنة تطلع بالكولوم.'],
+    ['كمية الحرارة', ['Q', 'm', 'c', 'dT'], 'Q = m × c × ΔT', { Q: 'Q = m c ΔT', m: 'm = Q/(c ΔT)', c: 'c = Q/(m ΔT)', dT: 'ΔT = Q/(m c)' }, 'ΔT فرق حرارة، فقيمته بالمئوية تساوي قيمته بالكلفن.'],
+    ['سرعة الموجة', ['v', 'f', 'lam'], 'v = f × λ', { v: 'v = f × λ', f: 'f = v / λ', lam: 'λ = v / f' }, 'الطول الموجي لازم بالمتر والتردد بالهرتز.'],
+    ['طاقة الفوتون', ['E', 'h', 'f'], 'E = h × f', { E: 'E = h × f', h: 'h = E / f', f: 'f = E / h' }, 'طاقة الفوتون تتوقف على التردد فقط، مش على شدة الضوء.'],
+    ['الزمن الدوري والتردد', ['T', 'f'], 'T = 1 / f', { T: 'T = 1 / f', f: 'f = 1 / T' }, 'علاقة عكسية: التردد الكبير يعني زمنًا دوريًا صغيرًا.'],
+    ['القوة المغناطيسية على سلك', ['F', 'B', 'I', 'L'], 'F = B × I × L', { F: 'F = B I L', B: 'B = F/(I L)', I: 'I = F/(B L)', L: 'L = F/(B I)' }, 'الصورة دي عند التعامد (θ = 90°)؛ عمومًا اضرب في sinθ.'],
+    ['المجال المغناطيسي لسلك مستقيم', ['B', 'I', 'r'], 'B = μ₀ I / (2π r)', { B: 'B = μ₀I/(2πr)', I: 'I = 2πrB/μ₀', r: 'r = μ₀I/(2πB)' }, 'المجال يقل كلما بعدنا عن السلك، واتجاهه بقاعدة اليد اليمنى.'],
+    ['القوة الدافعة المستحثة', ['emf', 'N', 'dPhi', 't'], 'ε = N × ΔΦ / Δt', { emf: 'ε = N ΔΦ/Δt', N: 'N = ε Δt/ΔΦ', dPhi: 'ΔΦ = ε Δt/N', t: 'Δt = N ΔΦ/ε' }, 'المهم معدل تغيّر الفيض، مش قيمة الفيض نفسها.'],
+    ['الضغط', ['P', 'F', 'A'], 'P = F / A', { P: 'P = F / A', F: 'F = P × A', A: 'A = F / P' }, 'المساحة لازم بالمتر المربع عشان الضغط يطلع بالباسكال.'],
+    ['الغاز المثالي', ['P', 'V', 'n', 'T'], 'P V = n R T', { P: 'P = nRT/V', V: 'V = nRT/P', n: 'n = PV/(RT)', T: 'T = PV/(nR)' }, 'الحرارة T لازم بالكلفن (K = °C + 273)، و R = 8.31.'],
+    ['طاقة الحركة', ['E', 'm', 'v'], 'KE = ½ m v²', { E: 'KE = ½ m v²', m: 'm = 2KE/v²', v: 'v = √(2KE/m)' }, 'السرعة مربعة: مضاعفتها تربّع طاقة الحركة أربع مرات.'],
+    ['كمية التحرك', ['p', 'm', 'v'], 'p = m × v', { p: 'p = m × v', m: 'm = p / v', v: 'v = p / m' }, 'كمية التحرك متجهة، فانتبه لاتجاه السرعة وإشارتها.']
+  ];
+  function toolCompass(root) {
+    var pins = load('compass-pins', []);
+    var given = {}, target = 'I';
+    var allVars = Object.keys(VAR_LABELS);
+    root.innerHTML = head('🧭', 'بوصلة اختيار القانون', 'علّم على المعطيات اللي معاك في المسألة، واختار المطلوب، وهنرشح لك القانون المناسب مرتّبًا على المطلوب مع أشهر فخ فيه.') +
+      '<b>📥 معطياتي (اضغط لتحديدها):</b><div class="st17-row" style="margin:10px 0 14px">' +
+      allVars.map(function (v) { return '<button type="button" class="st17-chip" data-given="' + v + '">🔹 ' + esc(VAR_LABELS[v]) + '</button>'; }).join('') + '</div>' +
+      '<label class="st17-label" for="st17-comp-target">🎯 المطلوب إيه؟</label>' +
+      '<select class="st17-select" id="st17-comp-target">' +
+      allVars.map(function (v) { return '<option value="' + v + '">' + esc(VAR_LABELS[v]) + '</option>'; }).join('') + '</select>' +
+      '<div data-out style="margin-top:14px"></div>';
+    var sel = q(root, '#st17-comp-target'); sel.value = target;
+    function render() {
+      qa(root, '[data-given]').forEach(function (b) { b.classList.toggle('st17-on', !!given[b.dataset.given]); });
+      var matches = COMPASS.map(function (law, i) { return { law: law, i: i }; }).filter(function (o) {
+        return o.law[1].indexOf(target) !== -1 && o.law[1].every(function (v) { return v === target || given[v]; });
+      }).sort(function (a, b) {
+        return (pins.indexOf(b.i) !== -1 ? 1 : 0) - (pins.indexOf(a.i) !== -1 ? 1 : 0) || a.law[1].length - b.law[1].length;
+      });
+      var givenCount = Object.keys(given).filter(function (k) { return given[k]; }).length;
+      q(root, '[data-out]').innerHTML = !givenCount
+        ? '<div class="st17-welcome">🧭 علّم على معطياتك فوق الأول، وهنقولك القانون على طول.</div>'
+        : matches.length ? '<b>✅ لقينا ' + matches.length + ' قانون يناسب معطياتك:</b><div style="margin-top:10px">' + matches.map(function (o) {
+            var pinned = pins.indexOf(o.i) !== -1;
+            return '<div class="st17-item"><div class="st17-row" style="justify-content:space-between"><b>📐 ' + esc(o.law[0]) + '</b>' +
+              (pinned ? '<span class="st17-badge st17-gold-b">📌 مثبّت</span>' : '') + '</div>' +
+              '<div dir="auto" style="font-size:19px;margin:8px 0">القانون: <b>' + esc(o.law[2]) + '</b><br>مرتّبًا على المطلوب: <b style="color:#0a5a62">' + esc(o.law[3][target]) + '</b></div>' +
+              '<div>🪤 <b>خد بالك:</b> ' + esc(o.law[4]) + '</div>' +
+              '<div class="st17-row" style="margin-top:10px"><button type="button" class="st17-btn st17-ghost" data-copy="' + o.i + '">📋 انسخ القانون</button>' +
+              '<button type="button" class="st17-btn ' + (pinned ? 'st17-gold' : 'st17-ghost') + '" data-pin="' + o.i + '">' + (pinned ? '📌 مثبّت عندك' : '📍 ثبّته') + '</button></div></div>';
+          }).join('') + '</div>'
+        : '<div class="st17-error">🤔 مفيش قانون بيطلع «' + esc(VAR_LABELS[target]) + '» من المعطيات دي مباشرة. جرّب تضيف معطى ناقص، أو احسب كمية وسيطة الأول وبعدين ارجع للبوصلة.</div>';
+      qa(root, '[data-copy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var law = COMPASS[+b.dataset.copy];
+          copyText(law[0] + ': ' + law[2] + '  |  ' + law[3][target] + '\n🪤 خد بالك: ' + law[4]);
+        });
+      });
+      qa(root, '[data-pin]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = +b.dataset.pin, at = pins.indexOf(i);
+          if (at === -1) pins.push(i); else pins.splice(at, 1);
+          save('compass-pins', pins); render();
+        });
+      });
+    }
+    qa(root, '[data-given]').forEach(function (b) {
+      b.addEventListener('click', function () { given[b.dataset.given] = !given[b.dataset.given]; render(); });
+    });
+    sel.addEventListener('change', function () { target = sel.value; render(); });
+    render();
+  }
+
+  /* ================= 13) تدريب التعويض السريع ================= */
+  var TRAIN = [
+    function () { var I = ri(2, 9), R = ri(2, 12); return { law: 'قانون أوم V = I × R', q: 'تيار شدته ' + I + ' A يمر في مقاومة ' + R + ' Ω. احسب فرق الجهد V.', ans: I * R, unit: 'V', units: ['V', 'A', 'Ω', 'W'], steps: 'V = I × R = ' + I + ' × ' + R + ' = ' + (I * R) + ' V' }; },
+    function () { var V = pick([6, 12, 24, 220]), I = ri(2, 10); return { law: 'القدرة P = V × I', q: 'جهاز يعمل على جهد ' + V + ' V ويمر به تيار ' + I + ' A. احسب قدرته P.', ans: V * I, unit: 'W', units: ['W', 'J', 'V', 'A'], steps: 'P = V × I = ' + V + ' × ' + I + ' = ' + (V * I) + ' W' }; },
+    function () { var f = ri(2, 20) * 10, lam = pick([0.5, 1, 1.5, 2, 2.5]); return { law: 'سرعة الموجة v = f × λ', q: 'موجة ترددها ' + f + ' Hz وطولها الموجي ' + lam + ' m. احسب سرعتها v.', ans: f * lam, unit: 'm/s', units: ['m/s', 'Hz', 'm', 's'], steps: 'v = f × λ = ' + f + ' × ' + lam + ' = ' + fmt(f * lam) + ' m/s' }; },
+    function () { var A = pick([0.5, 1, 2, 4]), P = ri(2, 20) * 10; return { law: 'الضغط P = F / A', q: 'قوة تؤثر على مساحة ' + A + ' m² فتُحدث ضغطًا ' + P + ' Pa. احسب القوة F.', ans: P * A, unit: 'N', units: ['N', 'Pa', 'J', 'kg'], steps: 'F = P × A = ' + P + ' × ' + A + ' = ' + fmt(P * A) + ' N' }; },
+    function () { var m = ri(1, 5), dT = pick([10, 20, 25, 50]); return { law: 'الحرارة Q = m c ΔT (للماء c = 4200)', q: 'كتلة ماء ' + m + ' kg ارتفعت حرارتها ' + dT + ' °C. احسب كمية الحرارة Q (c للماء = 4200).', ans: m * 4200 * dT, unit: 'J', units: ['J', 'W', '°C', 'cal'], steps: 'Q = m × c × ΔT = ' + m + ' × 4200 × ' + dT + ' = ' + (m * 4200 * dT) + ' J' }; },
+    function () { var B = pick([0.2, 0.5, 1, 2]), I = ri(2, 10), L = pick([0.5, 1, 2]); return { law: 'القوة المغناطيسية F = B I L', q: 'سلك طوله ' + L + ' m يحمل تيارًا ' + I + ' A عموديًا على مجال مغناطيسي ' + B + ' T. احسب القوة F.', ans: B * I * L, unit: 'N', units: ['N', 'T', 'A', 'J'], steps: 'F = B × I × L = ' + B + ' × ' + I + ' × ' + L + ' = ' + fmt(B * I * L) + ' N' }; },
+    function () { var vol = pick([2, 4, 5, 10]), rho = pick([500, 800, 1000, 2000]); return { law: 'الكثافة ρ = m / V', q: 'جسم حجمه ' + vol + ' m³ وكثافته ' + rho + ' kg/m³. احسب كتلته m.', ans: rho * vol, unit: 'kg', units: ['kg', 'N', 'kg/m³', 'm³'], steps: 'm = ρ × V = ' + rho + ' × ' + vol + ' = ' + (rho * vol) + ' kg' }; },
+    function () { var t = ri(2, 10), v = ri(3, 25); return { law: 'السرعة v = Δx / Δt', q: 'جسم يتحرك بسرعة ثابتة ' + v + ' m/s لمدة ' + t + ' s. احسب الإزاحة Δx.', ans: v * t, unit: 'm', units: ['m', 'm/s', 's', 'm/s²'], steps: 'Δx = v × Δt = ' + v + ' × ' + t + ' = ' + (v * t) + ' m' }; }
+  ];
+  function toolTrain(root) {
+    var best = load('train-best', { streak: 0, correct: 0 });
+    var score = 0, streak = 0, attempts = 0, cur = null, answered = false;
+    root.innerHTML = head('⚡', 'تدريب التعويض السريع', 'مسائل بأرقام نظيفة من ٨ قوانين. احسب في دماغك، اكتب الناتج (تقبل الأرقام العربية والفاصلة)، واختار الوحدة الصح.') +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح المتتالي</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best.streak + '</b>أفضل سلسلة محفوظة</div></div>';
+    }
+    function next() {
+      cur = pick(TRAIN)(); answered = false;
+      q(root, '[data-q]').innerHTML = '<div class="st17-card"><span class="st17-badge">📐 ' + esc(cur.law) + '</span>' +
+        '<p style="font-size:18px;line-height:1.9;margin:12px 0">❓ ' + esc(cur.q) + '</p>' +
+        '<div class="st17-fields"><div><label class="st17-label" for="st17-t-ans">🔢 الناتج</label>' +
+        '<input class="st17-input" id="st17-t-ans" inputmode="decimal" placeholder="اكتب الناتج"></div>' +
+        '<div><label class="st17-label" for="st17-t-unit">📏 الوحدة</label><select class="st17-select" id="st17-t-unit">' +
+        shuffle(cur.units).map(function (u) { return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="st17-row"><button type="button" class="st17-btn" data-act="check">✅ صحّح إجابتي</button>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled>➡️ السؤال اللي بعده</button></div>' +
+        '<div data-out style="margin-top:12px"></div></div>';
+      q(root, '[data-act="check"]').addEventListener('click', check);
+      q(root, '#st17-t-ans').addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+      q(root, '[data-act="next"]').addEventListener('click', next);
+      paintStats();
+    }
+    function check() {
+      if (answered) return;
+      var raw = q(root, '#st17-t-ans').value, val = parseNum(raw), unit = q(root, '#st17-t-unit').value;
+      var out = q(root, '[data-out]');
+      if (raw.trim() === '' || isNaN(val)) { out.innerHTML = '<div class="st17-error">⚠️ اكتب ناتجًا رقميًا الأول يا بطل.</div>'; return; }
+      answered = true; attempts++;
+      var numOk = Math.abs(val - cur.ans) <= Math.max(0.01, Math.abs(cur.ans) * 0.02);
+      var unitOk = unit === cur.unit;
+      if (numOk && unitOk) {
+        score += 10; streak++;
+        if (streak > best.streak) best.streak = streak;
+        best.correct = Math.max(best.correct, score);
+        save('train-best', best);
+        out.innerHTML = '<div class="st17-ok">🎉 صح يا وحش! +١٠ نقاط. سلسلتك دلوقتي 🔥 ' + streak + '<br>✍️ ' + esc(cur.steps) + '</div>';
+      } else {
+        streak = 0;
+        out.innerHTML = '<div class="st17-error">' + (!numOk && !unitOk ? '❌ الناتج والوحدة محتاجين مراجعة.' : !numOk ? '❌ الناتج مش مظبوط، راجع التعويض.' : '❌ الناتج صح بس الوحدة غلط! الوحدة الصح: ' + esc(cur.unit)) +
+          '<br>✍️ الحل: ' + esc(cur.steps) + '</div>';
+      }
+      q(root, '[data-act="next"]').disabled = false;
+      q(root, '[data-act="check"]').disabled = true;
+      paintStats();
+    }
+    next();
+  }
+
+  /* ================= 14) عدّاد الامتحان ================= */
+  var EXAM_CHECKS = ['📚 خلّصت شرح كل الدروس', '📐 حفظت كل القوانين وراجعتها بالبطاقات', '✍️ حلّيت مسائل كل درس بإيدي', '📝 حلّيت امتحانًا كاملًا بالوقت',
+    '📓 راجعت دفتر أخطائي كله', '🗺️ خريطة إتقاني أغلبها «أتقنته»', '🔁 راجعت الدروس الصعبة مرة تانية', '🧮 اتدربت على التعويض السريع',
+    '😴 نمت كويس ليلة الامتحان', '🎒 جهّزت أدواتي وبطاقة الامتحان'];
+  function toolExam(root) {
+    var cfg = load('exam', { date: '', checks: [] });
+    root.innerHTML = head('🎯', 'عدّاد الامتحان', 'حدّد تاريخ امتحانك، وعلّم على بنود الجاهزية العشرة. هنحسب لك الأيام المتبقية ونسبة جاهزيتك، وكل حاجة بتتحفظ.') +
+      '<label class="st17-label" for="st17-e-date">📅 تاريخ الامتحان</label>' +
+      '<input class="st17-input" id="st17-e-date" type="date" style="margin-bottom:14px">' +
+      '<div data-count></div>' +
+      '<b>✅ قائمة الجاهزية (١٠ بنود):</b><div style="margin-top:10px">' +
+      EXAM_CHECKS.map(function (c, i) { return '<label class="st17-check"><input type="checkbox" data-check="' + i + '"><span>' + c + '</span></label>'; }).join('') + '</div>' +
+      '<div data-pct style="margin:12px 0"></div>' +
+      '<button type="button" class="st17-btn st17-gold" data-act="copy" style="width:100%">📋 انسخ ملخص جاهزيتي</button>';
+    var dateIn = q(root, '#st17-e-date');
+    dateIn.value = cfg.date || '';
+    qa(root, '[data-check]').forEach(function (cb, i) { cb.checked = !!cfg.checks[i]; });
+    function render() {
+      var today = dateStr(), html = '';
+      if (cfg.date) {
+        var diff = daysBetween(today, cfg.date);
+        html = '<div class="st17-row" style="margin-bottom:14px"><div class="st17-stat"><b>' +
+          (diff > 0 ? diff : diff === 0 ? '🎯' : '✅') + '</b>' +
+          (diff > 0 ? '📅 يوم باقي على الامتحان (' + cfg.date + ')' : diff === 0 ? 'امتحانك النهاردة! بالتوفيق يا بطل 💪' : 'الامتحان عدى من ' + Math.abs(diff) + ' يوم — حدّد امتحانك الجاي') +
+          '</div></div>';
+      } else {
+        html = '<div class="st17-welcome">📅 اختار تاريخ امتحانك فوق عشان نبدأ العدّ التنازلي.</div>';
+      }
+      q(root, '[data-count]').innerHTML = html;
+      var done = cfg.checks.filter(Boolean).length, pct = Math.round(done / EXAM_CHECKS.length * 100);
+      q(root, '[data-pct]').innerHTML = '<b>🏁 جاهزيتك: ' + done + ' من ' + EXAM_CHECKS.length + ' (' + pct + '٪)</b>' +
+        '<div class="st17-progress" style="margin-top:8px"><i style="width:' + pct + '%"></i></div>' +
+        (pct === 100 ? '<div class="st17-ok" style="margin-top:10px">🏆 جاهز ١٠٠٪! ادخل الامتحان وانت واثق يا بطل.</div>' : '');
+    }
+    dateIn.addEventListener('change', function () { cfg.date = dateIn.value; save('exam', cfg); render(); });
+    qa(root, '[data-check]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        cfg.checks[+cb.dataset.check] = cb.checked; save('exam', cfg); render();
+      });
+    });
+    q(root, '[data-act="copy"]').addEventListener('click', function () {
+      var diff = cfg.date ? daysBetween(dateStr(), cfg.date) : null;
+      var done = cfg.checks.filter(Boolean).length;
+      var txt = '🎯 ملخص جاهزيتي للامتحان (MR. Z KEY)\n📅 تاريخ الامتحان: ' + (cfg.date || 'لسه ما حددتوش') +
+        (diff !== null && diff >= 0 ? '\n⏳ باقي: ' + diff + ' يوم' : '') +
+        '\n✅ الجاهزية: ' + done + '/' + EXAM_CHECKS.length + ' (' + Math.round(done / EXAM_CHECKS.length * 100) + '٪)\n' +
+        EXAM_CHECKS.map(function (c, i) { return (cfg.checks[i] ? '☑ ' : '☐ ') + c; }).join('\n');
+      copyText(txt, '📋 ملخص الجاهزية اتنسخ!');
+    });
+    render();
+  }
+
+  /* ---------- محرك أسئلة اختيار من متعدد (للأدوات ١٥ و١٦ و١٧) ---------- */
+  function runQuiz(root, bestKey, makeQuestions) {
+    var best = load(bestKey, { score: 0, total: 0 });
+    var questions = [], idx = 0, score = 0, answered = false;
+    root.innerHTML = '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + ' / ' + questions.length + '</b>⭐ نتيجتك في الجولة</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best.score + (best.total ? ' / ' + best.total : '') + '</b>أفضل نتيجة محفوظة</div></div>';
+    }
+    function start() { questions = makeQuestions(); idx = 0; score = 0; paintStats(); show(); }
+    function show() {
+      answered = false;
+      if (idx >= questions.length) {
+        if (score > best.score || (score === best.score && questions.length > best.total)) {
+          best = { score: score, total: questions.length }; save(bestKey, best);
+        }
+        paintStats();
+        var pct = Math.round(score / questions.length * 100);
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! نتيجتك ' + score + ' من ' + questions.length + ' (' + pct + '٪)</b>' +
+          '<p class="st17-p" style="margin-top:8px">' + (pct >= 90 ? 'مستوى امتحان يا وحش!' : pct >= 70 ? 'قريب جدًا من الإتقان، جولة كمان وتقفّلها.' : pct >= 50 ? 'أساس كويس، راجع الشروحات والعب تاني.' : 'كل بطل بيبدأ من هنا، راجع الشرح وجرّب تاني.') + '</p>' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' صح لحد دلوقتي</span></div>' +
+        (cur.visual || '') +
+        '<p style="font-size:18px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) score++;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 إجابة صح! ' : '❌ مش دي، الصح مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    start();
+  }
+  function mcq(qText, options, correct, explain, visual) {
+    var order = shuffle(options.map(function (o, i) { return { o: o, ok: i === correct }; }));
+    return { q: qText, options: order.map(function (x) { return x.o; }),
+      correct: order.map(function (x) { return x.ok; }).indexOf(true), explain: explain, visual: visual || '' };
+  }
+
+  /* ================= 15) مدرب القياس والأرقام المعنوية ================= */
+  var SIG_BANK = [
+    ['كم عدد الأرقام المعنوية في القياس 0.00450 m؟', ['٣ أرقام', '٥ أرقام', '٦ أرقام', 'رقمان'], 0, 'الأصفار قبل أول رقم غير صفري لا تُحسب، والصفر الأخير بعد الفاصلة يُحسب: ٤، ٥، ٠ = ٣ أرقام معنوية.'],
+    ['كم عدد الأرقام المعنوية في 1200 بدون فاصلة عشرية؟', ['رقمان', '٤ أرقام', '٣ أرقام', 'رقم واحد'], 0, 'الأصفار الأخيرة في عدد صحيح بلا فاصلة عشرية لا تُحسب عادة: ١، ٢ فقط = رقمان معنويان.'],
+    ['كم عدد الأرقام المعنوية في 1200. m؟', ['٤ أرقام', 'رقمان', '٣ أرقام', '٥ أرقام'], 0, 'وجود الفاصلة العشرية بعد الأصفار يجعلها معنوية: ١، ٢، ٠، ٠ = ٤ أرقام.'],
+    ['قرّب 3.456 إلى رقمين معنويين:', ['3.5', '3.4', '3.46', '3.0'], 0, 'نحتفظ بـ ٣ و٤، والرقم التالي ٥ فيرفع ٤ إلى ٥: النتيجة 3.5.'],
+    ['قرّب 2.449 إلى رقمين معنويين:', ['2.4', '2.5', '2.45', '2.0'], 0, 'الرقم بعد المنزلة المطلوبة هو ٤ (أقل من ٥) فيبقى الرقم كما هو: 2.4.'],
+    ['قرّب 9.97 إلى رقمين معنويين:', ['10', '9.9', '10.0', '9.0'], 0, 'الرقم التالي ٧ يرفع ٩ إلى ١٠، فتصبح النتيجة 10 برقمين معنويين.'],
+    ['الصيغة العلمية للعدد 45000 هي:', ['4.5 × 10^4', '45 × 10^3', '4.5 × 10^5', '0.45 × 10^5'], 0, 'نحرّك الفاصلة ٤ منازل لليسار: 4.5 × 10^4.'],
+    ['الصيغة العلمية للعدد 0.00032 هي:', ['3.2 × 10^-4', '3.2 × 10^-3', '32 × 10^-5', '3.2 × 10^4'], 0, 'نحرّك الفاصلة ٤ منازل لليمين، فالأس سالب: 3.2 × 10^-4.'],
+    ['قيمة 6.02 × 10^23 تُقرأ تقريبًا:', ['602 × 10^21', '6.02 × 10^24', '60.2 × 10^23', '0.602 × 10^22'], 0, 'نحرّك الفاصلة منزلتين يمينًا فينقص الأس منزلتين: 602 × 10^21.'],
+    ['بادئة «كيلو» (k) تعني الضرب في:', ['10^3', '10^2', '10^6', '10^-3'], 0, 'كيلو = ألف = 10^3، مثل 1 km = 1000 m.'],
+    ['بادئة «ملي» (m) تعني الضرب في:', ['10^-3', '10^-2', '10^-6', '10^3'], 0, 'ملي = جزء من ألف = 10^-3، مثل 1 mA = 0.001 A.'],
+    ['بادئة «ميكرو» (μ) تعني الضرب في:', ['10^-6', '10^-3', '10^-9', '10^6'], 0, 'ميكرو = 10^-6، مثل 1 μm = 10^-6 m.'],
+    ['بادئة «نانو» (n) تعني الضرب في:', ['10^-9', '10^-6', '10^-12', '10^9'], 0, 'نانو = 10^-9، وهو مقياس الذرات تقريبًا.'],
+    ['بادئة «ميجا» (M) تعني الضرب في:', ['10^6', '10^3', '10^9', '10^-6'], 0, 'ميجا = مليون = 10^6، مثل 1 MW.'],
+    ['بادئة «سنتي» (c) تعني الضرب في:', ['10^-2', '10^-1', '10^-3', '10^2'], 0, 'سنتي = جزء من مائة = 10^-2، مثل 1 cm = 0.01 m.'],
+    ['حاصل ضرب 2.0 × 3.00 بالأرقام المعنوية الصحيحة:', ['6.0', '6.00', '6', '6.000'], 0, 'في الضرب نحتفظ بعدد أرقام العامل الأقل: 2.0 برقمين، فالنتيجة 6.0.'],
+    ['ناتج جمع 12.11 + 3.2 بالأرقام المعنوية الصحيحة:', ['15.3', '15.31', '15', '15.310'], 0, 'في الجمع نحتفظ بأقل عدد منازل عشرية: 3.2 بمنزلة واحدة، فالنتيجة 15.3.'],
+    ['أي قياس له ٤ أرقام معنوية؟', ['0.07010', '7010', '0.0701', '70.10'], 0, 'في 0.07010 الأرقام المعنوية: ٧، ٠، ١، ٠ = ٤ أرقام (الصفر الأخير بعد الفاصلة يُحسب).'],
+    ['كم عدد الأرقام المعنوية في 100.0؟', ['٤ أرقام', 'رقم واحد', '٣ أرقام', '٥ أرقام'], 0, 'الأصفار بين أرقام معنوية وبعد الفاصلة كلها معنوية: ١، ٠، ٠، ٠ = ٤.'],
+    ['مسطرة أصغر تدريج فيها 1 mm، فدقة قياسها:', ['0.1 cm', '1 cm', '0.01 mm', '10 mm'], 0, 'دقة الأداة تساوي أصغر تدريج فيها: 1 mm = 0.1 cm.']
+  ];
+  function toolSigFigs(root) {
+    var wrap = document.createElement('div');
+    root.innerHTML = head('📏', 'مدرب القياس والأرقام المعنوية', 'جولة من ١٠ أسئلة: عدّ الأرقام المعنوية، التقريب، الصيغة العلمية، وبادئات SI. رد فوري وشرح بعد كل سؤال.');
+    root.appendChild(wrap);
+    runQuiz(wrap, 'sig-best', function () {
+      return shuffle(SIG_BANK).slice(0, 10).map(function (item) { return mcq(item[0], item[1], item[2], item[3]); });
+    });
+  }
+
+  /* ================= 16) مدرب رموز الدوائر ================= */
+  function symSvg(inner) {
+    return '<div class="st17-svgbox" style="margin-top:12px"><svg viewBox="0 0 120 60" width="220" role="img" aria-label="رمز دائرة كهربية">' +
+      '<g fill="none" stroke="#0e7c86" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + inner + '</g></svg></div>';
+  }
+  var SYMBOLS = [
+    ['خلية كهربية', 'مصدر جهد واحد (بطارية صغيرة) يحوّل الطاقة الكيميائية إلى كهربية', 'الخط الطويل هو القطب الموجب والقصير السميك هو السالب.', '<line x1="5" y1="30" x2="52" y2="30"/><line x1="68" y1="30" x2="115" y2="30"/><line x1="52" y1="12" x2="52" y2="48"/><line x1="68" y1="20" x2="68" y2="40" stroke-width="7"/>'],
+    ['بطارية', 'مجموعة خلايا متصلة على التوالي لتعطي جهدًا أكبر', 'كل زوج (طويل+قصير) يمثل خلية واحدة.', '<line x1="5" y1="30" x2="34" y2="30"/><line x1="86" y1="30" x2="115" y2="30"/><line x1="34" y1="14" x2="34" y2="46"/><line x1="46" y1="21" x2="46" y2="39" stroke-width="6"/><line x1="60" y1="30" x2="74" y2="30"/><line x1="74" y1="14" x2="74" y2="46"/><line x1="86" y1="21" x2="86" y2="39" stroke-width="6"/>'],
+    ['مقاومة ثابتة', 'تحدّ من شدة التيار وتحوّل الطاقة الكهربية إلى حرارة', 'رمزها خط متعرج (زجزاج)، وقيمتها ثابتة لا تتغير.', '<line x1="5" y1="30" x2="30" y2="30"/><polyline points="30,30 38,16 48,44 58,16 68,44 78,16 86,30"/><line x1="86" y1="30" x2="115" y2="30"/>'],
+    ['مقاومة متغيرة (ريوستات)', 'تغيّر قيمة المقاومة يدويًا للتحكم في التيار', 'السهم المائل فوق الزجزاج يعني أن القيمة قابلة للتغيير.', '<line x1="5" y1="30" x2="30" y2="30"/><polyline points="30,30 38,16 48,44 58,16 68,44 78,16 86,30"/><line x1="86" y1="30" x2="115" y2="30"/><line x1="34" y1="50" x2="84" y2="10"/><polyline points="74,10 84,10 84,20"/>'],
+    ['أميتر', 'يقيس شدة التيار ويوصّل على التوالي في الدائرة', 'مقاومته صغيرة جدًا، وتوصيله على التوازي يسبب قصرًا خطيرًا.', '<line x1="5" y1="30" x2="40" y2="30"/><line x1="80" y1="30" x2="115" y2="30"/><circle cx="60" cy="30" r="20" fill="#fff8e6"/><text x="60" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0a5a62" stroke="none">A</text>'],
+    ['فولتميتر', 'يقيس فرق الجهد ويوصّل على التوازي مع العنصر', 'مقاومته كبيرة جدًا حتى لا يسحب تيارًا يذكر.', '<line x1="5" y1="30" x2="40" y2="30"/><line x1="80" y1="30" x2="115" y2="30"/><circle cx="60" cy="30" r="20" fill="#fff8e6"/><text x="60" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0a5a62" stroke="none">V</text>'],
+    ['مفتاح كهربي', 'يفتح الدائرة ويغلقها للتحكم في مرور التيار', 'الرمز المرسوم مفتوح: لا يمر تيار حتى يُغلق.', '<line x1="5" y1="30" x2="38" y2="30"/><line x1="82" y1="30" x2="115" y2="30"/><circle cx="42" cy="30" r="4" fill="#0e7c86"/><circle cx="78" cy="30" r="4" fill="#0e7c86"/><line x1="42" y1="30" x2="76" y2="12"/>'],
+    ['مصباح', 'يحوّل الطاقة الكهربية إلى ضوء وحرارة', 'الدائرة بداخلها علامة ×، وليست حرفًا.', '<line x1="5" y1="30" x2="40" y2="30"/><line x1="80" y1="30" x2="115" y2="30"/><circle cx="60" cy="30" r="20" fill="#fff8e6"/><line x1="46" y1="16" x2="74" y2="44"/><line x1="74" y1="16" x2="46" y2="44"/>'],
+    ['مكثف', 'يخزّن الشحنة والطاقة الكهربية بين لوحين متوازيين', 'اللوحان لا يلمسان بعضهما: لا يمر تيار مستمر ثابت بعد الشحن.', '<line x1="5" y1="30" x2="50" y2="30"/><line x1="70" y1="30" x2="115" y2="30"/><line x1="50" y1="12" x2="50" y2="48"/><line x1="70" y1="12" x2="70" y2="48"/>'],
+    ['ملف حثي', 'يخزّن الطاقة في مجال مغناطيسي ويقاوم تغيّر التيار', 'رمزها أنصاف دوائر متتالية تمثل لفات الملف.', '<line x1="5" y1="30" x2="28" y2="30"/><path d="M28,30 a8,8 0 0 1 16,0 a8,8 0 0 1 16,0 a8,8 0 0 1 16,0 a8,8 0 0 1 16,0"/><line x1="92" y1="30" x2="115" y2="30"/>'],
+    ['دايود', 'يسمح بمرور التيار في اتجاه واحد فقط', 'اتجاه التيار المسموح هو اتجاه رأس المثلث نحو الخط.', '<line x1="5" y1="30" x2="44" y2="30"/><line x1="76" y1="30" x2="115" y2="30"/><polygon points="44,16 44,44 70,30" fill="#e6f5f6"/><line x1="70" y1="16" x2="70" y2="44"/>'],
+    ['دايود باعث للضوء LED', 'يضيء عند مرور التيار في الاتجاه الأمامي', 'السهمان الصغيران الخارجان يعنيان انبعاث ضوء.', '<line x1="5" y1="30" x2="40" y2="30"/><line x1="72" y1="30" x2="115" y2="30"/><polygon points="40,18 40,42 64,30" fill="#fff8e6"/><line x1="64" y1="18" x2="64" y2="42"/><line x1="58" y1="16" x2="70" y2="4"/><polyline points="62,4 70,4 70,12"/><line x1="70" y1="20" x2="82" y2="8"/><polyline points="74,8 82,8 82,16"/>'],
+    ['فيوز (مصهر)', 'يحمي الدائرة بأن ينصهر ويقطع التيار عند زيادته عن حد آمن', 'يوصّل على التوالي دائمًا، ويُستبدل بعد انصهاره.', '<line x1="5" y1="30" x2="34" y2="30"/><line x1="86" y1="30" x2="115" y2="30"/><rect x="34" y="20" width="52" height="20" rx="4" fill="#fff8e6"/><line x1="40" y1="30" x2="80" y2="30"/>'],
+    ['أرضي', 'نقطة مرجعية جهدها صفر وتوصيل آمن لتسريب الشحنات', 'ثلاثة خطوط أفقية متناقصة الطول.', '<line x1="60" y1="4" x2="60" y2="34"/><line x1="38" y1="34" x2="82" y2="34"/><line x1="46" y1="42" x2="74" y2="42"/><line x1="53" y1="50" x2="67" y2="50"/>'],
+    ['مصدر تيار متردد', 'يولّد جهدًا يتغير اتجاهه وقيمته دوريًا (مثل كهرباء المنزل)', 'الموجة الجيبية داخل الدائرة هي علامته المميزة.', '<line x1="5" y1="30" x2="40" y2="30"/><line x1="80" y1="30" x2="115" y2="30"/><circle cx="60" cy="30" r="20" fill="#fff8e6"/><path d="M46,30 q7,-14 14,0 q7,14 14,0"/>'],
+    ['موتور كهربي', 'يحوّل الطاقة الكهربية إلى طاقة حركة دورانية', 'حرف M داخل الدائرة اختصار Motor.', '<line x1="5" y1="30" x2="40" y2="30"/><line x1="80" y1="30" x2="115" y2="30"/><circle cx="60" cy="30" r="20" fill="#fff8e6"/><text x="60" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0a5a62" stroke="none">M</text>'],
+    ['جلفانومتر', 'يكشف التيارات الصغيرة جدًا ويقيسها، وهو أساس الأميتر والفولتميتر', 'حرف G داخل الدائرة، وحساسيته عالية جدًا.', '<line x1="5" y1="30" x2="40" y2="30"/><line x1="80" y1="30" x2="115" y2="30"/><circle cx="60" cy="30" r="20" fill="#fff8e6"/><text x="60" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0a5a62" stroke="none">G</text>'],
+    ['نقطة توصيل', 'تعني أن السلكين المتقاطعين متصلان كهربيًا عند هذه النقطة', 'بدون النقطة السوداء يعني التقاطع مجرد عبور بلا توصيل.', '<line x1="5" y1="30" x2="115" y2="30"/><line x1="60" y1="4" x2="60" y2="56"/><circle cx="60" cy="30" r="6" fill="#0e7c86"/>']
+  ];
+  function toolSymbols(root) {
+    var wrap = document.createElement('div');
+    root.innerHTML = head('🔌', 'مدرب رموز الدوائر', '١٨ رمزًا مرسومًا قدامك. في كل سؤال هنسألك عن اسم الرمز أو وظيفته، مع شرح وأشهر فخ فيه. جولة من ١٠ أسئلة.');
+    root.appendChild(wrap);
+    runQuiz(wrap, 'symbols-best', function () {
+      return shuffle(SYMBOLS.map(function (_, i) { return i; })).slice(0, 10).map(function (si, qi) {
+        var s = SYMBOLS[si];
+        var others = shuffle(SYMBOLS.filter(function (_, i) { return i !== si; })).slice(0, 3);
+        if (qi % 2 === 0) {
+          return mcq('ما اسم هذا الرمز في الدوائر الكهربية؟',
+            [s[0]].concat(others.map(function (o) { return o[0]; })), 0,
+            'الرمز ده هو «' + s[0] + '»: ' + s[1] + '. 🪤 خد بالك: ' + s[2], symSvg(s[3]));
+        }
+        return mcq('ما وظيفة الرمز «' + s[0] + '» المرسوم قدامك؟',
+          [s[1]].concat(others.map(function (o) { return o[1]; })), 0,
+          'وظيفته: ' + s[1] + '. 🪤 خد بالك: ' + s[2], symSvg(s[3]));
+      });
+    });
+  }
+
+  /* ================= 17) مدرب قراءة الرسم البياني ================= */
+  var GRAPH_SCEN = [
+    ['علاقة الجهد V (فولت) بالتيار I (أمبير) لمقاومة', 'I (A)', 'V (V)', [0, 0], [4, 12], 'ما قيمة المقاومة R من ميل الخط؟', ['3 Ω', '0.33 Ω', '12 Ω', '48 Ω'], 0, 'الميل = ΔV/ΔI = 12/4 = 3، وميل خط V-I هو المقاومة R = 3 Ω.'],
+    ['تيار ثابت I (أمبير) مع الزمن t (ثانية)', 't (s)', 'I (A)', [0, 2], [5, 2], 'ما الشحنة الكلية المارة (مساحة ما تحت الخط)؟', ['10 C', '2 C', '7 C', '2.5 C'], 0, 'المساحة مستطيل: 2 × 5 = 10، ومساحة I-t هي الشحنة Q = 10 C.'],
+    ['إزاحة جسم x (متر) مع الزمن t (ثانية)', 't (s)', 'x (m)', [0, 0], [5, 20], 'ما سرعة الجسم من ميل الخط؟', ['4 m/s', '0.25 m/s', '20 m/s', '100 m/s'], 0, 'الميل = Δx/Δt = 20/5 = 4، وميل خط x-t هو السرعة = 4 m/s.'],
+    ['سرعة جسم v (م/ث) مع الزمن t (ثانية) من السكون', 't (s)', 'v (m/s)', [0, 0], [4, 8], 'ما الإزاحة (مساحة المثلث تحت الخط)؟', ['16 m', '32 m', '8 m', '2 m'], 0, 'المساحة مثلث: ½ × 4 × 8 = 16، ومساحة v-t هي الإزاحة = 16 m.'],
+    ['قوة F (نيوتن) تؤثر على جسم مع الإزاحة x (متر)', 'x (m)', 'F (N)', [0, 0], [6, 10], 'ما الشغل المبذول (مساحة المثلث)؟', ['30 J', '60 J', '16 J', '1.67 J'], 0, 'المساحة: ½ × 6 × 10 = 30، ومساحة F-x هي الشغل = 30 J.'],
+    ['جهد طرفي بطارية V (فولت) مع التيار المسحوب I (أمبير)', 'I (A)', 'V (V)', [0, 12], [3, 6], 'ما القوة الدافعة الكهربية للبطارية (التقاطع مع محور V)؟', ['12 V', '6 V', '2 V', '18 V'], 0, 'عند I = 0 يكون الجهد الطرفي مساويًا للقوة الدافعة: التقاطع مع محور V عند 12 V.'],
+    ['تيار I (أمبير) مع الجهد V (فولت) لموصل', 'V (V)', 'I (A)', [0, 0], [10, 2], 'ما مقاومة الموصل؟ (انتبه: الميل هنا مقلوب المقاومة)', ['5 Ω', '0.2 Ω', '2 Ω', '20 Ω'], 0, 'الميل = ΔI/ΔV = 2/10 = 0.2 = 1/R، إذن R = 5 Ω. ده أشهر فخ: ترتيب المحاور!'],
+    ['قوة شد زنبرك F (نيوتن) مع استطالته x (سنتيمتر)', 'x (cm)', 'F (N)', [0, 0], [4, 20], 'ما ثابت الزنبرك k من الميل؟', ['5 N/cm', '0.2 N/cm', '20 N/cm', '80 N/cm'], 0, 'الميل = ΔF/Δx = 20/4 = 5، وميل خط F-x هو ثابت الزنبرك k = 5 N/cm.'],
+    ['طاقة حركة الإلكترونات المنبعثة K مع تردد الضوء f (بوحدات الرسم)', 'f', 'K', [4, 0], [8, 8], 'التقاطع مع محور التردد عند f = 4 يعني إيه؟', ['التردد الحدي (العتبة) للانبعاث', 'أقصى تردد للضوء', 'طاقة الفوتون', 'دالة الشغل مباشرة'], 0, 'عند هذا التردد تبدأ الإلكترونات في الانبعاث بطاقة حركة صفر: ده التردد الحدي f₀.'],
+    ['شحنة مكثف Q (ميكروكولوم) مع الجهد V (فولت)', 'V (V)', 'Q (μC)', [0, 0], [5, 10], 'ما سعة المكثف C من ميل الخط؟', ['2 μF', '0.5 μF', '10 μF', '50 μF'], 0, 'الميل = ΔQ/ΔV = 10/5 = 2، وميل خط Q-V هو السعة C = 2 μF.'],
+    ['قوة ثابتة F (نيوتن) تؤثر على جسم مع الزمن t (ثانية)', 't (s)', 'F (N)', [0, 4], [3, 4], 'ما دفع القوة (مساحة المستطيل)؟', ['12 N·s', '4 N·s', '7 N·s', '1.33 N·s'], 0, 'المساحة: 4 × 3 = 12، ومساحة F-t هي الدفع = 12 N·s.'],
+    ['حرارة مادة T (°م) تُسخّن مع الزمن t (دقيقة)', 't (min)', 'T (°C)', [0, 20], [5, 70], 'ما معدل ارتفاع الحرارة من ميل الخط؟', ['10 °C/min', '14 °C/min', '50 °C/min', '0.1 °C/min'], 0, 'الميل = ΔT/Δt = (70−20)/5 = 10 °C/min. خد بالك: بنطرح الحرارة الابتدائية!']
+  ];
+  function graphSvg(sc) {
+    var W = 340, H = 240, L = 48, B = 38, T = 18, R = 18;
+    var pw = W - L - R, ph = H - T - B;
+    var xMax = Math.max(sc[3][0], sc[4][0]) * 1.2 || 1;
+    var yMax = Math.max(sc[3][1], sc[4][1]) * 1.2 || 1;
+    function px(v) { return L + v / xMax * pw; }
+    function py(v) { return T + ph - v / yMax * ph; }
+    return '<div class="st17-svgbox" style="margin-top:12px"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="رسم بياني">' +
+      '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (T + ph) + '" stroke="#14323a" stroke-width="2"/>' +
+      '<line x1="' + L + '" y1="' + (T + ph) + '" x2="' + (L + pw) + '" y2="' + (T + ph) + '" stroke="#14323a" stroke-width="2"/>' +
+      '<line x1="' + px(sc[3][0]) + '" y1="' + py(sc[3][1]) + '" x2="' + px(sc[4][0]) + '" y2="' + py(sc[4][1]) + '" stroke="#0e7c86" stroke-width="3.5" stroke-linecap="round"/>' +
+      [sc[3], sc[4]].map(function (p) {
+        return '<circle cx="' + px(p[0]) + '" cy="' + py(p[1]) + '" r="6" fill="#c99612" stroke="#fff" stroke-width="2"/>' +
+          '<text x="' + (px(p[0]) + 9) + '" y="' + (py(p[1]) - 8) + '" font-size="13" font-weight="bold" fill="#7a5a05">(' + p[0] + ' , ' + p[1] + ')</text>';
+      }).join('') +
+      '<text x="' + (L + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="14" font-weight="bold" fill="#0a5a62">' + esc(sc[1]) + '</text>' +
+      '<text x="15" y="' + (T + ph / 2) + '" text-anchor="middle" font-size="14" font-weight="bold" fill="#0a5a62" transform="rotate(-90 15 ' + (T + ph / 2) + ')">' + esc(sc[2]) + '</text>' +
+      '</svg><div style="font-weight:700;color:#0a5a62">📊 ' + esc(sc[0]) + '</div></div>';
+  }
+  function toolGraphRead(root) {
+    var wrap = document.createElement('div');
+    root.innerHTML = head('📉', 'مدرب قراءة الرسم البياني', 'ميل، مساحة، ولا تقاطع؟ اقرأ الرسم والنقطتين المظللتين واختار الإجابة، وهنشرح لك الحساب خطوة خطوة. جولة من ١٠ أسئلة.');
+    root.appendChild(wrap);
+    runQuiz(wrap, 'graphread-best', function () {
+      return shuffle(GRAPH_SCEN).slice(0, 10).map(function (sc) {
+        return mcq(sc[5], sc[6], sc[7], sc[8], graphSvg(sc));
+      });
+    });
+  }
+
+  /* ================= سجل الأدوات والتهيئة ================= */
+  var TOOLS = [
+    { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
+    { icon: '🃏', name: 'بطاقات القوانين', render: toolFlash },
+    { icon: '🧮', name: 'حاسبة فيزياء سريعة', render: toolCalc },
+    { icon: '📓', name: 'دفتر أخطائي', render: toolMistakes },
+    { icon: '⏳', name: 'مؤقّت تركيز', render: toolTimer },
+    { icon: '🗺️', name: 'خريطة إتقاني', render: toolMastery },
+    { icon: '🔄', name: 'محوّل وحدات', render: toolUnits },
+    { icon: '🧩', name: 'منظم حل المسألة', render: toolOrganizer },
+    { icon: '🔥', name: 'سلسلة الالتزام', render: toolStreak },
+    { icon: '📈', name: 'راسم العلاقات', render: toolGrapher },
+    { icon: '📌', name: 'جدول الثوابت', render: toolConstants },
+    { icon: '🧭', name: 'بوصلة اختيار القانون', render: toolCompass },
+    { icon: '⚡', name: 'تدريب التعويض السريع', render: toolTrain },
+    { icon: '🎯', name: 'عدّاد الامتحان', render: toolExam },
+    { icon: '📏', name: 'مدرب القياس والأرقام المعنوية', render: toolSigFigs },
+    { icon: '🔌', name: 'مدرب رموز الدوائر', render: toolSymbols },
+    { icon: '📉', name: 'مدرب قراءة الرسم البياني', render: toolGraphRead }
+  ];
+
+  function init() {
+    if (document.getElementById('studyTools17')) return;
+    if (!document.getElementById('st17-style')) {
+      var style = document.createElement('style');
+      style.id = 'st17-style';
+      style.textContent = CSS;
+      document.head.appendChild(style);
+    }
+    var section = document.querySelector('section#tools');
+    if (!section) {
+      section = document.createElement('section');
+      section.id = 'tools';
+      document.body.appendChild(section);
+    }
+    var wrap = document.createElement('div');
+    wrap.id = 'studyTools17';
+    wrap.className = 'st17-wrap';
+    wrap.setAttribute('dir', 'rtl');
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ17</h2>' +
+      '<p class="st17-sub">١٧ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+      '<div class="st17-grid" role="list"></div>' +
+      '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
+    section.appendChild(wrap);
+
+    toastEl = document.createElement('div');
+    toastEl.className = 'st17-toast';
+    toastEl.setAttribute('dir', 'rtl');
+    toastEl.setAttribute('role', 'status');
+    document.body.appendChild(toastEl);
+
+    var grid = q(wrap, '.st17-grid'), view = q(wrap, '[data-view]');
+    var buttons = TOOLS.map(function (tool, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'st17-tool-btn';
+      b.setAttribute('role', 'listitem');
+      b.innerHTML = '<span class="st17-medal" aria-hidden="true">' + tool.icon + '</span><span>' + esc(tool.name) + '</span>';
+      b.addEventListener('click', function () {
+        buttons.forEach(function (x) { x.classList.remove('st17-active'); });
+        b.classList.add('st17-active');
+        runCleanups();
+        view.innerHTML = '';
+        try { tool.render(view); }
+        catch (e) { view.innerHTML = '<div class="st17-error">⚠️ حصلت مشكلة في فتح الأداة دي، جرّب أداة تانية أو حدّث الصفحة.</div>'; }
+        view.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      grid.appendChild(b);
+      return b;
+    });
+
+    var drawerBody = document.querySelector('.drawer-body');
+    if (drawerBody && !drawerBody.querySelector('.st17-drawer-btn')) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'st17-drawer-btn';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ17';
+      item.addEventListener('click', function () {
+        var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
+        if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
+        document.body.classList.remove('drawer-open', 'nav-open', 'menu-open');
+        var navLink = document.querySelector('[data-goto="tools"]');
+        if (navLink) navLink.click();
+        setTimeout(function () { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+      });
+      drawerBody.appendChild(item);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<!-- /MRZ-STUDY-TOOLS-17 -->
+</body>
 </html>
