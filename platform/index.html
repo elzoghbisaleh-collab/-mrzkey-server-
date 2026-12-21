@@ -2861,7 +2861,7 @@ html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
 </style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
 <script>
-/* MR. Z KEY — أدوات المذاكرة الـ17 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+/* MR. Z KEY — أدوات المذاكرة الـ18 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
 (function () {
   'use strict';
 
@@ -4164,6 +4164,144 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     });
   }
 
+
+  /* ================= 18) مدرب إعادة ترتيب القانون ================= */
+  var REARRANGE = [
+    ['2', 'v = f × λ', 'الطول الموجي λ', 'λ = v ÷ f', ['λ = v × f', 'λ = f ÷ v', 'λ = v − f'],
+      'اقسم الطرفين على f: λ = v ÷ f. خد بالك: λ في الطرف اليمين مضروبة في f، فالقسمة هي اللي بتخلّصها لوحدها.'],
+    ['2', 'T = 1 ÷ f', 'التردد f', 'f = 1 ÷ T', ['f = T', 'f = 1 × T', 'f = T ÷ 1'],
+      'التردد مقلوب الزمن الدوري: f = 1 ÷ T. خد بالك: كل ما T يكبر، f يصغر، علاقة عكسية.'],
+    ['2', 'P = F ÷ A', 'المساحة A', 'A = F ÷ P', ['A = P ÷ F', 'A = F × P', 'A = P − F'],
+      'اضرب الطرفين في A يبقى P×A = F، وبعدين اقسم على P: A = F ÷ P. خد بالك: A في المقام، فبنطلّعها بالضرب الأول.'],
+    ['2', 'Q = m × c × ΔT', 'التغيّر في الحرارة ΔT', 'ΔT = Q ÷ (m × c)', ['ΔT = Q × m × c', 'ΔT = (m × c) ÷ Q', 'ΔT = Q ÷ m − c'],
+      'اقسم الطرفين على (m × c) مع بعض: ΔT = Q ÷ (m × c). خد بالك: القوس مهم، القسمة على حاصل الضرب كله.'],
+    ['2', 'P × V = n × R × T', 'درجة الحرارة T', 'T = (P × V) ÷ (n × R)', ['T = (n × R) ÷ (P × V)', 'T = P × V × n × R', 'T = (P × V) ÷ n − R'],
+      'اقسم الطرفين على (n × R): T = (P × V) ÷ (n × R). خد بالك: T الناتجة بالكلفن، ولو عايزها بالسيليزيوس اطرح ٢٧٣ بعدين.'],
+    ['2', 'p = m × v', 'الكتلة m', 'm = p ÷ v', ['m = p × v', 'm = v ÷ p', 'm = p − v'],
+      'اقسم الطرفين على v: m = p ÷ v. خد بالك: p كمية تحرك ووحدتها kg·m/s، فالناتج كتلة بالكيلوجرام.'],
+    ['2', 'KE = ½ × m × v²', 'السرعة v', 'v = √(2 × KE ÷ m)', ['v = 2 × KE ÷ m', 'v = √(KE ÷ (2 × m))', 'v = (2 × KE ÷ m)²'],
+      'اضرب الطرفين في ٢ واقسم على m يبقى v² = 2KE ÷ m، وبعدين خد الجذر التربيعي: v = √(2KE ÷ m). خد بالك: نسيان الجذر أشهر فخ هنا.'],
+    ['2', 'F = m × a', 'العجلة a', 'a = F ÷ m', ['a = F × m', 'a = m ÷ F', 'a = F − m'],
+      'اقسم الطرفين على m: a = F ÷ m. خد بالك: كل ما الكتلة تكبر بنفس القوة، العجلة تقل.'],
+    ['2', 'P = ρ × g × h', 'العمق h', 'h = P ÷ (ρ × g)', ['h = P × ρ × g', 'h = (ρ × g) ÷ P', 'h = P ÷ ρ − g'],
+      'اقسم الطرفين على (ρ × g): h = P ÷ (ρ × g). خد بالك: ده ضغط عمود السائل بس، من غير الضغط الجوي.'],
+    ['2', 'ΔL = α × L₀ × ΔT', 'معامل التمدد الطولي α', 'α = ΔL ÷ (L₀ × ΔT)', ['α = ΔL × L₀ × ΔT', 'α = (L₀ × ΔT) ÷ ΔL', 'α = ΔL ÷ L₀ − ΔT'],
+      'اقسم الطرفين على (L₀ × ΔT): α = ΔL ÷ (L₀ × ΔT). خد بالك: L₀ هو الطول الأصلي قبل التسخين.'],
+    ['3', 'V = I × R', 'المقاومة R', 'R = V ÷ I', ['R = V × I', 'R = I ÷ V', 'R = V − I'],
+      'اقسم الطرفين على I: R = V ÷ I. خد بالك: لو I بالملي أمبير حوّله لأمبير الأول قبل التعويض.'],
+    ['3', 'R = ρ × L ÷ A', 'طول السلك L', 'L = (R × A) ÷ ρ', ['L = (ρ × A) ÷ R', 'L = R ÷ (ρ × A)', 'L = R × ρ × A'],
+      'اضرب الطرفين في A يبقى R×A = ρ×L، وبعدين اقسم على ρ: L = (R × A) ÷ ρ. خد بالك: A مساحة مقطع بالمتر المربع.'],
+    ['3', 'P = V² ÷ R', 'المقاومة R', 'R = V² ÷ P', ['R = P ÷ V²', 'R = V ÷ P', 'R = √(V ÷ P)'],
+      'اضرب الطرفين في R يبقى P×R = V²، وبعدين اقسم على P: R = V² ÷ P. خد بالك: V متربعة، ما تنساش التربيع.'],
+    ['3', 'B = μ₀ × I ÷ (2π × r)', 'المسافة r', 'r = μ₀ × I ÷ (2π × B)', ['r = 2π × B ÷ (μ₀ × I)', 'r = μ₀ × I × 2π × B', 'r = B ÷ (μ₀ × I)'],
+      'اضرب الطرفين في r واقسم على B: r = μ₀×I ÷ (2π×B). خد بالك: r في المقام أصلًا، فبنطلّعها بالضرب الأول.'],
+    ['3', 'F = B × I × L', 'شدة التيار I', 'I = F ÷ (B × L)', ['I = F × B × L', 'I = (B × L) ÷ F', 'I = F ÷ B − L'],
+      'اقسم الطرفين على (B × L) مع بعض: I = F ÷ (B × L). خد بالك: الصورة دي عند التعامد (θ = ٩٠°)، وعمومًا فيها sinθ.'],
+    ['3', 'ε = N × ΔΦ ÷ Δt', 'التغيّر في الفيض ΔΦ', 'ΔΦ = ε × Δt ÷ N', ['ΔΦ = ε ÷ (N × Δt)', 'ΔΦ = N × ε × Δt', 'ΔΦ = ε × N ÷ Δt'],
+      'اضرب الطرفين في Δt واقسم على N: ΔΦ = ε×Δt ÷ N. خد بالك: N عدد اللفات بيقلل نصيب اللفة الواحدة من الفيض.'],
+    ['3', 'E = h × f', 'التردد f', 'f = E ÷ h', ['f = E × h', 'f = h ÷ E', 'f = E − h'],
+      'اقسم الطرفين على h: f = E ÷ h. خد بالك: E لازم بالجول، لو بالإلكترون فولت حوّلها الأول.'],
+    ['3', 'λ = h ÷ (m × v)', 'السرعة v', 'v = h ÷ (m × λ)', ['v = h × m × λ', 'v = (m × λ) ÷ h', 'v = h ÷ m − λ'],
+      'اضرب الطرفين في v واقسم على λ: v = h ÷ (m × λ). خد بالك: دي موجة دي برولي، وλ صغيرة جدًا للأجسام الكبيرة.'],
+    ['3', 'Vs ÷ Vp = Ns ÷ Np', 'عدد لفات الثانوي Ns', 'Ns = Np × Vs ÷ Vp', ['Ns = Np × Vp ÷ Vs', 'Ns = Vs ÷ (Np × Vp)', 'Ns = Np ÷ Vs × Vp'],
+      'اضرب الطرفين في Np: Ns = Np × Vs ÷ Vp. خد بالك: محول رافع يعني Ns أكبر من Np وVs أكبر من Vp.'],
+    ['3', 'τ = N × B × I × A × sinθ', 'شدة التيار I', 'I = τ ÷ (N × B × A × sinθ)', ['I = τ × N × B × A × sinθ', 'I = (N × B × A × sinθ) ÷ τ', 'I = τ ÷ N − B × A'],
+      'اقسم الطرفين على (N × B × A × sinθ) كلها: I = τ ÷ (N×B×A×sinθ). خد بالك: θ هنا زاوية العمودي على الملف مع المجال.']
+  ];
+  function toolRearrange(root) {
+    var filter = 'all', questions = [], idx = 0, score = 0, streak = 0, bestStreak = 0, answered = false, correctCount = 0;
+    root.innerHTML = head('🔀', 'مدرب إعادة ترتيب القانون',
+      'القانون قدامك والمطلوب محدد: اختار الصورة الصح اللي المطلوب فيها لوحده في طرف. ٢٠ قانون (١٠ لـ٢ث + ١٠ لـ٣ث)، جولة ١٠ أسئلة، وشرح خطوة إعادة الترتيب بعد كل سؤال.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٠)</button></div>' +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function best() { return load('rearrange-best', { score: 0 }); }
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك في الجولة</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح ورا بعض</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best().score + '</b>أفضل نتيجة محفوظة</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' +
+        (questions.length ? Math.round(idx / questions.length * 100) : 0) + '%"></i></div>';
+    }
+    function start() {
+      var bank = REARRANGE.filter(function (r) { return filter === 'all' || r[0] === filter; });
+      questions = shuffle(bank).slice(0, 10).map(function (r) {
+        return mcq('من القانون ' + r[1] + ' — طلّع ' + r[2] + ' لوحده في طرف:',
+          [r[3]].concat(r[4]), 0, r[5]);
+      });
+      idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+      paintStats(); show();
+    }
+    function show() {
+      answered = false; paintStats();
+      if (idx >= questions.length) {
+        var isRecord = score > best().score;
+        if (isRecord) save('rearrange-best', { score: score });
+        paintStats();
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : correctCount >= 5 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! ' + score + ' نقطة — صح ' + correctCount + ' من ' + questions.length +
+          ' — أطول سلسلة 🔥 ' + bestStreak + '</b>' +
+          (isRecord ? '<p class="st17-p" style="margin-top:8px">🎊 رقم قياسي جديد! اتحفظ على جهازك.</p>' : '') +
+          '<p class="st17-p" style="margin-top:8px">قاعدة ذهبية: اللي مضروب اقسم عليه، واللي في المقام اضرب فيه الأول، والمتربع خد جذره.</p>' +
+          '<div class="st17-row" style="justify-content:center">' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button>' +
+          '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ ملخصي</button></div></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        q(root, '[data-act="copy"]').addEventListener('click', function () {
+          copyText('🔀 مدرب إعادة ترتيب القانون — MR. Z KEY\nالنقاط: ' + score +
+            '\nصح: ' + correctCount + ' من ' + questions.length +
+            '\nأطول سلسلة: ' + bestStreak + '\nأفضل نتيجة: ' + best().score,
+            '✅ اتنسخ ملخصك! الصقه في أي مكان.');
+        });
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' نقطة</span></div>' +
+        '<p style="font-size:18px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) { score += 10; streak++; correctCount++; if (streak > bestStreak) bestStreak = streak; }
+          else streak = 0;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 صح! +١٠ نقاط. ' : '❌ مش دي، الصح مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        qa(root, '[data-f]').forEach(function (x) { x.classList.toggle('st17-on', x.dataset.f === filter); });
+        start();
+      });
+    });
+    q(root, '[data-f="all"]').classList.add('st17-on');
+    start();
+  }
+
   /* ================= سجل الأدوات والتهيئة ================= */
   var TOOLS = [
     { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
@@ -4182,7 +4320,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     { icon: '🎯', name: 'عدّاد الامتحان', render: toolExam },
     { icon: '📏', name: 'مدرب القياس والأرقام المعنوية', render: toolSigFigs },
     { icon: '🔌', name: 'مدرب رموز الدوائر', render: toolSymbols },
-    { icon: '📉', name: 'مدرب قراءة الرسم البياني', render: toolGraphRead }
+    { icon: '📉', name: 'مدرب قراءة الرسم البياني', render: toolGraphRead },
+    { icon: '🔀', name: 'مدرب إعادة ترتيب القانون', render: toolRearrange }
   ];
 
   function init() {
@@ -4203,8 +4342,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     wrap.id = 'studyTools17';
     wrap.className = 'st17-wrap';
     wrap.setAttribute('dir', 'rtl');
-    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ17</h2>' +
-      '<p class="st17-sub">١٧ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ18</h2>' +
+      '<p class="st17-sub">١٨ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
       '<div class="st17-grid" role="list"></div>' +
       '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
     section.appendChild(wrap);
@@ -4240,7 +4379,7 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
       var item = document.createElement('button');
       item.type = 'button';
       item.className = 'st17-drawer-btn';
-      item.innerHTML = '🧰 أدوات المذاكرة الـ17';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ18';
       item.addEventListener('click', function () {
         var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
         if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
