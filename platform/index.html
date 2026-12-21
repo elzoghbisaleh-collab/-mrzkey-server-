@@ -1865,7 +1865,7 @@ $("rPrint").addEventListener("click",function(){
   var html="<!doctype html><html lang='ar' dir='rtl'><head><meta charset='utf-8'><title>"
     +esc($("rTitle").textContent)+"</title></head><body style='font-family:sans-serif;line-height:1.9;padding:28px;max-width:760px;margin:auto'>"
     +"<h1>"+esc($("rTitle").textContent)+"</h1>"+$("rBody").innerHTML
-    +"<p><b>MR. Z KEY — مستر صالح الزغبي</b></p></body></html>";
+    +"<p><b>MR. Z KEY — مستر صالح الزغبي</b></p></body></body></html>";
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
   a.download="MR-Z-KEY-lesson.html";
@@ -2372,6 +2372,436 @@ renderPoints();
    }).catch(function(){document.getElementById('fbList').textContent='الكتب الكاملة للمشتركين: سجّل دخولك وفعّل كود المستر عشان تفتحها.';});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
+})();
+</script>
+<style id="mrz-extras-css">
+#mrzExtras{margin:18px 0;font-family:inherit}
+#mrzExtras .mx-card{background:linear-gradient(160deg,#ffffff,#eef9f8 60%,#fdf6dd);border:2px solid #d9b64a;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 14px 34px rgba(7,59,63,.14)}
+#mrzExtras h3{color:#073b3f;margin:4px 0 10px}
+.mx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mx-btn{display:flex;align-items:center;gap:9px;padding:12px;border-radius:16px;border:1.5px solid #d9b64a;background:linear-gradient(145deg,#fff,#fdf8e7);color:#073b3f;font-weight:800;cursor:pointer;text-align:right;font-size:15px;box-shadow:0 6px 14px rgba(7,59,63,.10)}
+.mx-btn:active{transform:translateY(1px)}
+.mx-ico{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#ffe9a8,#d9b64a 55%,#a97f1f);color:#073b3f;font-size:17px;border:1px solid #fff3cf}
+.mx-main{background:linear-gradient(135deg,#0e7c86,#0a5c64)!important;color:#fff!important;border-color:#0a5c64!important}
+.mx-in{width:100%;padding:12px;border:2px solid #0e7c86;border-radius:14px;font-size:16px;margin:6px 0;box-sizing:border-box;background:#fff;color:#073b3f}
+.mx-out{white-space:pre-wrap;line-height:1.9;color:#073b3f;margin-top:10px}
+.mx-warn{background:#fff4d6;border:2px solid #d9b64a;border-radius:16px;padding:12px;font-weight:800;color:#6b4e00;margin:10px 0}
+#mxReader{position:fixed;inset:0;z-index:9000;background:linear-gradient(165deg,#eef9f8,#fff 55%,#fdf3d7);overflow:auto;padding:14px;box-sizing:border-box}
+#mxReader.mx-night{background:#0b2226;color:#e8f6f5}
+#mxReader .mx-page{max-width:820px;margin:10px auto;background:#fff;border:1px solid #cfe8e6;border-radius:20px;padding:24px;line-height:2.1;white-space:pre-wrap;-webkit-user-select:text;user-select:text;box-shadow:0 16px 40px rgba(7,59,63,.14)}
+#mxReader.mx-night .mx-page{background:#102f34;color:#e8f6f5;border-color:#1d4a50}
+#mxReader.mx-focus .mx-hidefocus{display:none!important}
+.mx-tools{max-width:820px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mx-tools .mx-btn{padding:9px 12px;font-size:14px}
+.mx-prog{max-width:820px;height:10px;background:#dceeed;border-radius:99px;margin:10px auto;overflow:hidden}
+.mx-prog div{height:100%;background:linear-gradient(90deg,#0e7c86,#d9b64a)}
+.mx-page mark{background:#ffe9a8;color:#073b3f;border-radius:4px;padding:0 2px}
+.mx-diagrams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mx-diagrams img{width:100%;border-radius:14px;border:1.5px solid #d9b64a;background:#fff;cursor:pointer}
+.mx-table{width:100%;border-collapse:collapse;font-size:14px}
+.mx-table td,.mx-table th{border:1px solid #cfe8e6;padding:7px;text-align:right;word-break:break-word}
+.mx-cert{max-width:720px;margin:14px auto;background:linear-gradient(160deg,#fff,#fdf6dd);border:4px double #d9b64a;border-radius:24px;padding:34px;text-align:center;color:#073b3f}
+@media(max-width:480px){.mx-grid{grid-template-columns:1fr 1fr}.mx-btn{font-size:14px;padding:10px}}
+</style>
+<script id="mrz-extras-js">
+(function(){
+"use strict";
+var API='https://mrzkey-server.mrzkey.workers.dev';
+var WA='201025378208';
+function tok(){return localStorage.getItem('mrzkey-token')||'';}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function api(path,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json'},tok()?{Authorization:'Bearer '+tok()}:{},opt.headers||{});
+ return fetch(API+path,opt).then(function(r){return r.text().then(function(t){var j;try{j=JSON.parse(t);}catch(e){j={raw:t};}return{ok:r.ok,status:r.status,j:j};});});}
+function post(path,body){return api(path,{method:'POST',body:JSON.stringify(body||{})});}
+function toast2(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:22px;right:16px;left:16px;z-index:99999;background:#073b3f;color:#fff;padding:14px;border-radius:16px;text-align:center;font-weight:800;box-shadow:0 14px 34px rgba(0,0,0,.25)';document.body.appendChild(d);setTimeout(function(){d.remove();},3400);}
+var DICT={
+'المقاومة':['Resistance','ممانعة المادة لمرور التيار، وحدتها الأوم Ω'],
+'التيار':['Current','معدل مرور الشحنة الكهربية، وحدته الأمبير A'],
+'الجهد':['Voltage','فرق الجهد بين نقطتين، وحدته الفولت V'],
+'فرق الجهد':['Potential difference','الشغل المبذول لنقل وحدة الشحنة بين نقطتين'],
+'الأوم':['Ohm','وحدة قياس المقاومة الكهربية Ω'],
+'الأمبير':['Ampere','وحدة قياس شدة التيار A'],
+'الفولت':['Volt','وحدة قياس فرق الجهد V'],
+'القدرة':['Power','معدل بذل الشغل، وحدتها الوات W، وفي الكهربية P=VI'],
+'المجال المغناطيسي':['Magnetic field','المنطقة حول المغناطيس أو التيار التي تظهر فيها قوته، وحدته التسلا T'],
+'التسلا':['Tesla','وحدة قياس كثافة الفيض المغناطيسي T'],
+'الفيض المغناطيسي':['Magnetic flux','عدد خطوط المجال المغناطيسي، وحدته الويبر Wb'],
+'الحث':['Induction','توليد قوة دافعة كهربية بتغير الفيض المغناطيسي'],
+'القوة الدافعة':['Electromotive force (EMF)','طاقة المصدر لكل وحدة شحنة'],
+'المكثف':['Capacitor','عنصر يخزن الشحنة والطاقة في مجال كهربي'],
+'السعة':['Capacitance','قدرة المكثف على تخزين الشحنة، وحدتها الفاراد F'],
+'الملف':['Coil / Inductor','سلك ملفوف يولد مجالًا مغناطيسيًا عند مرور التيار'],
+'المحول':['Transformer','جهاز يرفع أو يخفض الجهد المتردد بالحث المتبادل'],
+'التردد':['Frequency','عدد الدورات في الثانية، وحدته الهرتز Hz'],
+'الطول الموجي':['Wavelength','المسافة بين قمتين متتاليتين λ'],
+'السرعة':['Velocity','المسافة المقطوعة في وحدة الزمن'],
+'التسارع':['Acceleration','معدل تغير السرعة مع الزمن'],
+'العجلة':['Acceleration','معدل تغير السرعة مع الزمن'],
+'القوة':['Force','مؤثر يغير حالة الجسم، وحدته النيوتن N'],
+'النيوتن':['Newton','وحدة قياس القوة N'],
+'الزخم':['Momentum','حاصل ضرب الكتلة في السرعة p=mv'],
+'الطاقة':['Energy','القدرة على بذل شغل، وحدتها الجول J'],
+'الشغل':['Work','القوة × الإزاحة في اتجاهها، وحدته الجول J'],
+'الضغط':['Pressure','القوة على وحدة المساحة، وحدته الباسكال Pa'],
+'الكثافة':['Density','الكتلة على وحدة الحجوم'],
+'الحرارة':['Heat','طاقة منتقلة بسبب فرق درجات الحرارة'],
+'الانعكاس':['Reflection','ارتداد الضوء أو الموجة عن سطح'],
+'الانكسار':['Refraction','تغير اتجاه الضوء عند انتقاله بين وسطين'],
+'الحيود':['Diffraction','انحناء الموجات حول الحواجز والفتحات'],
+'التداخل':['Interference','تراكب موجتين فينتج تقوية أو إضعاف'],
+'الفوتون':['Photon','كمّ الطاقة الضوئية E=hf'],
+'الإلكترون':['Electron','جسيم سالب الشحنة يدور حول النواة'],
+'البروتون':['Proton','جسيم موجب الشحنة في النواة'],
+'النيوترون':['Neutron','جسيم متعادل في النواة'],
+'النواة':['Nucleus','مركز الذرة ويضم البروتونات والنيوترونات'],
+'الذرة':['Atom','أصغر وحدة بنائية للعنصر'],
+'الليزر':['Laser','ضوء مترابط أحادي اللون شديد الاتجاهية'],
+'أشباه الموصلات':['Semiconductors','مواد توصيلها بين الموصل والعازل كالسيليكون'],
+'الصمام':['Diode','عنصر يمرر التيار في اتجاه واحد'],
+'الترانزستور':['Transistor','عنصر أشباه موصلات للتكبير والتبديل'],
+'كيرشوف':["Kirchhoff's laws",'قانونا حفظ الشحنة والطاقة في الدوائر'],
+'أوم':["Ohm's law",'V=IR عند ثبوت درجة الحرارة'],
+'فاراداي':["Faraday's law",'القوة الدافعة المستحثة تتناسب مع معدل تغير الفيض'],
+'لينز':["Lenz's law",'التيار المستحث يعاكس التغير المسبب له'],
+'نيوتن':["Newton's laws",'قوانين الحركة الثلاثة'],
+'الشحنة':['Charge','خاصية المادة الكهربية، وحدتها الكولوم C'],
+'الكولوم':['Coulomb','وحدة قياس الشحنة الكهربية C'],
+'الموجة':['Wave','اضطراب ينقل الطاقة دون نقل المادة'],
+'الاهتزاز':['Oscillation','حركة دورية حول موضع الاتزان'],
+'الرنين':['Resonance','أقصى سعة عند تساوي تردد القوة مع التردد الطبيعي'],
+'العدسة':['Lens','قطعة شفافة تجمع الضوء أو تفرقه'],
+'المرآة':['Mirror','سطح عاكس للضوء'],
+'البؤرة':['Focus','نقطة تجمع الأشعة المتوازية بعد العدسة أو المرآة']
+};
+var R={book:'',bookKey:'',chunk:'',chunkTitle:'',pages:[],i:0,font:19,night:false,focus:false,fullText:'',annotations:[],awarded:{}};
+var BOOKS_CACHE=null, ME=null;
+function bookKeyOf(title){if(/٢ث.*ترم\s*١|2.*1/.test(title)&&/٢ث/.test(title))return'g2t1';if(/٢ث/.test(title))return'g2t2';if(/جزء\s*١/.test(title))return'g3p1';if(/جزء\s*٢/.test(title))return'g3p2';if(/جزء\s*٣/.test(title))return'g3p3';return'';}
+function paginate(text){var paras=text.split(/\n+/),pages=[],cur='';paras.forEach(function(par){if((cur+'\n'+par).length>1800&&cur){pages.push(cur);cur=par;}else cur=cur?cur+'\n'+par:par;});if(cur)pages.push(cur);return pages.length?pages:[''];}
+function decompress(b64){var bin=atob(String(b64).trim());var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+function saveState(){try{localStorage.setItem('mrzkey-reader',JSON.stringify({book:R.book,chunk:R.chunk,i:R.i,font:R.font,night:R.night}));}catch(e){}
+ if(tok())post('/api/reader/state',{book:R.book,chunk:R.chunk,page:R.i,font:R.font,night:R.night}).catch(function(){});}
+function award(kind,detail,points,extra){if(!tok())return;var b=Object.assign({kind:kind,detail:detail,points:points},extra||{});post('/api/reading/event',b).then(function(r){if(r.ok&&r.j.stats)renderStats(r.j.stats);}).catch(function(){});}
+function renderStats(st){var el=document.getElementById('mxStats');if(el&&st)el.innerHTML='🏆 نقاط القراءة: <b>'+st.points+'</b> — المستوى <b>'+st.level+'</b> (التالي عند '+st.nextLevelAt+') — صفحات: '+st.pages+' — اختبارات: '+st.quizzes+' — سلسلة أيام: '+st.streak+' 🔥';}
+function btn(id,ico,label,main){return '<button type="button" class="mx-btn'+(main?' mx-main':'')+'" id="'+id+'"><span class="mx-ico">'+ico+'</span>'+label+'</button>';}
+function openReader(book,chunk,title,text,startPage){
+ R.book=book;R.bookKey=bookKeyOf(book);R.chunk=chunk;R.chunkTitle=title||'';R.fullText=text;R.pages=paginate(text);R.i=Math.min(startPage||0,R.pages.length-1);
+ var old=document.getElementById('mxReader');if(old)old.remove();
+ var d=document.createElement('div');d.id='mxReader';document.body.appendChild(d);
+ loadAnnotations().then(renderReader);renderReader();
+ award('open',book+' '+title,2,{});
+}
+function loadAnnotations(){if(!tok()){R.annotations=[];return Promise.resolve();}
+ return api('/api/annotations').then(function(r){R.annotations=(r.ok&&r.j.annotations)||[];}).catch(function(){R.annotations=[];});}
+function pageHtml(){
+ var t=R.pages[R.i]||'';var h=esc(t);
+ R.annotations.filter(function(a){return a.chunk===R.chunk&&a.page===R.i&&a.quote;}).forEach(function(a){
+   var q=esc(a.quote);if(h.indexOf(q)>=0)h=h.replace(q,'<mark title="'+esc(a.note||'')+'">'+q+'</mark>');});
+ return h;
+}
+function renderReader(){
+ var d=document.getElementById('mxReader');if(!d)return;
+ var pct=R.pages.length?Math.round((R.i+1)/R.pages.length*100):0;
+ d.className=(R.night?'mx-night ':'')+(R.focus?'mx-focus':'');
+ d.innerHTML='<div class="mx-tools mx-hidefocus">'
+ +btn('mxClose','✕','إغلاق')+btn('mxPrev','‹','السابق')+'<b>'+esc(R.book)+' — '+esc(R.chunkTitle)+' — صفحة '+(R.i+1)+' من '+R.pages.length+' ('+pct+'٪)</b>'+btn('mxNext','›','التالي')
+ +'</div><div class="mx-prog"><div style="width:'+pct+'%"></div></div>'
+ +'<div class="mx-tools mx-hidefocus">'
+ +btn('mxFontMinus','A−','خط أصغر')+btn('mxFontPlus','A+','خط أكبر')+btn('mxNight',R.night?'☀️':'🌙',R.night?'نهاري':'ليلي')
+ +btn('mxFocus','🎯','وضع تركيز')+btn('mxSearchBtn','🔎','بحث في الكتاب')+btn('mxHighlight','🖍️','تظليل وملاحظة')
+ +btn('mxSpeak','🔊','قراءة صوتية')+btn('mxSummaryAudio','🎧','ملخص صوتي')+btn('mxStopSpeak','⏹️','إيقاف الصوت')
+ +btn('mxDiagrams','🖼️','رسومات الكتاب')+btn('mxPageQuiz','❓','أسئلة من الصفحة')+btn('mxLessonQuiz','📝','اختبار بعد الدرس')
+ +btn('mxDict','📖','قاموس مصطلحات')+btn('mxTranslate','🌐','ترجمة إنجليزي')+btn('mxCert','🏅','شهادة إتمام الفصل')
+ +'</div><div class="mx-tools" id="mxReaderOut"></div>'
+ +'<div class="mx-page" id="mxPage" style="font-size:'+R.font+'px">'+pageHtml()+'</div>'
+ +'<div class="mx-tools mx-hidefocus">'+btn('mxPrev2','‹','السابق')+btn('mxNext2','›','التالي')+'</div>';
+ function on(id,fn){var e=document.getElementById(id);if(e)e.onclick=fn;}
+ function go(n){if(n>=0&&n<R.pages.length){R.i=n;saveState();renderReader();d.scrollTop=0;
+   var key=R.chunk+':'+R.i;if(!R.awarded[key]){R.awarded[key]=1;award('page',R.book+' صفحة '+(R.i+1),1,{pages:1});}}}
+ on('mxClose',function(){stopSpeak();d.remove();});
+ on('mxPrev',function(){go(R.i-1);});on('mxPrev2',function(){go(R.i-1);});
+ on('mxNext',function(){go(R.i+1);});on('mxNext2',function(){go(R.i+1);});
+ on('mxFontPlus',function(){R.font=Math.min(30,R.font+1);saveState();renderReader();});
+ on('mxFontMinus',function(){R.font=Math.max(13,R.font-1);saveState();renderReader();});
+ on('mxNight',function(){R.night=!R.night;saveState();renderReader();});
+ on('mxFocus',function(){R.focus=!R.focus;renderReader();if(R.focus&&d.requestFullscreen)d.requestFullscreen().catch(function(){});});
+ on('mxSearchBtn',searchBook);on('mxHighlight',highlightSel);
+ on('mxSpeak',function(){speak(R.pages[R.i]);});on('mxSummaryAudio',summaryAudio);on('mxStopSpeak',stopSpeak);
+ on('mxDiagrams',showDiagrams);on('mxPageQuiz',function(){quiz(false);});on('mxLessonQuiz',function(){quiz(true);});
+ on('mxDict',function(){dictLookup('');});on('mxTranslate',function(){dictLookup('',true);});on('mxCert',certificate);
+ var pg=document.getElementById('mxPage');
+ pg.addEventListener('dblclick',function(){var s=String(window.getSelection()||'').trim();if(s)dictLookup(s);});
+ saveState();
+}
+function out(html){var e=document.getElementById('mxReaderOut');if(e){e.innerHTML='<div class="mx-card" style="width:100%">'+html+'</div>';e.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+function selectedText(){return String(window.getSelection()||'').trim();}
+function highlightSel(){
+ var s=selectedText();if(!s){out('ظلّل أي جزء من النص بالماوس أو بالضغط المطول، وبعدين اضغط «تظليل وملاحظة».');return;}
+ var note=prompt('اكتب ملاحظتك على الجزء ده (اختياري):','')||'';
+ var a={book:R.book,chunk:R.chunk,page:R.i,quote:s.slice(0,500),note:note,color:'gold'};
+ if(tok()){post('/api/annotations',a).then(function(r){if(r.ok){a.id=r.j.id;R.annotations.unshift(a);renderReader();toast2('اتحفظ التظليل والملاحظة ✅');}else toast2('مش قادر يحفظ، سجل دخولك');});}
+ else{R.annotations.unshift(a);renderReader();toast2('اتظلل محليًا — سجل دخولك عشان يتحفظ على حسابك');}
+}
+function speak(text){
+ stopSpeak();if(!('speechSynthesis' in window)){out('القراءة الصوتية مش مدعومة في المتصفح ده.');return;}
+ var parts=String(text||'').replace(/\s+/g,' ').match(/[^.!؟\n]{1,220}[.!؟]?/g)||[];
+ parts.slice(0,40).forEach(function(part){var u=new SpeechSynthesisUtterance(part);u.lang='ar-EG';u.rate=0.95;speechSynthesis.speak(u);});
+ toast2('القراءة الصوتية بدأت 🔊');
+}
+function stopSpeak(){if('speechSynthesis' in window)speechSynthesis.cancel();}
+function summaryText(){
+ var lines=R.fullText.split(/\n+/).map(function(x){return x.trim();}).filter(function(x){return x.length>25;});
+ var key=lines.filter(function(x){return /قانون|يساوي|ملخص|افتكر|نتيجة|تعريف|وحدة|يتناسب/.test(x);});
+ var pick=(key.length?key:lines).slice(0,12);
+ return 'ملخص '+R.book+' '+R.chunkTitle+'. '+pick.join('. ');
+}
+function summaryAudio(){var s=summaryText();out('<h3>🎧 الملخص الصوتي</h3><div class="mx-out">'+esc(s)+'</div>');speak(s);award('summary',R.book,3,{});}
+function dictLookup(term,enOnly){
+ var t=(term||selectedText()||prompt('اكتب المصطلح:','')||'').trim();if(!t)return;
+ var found=null,key='';
+ Object.keys(DICT).forEach(function(k){if(t.indexOf(k)>=0||k.indexOf(t)>=0){found=DICT[k];key=k;}});
+ if(found)out('<h3>📖 '+esc(key)+' — '+esc(found[0])+'</h3><div class="mx-out">'+esc(found[1])+'</div>');
+ else out('<h3>📖 '+esc(t)+'</h3><div class="mx-out">المصطلح ده مش في القاموس المدمج لسه. جرّب كلمة فيزيائية زي: المقاومة، التيار، المجال المغناطيسي، الفوتون.</div>');
+}
+function searchBook(){
+ var q=(prompt('ابحث عن كلمة أو قانون في الكتاب كله:','')||'').trim();if(!q)return;
+ var hits=[];R.pages.forEach(function(p,i){var idx=p.indexOf(q);if(idx>=0)hits.push({chunk:R.chunk,page:i,snip:p.slice(Math.max(0,idx-70),idx+110)});});
+ out('<h3>🔎 بحث «'+esc(q)+'» في الجزء الحالي: '+hits.length+' نتيجة</h3>'+hits.slice(0,20).map(function(h,i){return '<p><button type="button" class="mx-btn" data-hit="'+h.page+'"><span class="mx-ico">'+(i+1)+'</span>صفحة '+(h.page+1)+' — '+esc(h.snip)+'…</button></p>';}).join('')
+  +'<p>'+btn('mxSearchAll','🌍','ابحث في كل أجزاء الكتاب')+'</p><div id="mxSearchAllOut"></div>');
+ document.querySelectorAll('[data-hit]').forEach(function(b){b.onclick=function(){R.i=parseInt(b.getAttribute('data-hit'),10);saveState();renderReader();};});
+ var all=document.getElementById('mxSearchAll');
+ if(all)all.onclick=function(){searchAllChunks(q);};
+}
+function loadIndex(){if(BOOKS_CACHE)return Promise.resolve(BOOKS_CACHE);
+ return api('/api/books/index').then(function(r){if(!r.ok)throw new Error('sub');BOOKS_CACHE=r.j;return r.j;});}
+function fetchChunk(file){return fetch(API+'/api/book/'+file,{headers:{Authorization:'Bearer '+tok()}}).then(function(r){if(!r.ok)throw new Error('sub');return r.text();}).then(decompress);}
+function searchAllChunks(q){
+ var el=document.getElementById('mxSearchAllOut');el.innerHTML='جاري البحث في كل الأجزاء…';
+ loadIndex().then(function(books){
+  var book=books.filter(function(b){return b.title===R.book;})[0]||books[0];
+  var results=[],chain=Promise.resolve();
+  book.chunks.forEach(function(c,ci){chain=chain.then(function(){return fetchChunk(c.file).then(function(t){
+    var idx=t.indexOf(q);if(idx>=0)results.push({ci:ci,file:c.file,title:c.title||'',snip:t.slice(Math.max(0,idx-70),idx+110)});
+    el.innerHTML='اتفحص '+(ci+1)+' من '+book.chunks.length+' جزء… لقيت '+results.length;
+  }).catch(function(){});});});
+  return chain.then(function(){
+   el.innerHTML='<h4>نتائج الكتاب كله: '+results.length+'</h4>'+results.slice(0,30).map(function(h){return '<p><button type="button" class="mx-btn" data-chunk="'+esc(h.file)+'" data-title="'+esc(h.title)+'"><span class="mx-ico">📄</span>جزء '+(h.ci+1)+' '+esc(h.title)+' — '+esc(h.snip)+'…</button></p>';}).join('');
+   el.querySelectorAll('[data-chunk]').forEach(function(b){b.onclick=function(){var f=b.getAttribute('data-chunk');fetchChunk(f).then(function(t){openReader(R.book,f,b.getAttribute('data-title'),t,0);});};});
+  });
+ }).catch(function(){el.innerHTML='البحث في الكتاب كله للمشتركين المسجلين.';});
+}
+function makeQuestions(text,n){
+ var sents=text.split(/[\n.!؟]+/).map(function(x){return x.trim();}).filter(function(x){return x.length>35&&x.length<240;});
+ var nums=[];sents.forEach(function(s){(s.match(/\d+(?:\.\d+)?/g)||[]).forEach(function(x){if(nums.indexOf(x)<0)nums.push(x);});});
+ var qs=[];
+ for(var i=0;i<sents.length&&qs.length<n;i+=Math.max(1,Math.floor(sents.length/(n+1)))){
+  var s=sents[i];var m=s.match(/\d+(?:\.\d+)?/);
+  if(m&&nums.length>=4){var ans=m[0];var opts=[ans];nums.forEach(function(x){if(opts.length<4&&x!==ans)opts.push(x);});
+   opts.sort(function(){return Math.random()-0.5;});
+   qs.push({q:'أكمل الرقم الناقص من الدرس: '+s.replace(ans,'____'),opts:opts,a:opts.indexOf(ans)});}
+  else{var term=Object.keys(DICT).filter(function(k){return s.indexOf(k)>=0;})[0];
+   if(term){var others=Object.keys(DICT).filter(function(k){return k!==term;}).slice(0,3);var o2=[term].concat(others).sort(function(){return Math.random()-0.5;});
+    qs.push({q:'المصطلح الناقص: '+s.replace(term,'____'),opts:o2,a:o2.indexOf(term)});}}
+ }
+ return qs;
+}
+function quiz(lesson){
+ var qs=makeQuestions(lesson?R.fullText:(R.pages[R.i]||''),lesson?8:4);if(!lesson&&!qs.length)qs=makeQuestions(R.fullText,4);
+ if(!qs.length){out('مش لاقي أسئلة كفاية في '+(lesson?'الدرس':'الصفحة')+' دي. جرّب صفحة تانية.');return;}
+ var idx=0,score=0;
+ function draw(){
+  if(idx>=qs.length){var pct=Math.round(score/qs.length*100);
+   out('<h3>🏁 نتيجتك: '+score+' من '+qs.length+' ('+pct+'٪)</h3>'+(pct>=70?'<p>أحسنت يا بطل! تقدر تطلع شهادة إتمام الفصل.</p><p>'+btn('mxQuizCert','🏅','طلّع الشهادة')+'</p>':'<p>راجع الدرس وحاول تاني.</p>'));
+   award('quiz',(lesson?'اختبار درس ':'أسئلة صفحة ')+R.book,score*5,{correct:score});
+   var c=document.getElementById('mxQuizCert');if(c)c.onclick=certificate;return;}
+  var q=qs[idx];
+  out('<h3>'+(lesson?'📝 اختبار بعد الدرس':'❓ أسئلة من نفس الصفحة')+' — سؤال '+(idx+1)+' من '+qs.length+'</h3><div class="mx-out">'+esc(q.q)+'</div>'
+   +q.opts.map(function(o,i){return '<p><button type="button" class="mx-btn" data-opt="'+i+'"><span class="mx-ico">'+'أبجد'[i]+'</span>'+esc(o)+'</button></p>';}).join(''));
+  document.querySelectorAll('[data-opt]').forEach(function(b){b.onclick=function(){
+    if(parseInt(b.getAttribute('data-opt'),10)===q.a){score++;toast2('صح ✅');}else toast2('غلط — الصح: '+q.opts[q.a]);
+    idx++;draw();};});
+ }
+ draw();
+}
+function certificate(){
+ var chapter=R.chunkTitle||R.chunk||'الفصل';
+ function show(name){out('<div class="mx-cert"><div style="font-size:44px">🏅</div><h2>شهادة إتمام فصل</h2><p>منصة MR. Z KEY</p><h3>'+esc(name)+'</h3><p>أتم بنجاح: '+esc(R.book)+' — '+esc(chapter)+'</p><p>'+new Date().toISOString().slice(0,10)+'</p><p><b>MR. SALEH EL-ZOGHBY</b></p></div><p>'+btn('mxCertDl','⬇️','نزّل الشهادة صورة')+'</p>');
+  var dl=document.getElementById('mxCertDl');if(dl)dl.onclick=function(){certPng(name,chapter);};}
+ if(tok())post('/api/certificates',{book:R.book,chapter:chapter}).then(function(r){show(r.ok?r.j.certificate.name:'طالب MR. Z KEY');if(r.ok&&r.j.stats)renderStats(r.j.stats);});
+ else show('طالب MR. Z KEY');
+}
+function certPng(name,chapter){
+ var c=document.createElement('canvas');c.width=1200;c.height=800;var x=c.getContext('2d');
+ x.fillStyle='#fdf6dd';x.fillRect(0,0,1200,800);x.strokeStyle='#d9b64a';x.lineWidth=10;x.strokeRect(30,30,1140,740);
+ x.fillStyle='#073b3f';x.textAlign='center';x.font='bold 54px sans-serif';x.fillText('شهادة إتمام فصل',600,150);
+ x.font='30px sans-serif';x.fillText('MR. Z KEY',600,210);x.font='bold 48px sans-serif';x.fillText(name,600,330);
+ x.font='32px sans-serif';x.fillText(R.book+' — '+chapter,600,430);x.fillText(new Date().toISOString().slice(0,10),600,540);
+ x.font='bold 30px sans-serif';x.fillText('MR. SALEH EL-ZOGHBY',600,660);
+ var a=document.createElement('a');a.download='mrzkey-certificate.png';a.href=c.toDataURL('image/png');a.click();
+}
+function showDiagrams(){
+ out('<h3>🖼️ رسومات الكتاب</h3><div id="mxDiagOut">جاري تحميل الرسومات…</div>');
+ api('/api/diagrams/index').then(function(r){
+  var el=document.getElementById('mxDiagOut');if(!el)return;
+  var list=(r.ok&&r.j.books&&r.j.books[R.bookKey])||[];
+  if(!list.length){el.innerHTML='رسومات الكتاب ده لسه بتتجهز. الرسومات المرسومة كخطوط داخل الصفحة (vector) مش بتتستخرج كصور.';return;}
+  el.innerHTML='<p>'+list.length+' رسمة من الكتاب — اضغط أي رسمة تكبر.</p><div class="mx-diagrams">'+list.slice(0,60).map(function(d,i){return '<img alt="رسمة صفحة '+d.page+'" data-diag="'+esc(d.file)+'" data-page="'+d.page+'">';}).join('')+'</div>';
+  el.querySelectorAll('img[data-diag]').forEach(function(img){
+   fetch(API+'/api/diagram/'+R.bookKey+'/'+img.getAttribute('data-diag'),{headers:{Authorization:'Bearer '+tok()}})
+    .then(function(x){return x.blob();}).then(function(b){img.src=URL.createObjectURL(b);}).catch(function(){img.alt='مش متاحة';});
+   img.onclick=function(){window.open(img.src,'_blank');};
+  });
+ }).catch(function(){var el=document.getElementById('mxDiagOut');if(el)el.innerHTML='الرسومات للمشتركين المسجلين.';});
+}
+/* intercept full-book chunk buttons into enhanced reader */
+document.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('#fullBooks .fb button'):null;
+ if(!b||!tok())return;
+ var all=Array.prototype.slice.call(document.querySelectorAll('#fullBooks .fb button'));
+ var idx=all.indexOf(b);
+ loadIndex().then(function(books){
+  var flat=[];books.forEach(function(book){book.chunks.forEach(function(c){flat.push({book:book.title,file:c.file,title:c.title||''});});});
+  var item=flat[idx];if(!item)return;
+  e.preventDefault();e.stopPropagation();
+  toast2('جاري فتح الدرس في القارئ…');
+  fetchChunk(item.file).then(function(t){
+   api('/api/reader/state').then(function(r){
+    var st=r.ok&&r.j.state;var start=(st&&st.chunk===item.file)?st.page:0;
+    if(st){R.font=st.font||19;R.night=!!st.night;}
+    openReader(item.book,item.file,item.title,t,start);
+   }).catch(function(){openReader(item.book,item.file,item.title,t,0);});
+  }).catch(function(){toast2('مش قادر يفتح الجزء — تأكد من الاشتراك');});
+ }).catch(function(){});
+},true);
+/* main extras panel */
+function panel(){
+ var page=document.querySelector('[data-page="books"]');if(!page||document.getElementById('mrzExtras'))return;
+ var d=document.createElement('div');d.id='mrzExtras';
+ d.innerHTML='<div class="mx-card"><h3>🔑 أدوات القراءة والتفوق</h3><div id="mxWarn"></div><div id="mxStats" class="mx-out">سجّل دخولك عشان نقاطك ومستواك يظهروا هنا.</div>'
+ +'<div class="mx-grid">'
+ +btn('mxTrial','🎁','درس تجريبي مجاني',true)+btn('mxResume','▶️','استكمل آخر مكان')+btn('mxMyNotes','🖍️','تظليلاتي وملاحظاتي')
+ +btn('mxPlan','🗓️','خطة مذاكرة حسب الامتحان')+btn('mxChallenge','⚔️','تحدي أصدقاء')+btn('mxReminder','⏰','تنبيه يومي')
+ +btn('mxParent','👨‍👩‍👦','تقرير ولي أمر أسبوعي')+btn('mxAdminBtn','🛠️','لوحة تحكم المستر')
+ +'</div><div id="mxPanelOut"></div></div>';
+ page.appendChild(d);
+ function on(id,fn){document.getElementById(id).onclick=fn;}
+ function pout(html){document.getElementById('mxPanelOut').innerHTML='<div class="mx-card">'+html+'</div>';}
+ on('mxTrial',function(){toast2('جاري تحميل الدرس التجريبي المجاني…');
+  api('/api/trial').then(function(r){if(!r.ok)throw 0;return decompress(r.j.data).then(function(t){openReader(r.j.book,r.j.chunk,r.j.title+' (تجريبي مجاني)',t,0);});})
+  .catch(function(){toast2('الدرس التجريبي مش متاح دلوقتي');});});
+ on('mxResume',function(){
+  if(!tok()){pout('سجّل دخولك الأول عشان مكان قراءتك يبقى محفوظ على حسابك ويتزامن بين أجهزتك.');return;}
+  api('/api/reader/state').then(function(r){var st=r.j.state;
+   if(!st||!st.chunk){pout('لسه مفيش مكان قراءة محفوظ. افتح أي درس وهنحفظ مكانك تلقائيًا.');return;}
+   R.font=st.font||19;R.night=!!st.night;
+   fetchChunk(st.chunk).then(function(t){openReader(st.book,st.chunk,'استكمال القراءة',t,st.page||0);})
+   .catch(function(){pout('مش قادر يفتح آخر درس — تأكد إن اشتراكك مفعّل.');});});});
+ on('mxMyNotes',function(){
+  if(!tok()){pout('سجّل دخولك عشان تشوف تظليلاتك وملاحظاتك.');return;}
+  api('/api/annotations').then(function(r){var list=r.j.annotations||[];
+   pout('<h3>🖍️ تظليلاتي وملاحظاتي ('+list.length+')</h3>'+(list.length?list.map(function(a){return '<p><mark>'+esc(a.quote)+'</mark><br>'+esc(a.note||'')+'<br><small>'+esc(a.book)+' — صفحة '+(a.page+1)+'</small> <button type="button" class="mx-btn" data-del="'+a.id+'">حذف</button></p>';}).join(''):'لسه مفيش تظليلات. ظلّل أي جزء جوه القارئ.'));
+   document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){post('/api/annotations/delete',{id:b.getAttribute('data-del')}).then(function(){document.getElementById('mxMyNotes').click();});};});});});
+ on('mxPlan',function(){
+  pout('<h3>🗓️ خطة مذاكرة حسب الامتحان</h3><label>تاريخ الامتحان<input type="date" class="mx-in" id="mxExamDate"></label>'
+   +'<label>ساعات مذاكرة في اليوم<input type="number" class="mx-in" id="mxHours" value="3" min="1" max="12"></label>'
+   +btn('mxPlanGo','✨','اعمل الخطة',true)+'<div id="mxPlanOut"></div>');
+  document.getElementById('mxPlanGo').onclick=function(){
+   var date=document.getElementById('mxExamDate').value;var hours=parseInt(document.getElementById('mxHours').value,10)||3;
+   if(!date){toast2('اختار تاريخ الامتحان');return;}
+   var days=Math.max(1,Math.ceil((new Date(date)-Date.now())/864e5));
+   loadIndex().then(function(books){
+    var chunks=[];books.forEach(function(b){b.chunks.forEach(function(c){chunks.push(b.title+' — '+(c.title||c.file));});});
+    var perDay=Math.max(1,Math.ceil(chunks.length/Math.max(1,days-2)));
+    var html='<h4>عندك '+days+' يوم — '+hours+' ساعة يوميًا — '+perDay+' جزء في اليوم، وآخر يومين مراجعة واختبارات</h4>';
+    for(var day=1;day<=Math.min(days,14);day++){var items=chunks.slice((day-1)*perDay,day*perDay);
+     html+='<p><b>يوم '+day+':</b> '+(day>days-2?'مراجعة شاملة + اختبار بعد كل درس + أسئلة من الصفحات':esc(items.join('، ')||'مراجعة'))+'</p>';}
+    if(days>14)html+='<p>…وباقي الأيام بنفس المعدل لحد يوم '+(days-2)+'، وبعدها يومين مراجعة.</p>';
+    document.getElementById('mxPlanOut').innerHTML=html;
+    try{localStorage.setItem('mrzkey-plan',JSON.stringify({date:date,hours:hours,days:days,perDay:perDay}));}catch(e){}
+    award('plan','خطة مذاكرة '+days+' يوم',10,{});
+   }).catch(function(){document.getElementById('mxPlanOut').innerHTML='الخطة التفصيلية بالدروس للمشتركين. سجّل وفعّل اشتراكك.';});};});
+ on('mxChallenge',function(){
+  var pts=(ME&&ME.stats&&ME.stats.points)||0;
+  pout('<h3>⚔️ تحدي أصدقاء</h3><p>نقاطك الحالية: '+pts+'</p>'+btn('mxChCreate','🏆','اعمل تحدي بنقاطي',true)
+   +'<input class="mx-in" id="mxChCode" placeholder="كود تحدي صاحبك CH-XXXXXX">'+btn('mxChAccept','🤝','اقبل التحدي بنقاطي')
+   +'<div id="mxChOut"></div>');
+  document.getElementById('mxChCreate').onclick=function(){
+   if(!tok()){toast2('سجّل دخولك الأول');return;}
+   post('/api/challenges',{title:'تحدي نقاط القراءة',score:pts}).then(function(r){
+    document.getElementById('mxChOut').innerHTML=r.ok?('<p>كود تحديك: <b>'+esc(r.j.code)+'</b></p><p><a class="mx-btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('تحديتك في منصة MR. Z KEY! نقاطي '+pts+' — كود التحدي '+r.j.code+' — ادخل المنصة واقبل التحدي')+'"><span class="mx-ico">💬</span>ابعت التحدي واتساب</a></p>'):'مش قادر يعمل التحدي.';});};
+  document.getElementById('mxChAccept').onclick=function(){
+   if(!tok()){toast2('سجّل دخولك الأول');return;}
+   post('/api/challenges/accept',{code:document.getElementById('mxChCode').value,score:pts}).then(function(r){
+    document.getElementById('mxChOut').innerHTML=r.ok?('<p>نتيجتك '+r.j.yourScore+' ضد '+r.j.creatorScore+' — '+(r.j.winner==='you'?'كسبت 🏆':r.j.winner==='draw'?'تعادل 🤝':'صاحبك كسب، حاول تاني 💪')+'</p>'):esc(r.j.msg||'مش قادر يقبل التحدي');});};});
+ on('mxReminder',function(){
+  var saved='';try{saved=localStorage.getItem('mrzkey-reminder')||'';}catch(e){}
+  pout('<h3>⏰ تنبيه يومي للمذاكرة</h3><input type="time" class="mx-in" id="mxRemTime" value="'+esc(saved||'19:00')+'">'
+   +btn('mxRemSave','🔔','فعّل التنبيه اليومي',true)
+   +'<p>التنبيه بيظهر من المتصفح في الوقت اللي تختاره طول ما المنصة مفتوحة أو مثبتة على موبايلك.</p>');
+  document.getElementById('mxRemSave').onclick=function(){
+   var t=document.getElementById('mxRemTime').value;try{localStorage.setItem('mrzkey-reminder',t);}catch(e){}
+   if(tok())post('/api/reminder',{time:t});
+   if('Notification' in window)Notification.requestPermission().then(function(p){toast2(p==='granted'?'التنبيه اليومي اتفعّل الساعة '+t+' 🔔':'اسمح بالإشعارات من المتصفح عشان التنبيه يوصل');});
+   else toast2('اتحفظ وقت التنبيه '+t);};});
+ on('mxParent',function(){
+  if(!tok()){pout('سجّل دخولك الأول عشان تقرير ولي الأمر يطلع من نشاطك الحقيقي.');return;}
+  api('/api/parent-report').then(function(r){if(!r.ok){pout('مش قادر يطلع التقرير دلوقتي.');return;}
+   pout('<h3>👨‍👩‍👦 تقرير ولي أمر أسبوعي</h3><div class="mx-out">'+esc(r.j.text)+'</div>'
+    +'<p><a class="mx-btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(r.j.text)+'"><span class="mx-ico">💬</span>ابعت التقرير واتساب لولي الأمر</a></p>');});});
+ on('mxAdminBtn',adminPanel);
+ refreshMe();
+}
+function refreshMe(){
+ if(!tok())return;
+ api('/api/me/full').then(function(r){if(!r.ok)return;ME=r.j;renderStats(r.j.stats);
+  var w=document.getElementById('mxWarn');
+  if(w&&r.j.expiryWarning)w.innerHTML='<div class="mx-warn">⏳ اشتراكك هيخلص بعد '+r.j.daysLeft+' يوم ('+esc((r.j.subscription.expiresAt||'').slice(0,10))+'). جدّد من مستر صالح واتساب عشان الكتب ما تقفلش. <a target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent('عايز أجدد اشتراك منصة MR. Z KEY')+'">جدّد دلوقتي</a></div>';
+  else if(w&&!r.j.subscription.active)w.innerHTML='<div class="mx-warn">اشتراكك مش مفعّل — جرّب الدرس التجريبي المجاني، وفعّل كود المستر عشان الكتب الكاملة تفتح.</div>';
+ }).catch(function(){});
+}
+function adminPanel(){
+ var el=document.getElementById('mxPanelOut');
+ el.innerHTML='<div class="mx-card"><h3>🛠️ لوحة تحكم المستر</h3>'
+ +'<input type="password" class="mx-in" id="mxAdminTok" placeholder="رمز المستر (مش بيتحفظ)">'
+ +'<div class="mx-grid">'+btn('mxAdmOverview','📊','نظرة عامة',true)+btn('mxAdmStudents','👥','الطلاب والاشتراكات')+btn('mxAdmCodes','🎟️','الأكواد')
+ +btn('mxAdmGen','✨','ولّد أكواد')+btn('mxAdmGrant','✅','فعّل اشتراك طالب')+'</div><div id="mxAdmOut"></div></div>';
+ function atok(){return document.getElementById('mxAdminTok').value.trim();}
+ function aapi(path,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+atok()},opt.headers||{});
+  return fetch(API+path,opt).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});});}
+ function aout(h){document.getElementById('mxAdmOut').innerHTML=h;}
+ function need(){if(!atok()){aout('اكتب رمز المستر الأول.');return true;}return false;}
+ document.getElementById('mxAdmOverview').onclick=function(){if(need())return;aapi('/api/admin/overview').then(function(r){
+  if(!r.ok){aout('الرمز غلط أو مش مصرح.');return;}var j=r.j;
+  aout('<div class="mx-out">طلاب: '+j.students+' | اشتراكات مفعّلة: '+j.activeSubs+'\nأكواد متاحة: '+j.codesActive+' | أكواد مستخدمة: '+j.codesUsed+'\nشهادات: '+j.certificates+' | تحديات: '+j.challenges+'</div>'
+   +(j.expiring.length?'<h4>اشتراكات هتخلص خلال أسبوع</h4><table class="mx-table"><tr><th>الطالب</th><th>الموبايل</th><th>ينتهي</th></tr>'+j.expiring.map(function(s){return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.phone)+'</td><td>'+esc((s.expires_at||'').slice(0,10))+'</td></tr>';}).join('')+'</table>':'<p>مفيش اشتراكات هتخلص الأسبوع ده.</p>'));});};
+ document.getElementById('mxAdmStudents').onclick=function(){if(need())return;aapi('/api/admin/students').then(function(r){
+  if(!r.ok){aout('الرمز غلط أو مش مصرح.');return;}
+  aout('<table class="mx-table"><tr><th>الطالب</th><th>الموبايل</th><th>الاشتراك</th><th>ينتهي</th></tr>'
+   +r.j.students.slice(0,200).map(function(s){return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.phone)+'</td><td>'+(s.subscription.active?'مفعّل ✅':'غير مفعّل')+'</td><td>'+esc((s.subscription.expiresAt||'').slice(0,10))+'</td></tr>';}).join('')+'</table>');});};
+ document.getElementById('mxAdmCodes').onclick=function(){if(need())return;aapi('/api/admin/codes').then(function(r){
+  if(!r.ok){aout('الرمز غلط أو مش مصرح.');return;}
+  aout('<table class="mx-table"><tr><th>الكود</th><th>النوع</th><th>الخطة</th><th>الحالة</th></tr>'
+   +r.j.codes.slice(0,200).map(function(c){return '<tr><td>'+esc(c.code)+'</td><td>'+esc(c.type)+'</td><td>'+esc(c.plan)+'</td><td>'+esc(c.status)+'</td></tr>';}).join('')+'</table>');});};
+ document.getElementById('mxAdmGen').onclick=function(){if(need())return;
+  var n=parseInt(prompt('عدد الأكواد؟','10'),10)||10;var plan=prompt('اسم الخطة؟','اشتراك المنصة — ترم')||'اشتراك المنصة';
+  aapi('/api/admin/codes/generate',{method:'POST',body:JSON.stringify({count:n,plan:plan,planKey:'term'})}).then(function(r){
+   aout(r.ok?('<h4>أكواد جديدة</h4><div class="mx-out">'+esc(r.j.codes.join('\n'))+'</div>'):'مش قادر يولد أكواد.');});};
+ document.getElementById('mxAdmGrant').onclick=function(){if(need())return;
+  var phone=prompt('رقم موبايل الطالب المسجل:','')||'';var days=parseInt(prompt('عدد أيام الاشتراك؟','120'),10)||120;
+  aapi('/api/admin/grant',{method:'POST',body:JSON.stringify({phone:phone,plan:'اشتراك المنصة',planKey:'term',days:days})}).then(function(r){
+   aout(r.ok?('اتفعّل اشتراك '+esc(phone)+' لحد '+esc((r.j.expiresAt||'').slice(0,10))+' ✅'):esc(r.j.msg||'مش قادر يفعّل — تأكد إن الطالب مسجل'));});};
+}
+/* daily reminder while platform open */
+setInterval(function(){
+ try{var t=localStorage.getItem('mrzkey-reminder');if(!t)return;
+  var now=new Date();var hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  var key='mrzkey-reminded-'+now.toISOString().slice(0,10);
+  if(hh===t&&!localStorage.getItem(key)){localStorage.setItem(key,'1');
+   if('Notification' in window&&Notification.permission==='granted')new Notification('MR. Z KEY 🔑',{body:'وقت المذاكرة يا بطل! افتح درس النهاردة وكمل سلسلة أيامك 🔥'});
+   toast2('⏰ وقت المذاكرة يا بطل!');}
+ }catch(e){}
+},30000);
+function init(){panel();var tries=0;var iv=setInterval(function(){panel();if(document.getElementById('mrzExtras')||++tries>20)clearInterval(iv);},700);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
