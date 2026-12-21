@@ -2291,11 +2291,16 @@ renderPoints();
  var KEY='mrzkey-platform-ok';
  function unlock(){var g=document.getElementById('gate');if(g)g.remove();}
  if(sessionStorage.getItem(KEY)==='1')unlock();
+ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='gateCode'){e.preventDefault();document.getElementById('gateBtn').click();}});
  document.addEventListener('click',function(e){
    if(e.target&&e.target.id==='gateBtn'){
-     var v=(document.getElementById('gateCode').value||'').trim().toUpperCase();
+     var v=(document.getElementById('gateCode').value||'').trim().toUpperCase()
+       .replace(/[٠-٩]/g,function(ch){return '٠١٢٣٤٥٦٧٨٩'.indexOf(ch);})
+       .replace(/[۰-۹]/g,function(ch){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(ch);})
+       .replace(/[\s_]+/g,'');
+     if(v.indexOf('MRZ')===0&&v.charAt(3)!=='-')v='MRZ-'+v.slice(3);
      // أكواد تفعيل الطلاب: يوزعها المستر، وتتغير من هنا
-     if(/^MRZ-[A-Z0-9]{4,}$/.test(v)||v==='MRZKEY'){sessionStorage.setItem(KEY,'1');unlock();}
+     if(/^MRZ-[A-Z0-9]{4,}$/.test(v)||v==='MRZKEY'){try{sessionStorage.setItem(KEY,'1');}catch(e){}unlock();}
      else document.getElementById('gateMsg').textContent='الكود مش صحيح، اطلبه من المستر واتساب.';
    }
  });
