@@ -2861,7 +2861,7 @@ html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
 </style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
 <script>
-/* MR. Z KEY — أدوات المذاكرة الـ23 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+/* MR. Z KEY — أدوات المذاكرة الـ24 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
 (function () {
   'use strict';
 
@@ -5152,6 +5152,164 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     start();
   }
 
+
+  /* ================= 24) مدرب الحالة الخاصة ================= */
+  /* كل حالة: [الصف, السؤال, الإجابة الصح, [٣ بدائل], الشرح] — امتى القانون يبسّط */
+  var SPECIAL_CASES = [
+    ['2', 'جسم بيتحرك بسرعة ثابتة في خط مستقيم، يعني عجلته a = 0. محصلة القوى المؤثرة عليه F = m × a تساوي إيه؟',
+      'صفر، مهما كانت كتلته', ['m × g', 'قوة ثابتة في اتجاه الحركة', 'لا يمكن تحديدها بدون السرعة'],
+      'a = 0 فالمحصلة صفر مهما الكتلة. خد بالك: سرعة ثابتة مش معناها مفيش قوى خالص، معناها محصلتها صفر (قانون نيوتن الأول).'],
+    ['2', 'الضغط P = F ÷ A. لو القوة العمودية المؤثرة F = 0 على سطح مساحته كبيرة، الضغط يساوي إيه؟',
+      'صفر', ['صغير لكن مش صفر عشان المساحة كبيرة', 'يساوي المساحة', 'لا نهائي'],
+      'صفر مقسوم على أي مساحة = صفر. خد بالك: المساحة الكبيرة بتقلل الضغط بس مش بتخلقه من العدم.'],
+    ['2', 'ضغط السائل عند نقطة P = ρgh. عند سطح السائل مباشرة h = 0، ضغط السائل نفسه يساوي إيه؟',
+      'صفر، والضغط المطلق هناك = الضغط الجوي', ['يساوي الضغط الجوي كضغط سائل', 'أقصى ما يمكن', 'يساوي ρg'],
+      'h = 0 فضغط عمود السائل صفر، واللي شغال على السطح هو الضغط الجوي بس. خد بالك: فرّق بين ضغط السائل والضغط المطلق.'],
+    ['2', 'جسم مغمور كليًا في سائل (مش بيلمس القاع). حجم السائل المزاح في قانون أرخميدس يساوي إيه؟',
+      'حجم الجسم كله', ['نص حجم الجسم', 'حجم السائل كله في الإناء', 'صفر لأنه مغمور كليًا'],
+      'الغمر الكلي يعني المزاح = حجم الجسم كله، وقوة الدفع = ρ السائل × V الجسم × g. خد بالك: لو غمر جزئي، المزاح = حجم الجزء المغمور بس.'],
+    ['2', 'كمية الحرارة Q = m × c × ΔT. لو درجة حرارة الجسم لم تتغير أصلًا ΔT = 0، كمية الحرارة المنتقلة تساوي إيه؟',
+      'صفر، مهما كانت الكتلة والحرارة النوعية', ['m × c', 'كبيرة لو الكتلة كبيرة', 'تساوي درجة الحرارة نفسها'],
+      'ΔT = 0 فـQ = 0 مهما m وc. خد بالك: القانون بيحسب الحرارة من تغير الدرجة، مش من الدرجة نفسها.'],
+    ['2', 'التمدد الطولي ΔL = α × L₀ × ΔT. لو حرارة القضيب ثابتة ΔT = 0، التمدد يساوي إيه؟',
+      'صفر، وطوله يفضل L₀', ['α × L₀', 'يتمدد بمقدار صغير دايمًا', 'ينكمش للنص'],
+      'ΔT = 0 فـΔL = 0. خد بالك: التمدد سببه تغير الحرارة، فمن غير تغير مفيش تمدد ولا انكماش.'],
+    ['2', 'طاقة الحركة KE = ½mv². جسم كتلته كبيرة جدًا لكنه ساكن تمامًا v = 0، طاقة حركته تساوي إيه؟',
+      'صفر، مهما كبرت كتلته', ['كبيرة عشان كتلته كبيرة', '½m', 'تساوي طاقة وضعه دايمًا'],
+      'v = 0 فـKE = 0 مهما الكتلة. خد بالك: ممكن تبقى عنده طاقة وضع لو على ارتفاع، بس طاقة الحركة صفر وهو ساكن.'],
+    ['2', 'شعاع ضوئي ساقط عموديًا على مرآة مستوية (زاوية السقوط = 0). الشعاع المنعكس هيروح فين؟',
+      'يرجع على نفسه في نفس مسار السقوط، وزاوية انعكاسه صفر', ['ينعكس بزاوية ٩٠°', 'يمر من المرآة بدون انعكاس', 'ينعكس بزاوية ٤٥°'],
+      'زاوية السقوط صفر فزاوية الانعكاس صفر، والشعاع يرتد على نفسه. خد بالك: الزوايا بتتقاس من العمودي على السطح، مش من السطح نفسه.'],
+    ['2', 'شعاع ضوئي ساقط عموديًا على سطح فاصل بين وسطين (من هواء لماء). إيه اللي يحصل عند النفاذ؟',
+      'يدخل بدون أي انحراف، لكن سرعته وطوله الموجي يتغيران', ['ينحرف مقتربًا من العمودي', 'ينحرف مبتعدًا عن العمودي', 'ينعكس كليًا ولا ينفذ'],
+      'السقوط العمودي حالة خاصة: لا انحراف، بس السرعة تقل في الماء والطول الموجي يقصر والتردد يفضل ثابت. خد بالك: الانحراف بيحصل لما السقوط يبقى مائل.'],
+    ['2', 'في الموجة الواقفة، سعة اهتزاز الجسيم عند العقدة تساوي إيه؟',
+      'صفر دايمًا، العقدة لا تهتز', ['أقصى سعة', 'نص سعة البطن', 'تتغير بين صفر والأقصى'],
+      'العقدة نقطة ساكنة دايمًا سعتها صفر، والبطن عكسها أقصى سعة. خد بالك: المسافة بين عقدتين متتاليتين = λ/2.'],
+    ['3', 'القوة على سلك F = B × I × L × sinθ. لو السلك موازٍ لخطوط المجال المغناطيسي θ = 0، القوة تساوي إيه؟',
+      'صفر، مهما كبر التيار والمجال', ['B × I × L', 'نص B × I × L', 'أقصى قيمة ممكنة'],
+      'sin0 = 0 فالقوة صفر مهما I وB وL. خد بالك: التوازي مع المجال حالة صفر، والتعامد حالة القصوى.'],
+    ['3', 'نفس السلك F = B × I × L × sinθ، لكنه عمودي على المجال θ = 90°. القوة تساوي إيه؟',
+      'أقصى قيمة: F = B × I × L', ['صفر', 'نص B × I × L', 'B × I ÷ L'],
+      'sin90 = 1 فالقوة قصوى وتساوي BIL. خد بالك: دي الحالة اللي أغلب المسائل بتفترضها، بس اتأكد إنها مذكورة أو مرسومة.'],
+    ['3', 'عزم ملف τ = N × B × A × I × sinθ حيث θ زاوية العمودي على مستوى الملف مع المجال. العزم يساوي صفر امتى؟',
+      'لما العمودي على مستوى الملف يوازي المجال (المستوى عمودي على المجال)', ['لما مستوى الملف يوازي المجال', 'لما التيار يبقى أقصى ما يمكن', 'العزم لا يساوي صفر أبدًا'],
+      'θ = 0 فـsinθ = 0 والعزم صفر، وده وضع الاتزان. خد بالك: العزم أقصى لما مستوى الملف يوازي المجال (θ = 90°).'],
+    ['3', 'القوة الدافعة المستحثة ε = N × ΔΦ ÷ Δt. ملف الفيض المغناطيسي خلاله كبير جدًا لكنه ثابت لا يتغير، ε تساوي إيه؟',
+      'صفر، لأن ΔΦ = 0', ['كبيرة عشان الفيض كبير', 'تساوي الفيض نفسه', 'تتوقف على عدد اللفات بس'],
+      'اللي بيولد القوة الدافعة هو تغير الفيض مش قيمته، فالثابت مهما كبر يعطي صفر. خد بالك: ده قلب قانون فاراداي ولنز.'],
+    ['3', 'القوة الدافعة للحث الذاتي في ملف ε = L × ΔI ÷ Δt. لو التيار في الملف ثابت القيمة، ε تساوي إيه؟',
+      'صفر، لأن ΔI = 0', ['L × I', 'كبيرة لو التيار كبير', 'تساوي جهد المصدر دايمًا'],
+      'تيار ثابت يعني ΔI = 0 فلا قوة دافعة مستحثة ذاتيًا. خد بالك: الملف بيقاوم تغير التيار، مش التيار نفسه.'],
+    ['3', 'مقاومتان متساويتان كل واحدة R متصلتان على التوازي. المقاومة المكافئة تساوي إيه؟',
+      'R/2', ['2R', 'R', 'R²'],
+      'توازي متساويتين: المكافئة نص الواحدة R/2. خد بالك: التوازي دايمًا مكافئته أصغر من أصغر مقاومة فيه.'],
+    ['3', 'نفس المقاومتين المتساويتين R لكن على التوالي. المقاومة المكافئة تساوي إيه؟',
+      '2R', ['R/2', 'R', 'صفر'],
+      'توالي: المكافئة مجموعهم 2R. خد بالك: قارنها بالتوازي R/2، نفس المقاومتين والنتيجة بتتغير ٤ مرات حسب التوصيل.'],
+    ['3', 'محول مثالي نسبة لفاته Ns = Np (عدد لفات الثانوي = الابتدائي). جهد الثانوي Vs مقارنة بجهد الابتدائي Vp؟',
+      'Vs = Vp، لا رفع ولا خفض', ['Vs = 2Vp', 'Vs = صفر', 'Vs أكبر دايمًا من Vp'],
+      'Vs/Vp = Ns/Np = 1 فالجهدان متساويان. خد بالك: المحول بيرفع أو يخفض حسب نسبة اللفات، والتساوي حالة وسط.'],
+    ['3', 'في التأثير الكهروضوئي، تردد الضوء الساقط أقل من التردد الحرج للمعدن. لو زودنا شدة الضوء جدًا، إيه اللي يحصل؟',
+      'لا تنبعث إلكترونات أبدًا، مهما زادت الشدة', ['تنبعث إلكترونات أسرع', 'تنبعث إلكترونات أكثر بنفس السرعة', 'يسخن المعدن فينبعث منه إلكترونات'],
+      'طاقة الفوتون E = hf أقل من دالة الشغل، والشدة بتزود عدد الفوتونات مش طاقة الفوتون الواحد. خد بالك: دي النقطة اللي فسرها أينشتاين وخد عليها نوبل.'],
+    ['3', 'مصدر مثالي مقاومته الداخلية r = 0. الجهد الطرفي V مقارنة بقوته الدافعة ε لما يسحب تيارًا؟',
+      'V = ε دايمًا، مهما كان التيار', ['V أقل من ε بمقدار Ir', 'V = صفر', 'V أكبر من ε'],
+      'V = ε − Ir وr = 0 فـV = ε مهما التيار. خد بالك: في المصدر الحقيقي r موجودة، فالجهد الطرفي بيقل كل ما التيار يزيد.']
+  ];
+  function toolSpecialCases(root) {
+    var filter = 'all', questions = [], idx = 0, score = 0, streak = 0, bestStreak = 0, answered = false, correctCount = 0;
+    root.innerHTML = head('🎚️', 'مدرب الحالة الخاصة',
+      'امتى القانون يبسّط فورًا؟ كمية بصفر، زاوية ٠ أو ٩٠، كمية ثابتة، أو قيم متساوية. ٢٠ حالة (١٠ لـ٢ث + ١٠ لـ٣ث)، جولة ١٠ أسئلة.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٠)</button></div>' +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function best() { return load('special-best', { score: 0 }); }
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك في الجولة</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح ورا بعض</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best().score + '</b>أفضل نتيجة محفوظة</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' +
+        (questions.length ? Math.round(idx / questions.length * 100) : 0) + '%"></i></div>';
+    }
+    function start() {
+      var bank = SPECIAL_CASES.filter(function (r) { return filter === 'all' || r[0] === filter; });
+      questions = shuffle(bank).slice(0, 10).map(function (r) {
+        return mcq(r[1], [r[2]].concat(r[3]), 0, r[4]);
+      });
+      idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+      paintStats(); show();
+    }
+    function show() {
+      answered = false; paintStats();
+      if (idx >= questions.length) {
+        var isRecord = score > best().score;
+        if (isRecord) save('special-best', { score: score });
+        paintStats();
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : correctCount >= 5 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! ' + score + ' نقطة — جاوبت ' + correctCount + ' صح من ' + questions.length +
+          ' — أطول سلسلة 🔥 ' + bestStreak + '</b>' +
+          (isRecord ? '<p class="st17-p" style="margin-top:8px">🎊 رقم قياسي جديد! اتحفظ على جهازك.</p>' : '') +
+          '<p class="st17-p" style="margin-top:8px">القاعدة الذهبية: قبل ما تعوّض اسأل نفسك: فيه كمية بصفر؟ زاوية ٠ أو ٩٠؟ كمية ثابتة لا تتغير؟ قيم متساوية؟ الحالة الخاصة بتختصر القانون كله في خطوة واحدة.</p>' +
+          '<div class="st17-row" style="justify-content:center">' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button>' +
+          '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ ملخصي</button></div></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        q(root, '[data-act="copy"]').addEventListener('click', function () {
+          copyText('🎚️ مدرب الحالة الخاصة — MR. Z KEY\nالنقاط: ' + score +
+            '\nصح: ' + correctCount + ' من ' + questions.length +
+            '\nأطول سلسلة: ' + bestStreak + '\nأفضل نتيجة: ' + best().score,
+            '✅ اتنسخ ملخصك! الصقه في أي مكان.');
+        });
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' نقطة</span></div>' +
+        '<p style="font-size:17px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) { score += 10; streak++; correctCount++; if (streak > bestStreak) bestStreak = streak; }
+          else streak = 0;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 صح! +١٠ نقاط. ' : '❌ مش دي، الإجابة الصح مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        qa(root, '[data-f]').forEach(function (x) { x.classList.toggle('st17-on', x.dataset.f === filter); });
+        start();
+      });
+    });
+    q(root, '[data-f="all"]').classList.add('st17-on');
+    start();
+  }
+
   /* ================= سجل الأدوات والتهيئة ================= */
   var TOOLS = [
     { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
@@ -5176,7 +5334,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     { icon: '⚖️', name: 'مدرب التناسب', render: toolProportion },
     { icon: '🧭', name: 'مدرب الاتجاهات', render: toolDirection },
     { icon: '🎯', name: 'مدرب التقدير السريع', render: toolEstimate },
-    { icon: '🧩', name: 'مدرب الوحدات المركبة', render: toolCompoundUnits }
+    { icon: '🧩', name: 'مدرب الوحدات المركبة', render: toolCompoundUnits },
+    { icon: '🎚️', name: 'مدرب الحالة الخاصة', render: toolSpecialCases }
   ];
 
   function init() {
@@ -5197,8 +5356,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     wrap.id = 'studyTools17';
     wrap.className = 'st17-wrap';
     wrap.setAttribute('dir', 'rtl');
-    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ23</h2>' +
-      '<p class="st17-sub">٢٣ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ24</h2>' +
+      '<p class="st17-sub">٢٤ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
       '<div class="st17-grid" role="list"></div>' +
       '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
     section.appendChild(wrap);
@@ -5234,7 +5393,7 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
       var item = document.createElement('button');
       item.type = 'button';
       item.className = 'st17-drawer-btn';
-      item.innerHTML = '🧰 أدوات المذاكرة الـ23';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ24';
       item.addEventListener('click', function () {
         var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
         if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
