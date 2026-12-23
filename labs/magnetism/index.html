@@ -7564,7 +7564,7 @@ cursor:pointer;text-decoration:none;display:block}
    window.fetch=function(input,init){
      var url=''; try{url=(typeof input==='string')?input:(input&&input.url)||'';}catch(e){}
      var p=orig.apply(this,arguments);
-     var isAI=url.indexOf('workers.dev')>-1&&url.indexOf('/counter')<0&&url.indexOf('/poll')<0;
+     var isAI=url.indexOf('workers.dev')>-1&&url.indexOf('/counter')<0&&url.indexOf('/poll')<0&&url.indexOf('/health')<0&&url.indexOf('zlab-probe')<0;
      if(isAI){
        p.then(function(r){if(r&&!r.ok)show(navigator.onLine?'ai':'net');},
               function(){show(navigator.onLine?'ai':'net');});
@@ -7625,5 +7625,226 @@ document.querySelectorAll('p,li,small,.desc,.sub,.zl-sub,figcaption').forEach(fu
 document.querySelectorAll('.arr,.zlab,.sig,.gold').forEach(function(e){e.style.setProperty('color','#7a5606','important');e.style.setProperty('-webkit-text-fill-color','#7a5606','important');});
 document.querySelectorAll('.zl-chips button,.chip').forEach(function(e){if(!e.classList.contains('on')){e.style.setProperty('color','#173f45','important');e.style.setProperty('background','#ffffff','important');}});
 document.querySelectorAll('a.card svg text,.card svg text').forEach(function(e){e.style.setProperty('fill','#ffffff','important');});
-}f();addEventListener('load',f);var n=0,iv=setInterval(function(){f();if(++n>40)clearInterval(iv);},250);})();</script><!-- /MRZ-CONTRAST --></body>
+}f();addEventListener('load',f);var n=0,iv=setInterval(function(){f();if(++n>40)clearInterval(iv);},250);})();</script><!-- /MRZ-CONTRAST -->
+<!-- ZLAB-GEMINI-STATUS -->
+<style>
+.zgs-status{box-sizing:border-box;max-width:100%;margin:12px 0;padding:13px 14px;border-radius:16px;
+ background:linear-gradient(180deg,#ffffff,#eef9f8)!important;color:#073b3f!important;
+ border:1.5px solid rgba(14,124,134,.45)!important;
+ box-shadow:0 10px 28px rgba(7,59,63,.14),inset 0 1px 0 #fff;font:600 13.5px/1.75 inherit;text-align:start}
+.zgs-status .zgs-line{display:flex;gap:9px;align-items:flex-start}
+.zgs-dot{flex:none;width:13px;height:13px;margin-top:5px;border-radius:50%;background:#9db8ba;
+ box-shadow:0 0 0 3px rgba(14,124,134,.15)}
+.zgs-status[data-s=checking] .zgs-dot{background:#e3b93e;animation:zgsPulse 1s infinite}
+.zgs-status[data-s=up] .zgs-dot{background:#159a6c;box-shadow:0 0 0 3px rgba(21,154,108,.18)}
+.zgs-status[data-s=down]{border-color:rgba(201,162,75,.85)!important;
+ background:linear-gradient(180deg,#fffdf4,#fdf3d7)!important}
+.zgs-status[data-s=down] .zgs-dot{background:#d64541;box-shadow:0 0 0 3px rgba(214,69,65,.18)}
+.zgs-status[data-s=unknown] .zgs-dot{background:#e08a2e}
+@keyframes zgsPulse{50%{opacity:.35}}
+.zgs-btns{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+.zgs-status[data-s=down] .zgs-btns,.zgs-status[data-s=unknown] .zgs-btns{display:flex}
+.zgs-b{flex:1 1 128px;min-width:0;box-sizing:border-box;border-radius:999px;padding:11px 12px;
+ font:800 13.5px/1.35 inherit;cursor:pointer;color:#073b3f!important;
+ background:linear-gradient(180deg,#ffffff,#e6f5f3)!important;
+ border:1.5px solid rgba(201,162,75,.75)!important;box-shadow:0 6px 16px rgba(7,59,63,.14)}
+.zgs-b.gold{background:linear-gradient(180deg,#f0d98c,#c9a24b)!important;color:#073b3f!important}
+.zgs-b.teal{background:linear-gradient(180deg,#14a3ad,#0e7c86)!important;color:#fff!important;
+ border-color:#c9a24b!important}
+.zgs-b:active{transform:scale(.98)}
+.zgs-recheck{flex:0 1 auto}
+.zgs-pill{display:inline-flex;gap:7px;align-items:center;max-width:100%;box-sizing:border-box;
+ margin:8px 0 2px;padding:7px 12px;border-radius:999px;font:700 12.5px/1.5 inherit;
+ background:linear-gradient(180deg,#ffffff,#eef9f8)!important;color:#073b3f!important;
+ border:1.5px solid rgba(14,124,134,.4)!important}
+.zgs-pill .zgs-dot{margin-top:0;width:11px;height:11px}
+.zgs-pill[data-s=up] .zgs-dot{background:#159a6c}
+.zgs-pill[data-s=down] .zgs-dot{background:#d64541}
+.zgs-pill[data-s=checking] .zgs-dot{background:#e3b93e;animation:zgsPulse 1s infinite}
+.zgs-pill[data-s=unknown] .zgs-dot{background:#e08a2e}
+.zgs-off{opacity:.5!important;filter:saturate(.4)}
+#zgsCard{position:fixed;inset-inline:0;bottom:14px;z-index:9995;display:none;justify-content:center;
+ padding:0 12px;box-sizing:border-box;pointer-events:none}
+#zgsCard.open{display:flex}
+#zgsCardIn{pointer-events:auto;width:min(520px,100%);box-sizing:border-box;border-radius:20px;
+ padding:16px;background:linear-gradient(180deg,#ffffff,#fdf6df);color:#073b3f;
+ border:1.5px solid rgba(201,162,75,.85);box-shadow:0 18px 44px rgba(7,59,63,.28);
+ font:600 14px/1.8 inherit}
+#zgsCardIn h4{margin:0 0 6px;font-size:16px}
+#zgsCardIn .zgs-btns{display:flex}
+</style>
+<div id="zgsCard" role="alertdialog" aria-label="حالة خدمة الذكاء الاصطناعي">
+ <div id="zgsCardIn">
+  <h4>🔴 خدمة الذكاء الاصطناعي واقفة دلوقتي</h4>
+  <div>ما ترفعش صورة وتستنى على الفاضي يا بطل — كمّل يدويًا دلوقتي،
+       والتجارب والرسم على جهازك شغالين عادي.</div>
+  <div class="zgs-btns" id="zgsCardBtns"></div>
+ </div>
+</div>
+<script>
+(function(){
+if(window.ZGS)return;
+var API='https://mrzkey-circuit-ai.mrzkey.workers.dev';
+var $=function(id){return document.getElementById(id)};
+var state={s:'idle',at:0,code:''},inflight=null,bypass=null;
+try{var c=JSON.parse(sessionStorage.getItem('zgsHealth')||'null');
+ if(c&&c.s&&c.at)state=c;}catch(e){}
+function fresh(){var ttl=state.s==='down'?60000:120000;
+ return (state.s==='up'||state.s==='down'||state.s==='unknown')&&Date.now()-state.at<ttl}
+function save(){try{sessionStorage.setItem('zgsHealth',JSON.stringify(state))}catch(e){}}
+function timedFetch(url,opts){
+ var ctl=('AbortController' in window)?new AbortController():null;
+ if(ctl){opts=opts||{};opts.signal=ctl.signal;
+  setTimeout(function(){try{ctl.abort()}catch(e){}},3500);}
+ return fetch(url,opts);
+}
+function setState(s,code){state={s:s,at:Date.now(),code:code||''};save();render();}
+function check(force){
+ if(inflight)return inflight;
+ if(!force&&fresh()){render();return Promise.resolve(state.s)}
+ var prev=state.s;state={s:'checking',at:state.at,code:''};render();
+ inflight=timedFetch(API+'/health',{method:'GET'})
+  .then(function(r){
+   return r.json().catch(function(){return{}}).then(function(d){
+    if(r.ok&&d.ok&&d.gemini==='up'){setState('up',d.code);return 'up'}
+    if(r.status===503&&d.gemini==='down'){setState('down',d.code);return 'down'}
+    if(r.status===404||r.status===405)return fallback();
+    setState('down','http_'+r.status);return 'down';
+   });
+  })
+  .catch(function(){setState('down','unreachable');return 'down'})
+  .then(function(s){inflight=null;return s});
+ return inflight;
+ function fallback(){ /* old worker, no /health yet: validation-only probe,
+   rejected 400 before key/Gemini/KV — proves reachability, nothing more */
+  return timedFetch(API+'/?zlab-probe=1',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({mode:'correct'})})
+   .then(function(r){
+    if(r.status===400){setState('unknown','no_health_endpoint');return 'unknown'}
+    if(r.status===503){setState('down','http_503');return 'down'}
+    setState('unknown','probe_'+r.status);return 'unknown';
+   })
+   .catch(function(){setState('down','unreachable');return 'down'});
+ }
+}
+/* ---- banners / pills ---- */
+var TEXT={
+ idle:'حالة الذكاء الاصطناعي: لسه ما اتفحصتش — هتتفحص قبل أي رفع.',
+ checking:'بنفحص خدمة الذكاء الاصطناعي دلوقتي… ثواني.',
+ up:'خدمة الذكاء الاصطناعي شغالة ✅ ارفع صورتك وانت مطمئن.',
+ down:'خدمة الذكاء الاصطناعي واقفة دلوقتي 🔴 ما ترفعش صورة وتستنى على الفاضي — كمّل يدويًا من تحت 👇',
+ unknown:'مش قادرين نتأكد من حالة الذكاء الاصطناعي 🟠 تقدر تجرب الرفع، أو تكمل يدويًا من تحت.'};
+var banners=[];
+function actBtn(label,cls,fn){var b=document.createElement('button');b.type='button';
+ b.className='zgs-b '+(cls||'');b.textContent=label;
+ b.addEventListener('click',fn);return b}
+function closePanels(){['zgPanel','zexPanel','zimgPanel'].forEach(function(id){
+ var p=$(id);if(p)p.classList.remove('open')});hideCard()}
+function manualZg(){var t=document.querySelector('.zgTab[data-pane="zgCorrect"]');
+ if(t)t.click();var ta=$('zgSolution');if(ta){ta.scrollIntoView({behavior:'smooth',block:'center'});
+ setTimeout(function(){ta.focus()},350)}}
+function manualCircuit(){closePanels();var bc=$('buildCard');
+ if(bc)bc.scrollIntoView({behavior:'smooth',block:'start'})}
+function manualTrace(){closePanels();var pp=$('photoPick');if(pp)pp.click();
+ else{var zb=$('zimgBtn');if(zb)zb.click()}}
+function manualCorrect(){closePanels();var cc=$('correctCard');
+ if(cc)cc.scrollIntoView({behavior:'smooth',block:'start'});
+ var ta=$('correctProblem');if(ta)setTimeout(function(){ta.focus()},350)}
+function demo(id){return function(){var d=$(id);if(d)d.click()}}
+function localDraw(){closePanels();var zb=$('zimgBtn');if(zb)zb.click()}
+var ACTIONS={
+ zg:[['✍️ اكتب حلك يدويًا','gold',manualZg],['جرّب مثال جاهز','',demo('zgCorrectDemo')]],
+ zex:[['📷 حوّلها لرسمة على جهازك','gold',localDraw],['جرّب مثال جاهز','',demo('zexDemo')]],
+ zimg:[['كمّل يدويًا على المسرح','gold',function(){closePanels()}]],
+ circuit:[['🛠️ ابنِ الدائرة يدويًا','gold',manualCircuit],
+          ['🖼 ارسم فوق صورة على جهازك','teal',manualTrace]],
+ correct:[['✍️ اكتب مسألتك وحلك يدويًا','gold',manualCorrect],
+          ['جرّب مثال جاهز','',demo('zgCorrectDemo')]]
+};
+function makeBanner(ctx,prefix){
+ var d=document.createElement('div');d.className='zgs-status';d.setAttribute('data-s','idle');
+ d.setAttribute('role','status');d.setAttribute('aria-live','polite');
+ var line=document.createElement('div');line.className='zgs-line';
+ var dot=document.createElement('span');dot.className='zgs-dot';
+ var txt=document.createElement('span');txt.className='zgs-txt';
+ line.appendChild(dot);line.appendChild(txt);d.appendChild(line);
+ var btns=document.createElement('div');btns.className='zgs-btns';
+ (ACTIONS[ctx]||[]).forEach(function(a){btns.appendChild(actBtn(a[0],a[1],a[2]))});
+ var re=actBtn('🔄 افحص تاني','zgs-recheck',function(){check(true)});
+ btns.appendChild(re);d.appendChild(btns);
+ banners.push({el:d,txt:txt,prefix:prefix||'',ctx:ctx});return d;
+}
+function makePill(ctx){
+ var d=document.createElement('span');d.className='zgs-pill';d.setAttribute('data-s','idle');
+ d.setAttribute('role','status');d.setAttribute('aria-live','polite');
+ var dot=document.createElement('span');dot.className='zgs-dot';
+ var txt=document.createElement('span');txt.className='zgs-txt';
+ d.appendChild(dot);d.appendChild(txt);
+ banners.push({el:d,txt:txt,prefix:'',pill:true});return d;
+}
+function insertAfter(ref,node){if(ref&&ref.parentNode)
+ ref.parentNode.insertBefore(node,ref.nextSibling)}
+var zgCard=$('zgCard');if(zgCard)insertAfter(zgCard.querySelector('p.sub')||zgCard.firstChild,makeBanner('zg'));
+var zexCard=$('zexCard');if(zexCard)insertAfter(zexCard.querySelector('p')||zexCard.firstChild,makeBanner('zex'));
+var zimgCard=$('zimgCard');if(zimgCard)insertAfter(zimgCard.querySelector('p')||zimgCard.firstChild,
+ makeBanner('zimg','تحويل الصورة لرسمة بيحصل على جهازك وشغال دايمًا ✅ '));
+var aiBtn=$('aiPhotoBtn');if(aiBtn)insertAfter(aiBtn,makePill('circuit'));
+var corBtn=$('correctBtn');if(corBtn)insertAfter(corBtn,makePill('correct'));
+/* ---- floating manual card (gated click outside an open panel) ---- */
+function hideCard(){var c=$('zgsCard');if(c)c.classList.remove('open')}
+function showCard(ctx){
+ var box=$('zgsCardBtns');box.innerHTML='';
+ (ACTIONS[ctx]||ACTIONS.circuit).forEach(function(a){
+  box.appendChild(actBtn(a[0],a[1],a[2]))});
+ box.appendChild(actBtn('🔄 افحص تاني','',function(){hideCard();check(true)}));
+ box.appendChild(actBtn('اقفل','',hideCard));
+ $('zgsCard').classList.add('open');
+}
+/* ---- gate: check BEFORE upload ---- */
+var GATE={zgPick:'zg',zgCorrectGo:'zg',zgExplainGo:'zg',zgGenGo:'zg',
+ zexPick:'zex',zexCam:'zex',zexGo:'zex',zimgAi:'circuit',
+ aiPhotoBtn:'circuit',correctBtn:'correct'};
+function render(){
+ banners.forEach(function(b){
+  b.el.setAttribute('data-s',state.s);
+  b.txt.textContent=b.prefix+(b.pill
+   ?({idle:'الذكاء الاصطناعي: هيتفحص قبل الرفع',checking:'بنفحص الذكاء الاصطناعي…',
+      up:'الذكاء الاصطناعي شغال ✅',down:'الذكاء الاصطناعي واقف 🔴 كمّل يدويًا',
+      unknown:'حالة الذكاء الاصطناعي مش مؤكدة 🟠'}[state.s]||TEXT[state.s])
+   :TEXT[state.s]);
+ });
+ Object.keys(GATE).forEach(function(id){var el=$(id);
+  if(el)el.classList.toggle('zgs-off',state.s==='down')});
+}
+document.addEventListener('click',function(e){
+ var t=e.target&&e.target.closest?e.target.closest('[id]'):null;
+ if(!t||!GATE[t.id])return;
+ if(bypass===t){bypass=null;return}
+ if(state.s==='up'&&fresh())return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(state.s==='down'&&fresh()){routeManual(GATE[t.id]);return}
+ var ctx=GATE[t.id];
+ check(false).then(function(s){
+  if(s==='up'||s==='unknown'){bypass=t;t.click()}
+  else routeManual(ctx);
+ });
+},true);
+function routeManual(ctx){
+ if(ctx==='zg'||ctx==='zex'){ /* banner is inside the open panel */
+  var b=banners.filter(function(x){return x.ctx===ctx&&!x.pill})[0];
+  if(b)b.el.scrollIntoView({behavior:'smooth',block:'center'});
+  if(ctx==='zg')manualZg();
+ }else showCard(ctx);
+}
+/* check as soon as an AI panel opens, so the indicator is real before upload */
+['zgBtn','zexBtn','zimgBtn'].forEach(function(id){var b=$(id);
+ if(b)b.addEventListener('click',function(){check(false)})});
+render();
+window.ZGS={check:check,state:function(){return state.s},code:function(){return state.code}};
+})();
+</script>
+<!-- /ZLAB-GEMINI-STATUS -->
+
+</body>
 </html>
