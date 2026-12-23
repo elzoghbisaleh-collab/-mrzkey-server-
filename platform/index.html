@@ -2861,7 +2861,7 @@ html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
 </style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
 <script>
-/* MR. Z KEY — أدوات المذاكرة الـ24 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+/* MR. Z KEY — أدوات المذاكرة الـ25 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
 (function () {
   'use strict';
 
@@ -5310,6 +5310,164 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     start();
   }
 
+
+  /* ================= 25) مدرب المعطيات كفاية؟ ================= */
+  /* كل حالة: [الصف, السؤال, الإجابة الصح, [٣ بدائل], الشرح] — هل المعطيات تكفي؟ */
+  var GIVEN_DATA = [
+    ['2', 'المطلوب سرعة موجة v = f × λ، والمعطى ترددها f فقط. المعطيات كفاية؟',
+      'لأ، ناقص الطول الموجي λ', ['كافية، السرعة تساوي التردد', 'ناقص الزمن الدوري T', 'ناقص سعة الموجة'],
+      'القانون v = fλ فيه رمزان غير السرعة: f معطى وλ ناقص. خد بالك: الزمن الدوري ييجي من التردد T = 1/f، لكن λ لا يُستنتج من f وحده.'],
+    ['2', 'المطلوب ضغط جسم على سطح P = F ÷ A، والمعطى القوة العمودية F ومساحة التلامس A وكتلة الجسم m. المعطيات كفاية؟',
+      'كافية، والكتلة معطى زائد لا يُستخدم', ['لأ، ناقص كثافة الجسم', 'لأ، ناقص ارتفاع الجسم', 'كافية بس لازم نستخدم الكتلة في القانون'],
+      'F وA موجودان فالضغط يتحسب فورًا، والكتلة زائدة لأن القوة معطاة جاهزة. خد بالك: المعطى الزائد مش نقص، تجاهله وكمل.'],
+    ['2', 'المطلوب كمية حرارة Q = m × c × ΔT لقطعة معدن غير مذكور نوعه، والمعطى كتلتها ودرجتا حرارتها الابتدائية والنهائية. المعطيات كفاية؟',
+      'لأ، ناقص الحرارة النوعية c للمعدن', ['كافية، ΔT ييجي من الدرجتين وخلاص', 'ناقص كثافة المعدن', 'ناقص حجم القطعة'],
+      'ΔT يتحسب من الدرجتين فعلًا، لكن c تختلف من مادة لمادة ولازم تُعطى. خد بالك: لو كانت ماء لعرفنا c = 4200، لكن المعدن مجهول النوع.'],
+    ['2', 'المطلوب ضغط غاز مثالي P = nRT ÷ V، والمعطى عدد المولات n ودرجة الحرارة بالكلفن T. المعطيات كفاية؟',
+      'لأ، ناقص حجم الغاز V', ['كافية، R ثابت معروف وخلاص', 'ناقص كتلة الغاز', 'ناقص كثافة الغاز'],
+      'R ثابت معروف لا يُعد ناقصًا، لكن V في المقام ومش معطى. خد بالك: الثوابت المعروفة زي R وg وh لا نطلبها في المعطيات.'],
+    ['2', 'المطلوب الزمن الدوري لموجة T = 1 ÷ f، والمعطى ترددها f فقط. المعطيات كفاية؟',
+      'كافية، T يتحسب من f وحده', ['لأ، ناقص الطول الموجي', 'لأ، ناقص سرعة الموجة', 'لأ، ناقص سعة الموجة'],
+      'العلاقة بين T وf مباشرة: T = 1/f، فمعطى واحد يكفي. خد بالك: مش كل مسألة موجات تحتاج λ، حسب المطلوب.'],
+    ['2', 'المطلوب ضغط عمود سائل P = ρgh عند نقطة، والمعطى كثافة السائل ρ وعمق النقطة h. المعطيات كفاية؟',
+      'كافية، وg ثابت معروف', ['لأ، ناقص كتلة السائل', 'لأ، ناقص مساحة قاعدة الإناء', 'لأ، ناقص حجم السائل'],
+      'ρ وh معطيان وg = 9.8 ثابت معروف. خد بالك: ضغط السائل لا يتوقف على شكل الإناء ولا كمية السائل، العمق بس.'],
+    ['2', 'المطلوب طاقة حركة جسم KE = ½mv²، والمعطى كتلته m وسرعته v. المعطيات كفاية؟',
+      'كافية تمامًا', ['لأ، ناقص ارتفاع الجسم', 'لأ، ناقص عجلته', 'لأ، ناقص زمن الحركة'],
+      'm وv هما كل ما في القانون. خد بالك: الارتفاع يدخل في طاقة الوضع، مش طاقة الحركة.'],
+    ['2', 'المطلوب تمدد قضيب ΔL = α × L₀ × ΔT، والمعطى معامل تمدده α وطوله الأصلي L₀. المعطيات كفاية؟',
+      'لأ، ناقص تغير درجة الحرارة ΔT', ['كافية، α وL₀ يكفوا', 'ناقص كتلة القضيب', 'ناقص مساحة مقطعه'],
+      'التمدد سببه تغير الحرارة، وΔT مش معطى. خد بالك: لو أُعطيت درجتا الحرارة الابتدائية والنهائية لكان ΔT محسوبًا وكفت المعطيات.'],
+    ['2', 'المطلوب زاوية انكسار شعاع من وسط أول لوسط ثانٍ بقانون سنل، والمعطى معامل انكسار الوسط الأول وزاوية السقوط. المعطيات كفاية؟',
+      'لأ، ناقص معامل انكسار الوسط الثاني', ['كافية، زاوية الانكسار تساوي زاوية السقوط', 'ناقص سرعة الضوء في الفراغ', 'ناقص طول موجة الشعاع'],
+      'قانون سنل n₁ sinθ₁ = n₂ sinθ₂ يحتاج معاملي الوسطين. خد بالك: سرعة الضوء في الفراغ ثابت معروف، لكن n₂ خاص بالوسط ولازم يُعطى.'],
+    ['2', 'المطلوب قوة دفع أرخميدس على جسم مغمور جزئيًا، والمعطى كثافة السائل ρ وحجم الجزء المغمور من الجسم. المعطيات كفاية؟',
+      'كافية، وg ثابت معروف', ['لأ، ناقص كتلة الجسم', 'لأ، ناقص حجم الجسم كله', 'لأ، ناقص كثافة الجسم'],
+      'قوة الدفع = ρ السائل × V المغمور × g، وكلها متاحة. خد بالك: حجم الجسم كله وكثافته يلزموا لمعرفة هل يطفو، مش لحساب الدفع نفسه.'],
+    ['3', 'المطلوب مقاومة موصل بقانون أوم R = V ÷ I، والمعطى الجهد بين طرفيه V والتيار المار فيه I. المعطيات كفاية؟',
+      'كافية تمامًا', ['لأ، ناقص طول الموصل', 'لأ، ناقص مساحة مقطعه', 'لأ، ناقص مقاومته النوعية'],
+      'V وI يكفيان لقانون أوم. خد بالك: الطول والمساحة والمقاومة النوعية طريق آخر لحساب R = ρL/A، مش لازمين هنا.'],
+    ['3', 'المطلوب مقاومة سلك R = ρL ÷ A، والمعطى مقاومته النوعية ρ وطوله L. المعطيات كفاية؟',
+      'لأ، ناقص مساحة مقطع السلك A', ['كافية، ρ وL يكفوا', 'ناقص التيار المار فيه', 'ناقص الجهد بين طرفيه'],
+      'A في المقام ومش معطاة. خد بالك: لو أُعطي قطر السلك لكان A محسوبًا منه وكفت المعطيات.'],
+    ['3', 'المطلوب المجال المغناطيسي حول سلك مستقيم B = μ₀I ÷ (2πr)، والمعطى التيار I فقط. المعطيات كفاية؟',
+      'لأ، ناقص البعد r عن السلك', ['كافية، μ₀ ثابت معروف وخلاص', 'ناقص طول السلك', 'ناقص مقاومة السلك'],
+      'μ₀ ثابت معروف، لكن المجال يتغير مع البعد r وهو مش معطى. خد بالك: كل نقطة حول السلك لها مجال مختلف حسب بعدها.'],
+    ['3', 'المطلوب قوة مغناطيسية على سلك عمودي على المجال F = B × I × L، والمعطى شدة المجال B والتيار I. المعطيات كفاية؟',
+      'لأ، ناقص طول السلك L داخل المجال', ['كافية، B وI يكفوا', 'ناقص مقاومة السلك', 'ناقص عدد لفات السلك'],
+      'L رمز في القانون ومش معطى، والتعامد مذكور فلا حاجة لزاوية. خد بالك: الطول المقصود هو الجزء الواقع داخل المجال فعلًا.'],
+    ['3', 'المطلوب طاقة فوتون E = h × f، والمعطى تردده f وشدة الضوء. المعطيات كفاية؟',
+      'كافية، والشدة معطى زائد لا يُستخدم', ['لأ، ناقص عدد الفوتونات', 'لأ، ناقص طوله الموجي', 'كافية بس لازم نضرب في الشدة'],
+      'h ثابت معروف وf معطى، فطاقة الفوتون الواحد تتحسب. خد بالك: الشدة تخص عدد الفوتونات، مش طاقة الفوتون الواحد.'],
+    ['3', 'المطلوب طول موجة دي برولي لجسيم λ = h ÷ (m × v)، والمعطى كتلته m فقط. المعطيات كفاية؟',
+      'لأ، ناقص سرعة الجسيم v', ['كافية، h ثابت معروف وخلاص', 'ناقص شحنة الجسيم', 'ناقص طاقة وضعه'],
+      'h ثابت، لكن كمية التحرك mv تحتاج السرعة مع الكتلة. خد بالك: لو أُعطيت كمية التحرك p جاهزة لكفت وحدها.'],
+    ['3', 'المطلوب جهد ثانوي محول مثالي Vs = Vp × Ns ÷ Np، والمعطى جهد الابتدائي Vp وعدد لفات الثانوي Ns. المعطيات كفاية؟',
+      'لأ، ناقص عدد لفات الابتدائي Np', ['كافية، Vp وNs يكفوا', 'ناقص تيار الابتدائي', 'ناقص تردد التيار'],
+      'النسبة Ns/Np تحتاج العددين معًا. خد بالك: لو أُعطيت نسبة اللفات جاهزة لكفت مع Vp.'],
+    ['3', 'المطلوب شحنة مكثف Q = C × V، والمعطى سعته C فقط. المعطيات كفاية؟',
+      'لأ، ناقص الجهد V بين لوحيه', ['كافية، السعة وحدها تحدد الشحنة', 'ناقص مساحة اللوحين', 'ناقص البعد بين اللوحين'],
+      'الشحنة تتوقف على السعة والجهد معًا. خد بالك: مساحة اللوحين والبعد بينهما طريق لحساب C نفسها، وهي معطاة جاهزة هنا.'],
+    ['3', 'المطلوب قوة دافعة مستحثة ε = N × ΔΦ ÷ Δt، والمعطى عدد اللفات N وتغير الفيض ΔΦ. المعطيات كفاية؟',
+      'لأ، ناقص زمن تغير الفيض Δt', ['كافية، N وΔΦ يكفوا', 'ناقص مقاومة الملف', 'ناقص التيار المستحث'],
+      'المعدل يحتاج الزمن: نفس تغير الفيض في زمن أقصر يعطي قوة دافعة أكبر. خد بالك: مقاومة الملف تلزم لحساب التيار المستحث، مش القوة الدافعة.'],
+    ['3', 'المطلوب قدرة كهربية P = V² ÷ R، والمعطى الجهد V فقط. المعطيات كفاية؟',
+      'لأ، ناقص المقاومة R', ['كافية، مربع الجهد يكفي', 'ناقص الزمن', 'ناقص الشحنة'],
+      'R في المقام ومش معطاة. خد بالك: لو أُعطي التيار I بدلًا منها لكفى القانون الآخر P = V × I.']
+  ];
+  function toolGivenData(root) {
+    var filter = 'all', questions = [], idx = 0, score = 0, streak = 0, bestStreak = 0, answered = false, correctCount = 0;
+    root.innerHTML = head('🕵️', 'مدرب المعطيات كفاية؟',
+      'قبل ما تعوّض، افحص: المعطيات كفاية للحل؟ ولا ناقصها شيء؟ ولا فيها معطى زائد؟ ٢٠ حالة (١٠ لـ٢ث + ١٠ لـ٣ث)، جولة ١٠ أسئلة.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٠)</button></div>' +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function best() { return load('given-best', { score: 0 }); }
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك في الجولة</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح ورا بعض</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best().score + '</b>أفضل نتيجة محفوظة</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' +
+        (questions.length ? Math.round(idx / questions.length * 100) : 0) + '%"></i></div>';
+    }
+    function start() {
+      var bank = GIVEN_DATA.filter(function (r) { return filter === 'all' || r[0] === filter; });
+      questions = shuffle(bank).slice(0, 10).map(function (r) {
+        return mcq(r[1], [r[2]].concat(r[3]), 0, r[4]);
+      });
+      idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+      paintStats(); show();
+    }
+    function show() {
+      answered = false; paintStats();
+      if (idx >= questions.length) {
+        var isRecord = score > best().score;
+        if (isRecord) save('given-best', { score: score });
+        paintStats();
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : correctCount >= 5 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! ' + score + ' نقطة — جاوبت ' + correctCount + ' صح من ' + questions.length +
+          ' — أطول سلسلة 🔥 ' + bestStreak + '</b>' +
+          (isRecord ? '<p class="st17-p" style="margin-top:8px">🎊 رقم قياسي جديد! اتحفظ على جهازك.</p>' : '') +
+          '<p class="st17-p" style="margin-top:8px">القاعدة الذهبية: اكتب القانون وعلّم على كل رمز: معطى؟ ثابت معروف زي g وh وR؟ مجهول مطلوب؟ اللي يفضل بلا قيمة هو الناقص، والمعطى الزائد تجاهله وكمل.</p>' +
+          '<div class="st17-row" style="justify-content:center">' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button>' +
+          '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ ملخصي</button></div></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        q(root, '[data-act="copy"]').addEventListener('click', function () {
+          copyText('🕵️ مدرب المعطيات كفاية؟ — MR. Z KEY\nالنقاط: ' + score +
+            '\nصح: ' + correctCount + ' من ' + questions.length +
+            '\nأطول سلسلة: ' + bestStreak + '\nأفضل نتيجة: ' + best().score,
+            '✅ اتنسخ ملخصك! الصقه في أي مكان.');
+        });
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' نقطة</span></div>' +
+        '<p style="font-size:17px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) { score += 10; streak++; correctCount++; if (streak > bestStreak) bestStreak = streak; }
+          else streak = 0;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 صح! +١٠ نقاط. ' : '❌ مش دي، الإجابة الصح مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        qa(root, '[data-f]').forEach(function (x) { x.classList.toggle('st17-on', x.dataset.f === filter); });
+        start();
+      });
+    });
+    q(root, '[data-f="all"]').classList.add('st17-on');
+    start();
+  }
+
   /* ================= سجل الأدوات والتهيئة ================= */
   var TOOLS = [
     { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
@@ -5335,7 +5493,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     { icon: '🧭', name: 'مدرب الاتجاهات', render: toolDirection },
     { icon: '🎯', name: 'مدرب التقدير السريع', render: toolEstimate },
     { icon: '🧩', name: 'مدرب الوحدات المركبة', render: toolCompoundUnits },
-    { icon: '🎚️', name: 'مدرب الحالة الخاصة', render: toolSpecialCases }
+    { icon: '🎚️', name: 'مدرب الحالة الخاصة', render: toolSpecialCases },
+    { icon: '🕵️', name: 'مدرب المعطيات كفاية؟', render: toolGivenData }
   ];
 
   function init() {
@@ -5356,8 +5515,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     wrap.id = 'studyTools17';
     wrap.className = 'st17-wrap';
     wrap.setAttribute('dir', 'rtl');
-    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ24</h2>' +
-      '<p class="st17-sub">٢٤ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ25</h2>' +
+      '<p class="st17-sub">٢٥ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
       '<div class="st17-grid" role="list"></div>' +
       '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
     section.appendChild(wrap);
@@ -5393,7 +5552,7 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
       var item = document.createElement('button');
       item.type = 'button';
       item.className = 'st17-drawer-btn';
-      item.innerHTML = '🧰 أدوات المذاكرة الـ24';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ25';
       item.addEventListener('click', function () {
         var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
         if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
