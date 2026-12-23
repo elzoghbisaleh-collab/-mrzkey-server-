@@ -2861,7 +2861,7 @@ html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
 </style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
 <script>
-/* MR. Z KEY — أدوات المذاكرة الـ18 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+/* MR. Z KEY — أدوات المذاكرة الـ19 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
 (function () {
   'use strict';
 
@@ -4302,6 +4302,184 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     start();
   }
 
+
+  /* ================= 19) صياد أخطاء الحل ================= */
+  /* كل حالة: [الصف, المسألة والحل المكتوب (فيه غلطة واحدة), الغلطة الصح, [٣ بدائل], الشرح والناتج الصح] */
+  var ERRORHUNT = [
+    ['2', 'موجة ترددها f = 50 Hz وطولها الموجي λ = 2 cm. الحل المكتوب: v = f × λ = 50 × 2 = 100 m/s.',
+      'معملش تحويل λ من سم لمتر قبل التعويض',
+      ['استخدم قانون غلط، السرعة مش f × λ', 'قسم التردد على الطول الموجي', 'نسي يضرب في ٢'],
+      'λ = 2 cm = 0.02 m، فالسرعة v = 50 × 0.02 = 1 m/s. خد بالك: حوّل كل الوحدات للنظام الدولي قبل ما تعوّض.'],
+    ['2', 'قوة F = 200 N بتأثر على مساحة A = 0.5 m². الحل المكتوب: P = A ÷ F = 0.5 ÷ 200 = 0.0025 Pa.',
+      'قلب القانون: الضغط P = F ÷ A مش العكس',
+      ['نسي يحوّل المساحة لسم²', 'كان لازم يضرب القوة في المساحة', 'الوحدة الصح للضغط هي النيوتن'],
+      'P = F ÷ A = 200 ÷ 0.5 = 400 Pa. خد بالك: كل ما المساحة تصغر بنفس القوة، الضغط يكبر.'],
+    ['2', 'سخّنا 2 kg ماء (c = 4200) من 20°C لحد 30°C. الحل المكتوب: Q = m × c × ΔT = 2 × 4200 × 30 = 252000 J.',
+      'استخدم درجة الحرارة النهائية ٣٠ بدل التغيّر ΔT = ١٠',
+      ['نسي يضرب في الكتلة', 'استخدم c غلط للماء', 'كان لازم يقسم على ΔT'],
+      'ΔT = 30 − 20 = 10°C، فكمية الحرارة Q = 2 × 4200 × 10 = 84000 J. خد بالك: Δ دايمًا معناها الفرق بين النهائي والابتدائي.'],
+    ['2', 'غاز مثالي عند 27°C. الحل المكتوب: عوّض في PV = nRT بقيمة T = 27.',
+      'لازم يحوّل الحرارة للكلفن: T = 27 + 273 = 300 K',
+      ['كان لازم يطرح ٢٧٣ من ٢٧', 'قانون الغاز المثالي مش بيستخدم الحرارة', 'التعويض بالسيليزيوس صح في قانون الغاز'],
+      'في قوانين الغازات الحرارة دايمًا بالكلفن: T = 27 + 273 = 300 K. خد بالك: التعويض بالسيليزيوس أشهر فخ في الباب ده.'],
+    ['2', 'ضغط عمود ماء (ρ = 1000 kg/m³، g = 10) عند عمق h = 20 cm. الحل المكتوب: P = ρgh = 1000 × 10 × 20 = 200000 Pa.',
+      'معملش تحويل العمق من سم لمتر: h = 0.2 m',
+      ['نسي يضرب في g', 'استخدم كثافة غلط للماء', 'الضغط بيقل مع العمق مش بيزيد'],
+      'h = 20 cm = 0.2 m، فالضغط P = 1000 × 10 × 0.2 = 2000 Pa. خد بالك: العمق في القانون بالمتر.'],
+    ['2', 'موجة ترددها f = 4 Hz. الحل المكتوب: الزمن الدوري T = f = 4 s.',
+      'الزمن الدوري مقلوب التردد: T = 1 ÷ f = 0.25 s',
+      ['كان لازم يضرب التردد في ٢', 'الزمن الدوري وحدته هرتز', 'التردد والزمن الدوري نفس القيمة دايمًا'],
+      'T = 1 ÷ f = 1 ÷ 4 = 0.25 s. خد بالك: كل ما التردد يكبر، الزمن الدوري يصغر، علاقة عكسية.'],
+    ['2', 'جسم حجمه V = 0.001 m³ مغمور في ماء (ρ = 1000 kg/m³، g = 10). الحل المكتوب: قوة الدفع = ρV = 1000 × 0.001 = 1 N.',
+      'نسي يضرب في g: الدفع = ρVg',
+      ['كان لازم يقسم على الحجم', 'الدفع بيعتمد على كتلة الجسم مش حجمه', 'استخدم حجم بالسم³'],
+      'قوة الدفع = ρ × V × g = 1000 × 0.001 × 10 = 10 N. خد بالك: ρV دي كتلة السائل المزاح، ولازم g عشان تبقى قوة بالنيوتن.'],
+    ['2', 'قضيب طوله L₀ = 200 cm ومعامل تمدده α = 12×10⁻⁶ /°C واتسخن ΔT = 50°C. الحل المكتوب: ΔL = αL₀ΔT = 12×10⁻⁶ × 200 × 50 = 0.12 m.',
+      'الطول بالسم فالناتج 0.12 cm مش 0.12 m',
+      ['نسي يضرب في ΔT', 'معامل التمدد وحدته متر', 'كان لازم يجمع α مع L₀'],
+      'ΔL = 12×10⁻⁶ × 200 × 50 = 0.12 cm، يعني 0.0012 m. خد بالك: وحدة الناتج بتتبع وحدة الطول اللي عوّضت بيها.'],
+    ['2', 'جسم كتلته m = 500 g بيتحرك بسرعة v = 4 m/s. الحل المكتوب: كمية التحرك p = mv = 500 × 4 = 2000 kg·m/s.',
+      'معملش تحويل الكتلة من جرام لكيلوجرام: m = 0.5 kg',
+      ['كمية التحرك قانونها p = m ÷ v', 'نسي يربّع السرعة', 'وحدة كمية التحرك هي الجول'],
+      'm = 500 g = 0.5 kg، فكمية التحرك p = 0.5 × 4 = 2 kg·m/s. خد بالك: الكتلة في القوانين بالكيلوجرام.'],
+    ['2', 'جسم كتلته m = 2 kg وسرعته v = 3 m/s. الحل المكتوب: طاقة الحركة KE = mv² = 2 × 9 = 18 J.',
+      'نسي النص: KE = ½mv²',
+      ['كان لازم يقسم على السرعة', 'طاقة الحركة بتتناسب عكسيًا مع الكتلة', 'ربّع الكتلة بدل السرعة'],
+      'KE = ½ × 2 × 3² = 9 J. خد بالك: النص والتربيع على السرعة بس، مش على الكتلة.'],
+    ['3', 'مقاومة R = 6 Ω بيمر فيها تيار I = 200 mA. الحل المكتوب: V = IR = 200 × 6 = 1200 V.',
+      'معملش تحويل التيار من ملي أمبير لأمبير: I = 0.2 A',
+      ['قانون أوم V = I ÷ R', 'نسي يضرب في ٢', 'الجهد وحدته أمبير'],
+      'I = 200 mA = 0.2 A، فالجهد V = 0.2 × 6 = 1.2 V. خد بالك: الملي أمبير فخ مشهور في مسائل أوم.'],
+    ['3', 'سلك قطره 2 mm. الحل المكتوب: مساحة مقطعه A = πr² = π × (2×10⁻³)².',
+      'استخدم القطر مكان نصف القطر: r = 1 mm',
+      ['مساحة المقطع قانونها πd', 'نسي يربّع نصف القطر', 'القطر ونصف القطر نفس القيمة في القانون'],
+      'نصف القطر r = القطر ÷ 2 = 1 mm، فالمساحة A = π × (1×10⁻³)². خد بالك: استخدام القطر بيكبّر المساحة ٤ مرات ويصغّر المقاومة ٤ مرات.'],
+    ['3', 'سلك طوله L = 0.5 m بيمر فيه تيار I = 2 A في مجال B = 0.4 T بزاوية θ = 30° مع المجال. الحل المكتوب: F = BIL = 0.4 × 2 × 0.5 = 0.4 N.',
+      'أهمل sinθ: القوة F = BIL sin30° = 0.2 N',
+      ['كان لازم يستخدم cosθ بدل sinθ', 'القوة المغناطيسية ملهاش علاقة بالزاوية', 'نسي يحوّل الطول لسم'],
+      'F = B × I × L × sinθ = 0.4 × 2 × 0.5 × 0.5 = 0.2 N. خد بالك: الصورة BIL لوحدها دي حالة التعامد بس (θ = 90°).'],
+    ['3', 'مقاومتان 6 Ω و3 Ω متصلتين على التوازي. الحل المكتوب: المقاومة المكافئة = 6 + 3 = 9 Ω.',
+      'جمعهما كأنهما توالي، والتوازي مقلوب المكافئة مجموع المقلوبات',
+      ['المكافئة على التوازي أكبر من أكبر مقاومة', 'كان لازم يطرح الصغيرة من الكبيرة', 'التوازي والتوالي نفس طريقة الحساب'],
+      '1/R = 1/6 + 1/3 = 1/2، فالمكافئة R = 2 Ω، أصغر من أصغر مقاومة. خد بالك: دي علامة سريعة تتأكد بيها من إجابتك.'],
+    ['3', 'فوتون تردده f = 5×10¹⁴ Hz وثابت بلانك h = 6.626×10⁻³⁴ J·s. الحل المكتوب: E = hf = 3.313×10⁻²⁰ J.',
+      'غلطة في الأس العشري: الناتج الصح 3.313×10⁻¹⁹ J',
+      ['طاقة الفوتون قانونها E = h ÷ f', 'نسي يضرب في التردد', 'وحدة طاقة الفوتون هي الهرتز'],
+      'E = 6.626×10⁻³⁴ × 5×10¹⁴ = 33.13×10⁻²⁰ = 3.313×10⁻¹⁹ J. خد بالك: راجع جمع الأسس: −٣٤ + ١٤ = −٢٠ وبعدين ظبّط المعامل.'],
+    ['3', 'محول رافع: لفات الابتدائي Np = 100 ولفات الثانوي Ns = 500 وجهد الابتدائي Vp = 220 V. الحل المكتوب: Vs = Vp × Np ÷ Ns = 44 V.',
+      'قلب نسبة اللفات: Vs = Vp × Ns ÷ Np = 1100 V',
+      ['المحول الرافع بيقلل الجهد', 'نسي يضرب في عدد اللفات', 'جهد الثانوي بيساوي جهد الابتدائي دايمًا'],
+      'Vs ÷ Vp = Ns ÷ Np، فـ Vs = 220 × 500 ÷ 100 = 1100 V. خد بالك: لفات ثانوي أكتر يعني جهد ثانوي أكبر في المحول الرافع.'],
+    ['3', 'ملف عدد لفاته N = 200 والتغيّر في الفيض ΔΦ = 0.01 Wb خلال Δt = 0.1 s. الحل المكتوب: ε = ΔΦ ÷ Δt = 0.1 V.',
+      'نسي يضرب في عدد اللفات N',
+      ['كان لازم يقسم على عدد اللفات', 'القوة الدافعة المستحثة ملهاش علاقة بالزمن', 'استخدم الفيض بدل التغيّر فيه'],
+      'ε = N × ΔΦ ÷ Δt = 200 × 0.01 ÷ 0.1 = 20 V. خد بالك: كل لفة بتضيف قوتها الدافعة، فالعدد بيضرب مش بيتهمل.'],
+    ['3', 'مكثف سعته C = 10 μF متصل بجهد V = 12 V. الحل المكتوب: الشحنة Q = CV = 10 × 12 = 120 C.',
+      'معملش تحويل الميكروفاراد: الشحنة 120 μC مش 120 C',
+      ['قانون الشحنة Q = C ÷ V', 'نسي يضرب في الجهد', 'السعة وحدتها كولوم'],
+      'C = 10 μF = 10×10⁻⁶ F، فالشحنة Q = 10×10⁻⁶ × 12 = 120×10⁻⁶ C = 120 μC. خد بالك: الميكرو يعني 10⁻⁶.'],
+    ['3', 'سلك مستقيم بيمر فيه تيار، والمطلوب المجال عند نقطة على بُعد r = 2 cm منه. الحل المكتوب: عوّض في B = μ₀I ÷ (2πr) بقيمة r = 2.',
+      'لازم يحوّل المسافة للمتر: r = 0.02 m',
+      ['المجال بيزيد كل ما نبعد عن السلك', 'نسي يقسم على ٢π', 'المسافة في القانون بالسم'],
+      'r = 2 cm = 0.02 m قبل التعويض. خد بالك: التعويض بالسم بيصغّر المجال ١٠٠ مرة عن الصح.'],
+    ['3', 'دائرة RLC فيها R = 3 Ω وXL − XC = 4 Ω. الحل المكتوب: المعاوقة Z = 3 + 4 = 7 Ω.',
+      'المعاوقة بتتحسب بالجذر: Z = √(R² + (XL−XC)²) = 5 Ω',
+      ['كان لازم يطرح: Z = 4 − 3 = 1 Ω', 'المعاوقة وحدتها فاراد', 'أهمل المقاومة R خالص'],
+      'Z = √(3² + 4²) = √25 = 5 Ω. خد بالك: المقاومة والمفاعلة متعامدين في الطور، فبيتجمعوا فيثاغورس مش جمع عادي.']
+  ];
+  function toolErrorHunt(root) {
+    var filter = 'all', questions = [], idx = 0, score = 0, streak = 0, bestStreak = 0, answered = false, correctCount = 0;
+    root.innerHTML = head('🔍', 'صياد أخطاء الحل',
+      'كل سؤال فيه مسألة وحل مكتوب جواه غلطة واحدة مقصودة: اصطاد الغلطة من ٤ اختيارات. ٢٠ حالة (١٠ لـ٢ث + ١٠ لـ٣ث)، جولة ١٠ أسئلة، وتصحيح كامل بالناتج الصح بعد كل سؤال.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٠)</button></div>' +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function best() { return load('errorhunt-best', { score: 0 }); }
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك في الجولة</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح ورا بعض</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best().score + '</b>أفضل نتيجة محفوظة</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' +
+        (questions.length ? Math.round(idx / questions.length * 100) : 0) + '%"></i></div>';
+    }
+    function start() {
+      var bank = ERRORHUNT.filter(function (r) { return filter === 'all' || r[0] === filter; });
+      questions = shuffle(bank).slice(0, 10).map(function (r) {
+        return mcq(r[1] + ' — إيه الغلطة في الحل ده؟', [r[2]].concat(r[3]), 0, r[4]);
+      });
+      idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+      paintStats(); show();
+    }
+    function show() {
+      answered = false; paintStats();
+      if (idx >= questions.length) {
+        var isRecord = score > best().score;
+        if (isRecord) save('errorhunt-best', { score: score });
+        paintStats();
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : correctCount >= 5 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! ' + score + ' نقطة — اصطدت ' + correctCount + ' غلطة من ' + questions.length +
+          ' — أطول سلسلة 🔥 ' + bestStreak + '</b>' +
+          (isRecord ? '<p class="st17-p" style="margin-top:8px">🎊 رقم قياسي جديد! اتحفظ على جهازك.</p>' : '') +
+          '<p class="st17-p" style="margin-top:8px">قاعدة الصياد: قبل ما تصدّق أي حل، راجع الوحدات، وΔ معناها فرق، والقانون مقلوب ولا لأ.</p>' +
+          '<div class="st17-row" style="justify-content:center">' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button>' +
+          '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ ملخصي</button></div></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        q(root, '[data-act="copy"]').addEventListener('click', function () {
+          copyText('🔍 صياد أخطاء الحل — MR. Z KEY\nالنقاط: ' + score +
+            '\nاصطدت: ' + correctCount + ' غلطة من ' + questions.length +
+            '\nأطول سلسلة: ' + bestStreak + '\nأفضل نتيجة: ' + best().score,
+            '✅ اتنسخ ملخصك! الصقه في أي مكان.');
+        });
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' نقطة</span></div>' +
+        '<p style="font-size:17px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) { score += 10; streak++; correctCount++; if (streak > bestStreak) bestStreak = streak; }
+          else streak = 0;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 اصطدتها! +١٠ نقاط. ' : '❌ مش دي، الغلطة الحقيقية مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        qa(root, '[data-f]').forEach(function (x) { x.classList.toggle('st17-on', x.dataset.f === filter); });
+        start();
+      });
+    });
+    q(root, '[data-f="all"]').classList.add('st17-on');
+    start();
+  }
+
   /* ================= سجل الأدوات والتهيئة ================= */
   var TOOLS = [
     { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
@@ -4321,7 +4499,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     { icon: '📏', name: 'مدرب القياس والأرقام المعنوية', render: toolSigFigs },
     { icon: '🔌', name: 'مدرب رموز الدوائر', render: toolSymbols },
     { icon: '📉', name: 'مدرب قراءة الرسم البياني', render: toolGraphRead },
-    { icon: '🔀', name: 'مدرب إعادة ترتيب القانون', render: toolRearrange }
+    { icon: '🔀', name: 'مدرب إعادة ترتيب القانون', render: toolRearrange },
+    { icon: '🔍', name: 'صياد أخطاء الحل', render: toolErrorHunt }
   ];
 
   function init() {
@@ -4342,8 +4521,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     wrap.id = 'studyTools17';
     wrap.className = 'st17-wrap';
     wrap.setAttribute('dir', 'rtl');
-    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ18</h2>' +
-      '<p class="st17-sub">١٨ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ19</h2>' +
+      '<p class="st17-sub">١٩ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
       '<div class="st17-grid" role="list"></div>' +
       '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
     section.appendChild(wrap);
@@ -4379,7 +4558,7 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
       var item = document.createElement('button');
       item.type = 'button';
       item.className = 'st17-drawer-btn';
-      item.innerHTML = '🧰 أدوات المذاكرة الـ18';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ19';
       item.addEventListener('click', function () {
         var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
         if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
