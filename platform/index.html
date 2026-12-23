@@ -2861,7 +2861,7 @@ html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
 </style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
 <script>
-/* MR. Z KEY — أدوات المذاكرة الـ21 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+/* MR. Z KEY — أدوات المذاكرة الـ22 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
 (function () {
   'use strict';
 
@@ -4836,6 +4836,164 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     start();
   }
 
+
+  /* ================= 22) مدرب التقدير السريع ================= */
+  /* كل حالة: [الصف, السؤال, الإجابة الصح, [٣ بدائل], الشرح] — الاختيارات متباعدة بعامل ١٠ */
+  var ESTIMATE = [
+    ['2', 'موجة ترددها f = 50 Hz وطولها الموجي λ = 6.8 m. سرعة الموجة v = fλ قريبة من كام؟',
+      '340 m/s', ['34 m/s', '3400 m/s', '3.4 m/s'],
+      'قرّب λ لـ7: ‏50 × 7 = 350، يعني في رتبة المئات. الدقيق: 50 × 6.8 = 340 m/s. خد بالك: دي سرعة الصوت في الهواء تقريبًا، علامة إنك ماشي صح.'],
+    ['2', 'بندول تردده f = 0.5 Hz. الزمن الدوري T = 1/f قريب من كام؟',
+      '2 s', ['0.2 s', '20 s', '200 s'],
+      '‏1 ÷ 0.5 = 2، لأن القسمة على نص بتضاعف. الدقيق: T = 2 s. خد بالك: التردد أقل من 1 يعني الزمن الدوري أكبر من ثانية.'],
+    ['2', 'قوة F = 600 N بتأثر على مساحة A = 0.03 m². الضغط P = F/A قريب من كام؟',
+      '20000 Pa', ['2000 Pa', '200 Pa', '200000 Pa'],
+      '‏600 ÷ 0.03: اقسم على 3 واضرب في 100 = 200 × 100 = 20000 Pa. خد بالك: القسمة على كسر صغير بتكبّر الناتج جدًا.'],
+    ['2', 'ماء كتلته m = 2 kg، حرارته النوعية c = 4200 J/(kg·°C)، واتسخن ΔT = 10°C. كمية الحرارة Q = mcΔT قريبة من كام؟',
+      '84000 J', ['8400 J', '840 J', '840000 J'],
+      '‏2 × 4200 = 8400، وفي 10 تبقى 84000 J. خد بالك: تسخين الماء بيحتاج طاقة كبيرة، فالناتج بعشرات الآلاف منطقي.'],
+    ['2', 'غاز n = 2 mol عند T = 300 K وحجمه V = 0.05 m³، وR ≈ 8. ضغطه من PV = nRT قريب من كام؟',
+      '100000 Pa تقريبًا', ['10000 Pa تقريبًا', '1000 Pa تقريبًا', '1000000 Pa تقريبًا'],
+      '‏nRT ≈ 2 × 8 × 300 = 4800، واقسم على 0.05 يعني اضرب في 20 = 96000 ≈ 100000 Pa. خد بالك: ده قريب من الضغط الجوي، وده متوقع لغاز في الظروف العادية.'],
+    ['2', 'جسم كتلته m = 2 kg وسرعته v = 10 m/s. طاقة حركته KE = ½mv² قريبة من كام؟',
+      '100 J', ['10 J', '1000 J', '1 J'],
+      '‏v² = 100، ونص الكتلة 1، فالناتج 100 J. خد بالك: انسَ التربيع أو النص وهتطلع رتبة غلط على طول.'],
+    ['2', 'كرة كتلتها m = 0.5 kg وسرعتها v = 20 m/s. كمية تحركها p = mv قريبة من كام؟',
+      '10 kg·m/s', ['1 kg·m/s', '100 kg·m/s', '1000 kg·m/s'],
+      'نص في 20 = 10 kg·m/s. خد بالك: الكتلة بالكيلوجرام مش بالجرام، وإلا الناتج هيكبر ألف مرة.'],
+    ['2', 'نقطة في ماء على عمق h = 3 m، وكثافة الماء ρ = 1000 kg/m³ وg ≈ 10. ضغط عمود السائل P = ρgh قريب من كام؟',
+      '30000 Pa', ['3000 Pa', '300 Pa', '300000 Pa'],
+      '‏1000 × 10 × 3 = 30000 Pa. خد بالك: كل 10 متر ماء بيزودوا حوالي ضغط جوي كامل (100000 Pa)، فـ3 متر = 30000 منطقي.'],
+    ['2', 'صوت سرعته v = 340 m/s وتردده f = 170 Hz. طوله الموجي λ = v/f قريب من كام؟',
+      '2 m', ['0.2 m', '20 m', '200 m'],
+      '‏340 ÷ 170 = 2 m بالظبط. خد بالك: لما الرقمين قريبين من بعض، الناتج بيبقى في رتبة الوحدات.'],
+    ['2', 'قضيب حديد طوله L = 10 m، ومعامل تمدده α ≈ 12×10⁻⁶ /°C، واتسخن ΔT = 50°C. مقدار تمدده ΔL = αLΔT قريب من كام؟',
+      '6 mm تقريبًا', ['0.6 mm تقريبًا', '6 cm تقريبًا', '60 cm تقريبًا'],
+      '‏12×10⁻⁶ × 10 × 50 = 6000×10⁻⁶ = 0.006 m = 6 mm. خد بالك: التمدد الحراري صغير دايمًا، بالمليمترات مش بالسنتيمترات.'],
+    ['3', 'مقاومة R = 220 Ω بيمر فيها تيار I = 0.5 A. فرق الجهد V = IR قريب من كام؟',
+      '110 V', ['11 V', '1100 V', '1.1 V'],
+      'نص في 220 = 110 V. خد بالك: نص أمبير في مقاومة بمئات الأوم يديلك مئات الفولت، مش عشرات.'],
+    ['3', 'سخان فرق الجهد عليه V = 220 V ومقاومته R = 100 Ω. قدرته P = V²/R قريبة من كام؟',
+      '500 W تقريبًا', ['50 W تقريبًا', '5000 W تقريبًا', '5 W تقريبًا'],
+      '‏220² ≈ 48400، واقسم على 100 = 484 ≈ 500 W. خد بالك: قرّب 220 لـ200 الأول: 40000 ÷ 100 = 400، يعني رتبة المئات أكيدة.'],
+    ['3', 'سلك نحاس مقاومته النوعية ρ = 1.7×10⁻⁸ Ω·m، طوله L = 100 m ومساحة مقطعه A = 1 mm². مقاومته R = ρL/A قريبة من كام؟',
+      '1.7 Ω', ['0.17 Ω', '17 Ω', '170 Ω'],
+      '‏A = 1 mm² = 10⁻⁶ m²، فـR = 1.7×10⁻⁸ × 100 ÷ 10⁻⁶ = 1.7 Ω. خد بالك: تحويل mm² لـm² هو الفخ — اضرب في 10⁻⁶ مش 10⁻³.'],
+    ['3', 'سلك مستقيم تياره I = 10 A، ونقطة على بُعد r = 0.05 m منه. المجال المغناطيسي B = μ₀I/(2πr) قريب من كام؟',
+      '4×10⁻⁵ T', ['4×10⁻⁶ T', '4×10⁻⁴ T', '4×10⁻³ T'],
+      '‏μ₀/(2π) = 2×10⁻⁷، فـB = 2×10⁻⁷ × 10 ÷ 0.05 = 2×10⁻⁶ × 20 = 4×10⁻⁵ T. خد بالك: مجال سلك عادي صغير جدًا، في رتبة 10⁻⁵ تسلا.'],
+    ['3', 'سلك طوله L = 0.4 m وتياره I = 2 A في مجال B = 0.5 T وعمودي عليه. القوة F = BIL قريبة من كام؟',
+      '0.4 N', ['0.04 N', '4 N', '40 N'],
+      '‏0.5 × 2 = 1، وفي 0.4 تبقى 0.4 N. خد بالك: تلات أرقام كلها أقل من أو حوالين الواحد، فالناتج أقل من 1 نيوتن.'],
+    ['3', 'فوتون تردده f = 5×10¹⁴ Hz، وثابت بلانك h = 6.626×10⁻³⁴ J·s. طاقته E = hf قريبة من كام؟',
+      '3.3×10⁻¹⁹ J تقريبًا', ['3.3×10⁻¹⁸ J تقريبًا', '3.3×10⁻²⁰ J تقريبًا', '3.3×10⁻¹⁷ J تقريبًا'],
+      'اجمع الأسس: ‎-34 + 14 = -20، و6.6 × 5 = 33، فالناتج 33×10⁻²⁰ = 3.3×10⁻¹⁹ J. خد بالك: بعد جمع الأسس راجع تظبيط الرقم 33 لـ3.3 وحرّك الأس واحد.'],
+    ['3', 'إلكترون كتلته m = 9.1×10⁻³¹ kg وسرعته v = 10⁶ m/s. طول موجة دي برولي λ = h/(mv) قريب من كام؟',
+      '7×10⁻¹⁰ m تقريبًا', ['7×10⁻⁹ m تقريبًا', '7×10⁻¹¹ m تقريبًا', '7×10⁻⁸ m تقريبًا'],
+      '‏mv ≈ 9×10⁻²⁵، فـλ ≈ 6.6×10⁻³⁴ ÷ 9×10⁻²⁵ ≈ 0.7×10⁻⁹ = 7×10⁻¹⁰ m. خد بالك: طول موجة الإلكترون في رتبة أبعاد الذرة (10⁻¹⁰ m).'],
+    ['3', 'ملف عدد لفاته N = 100، والفيض خلاله اتغير ΔΦ = 0.02 Wb في Δt = 0.1 s. القوة الدافعة المستحثة ε = NΔΦ/Δt قريبة من كام؟',
+      '20 V', ['2 V', '200 V', '0.2 V'],
+      '‏100 × 0.02 = 2، واقسم على 0.1 يعني اضرب في 10 = 20 V. خد بالك: القسمة على زمن صغير بتكبّر الناتج، وعدد اللفات بيضاعفه.'],
+    ['3', 'مكثف سعته C = 10 μF وفرق الجهد عليه V = 12 V. شحنته Q = CV قريبة من كام؟',
+      '120 μC', ['12 μC', '1200 μC', '1.2 μC'],
+      '‏10 × 12 = 120، والوحدة μC لأن السعة بالميكروفاراد. خد بالك: لو حولت للفاراد الأول هتبقى 120×10⁻⁶ C، نفس الرقم بس بصيغة تانية.'],
+    ['3', 'محول جهد ملفه الابتدائي Vp = 220 V ونسبة لفاته Ns/Np = 1/10. جهد الملف الثانوي Vs قريب من كام؟',
+      '22 V', ['2.2 V', '220 V', '2200 V'],
+      'النسبة 1/10 يعني الثانوي عُشر الابتدائي: 220 ÷ 10 = 22 V، محول خافض. خد بالك: لو قلبت النسبة هتطلع 2200 V، وده محول رافع مش خافض.']
+  ];
+  function toolEstimate(root) {
+    var filter = 'all', questions = [], idx = 0, score = 0, streak = 0, bestStreak = 0, answered = false, correctCount = 0;
+    root.innerHTML = head('🎯', 'مدرب التقدير السريع',
+      'قبل ما تحسب بالآلة، قدّر الناتج في دماغك: الاختيارات متباعدة بعامل ١٠، فغلطة العلامة العشرية هتتكشف فورًا. ٢٠ حالة (١٠ لـ٢ث + ١٠ لـ٣ث)، جولة ١٠ أسئلة.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٠)</button></div>' +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function best() { return load('estimate-best', { score: 0 }); }
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك في الجولة</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح ورا بعض</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best().score + '</b>أفضل نتيجة محفوظة</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' +
+        (questions.length ? Math.round(idx / questions.length * 100) : 0) + '%"></i></div>';
+    }
+    function start() {
+      var bank = ESTIMATE.filter(function (r) { return filter === 'all' || r[0] === filter; });
+      questions = shuffle(bank).slice(0, 10).map(function (r) {
+        return mcq(r[1], [r[2]].concat(r[3]), 0, r[4]);
+      });
+      idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+      paintStats(); show();
+    }
+    function show() {
+      answered = false; paintStats();
+      if (idx >= questions.length) {
+        var isRecord = score > best().score;
+        if (isRecord) save('estimate-best', { score: score });
+        paintStats();
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : correctCount >= 5 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! ' + score + ' نقطة — جاوبت ' + correctCount + ' صح من ' + questions.length +
+          ' — أطول سلسلة 🔥 ' + bestStreak + '</b>' +
+          (isRecord ? '<p class="st17-p" style="margin-top:8px">🎊 رقم قياسي جديد! اتحفظ على جهازك.</p>' : '') +
+          '<p class="st17-p" style="margin-top:8px">القاعدة الذهبية: قرّب كل رقم لأقرب قيمة سهلة، احسب في دماغك، وقارن رتبة الناتج (وحدات؟ عشرات؟ آلاف؟) قبل ما تثق في الآلة الحاسبة.</p>' +
+          '<div class="st17-row" style="justify-content:center">' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button>' +
+          '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ ملخصي</button></div></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        q(root, '[data-act="copy"]').addEventListener('click', function () {
+          copyText('🎯 مدرب التقدير السريع — MR. Z KEY\nالنقاط: ' + score +
+            '\nصح: ' + correctCount + ' من ' + questions.length +
+            '\nأطول سلسلة: ' + bestStreak + '\nأفضل نتيجة: ' + best().score,
+            '✅ اتنسخ ملخصك! الصقه في أي مكان.');
+        });
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' نقطة</span></div>' +
+        '<p style="font-size:17px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) { score += 10; streak++; correctCount++; if (streak > bestStreak) bestStreak = streak; }
+          else streak = 0;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 صح! +١٠ نقاط. ' : '❌ مش دي، الإجابة الصح مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        qa(root, '[data-f]').forEach(function (x) { x.classList.toggle('st17-on', x.dataset.f === filter); });
+        start();
+      });
+    });
+    q(root, '[data-f="all"]').classList.add('st17-on');
+    start();
+  }
+
   /* ================= سجل الأدوات والتهيئة ================= */
   var TOOLS = [
     { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
@@ -4858,7 +5016,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     { icon: '🔀', name: 'مدرب إعادة ترتيب القانون', render: toolRearrange },
     { icon: '🔍', name: 'صياد أخطاء الحل', render: toolErrorHunt },
     { icon: '⚖️', name: 'مدرب التناسب', render: toolProportion },
-    { icon: '🧭', name: 'مدرب الاتجاهات', render: toolDirection }
+    { icon: '🧭', name: 'مدرب الاتجاهات', render: toolDirection },
+    { icon: '🎯', name: 'مدرب التقدير السريع', render: toolEstimate }
   ];
 
   function init() {
@@ -4879,8 +5038,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     wrap.id = 'studyTools17';
     wrap.className = 'st17-wrap';
     wrap.setAttribute('dir', 'rtl');
-    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ21</h2>' +
-      '<p class="st17-sub">٢١ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ22</h2>' +
+      '<p class="st17-sub">٢٢ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
       '<div class="st17-grid" role="list"></div>' +
       '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
     section.appendChild(wrap);
@@ -4916,7 +5075,7 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
       var item = document.createElement('button');
       item.type = 'button';
       item.className = 'st17-drawer-btn';
-      item.innerHTML = '🧰 أدوات المذاكرة الـ21';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ22';
       item.addEventListener('click', function () {
         var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
         if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
