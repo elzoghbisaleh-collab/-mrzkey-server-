@@ -2861,7 +2861,7 @@ html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
 </style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
 <script>
-/* MR. Z KEY — أدوات المذاكرة الـ19 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+/* MR. Z KEY — أدوات المذاكرة الـ20 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
 (function () {
   'use strict';
 
@@ -4480,6 +4480,184 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     start();
   }
 
+
+  /* ================= 20) مدرب التناسب ================= */
+  /* كل حالة: [الصف, السؤال, الإجابة الصح, [٣ بدائل], الشرح بعامل التغيير] */
+  var PROPORTION = [
+    ['2', 'سرعة الموجة v = f × λ. لو التردد f زاد مرتين والطول الموجي λ ثابت، السرعة v هتتغير إزاي؟',
+      'تزيد مرتين (×2)',
+      ['تقل للنص (÷2)', 'تزيد ٤ مرات (×4)', 'تفضل زي ما هي'],
+      'v بتتناسب طرديًا مع f: عامل التغيير ٢، فالسرعة تبقى ٢v. خد بالك: ده بشرط λ ثابت، ولو الوسط ثابت أصلًا السرعة ثابتة وλ هي اللي هتقل للنص.'],
+    ['2', 'الزمن الدوري T = 1 ÷ f. لو التردد f زاد ٣ مرات، الزمن الدوري T هيتغير إزاي؟',
+      'يقل للتلت (÷3)',
+      ['يزيد ٣ مرات (×3)', 'يفضل زي ما هو', 'يقل للتسع (÷9)'],
+      'T بتتناسب عكسيًا مع f: عامل f هو ٣، فعامل T هو مقلوبه ١/٣. خد بالك: العلاقة العكسية بتقلب العامل.'],
+    ['2', 'الضغط P = F ÷ A. لو المساحة A زادت مرتين والقوة F ثابتة، الضغط P هيتغير إزاي؟',
+      'يقل للنص (÷2)',
+      ['يزيد مرتين (×2)', 'يفضل زي ما هو', 'يزيد ٤ مرات (×4)'],
+      'P بتتناسب عكسيًا مع A: المساحة ×٢ يعني الضغط ÷٢. خد بالك: عشان كده سن الدبوس بيعمل ضغط كبير بمساحة صغيرة.'],
+    ['2', 'كمية الحرارة Q = m × c × ΔT. لو الكتلة m زادت مرتين والتغيّر في الحرارة ΔT زاد مرتين، Q هتتغير إزاي؟',
+      'تزيد ٤ مرات (×4)',
+      ['تزيد مرتين (×2)', 'تفضل زي ما هي', 'تزيد ٨ مرات (×8)'],
+      'اضرب عوامل التغيير: ٢ × ٢ = ٤، فكمية الحرارة تبقى ٤Q. خد بالك: كل عامل في البسط بيضرب في الناتج.'],
+    ['2', 'غاز مثالي عند حرارة ثابتة (قانون بويل). لو حجم الغاز V قل للنص، الضغط P هيتغير إزاي؟',
+      'يزيد مرتين (×2)',
+      ['يقل للنص (÷2)', 'يفضل زي ما هو', 'يزيد ٤ مرات (×4)'],
+      'عند حرارة ثابتة P × V = ثابت: الحجم ÷٢ يعني الضغط ×٢. خد بالك: قانون بويل شرطه الحرارة ثابتة.'],
+    ['2', 'غاز مثالي عند ضغط ثابت، حرارته زادت من 300 K إلى 600 K. حجم الغاز V هيتغير إزاي؟',
+      'يزيد مرتين (×2)',
+      ['يفضل زي ما هو', 'يقل للنص (÷2)', 'يزيد ٤ مرات (×4)'],
+      'عند ضغط ثابت V بتتناسب طرديًا مع T بالكلفن: 600 ÷ 300 = ٢، فالحجم يبقى ٢V. خد بالك: النسبة دايمًا بالكلفن مش بالسيليزيوس.'],
+    ['2', 'طاقة الحركة KE = ½ × m × v². لو السرعة v زادت ٣ مرات والكتلة ثابتة، طاقة الحركة هتتغير إزاي؟',
+      'تزيد ٩ مرات (×9)',
+      ['تزيد ٣ مرات (×3)', 'تزيد ٦ مرات (×6)', 'تفضل زي ما هي'],
+      'السرعة مربعة في القانون: عاملها ٣ بيتربّع يبقى ٣² = ٩. خد بالك: أي كمية مربعة، عامل تغييرها بيتربّع معاها.'],
+    ['2', 'كمية التحرك p = m × v. لو الكتلة m قلّت للنص والسرعة v زادت ٤ مرات، كمية التحرك هتتغير إزاي؟',
+      'تزيد مرتين (×2)',
+      ['تفضل زي ما هي', 'تزيد ٤ مرات (×4)', 'تقل للنص (÷2)'],
+      'اضرب العاملين: (١/٢) × ٤ = ٢، فكمية التحرك تبقى ٢p. خد بالك: النص هنا عامل ١/٢ مش صفر.'],
+    ['2', 'ضغط عمود سائل P = ρ × g × h. لو العمق h زاد مرتين، ضغط عمود السائل هيتغير إزاي؟',
+      'يزيد مرتين (×2)',
+      ['يفضل زي ما هو', 'يقل للنص (÷2)', 'يزيد ٤ مرات (×4)'],
+      'P بتتناسب طرديًا مع h: العمق ×٢ يعني ضغط العمود ×٢. خد بالك: ده ضغط عمود السائل نفسه، من غير ما نضيف الضغط الجوي.'],
+    ['2', 'التمدد الطولي ΔL = α × L₀ × ΔT. لو الطول الأصلي L₀ زاد مرتين والتغيّر في الحرارة ΔT قل للنص، ΔL هيتغير إزاي؟',
+      'يفضل زي ما هو',
+      ['يزيد مرتين (×2)', 'يقل للنص (÷2)', 'يزيد ٤ مرات (×4)'],
+      'اضرب العاملين: ٢ × (١/٢) = ١، فالتمدد يفضل زي ما هو. خد بالك: عاملين عكس بعض ممكن يلغوا بعض.'],
+    ['3', 'قانون أوم V = I × R. لو المقاومة R زادت مرتين والتيار I ثابت، الجهد V هيتغير إزاي؟',
+      'يزيد مرتين (×2)',
+      ['يقل للنص (÷2)', 'يفضل زي ما هو', 'يزيد ٤ مرات (×4)'],
+      'V بتتناسب طرديًا مع R عند تيار ثابت: المقاومة ×٢ يعني الجهد ×٢. خد بالك: لو الجهد هو الثابت، التيار كان هيقل للنص.'],
+    ['3', 'مقاومة موصل R = ρ × L ÷ A. لو الطول L زاد مرتين ومساحة المقطع A زادت مرتين، المقاومة هتتغير إزاي؟',
+      'تفضل زي ما هي',
+      ['تزيد مرتين (×2)', 'تقل للنص (÷2)', 'تزيد ٤ مرات (×4)'],
+      'الطول في البسط ×٢ والمساحة في المقام ×٢: العامل الكلي ٢ ÷ ٢ = ١. خد بالك: اللي في المقام عاملها بيقلب.'],
+    ['3', 'القدرة الكهربية P = V² ÷ R. لو الجهد V زاد مرتين والمقاومة ثابتة، القدرة هتتغير إزاي؟',
+      'تزيد ٤ مرات (×4)',
+      ['تزيد مرتين (×2)', 'تفضل زي ما هي', 'تزيد ٨ مرات (×8)'],
+      'الجهد مربع: عامله ٢ بيتربّع يبقى ٢² = ٤. خد بالك: عشان كده رفع الجهد بيفرق جدًا في القدرة.'],
+    ['3', 'القدرة الكهربية P = I² × R. لو التيار I قل للنص والمقاومة ثابتة، القدرة هتتغير إزاي؟',
+      'تقل للربع (÷4)',
+      ['تقل للنص (÷2)', 'تفضل زي ما هي', 'تزيد ٤ مرات (×4)'],
+      'التيار مربع: عامله ١/٢ بيتربّع يبقى ١/٤. خد بالك: ده سبب فقد القدرة في الأسلاك بيقل جدًا لما التيار يقل.'],
+    ['3', 'المجال حول سلك مستقيم B = μ₀I ÷ (2πr). لو التيار I زاد ٤ مرات والبُعد r زاد مرتين، المجال B هيتغير إزاي؟',
+      'يزيد مرتين (×2)',
+      ['يزيد ٤ مرات (×4)', 'يفضل زي ما هو', 'يقل للنص (÷2)'],
+      'عامل التيار ٤ في البسط وعامل البُعد ٢ في المقام: الكلي ٤ ÷ ٢ = ٢. خد بالك: اقسم عامل البسط على عامل المقام.'],
+    ['3', 'قوة مغناطيسية على سلك متعامد مع المجال F = B × I × L. لو التيار I زاد ٣ مرات، القوة F هتتغير إزاي؟',
+      'تزيد ٣ مرات (×3)',
+      ['تفضل زي ما هي', 'تزيد ٩ مرات (×9)', 'تقل للتلت (÷3)'],
+      'F بتتناسب طرديًا مع I: التيار ×٣ يعني القوة ×٣. خد بالك: الصورة دي عند التعامد، ولو فيه زاوية بيخش sinθ.'],
+    ['3', 'القوة الدافعة المستحثة ε = N × ΔΦ ÷ Δt. لو عدد اللفات N قل للنص وزمن التغيّر Δt قل للربع، ε هتتغير إزاي؟',
+      'تزيد مرتين (×2)',
+      ['تقل للنص (÷2)', 'تفضل زي ما هي', 'تزيد ٤ مرات (×4)'],
+      'عامل اللفات ١/٢ في البسط وعامل الزمن ١/٤ في المقام: الكلي (١/٢) ÷ (١/٤) = ٢. خد بالك: تغيّر أسرع يعني قوة دافعة أكبر.'],
+    ['3', 'طاقة الفوتون E = h × f. لو تردد الضوء f قل للنص، طاقة الفوتون هتتغير إزاي؟',
+      'تقل للنص (÷2)',
+      ['تفضل زي ما هي', 'تزيد مرتين (×2)', 'تقل للربع (÷4)'],
+      'E بتتناسب طرديًا مع f: التردد ÷٢ يعني الطاقة ÷٢. خد بالك: شدة الضوء بتغيّر عدد الفوتونات، مش طاقة الفوتون الواحد.'],
+    ['3', 'طول موجة دي برولي λ = h ÷ (m × v). لو سرعة الجسيم v زادت مرتين وكتلته ثابتة، λ هيتغير إزاي؟',
+      'يقل للنص (÷2)',
+      ['يزيد مرتين (×2)', 'يفضل زي ما هو', 'يقل للربع (÷4)'],
+      'λ بتتناسب عكسيًا مع v: السرعة ×٢ يعني الطول الموجي ÷٢. خد بالك: كل ما الجسيم يسرع، طبيعته الموجية تبقى أصعب في الرصد.'],
+    ['3', 'سعة مكثف C = ε × A ÷ d. لو مساحة اللوحين A زادت ٤ مرات والبُعد بينهما d زاد مرتين، السعة C هتتغير إزاي؟',
+      'تزيد مرتين (×2)',
+      ['تزيد ٤ مرات (×4)', 'تفضل زي ما هي', 'تقل للنص (÷2)'],
+      'عامل المساحة ٤ في البسط وعامل البُعد ٢ في المقام: الكلي ٤ ÷ ٢ = ٢. خد بالك: لوحين أكبر وأقرب يعني سعة أكبر.']
+  ];
+  function toolProportion(root) {
+    var filter = 'all', questions = [], idx = 0, score = 0, streak = 0, bestStreak = 0, answered = false, correctCount = 0;
+    root.innerHTML = head('⚖️', 'مدرب التناسب: هيتغير بكام مرة؟',
+      'أسئلة الامتحان المفضلة: لو الكمية دي زادت أو قلّت، الناتج هيتغير بكام مرة؟ ٢٠ حالة (١٠ لـ٢ث + ١٠ لـ٣ث)، جولة ١٠ أسئلة، وشرح بعامل التغيير بعد كل سؤال.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٠)</button></div>' +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function best() { return load('proportion-best', { score: 0 }); }
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك في الجولة</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح ورا بعض</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best().score + '</b>أفضل نتيجة محفوظة</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' +
+        (questions.length ? Math.round(idx / questions.length * 100) : 0) + '%"></i></div>';
+    }
+    function start() {
+      var bank = PROPORTION.filter(function (r) { return filter === 'all' || r[0] === filter; });
+      questions = shuffle(bank).slice(0, 10).map(function (r) {
+        return mcq(r[1], [r[2]].concat(r[3]), 0, r[4]);
+      });
+      idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+      paintStats(); show();
+    }
+    function show() {
+      answered = false; paintStats();
+      if (idx >= questions.length) {
+        var isRecord = score > best().score;
+        if (isRecord) save('proportion-best', { score: score });
+        paintStats();
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : correctCount >= 5 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! ' + score + ' نقطة — جاوبت ' + correctCount + ' صح من ' + questions.length +
+          ' — أطول سلسلة 🔥 ' + bestStreak + '</b>' +
+          (isRecord ? '<p class="st17-p" style="margin-top:8px">🎊 رقم قياسي جديد! اتحفظ على جهازك.</p>' : '') +
+          '<p class="st17-p" style="margin-top:8px">القاعدة الذهبية: اكتب القانون، عوّض بعامل تغيير كل كمية، اللي في المقام اقلب عامله، والمربّع ربّع عامله.</p>' +
+          '<div class="st17-row" style="justify-content:center">' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button>' +
+          '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ ملخصي</button></div></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        q(root, '[data-act="copy"]').addEventListener('click', function () {
+          copyText('⚖️ مدرب التناسب — MR. Z KEY\nالنقاط: ' + score +
+            '\nصح: ' + correctCount + ' من ' + questions.length +
+            '\nأطول سلسلة: ' + bestStreak + '\nأفضل نتيجة: ' + best().score,
+            '✅ اتنسخ ملخصك! الصقه في أي مكان.');
+        });
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' نقطة</span></div>' +
+        '<p style="font-size:17px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) { score += 10; streak++; correctCount++; if (streak > bestStreak) bestStreak = streak; }
+          else streak = 0;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 صح! +١٠ نقاط. ' : '❌ مش دي، الإجابة الصح مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        qa(root, '[data-f]').forEach(function (x) { x.classList.toggle('st17-on', x.dataset.f === filter); });
+        start();
+      });
+    });
+    q(root, '[data-f="all"]').classList.add('st17-on');
+    start();
+  }
+
   /* ================= سجل الأدوات والتهيئة ================= */
   var TOOLS = [
     { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
@@ -4500,7 +4678,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     { icon: '🔌', name: 'مدرب رموز الدوائر', render: toolSymbols },
     { icon: '📉', name: 'مدرب قراءة الرسم البياني', render: toolGraphRead },
     { icon: '🔀', name: 'مدرب إعادة ترتيب القانون', render: toolRearrange },
-    { icon: '🔍', name: 'صياد أخطاء الحل', render: toolErrorHunt }
+    { icon: '🔍', name: 'صياد أخطاء الحل', render: toolErrorHunt },
+    { icon: '⚖️', name: 'مدرب التناسب', render: toolProportion }
   ];
 
   function init() {
@@ -4521,8 +4700,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     wrap.id = 'studyTools17';
     wrap.className = 'st17-wrap';
     wrap.setAttribute('dir', 'rtl');
-    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ19</h2>' +
-      '<p class="st17-sub">١٩ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ20</h2>' +
+      '<p class="st17-sub">٢٠ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
       '<div class="st17-grid" role="list"></div>' +
       '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
     section.appendChild(wrap);
@@ -4558,7 +4737,7 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
       var item = document.createElement('button');
       item.type = 'button';
       item.className = 'st17-drawer-btn';
-      item.innerHTML = '🧰 أدوات المذاكرة الـ19';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ20';
       item.addEventListener('click', function () {
         var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
         if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
