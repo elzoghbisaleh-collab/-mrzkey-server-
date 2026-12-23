@@ -2861,7 +2861,7 @@ html[data-theme="dark"] body p,html[data-theme="dark"] body li,html[data-theme="
 html:not([data-theme="dark"]) body .z{color:#7a5606!important}
 </style><!-- /MRZ-CONTRAST --><!-- MRZ-STUDY-TOOLS-17 -->
 <script>
-/* MR. Z KEY — أدوات المذاكرة الـ22 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
+/* MR. Z KEY — أدوات المذاكرة الـ23 | ملف واحد، بلا مكتبات، بلا شبكة. التخزين المحلي فقط بمفاتيح mrz17- */
 (function () {
   'use strict';
 
@@ -4994,6 +4994,164 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     start();
   }
 
+
+  /* ================= 23) مدرب الوحدات المركبة ================= */
+  /* كل حالة: [الصف, السؤال, الإجابة الصح, [٣ بدائل], الشرح] — وحدة الناتج من وحدات القانون */
+  var COMPOUND_UNITS = [
+    ['2', 'السرعة v = Δx ÷ Δt، والإزاحة بالمتر والزمن بالثانية. وحدة السرعة إيه؟',
+      'm/s', ['m·s', 's/m', 'm/s²'],
+      'متر ÷ ثانية = m/s. خد بالك: s/m دي مقلوبها، وm/s² دي وحدة العجلة مش السرعة.'],
+    ['2', 'العجلة a = Δv ÷ Δt، والسرعة بـm/s والزمن بالثانية. وحدة العجلة إيه؟',
+      'm/s²', ['m/s', 'm·s²', 's²/m'],
+      '(m/s) ÷ s = m/s²، لأن الثواني بتتضرب في المقام. خد بالك: كل قسمة على زمن بتزود أس الثواني في المقام واحد.'],
+    ['2', 'القوة F = m × a، والكتلة بالكيلوجرام والعجلة بـm/s². وحدة القوة المركبة إيه؟',
+      'kg·m/s² وتساوي N', ['kg·m/s وتساوي N', 'kg/(m·s²) وتساوي N', 'kg·m²/s² وتساوي N'],
+      'kg × m/s² = kg·m/s² وهي النيوتن N. خد بالك: kg·m²/s² دي الجول، وحدة الشغل والطاقة مش القوة.'],
+    ['2', 'الضغط P = F ÷ A، والقوة بالنيوتن والمساحة بالمتر المربع. وحدة الضغط إيه؟',
+      'N/m² وتساوي Pa', ['N·m² وتساوي Pa', 'N/m وتساوي Pa', 'm²/N وتساوي Pa'],
+      'نيوتن ÷ متر مربع = N/m² وهي الباسكال Pa. خد بالك: المساحة في المقام، فكل ما المساحة تكبر الضغط يقل.'],
+    ['2', 'الكثافة ρ = m ÷ V، والكتلة بالكيلوجرام والحجم بالمتر المكعب. وحدة الكثافة إيه؟',
+      'kg/m³', ['kg·m³', 'm³/kg', 'kg/m²'],
+      'كيلوجرام ÷ متر مكعب = kg/m³. خد بالك: الحجم بالمتر المكعب، فالأس ٣ مش ٢.'],
+    ['2', 'كمية الحرارة Q = m × c × ΔT، وc وحدتها J/(kg·°C). وحدة Q بعد الاختصار إيه؟',
+      'J', ['J/kg', 'J/°C', 'kg·J'],
+      'kg × [J/(kg·°C)] × °C: الكيلوجرام والدرجة بيختصروا ويتبقى J بس. خد بالك: اختصر الوحدات زي الكسور بالظبط قبل ما تجاوب.'],
+    ['2', 'طاقة الحركة KE = ½mv²، والكتلة بالكيلوجرام والسرعة بـm/s. وحدة الطاقة المركبة إيه؟',
+      'kg·m²/s² وتساوي J', ['kg·m/s² وتساوي J', 'kg·m²/s وتساوي J', 'kg·m/s وتساوي J'],
+      'kg × (m/s)² = kg·m²/s² وهي الجول J. خد بالك: تربيع السرعة بيربّع المتر والثانية معًا، والنص ½ ملوش وحدة.'],
+    ['2', 'كمية التحرك p = m × v، والكتلة بالكيلوجرام والسرعة بـm/s. وحدة كمية التحرك إيه؟',
+      'kg·m/s', ['kg·m/s²', 'kg/(m·s)', 'm/(kg·s)'],
+      'kg × m/s = kg·m/s. خد بالك: دي مش نيوتن؛ النيوتن فيها s² في المقام لأنها كتلة × عجلة.'],
+    ['2', 'التردد f = 1 ÷ T، والزمن الدوري T بالثانية. وحدة التردد إيه؟',
+      '1/s وتساوي Hz', ['s وتساوي Hz', 's² وتساوي Hz', 'm/s وتساوي Hz'],
+      'واحد ÷ ثانية = 1/s وهي الهرتز Hz. خد بالك: التردد مقلوب الزمن الدوري، فوحدته مقلوب الثانية.'],
+    ['2', 'من قانون الغاز PV = nRT، ثابت الغاز R = PV ÷ (nT). وحدة R إيه؟',
+      'J/(mol·K)', ['J·mol·K', 'Pa/(mol·K)', 'J/(mol·°C) بس'],
+      'Pa·m³ = (N/m²)×m³ = N·m = J، واقسم على mol·K تبقى J/(mol·K). خد بالك: الحرارة هنا بالكلفن K مش بالسيليزيوس.'],
+    ['3', 'المقاومة R = V ÷ I، وفرق الجهد بالفولت والتيار بالأمبير. وحدة المقاومة إيه؟',
+      'V/A وتساوي Ω', ['V·A وتساوي Ω', 'A/V وتساوي Ω', 'V/A² وتساوي Ω'],
+      'فولت ÷ أمبير = V/A وهي الأوم Ω. خد بالك: A/V دي مقلوب المقاومة، وV·A دي القدرة بالوات.'],
+    ['3', 'القدرة الكهربية P = V × I، وفرق الجهد بالفولت والتيار بالأمبير. وحدة القدرة إيه؟',
+      'V·A وتساوي W', ['V/A وتساوي W', 'V·A·s وتساوي W', 'A/V وتساوي W'],
+      'فولت × أمبير = V·A وهي الوات W. خد بالك: لو ضربت في الزمن كمان (V·A·s) تبقى طاقة بالجول مش قدرة.'],
+    ['3', 'سعة المكثف C = Q ÷ V، والشحنة بالكولوم وفرق الجهد بالفولت. وحدة السعة إيه؟',
+      'C/V وتساوي F (فاراد)', ['V/C وتساوي F (فاراد)', 'C·V وتساوي F (فاراد)', 'C/A وتساوي F (فاراد)'],
+      'كولوم ÷ فولت = C/V وهي الفاراد F. خد بالك: حرف C هنا وحدة الشحنة (كولوم) مش رمز السعة، فمتتلخبطش بينهم.'],
+    ['3', 'من F = BIL عند التعامد، المجال المغناطيسي B = F ÷ (I × L). وحدة B إيه؟',
+      'N/(A·m) وتساوي T', ['N·A·m وتساوي T', 'N/(A·m²) وتساوي T', 'A·m/N وتساوي T'],
+      'نيوتن ÷ (أمبير × متر) = N/(A·m) وهي التسلا T. خد بالك: الطول L مرة واحدة في المقام، فمفيش m² هنا.'],
+    ['3', 'الفيض المغناطيسي Φ = B × A، وB بالتسلا والمساحة بالمتر المربع. وحدة الفيض إيه؟',
+      'T·m² وتساوي Wb', ['T/m² وتساوي Wb', 'T·m وتساوي Wb', 'm²/T وتساوي Wb'],
+      'تسلا × متر مربع = T·m² وهي الويبر Wb. خد بالك: الفيض مجال × مساحة، فالمساحة بتتضرب مش بتتقسم.'],
+    ['3', 'القوة الدافعة المستحثة ε = ΔΦ ÷ Δt، والفيض بالويبر والزمن بالثانية. وحدة ε إيه؟',
+      'Wb/s وتساوي V', ['Wb·s وتساوي V', 's/Wb وتساوي V', 'Wb/s² وتساوي V'],
+      'ويبر ÷ ثانية = Wb/s وهي الفولت V. خد بالك: معدل تغير الفيض هو اللي بيولد القوة الدافعة، فالزمن في المقام.'],
+    ['3', 'طاقة الفوتون E = h × f، والتردد بالهرتز (1/s). وحدة ثابت بلانك h إيه؟',
+      'J·s', ['J/s', 'J·Hz', 's/J'],
+      'E بالجول وf بـ1/s، فعشان الناتج يبقى جول لازم h تبقى J·s لأن s × (1/s) بتختصر. خد بالك: J/s دي الوات، وحدة قدرة مش ثابت بلانك.'],
+    ['3', 'طول موجة دي برولي λ = h ÷ (m × v)، وh بـJ·s. وحدة λ بعد الاختصار إيه؟',
+      'm', ['m/s', 'kg·m', '1/m'],
+      'J·s = kg·m²/s، واقسم على kg·m/s يتبقى m بس. خد بالك: طول الموجة طول، فلازم الناتج النهائي يبقى متر.'],
+    ['3', 'المقاومة النوعية ρ = R × A ÷ L، وR بالأوم وA بالمتر المربع وL بالمتر. وحدة ρ إيه؟',
+      'Ω·m', ['Ω/m', 'Ω·m²', 'Ω·m³'],
+      'Ω × m² ÷ m = Ω·m. خد بالك: متر من المساحة بيختصر مع طول السلك ويتبقى متر واحد مضروب في الأوم.'],
+    ['3', 'من ε = L × (ΔI ÷ Δt)، معامل الحث L = ε × Δt ÷ ΔI. وحدة L إيه؟',
+      'V·s/A وتساوي H (هنري)', ['V·A/s وتساوي H (هنري)', 'V/(s·A) وتساوي H (هنري)', 'A·s/V وتساوي H (هنري)'],
+      'فولت × ثانية ÷ أمبير = V·s/A وهي الهنري H. خد بالك: الزمن في البسط هنا لأن L بتقاوم تغير التيار مع الزمن.']
+  ];
+  function toolCompoundUnits(root) {
+    var filter = 'all', questions = [], idx = 0, score = 0, streak = 0, bestStreak = 0, answered = false, correctCount = 0;
+    root.innerHTML = head('🧩', 'مدرب الوحدات المركبة',
+      'وحدة الناتج بتطلع من وحدات القانون نفسه: اضرب واقسم واختصر الوحدات زي الكسور. ٢٠ حالة (١٠ لـ٢ث + ١٠ لـ٣ث)، جولة ١٠ أسئلة.') +
+      '<div class="st17-row" style="margin-bottom:12px">' +
+      '<button type="button" class="st17-chip" data-f="all">🌐 الكل (٢٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="2">📘 ٢ث (١٠)</button>' +
+      '<button type="button" class="st17-chip" data-f="3">📗 ٣ث (١٠)</button></div>' +
+      '<div data-stats></div><div data-q style="margin-top:12px"></div>';
+    function best() { return load('units-best', { score: 0 }); }
+    function paintStats() {
+      q(root, '[data-stats]').innerHTML = '<div class="st17-row">' +
+        '<div class="st17-stat"><b>' + score + '</b>⭐ نقاطك في الجولة</div>' +
+        '<div class="st17-stat"><b>🔥 ' + streak + '</b>سلسلة الصح ورا بعض</div>' +
+        '<div class="st17-stat"><b>🏆 ' + best().score + '</b>أفضل نتيجة محفوظة</div></div>' +
+        '<div class="st17-progress" style="margin-top:10px"><i style="width:' +
+        (questions.length ? Math.round(idx / questions.length * 100) : 0) + '%"></i></div>';
+    }
+    function start() {
+      var bank = COMPOUND_UNITS.filter(function (r) { return filter === 'all' || r[0] === filter; });
+      questions = shuffle(bank).slice(0, 10).map(function (r) {
+        return mcq(r[1], [r[2]].concat(r[3]), 0, r[4]);
+      });
+      idx = 0; score = 0; streak = 0; bestStreak = 0; correctCount = 0;
+      paintStats(); show();
+    }
+    function show() {
+      answered = false; paintStats();
+      if (idx >= questions.length) {
+        var isRecord = score > best().score;
+        if (isRecord) save('units-best', { score: score });
+        paintStats();
+        q(root, '[data-q]').innerHTML = '<div class="st17-card" style="text-align:center">' +
+          '<div style="font-size:52px">' + (correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : correctCount >= 5 ? '💪' : '🌱') + '</div>' +
+          '<b style="font-size:20px">خلصت الجولة! ' + score + ' نقطة — جاوبت ' + correctCount + ' صح من ' + questions.length +
+          ' — أطول سلسلة 🔥 ' + bestStreak + '</b>' +
+          (isRecord ? '<p class="st17-p" style="margin-top:8px">🎊 رقم قياسي جديد! اتحفظ على جهازك.</p>' : '') +
+          '<p class="st17-p" style="margin-top:8px">القاعدة الذهبية: عوّض بوحدة كل كمية في القانون، اختصر اللي فوق مع اللي تحت، واللي يتبقى هو وحدة الناتج — لو مطلعتش وحدة الكمية المطلوبة يبقى القانون أو التعويض غلط.</p>' +
+          '<div class="st17-row" style="justify-content:center">' +
+          '<button type="button" class="st17-btn" data-act="again">🔁 جولة جديدة</button>' +
+          '<button type="button" class="st17-btn st17-gold" data-act="copy">📋 انسخ ملخصي</button></div></div>';
+        q(root, '[data-act="again"]').addEventListener('click', start);
+        q(root, '[data-act="copy"]').addEventListener('click', function () {
+          copyText('🧩 مدرب الوحدات المركبة — MR. Z KEY\nالنقاط: ' + score +
+            '\nصح: ' + correctCount + ' من ' + questions.length +
+            '\nأطول سلسلة: ' + bestStreak + '\nأفضل نتيجة: ' + best().score,
+            '✅ اتنسخ ملخصك! الصقه في أي مكان.');
+        });
+        return;
+      }
+      var cur = questions[idx];
+      q(root, '[data-q]').innerHTML = '<div class="st17-card">' +
+        '<div class="st17-row" style="justify-content:space-between"><span class="st17-badge">❓ سؤال ' + (idx + 1) + ' من ' + questions.length + '</span>' +
+        '<span class="st17-badge st17-gold-b">⭐ ' + score + ' نقطة</span></div>' +
+        '<p style="font-size:17px;line-height:1.9;margin:12px 0"><b>' + esc(cur.q) + '</b></p>' +
+        cur.options.map(function (o, i) {
+          return '<button type="button" class="st17-opt" data-opt="' + i + '">🔹 ' + esc(o) + '</button>';
+        }).join('') +
+        '<div data-out></div>' +
+        '<button type="button" class="st17-btn st17-gold" data-act="next" disabled style="width:100%">' +
+        (idx === questions.length - 1 ? '🏁 شوف نتيجتي' : '➡️ السؤال اللي بعده') + '</button></div>';
+      qa(root, '[data-opt]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          var chosen = +b.dataset.opt, ok = chosen === cur.correct;
+          if (ok) { score += 10; streak++; correctCount++; if (streak > bestStreak) bestStreak = streak; }
+          else streak = 0;
+          qa(root, '[data-opt]').forEach(function (x, i) {
+            x.disabled = true;
+            if (i === cur.correct) x.classList.add('st17-correct');
+            else if (i === chosen) x.classList.add('st17-wrong');
+            x.innerHTML = (i === cur.correct ? '✅ ' : i === chosen ? '❌ ' : '🔹 ') + esc(cur.options[i]);
+          });
+          q(root, '[data-out]').innerHTML = '<div class="' + (ok ? 'st17-ok' : 'st17-error') + '" style="margin-bottom:12px">' +
+            (ok ? '🎉 صح! +١٠ نقاط. ' : '❌ مش دي، الإجابة الصح مظللة بالأخضر. ') + esc(cur.explain) + '</div>';
+          q(root, '[data-act="next"]').disabled = false;
+          paintStats();
+        });
+      });
+      q(root, '[data-act="next"]').addEventListener('click', function () { idx++; show(); });
+    }
+    qa(root, '[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        qa(root, '[data-f]').forEach(function (x) { x.classList.toggle('st17-on', x.dataset.f === filter); });
+        start();
+      });
+    });
+    q(root, '[data-f="all"]').classList.add('st17-on');
+    start();
+  }
+
   /* ================= سجل الأدوات والتهيئة ================= */
   var TOOLS = [
     { icon: '🗓️', name: 'خطتي في ٧ أيام', render: toolPlan },
@@ -5017,7 +5175,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     { icon: '🔍', name: 'صياد أخطاء الحل', render: toolErrorHunt },
     { icon: '⚖️', name: 'مدرب التناسب', render: toolProportion },
     { icon: '🧭', name: 'مدرب الاتجاهات', render: toolDirection },
-    { icon: '🎯', name: 'مدرب التقدير السريع', render: toolEstimate }
+    { icon: '🎯', name: 'مدرب التقدير السريع', render: toolEstimate },
+    { icon: '🧩', name: 'مدرب الوحدات المركبة', render: toolCompoundUnits }
   ];
 
   function init() {
@@ -5038,8 +5197,8 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
     wrap.id = 'studyTools17';
     wrap.className = 'st17-wrap';
     wrap.setAttribute('dir', 'rtl');
-    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ22</h2>' +
-      '<p class="st17-sub">٢٢ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
+    wrap.innerHTML = '<h2 class="st17-title">🧰 أدوات المذاكرة الـ23</h2>' +
+      '<p class="st17-sub">٢٣ أداة عملية من MR. Z KEY: خطّط، احفظ، احسب، راجع أخطاءك، واتدرّب — وكل تقدّمك بيتحفظ على جهازك.</p>' +
       '<div class="st17-grid" role="list"></div>' +
       '<div class="st17-view" data-view><div class="st17-welcome">👆 اختار أي أداة من فوق وابدأ على طول يا بطل.<br>كل أداة شغالة فورًا وتقدّمك فيها بيتحفظ تلقائيًا.</div></div>';
     section.appendChild(wrap);
@@ -5075,7 +5234,7 @@ html:not([data-theme="dark"]) body .z{color:#7a5606!important}
       var item = document.createElement('button');
       item.type = 'button';
       item.className = 'st17-drawer-btn';
-      item.innerHTML = '🧰 أدوات المذاكرة الـ22';
+      item.innerHTML = '🧰 أدوات المذاكرة الـ23';
       item.addEventListener('click', function () {
         var drawer = item.closest('.drawer, aside, nav') || drawerBody.closest('.drawer, aside, nav');
         if (drawer) drawer.classList.remove('open', 'active', 'show', 'is-open');
